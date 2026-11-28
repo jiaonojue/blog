@@ -502,10 +502,20 @@ function listHost(): HTMLElement | null {
   return rootEl.value?.querySelector<HTMLElement>('.anime-list') ?? null
 }
 
-/** 当前悬停的维度列（'' 表示没有） */
-const hoverDim = ref<DimKey | ''>('')
-/** 正在画描边的单元格 key：`${行名}:${维度}` */
-const inkedCell = ref('')
+/**
+ * 当前悬停的维度列（'' 表示没有）。
+ *
+ * 【为什么不是 ref】
+ *   它只用来给整列加一个 class。做成响应式后，从名字区移进评分格会触发
+ *   TransitionGroup 整体重渲染（174 行 × 7 列 = 1218 个格子），实测单帧
+ *   113ms —— 这就是"鼠标一放到评分上就卡"的直接原因。改成命令式写 class
+ *   之后，只有当前那一列的格子会变。
+ */
+let scanDim: DimKey | '' = ''
+/** 当前被扫亮的格子，命令式维护，不走响应式 */
+let scannedEls: HTMLElement[] = []
+/** 正在画描边的那个格子 */
+let inkedEl: HTMLElement | null = null
 
 interface RowProbe {
   el: HTMLElement
@@ -518,7 +528,10 @@ interface RowProbe {
 
 let rowProbes: RowProbe[] = []
 let pmY = -9999
-let pmRaf = 0
+/** 行高亮的循环用 setTimeout 驱动，原因同 FollowTip：rAF 在 IAB 里整段不触发 */
+let pmTimer = 0
+/** 每帧的间隔：和 60fps 对齐 */
+const PM_STEP_MS = 16
 let pmMoved = false
 let pmActive = false
 
@@ -578,8 +591,38 @@ function pmTick() {
     }
   }
 
-  pmRaf = pmActive || pmMoved ? requestAnimationFrame(pmTick) : 0
+  pmTimer = pmActive || pmMoved ? window.setTimeout(pmTick, PM_STEP_MS) : 0
   pmMoved = false
+}
+
+/**
+ * 给当前列"在视口附近"的格子加 is-scanning。
+ *
+ * 【为什么不是整列 174 个格子都加】
+ *   即使不走响应式，一次切给 174 个格子加 class 仍要 25ms —— 浏览器得把
+ *   整棵列表的样式重算一遍。人一次只看得到十几行，视口外的格子亮了也没人看见。
+ *   所以只点亮上下各多留半屏的范围，滚动时再补。
+ */
+function armScan(): void {
+  for (const el of scannedEls) el.classList.remove('is-scanning')
+  scannedEls = []
+  if (!scanDim) return
+  const host = listHost()
+  if (!host) return
+  const all = host.querySelectorAll<HTMLElement>(`.anime-dim[data-dim="${scanDim}"]`)
+  const margin = window.innerHeight * 0.5
+  for (const el of all) {
+    const r = el.getBoundingClientRect()
+    if (r.bottom < -margin || r.top > window.innerHeight + margin) continue
+    el.classList.add('is-scanning')
+    scannedEls.push(el)
+  }
+}
+
+function setScanDim(next: DimKey | ''): void {
+  if (next === scanDim) return
+  scanDim = next
+  armScan()
 }
 
 function onListMove(e: PointerEvent): void {
@@ -590,31 +633,28 @@ function onListMove(e: PointerEvent): void {
 
   const cell = (e.target as Element | null)?.closest<HTMLElement>('.anime-dim')
   const dim = cell?.dataset.dim as DimKey | undefined
-  if ((dim ?? '') !== hoverDim.value) {
-    hoverDim.value = dim ?? ''
-    // 换列时旧格子的描边立刻撤掉
-    inkedCell.value = ''
-    window.clearTimeout(inkTimer)
-  }
+  setScanDim(dim ?? '')
 
   // 单个单元格：停留 120ms 才画描边
   if (cell && dim) {
-    const key = `${cell.dataset.row ?? ''}:${dim}`
-    if (key !== inkedCell.value) {
+    if (inkedEl !== cell) {
+      inkedEl?.classList.remove('is-lit')
+      inkedEl = cell
       window.clearTimeout(inkTimer)
       inkTimer = window.setTimeout(() => {
-        inkedCell.value = key
+        inkedEl?.classList.add('is-lit')
       }, 120)
     }
   }
 
-  if (!pmRaf) pmRaf = requestAnimationFrame(pmTick)
+  if (!pmTimer) pmTimer = window.setTimeout(pmTick, PM_STEP_MS)
 }
 
 function onListLeave(): void {
   pmActive = false
-  hoverDim.value = ''
-  inkedCell.value = ''
+  setScanDim('')
+  inkedEl?.classList.remove('is-lit')
+  inkedEl = null
   window.clearTimeout(inkTimer)
   for (const row of rowProbes) {
     if (row.lit !== 0) {
@@ -623,13 +663,8 @@ function onListLeave(): void {
       row.el.dataset.rowNear = '0'
     }
   }
-  if (pmRaf) cancelAnimationFrame(pmRaf)
-  pmRaf = 0
-}
-
-/** 某一格是不是当前画着描边的那一格 */
-function isInked(name: string, dim: DimKey): boolean {
-  return inkedCell.value === `${name}:${dim}`
+  window.clearTimeout(pmTimer)
+  pmTimer = 0
 }
 
 /**
@@ -688,14 +723,23 @@ let refreshTimer = 0
  *     内容也只是"没做动画"，不会消失。
  */
 const currentPos = ref(1)
-const totalCount = computed(() => rows.value.length)
+/** 分母跟着当前筛选结果走，不是全表 */
+const totalCount = computed(() => view.value.length)
 const watermarkVisible = ref(false)
 
-let watermarkRaf = 0
+/** 滚动/筛选后的重量都用 setTimeout —— rAF 在 IAB 里整段不触发 */
+let watermarkTimer = 0
 let rowObserver: IntersectionObserver | null = null
 
 function updateWatermark(): void {
-  if (!rowProbes.length) return
+  if (!rowProbes.length) {
+    currentPos.value = 1
+    return
+  }
+  /*
+   * 锚线取视口 42% 高度处，找中心点离它最近的那一行 —— 也就是"眼睛正在看的那行"。
+   * 行中心是 measureRows() 量的视口坐标，滚动后必须重量才有意义。
+   */
   const anchor = window.innerHeight * 0.42
   let best = rowProbes[0]
   let bestDist = Infinity
@@ -706,17 +750,19 @@ function updateWatermark(): void {
       best = row
     }
   }
-  currentPos.value = best.index + 1
+  currentPos.value = Math.min(best.index + 1, view.value.length)
 }
 
-/** 滚动/缩放共用一次 rAF：先重量，再更新水印 */
+/** 滚动/缩放共用一次调度：先重量，再更新水印 */
 function onTableScroll(): void {
-  if (watermarkRaf) return
-  watermarkRaf = requestAnimationFrame(() => {
-    watermarkRaf = 0
+  if (watermarkTimer) return
+  watermarkTimer = window.setTimeout(() => {
+    watermarkTimer = 0
     measureRows()
     updateWatermark()
-  })
+    // 扫描列只亮视口附近的格子，滚远了要补上新进来的那几行
+    if (scanDim) armScan()
+  }, PM_STEP_MS)
 }
 
 function armRowEntrance(): void {
@@ -763,23 +809,30 @@ function armWatermark(): void {
 }
 
 watch([keyword, sortBy, statusFilter], () => {
-  if (!motionEnabled.value) return
-  refreshing.value = true
-  window.clearTimeout(refreshTimer)
-  refreshTimer = window.setTimeout(() => {
-    refreshing.value = false
-    // 重排动画结束后再挂交错入场，两套动画不要叠在一起
-    requestAnimationFrame(() => {
+  // 换了一批行：旧节点的 class/引用全作废，扫描态从零开始
+  scanDim = ''
+  scannedEls = []
+  inkedEl = null
+
+  // 动效可以关，但"数据变了要重量"是正确性，不能跟着关
+  if (motionEnabled.value) {
+    refreshing.value = true
+    window.clearTimeout(refreshTimer)
+    refreshTimer = window.setTimeout(() => {
+      refreshing.value = false
+      // 重排动画结束后再挂交错入场，两套动画不要叠在一起
       measureRows()
       updateWatermark()
       armRowEntrance()
-    })
-  }, 420)
+    }, 420)
+  }
   // 数据换了一批，行位置全变了，先重量给水印用
-  requestAnimationFrame(() => {
+  window.clearTimeout(watermarkTimer)
+  watermarkTimer = window.setTimeout(() => {
+    watermarkTimer = 0
     measureRows()
     updateWatermark()
-  })
+  }, 0)
 })
 
 onMounted(() => {
@@ -798,8 +851,8 @@ onUnmounted(() => {
   rowObserver?.disconnect()
   window.clearTimeout(inkTimer)
   window.clearTimeout(refreshTimer)
-  if (watermarkRaf) cancelAnimationFrame(watermarkRaf)
-  if (pmRaf) cancelAnimationFrame(pmRaf)
+  window.clearTimeout(watermarkTimer)
+  window.clearTimeout(pmTimer)
 })
 </script>
 
@@ -948,7 +1001,7 @@ onUnmounted(() => {
       tag="ol"
       name="row"
       class="anime-list"
-      :class="{ 'is-scanning': Boolean(hoverDim), 'is-refreshing': refreshing }"
+      :class="{ 'is-refreshing': refreshing }"
       @pointermove="onListMove"
       @pointerleave="onListLeave"
     >
@@ -1008,7 +1061,6 @@ onUnmounted(() => {
             v-for="d in DIMENSIONS"
             :key="d.key"
             class="anime-dim"
-            :class="{ 'is-lit': isInked(row.name, d.key) }"
             :data-dim="d.key"
             :data-row="row.name"
             data-fx="dim"
@@ -1718,24 +1770,23 @@ onUnmounted(() => {
   border-radius: 8px;
   /*
    * 列参照：--lvl 是这个格子自己的分数（0~1，5 分抬基线）。
-   * 只有整列被悬停时才点亮（.is-scanning），平时保持透明。
+   * 只有鼠标所在那一列会被 .is-scanning 点亮，平时保持透明。
    * 高分更亮、低分更暗，鼠标放在一列上就能横向比较。
+   *
+   * 【为什么不是在 .anime-dim 上写背景再靠父级 class 关掉】
+   *   那样 1218 个格子都会在整列切换时重算 color-mix + transition，
+   *   实测单帧 31ms。现在中性态不声明背景/过渡，只有被扫的列才付这笔钱。
    */
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+/* 扫到的整列都有底色，当前悬停的那一格最亮 */
+.anime-dim.is-scanning {
   background: color-mix(in srgb, var(--accent) calc(var(--lvl, 0) * 16%), transparent);
   opacity: calc(0.72 + var(--lvl, 0) * 0.28);
-  transition:
-    background-color var(--t-fast) var(--ease-out),
-    opacity var(--t-fast) var(--ease-out);
 }
 
-/* 没在扫列时，所有格子回到中性状态，不要满屏都是深浅块 */
-.anime-list:not(.is-scanning) .anime-dim {
-  background: transparent;
-  opacity: 1;
-}
-
-/* 正在扫的这一列：只有同一 data-dim 的格子才亮 */
-.anime-list.is-scanning .anime-dim:not(:hover) {
+.anime-dim.is-scanning:not(:hover) {
   background: color-mix(in srgb, var(--accent) calc(var(--lvl, 0) * 10%), transparent);
 }
 
