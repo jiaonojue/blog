@@ -33,7 +33,7 @@ function toggleNav(key: string) {
     : [...hidden, key]
 }
 
-const version = '0.3.2'
+const version = '0.3.3'
 </script>
 
 <template>
@@ -119,6 +119,11 @@ const version = '0.3.2'
             <label class="switch-row">
               <span class="row-label">自定义光标</span>
               <input v-model="settings.customCursor" type="checkbox" class="toggle" />
+            </label>
+
+            <label class="switch-row">
+              <span class="row-label">跟随提示（停留 0.35 秒）</span>
+              <input v-model="settings.followTip" type="checkbox" class="toggle" />
             </label>
 
             <label class="switch-row">

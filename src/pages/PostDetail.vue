@@ -176,7 +176,7 @@ onUnmounted(() => {
               </span>
             </div>
 
-            <h1 class="post-title">{{ post.title }}</h1>
+            <h1 class="post-title" data-vt-dst>{{ post.title }}</h1>
 
             <p class="post-sub">
               <time :datetime="post.date">{{ dateText }}</time>

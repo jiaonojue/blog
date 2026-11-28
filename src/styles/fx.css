@@ -1,0 +1,197 @@
+/**
+ * 全站指针微交互的公共样式 —— 描边按钮、磁吸、坐标波纹、源绑定转场。
+ *
+ * 【为什么单独一个文件，而不是塞进 base.css】
+ *   base.css 是"重置 + 排版"，是所有页面都必然用到的地基。
+ *   这一份是"玩具层"：就算整份删掉，站点也能正常读、正常点。
+ *   分开放，半年后想撤掉某个玩具时不用在几百行地基里找。
+ *
+ * 【颜色一律走 tokens】这里只出现 var(--accent) / var(--local-ink) 这类引用。
+ */
+
+/* ══ 源绑定 View Transition ══════════════════════════════════
+ *
+ * 【默认转场】旧页轻轻上浮淡出、新页从下方浮起，
+ * 和站内 Vue <Transition> 的 drift 是同一套方向，切换机制时观感不断层。
+ *
+ * 【源绑定转场】被点的那张卡片（标记了 data-vt-src）会拿到
+ * view-transition-name: vt-src；新页面渲染完后，它的 h1 也挂上同一个名字。
+ * 浏览器于是把"卡片"平滑地变成"标题"——起点就是访客刚才看的地方。
+ */
+::view-transition-old(root) {
+  animation: 240ms var(--ease-out) both vt-old;
+}
+
+::view-transition-new(root) {
+  animation: 440ms var(--ease-out) both vt-new;
+}
+
+@keyframes vt-old {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes vt-new {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* 共享元素：稍长一点，让它"走完"这段距离再落地 */
+::view-transition-group(vt-src) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-spring);
+}
+
+/* 减少动效：整段关掉，退回瞬间切换（浏览器会自己跳过快照动画） */
+html[data-motion='off']::view-transition-old(root),
+html[data-motion='off']::view-transition-new(root),
+html[data-motion='off']::view-transition-group(vt-src) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-group(vt-src) {
+    animation: none !important;
+  }
+}
+
+/* ══ 磁吸按钮 ══════════════════════════════════════════════
+ *
+ * 用独立的 translate 属性，不碰组件自己的 transform。
+ * 这样按钮原有的 hover 位移（translateY(-2px)）和磁吸可以叠加，
+ * 不用为了加磁吸去改每一处 hover 样式。
+ */
+[data-magnetic] {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate 260ms var(--ease-spring);
+}
+
+/* ══ SVG 描边按钮 ══════════════════════════════════════════
+ *
+ * 描边是一圈真的 path，hover 时从 0 画到满。
+ * 【为什么用 pathLength="100"】
+ *   不用测量周长，dasharray 直接按百分比写，元素尺寸变了也不用重算。
+ */
+[data-ink] {
+  position: relative;
+}
+
+.fx-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--accent);
+}
+
+/* 几何属性写在 CSS 里：SVG 的 width/height 属性不接受 calc() */
+.fx-ink rect {
+  x: 0.75px;
+  y: 0.75px;
+  width: calc(100% - 1.5px);
+  height: calc(100% - 1.5px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 620ms var(--ease-out);
+}
+
+[data-ink]:hover > .fx-ink rect,
+[data-ink]:focus-visible > .fx-ink rect {
+  stroke-dashoffset: 0;
+}
+
+/* 点击时整圈闪一下，像盖章时的那一下压印 */
+[data-ink].is-ink-flash > .fx-ink rect {
+  animation: ink-flash 420ms var(--ease-out);
+}
+
+@keyframes ink-flash {
+  0% {
+    opacity: 1;
+    stroke-width: 1.5;
+  }
+  35% {
+    opacity: 1;
+    stroke-width: 2.5;
+  }
+  100% {
+    opacity: 0.55;
+    stroke-width: 1.5;
+  }
+}
+
+/* ══ 坐标波纹 ══════════════════════════════════════════════
+ *
+ * 波纹从"点下去的那一点"扩散，不是从按钮中心。
+ * 宿主必须裁切，否则圆会溢出圆角之外。
+ */
+[data-ripple] {
+  position: relative;
+  overflow: hidden;
+}
+
+.fx-ripple {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.22;
+  pointer-events: none;
+  animation: fx-ripple 620ms var(--ease-out) forwards;
+}
+
+@keyframes fx-ripple {
+  from {
+    transform: scale(0.4);
+    opacity: 0.26;
+  }
+  to {
+    transform: scale(14);
+    opacity: 0;
+  }
+}
+
+/* ══ 临近感应 ══════════════════════════════════════════════
+ *
+ * JS 只负责把 0~1 的距离写成 --near；亮到什么程度由 CSS 决定。
+ * 这样鼠标移动时浏览器不会因为改样式而重排，只重绘一层背景。
+ */
+[data-near] {
+  --near: 0;
+}
+
+/* 减少动效：所有玩具层的位移和描边都停掉，只保留颜色反馈 */
+html[data-motion='off'] [data-magnetic] {
+  translate: none;
+}
+
+html[data-motion='off'] .fx-ink rect {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-magnetic] {
+    translate: none !important;
+  }
+
+  .fx-ripple {
+    display: none;
+  }
+
+  .fx-ink rect {
+    transition: none;
+  }
+}

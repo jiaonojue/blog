@@ -512,6 +512,26 @@
     "entries": [
       {
         "chapter": 1,
+        "version": "0.3.3",
+        "date": "2026-11-29",
+        "lead": "<p>全站交互的一轮翻新：把&quot;点得到&quot;变成&quot;看得出会发生什么&quot;。所有动效都能在设置里关掉，\n也同时尊重系统的「减少动态效果」。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>语义化光标</strong>（<code>CursorDot.vue</code> / <code>useCursorSemantics.ts</code>）：光标外环不再&quot;可点就放大&quot;，\n改成读元素上的 <code>data-cursor</code>——复制按钮给复制图标、相册给放大镜、代码块给 I 型、\n外链给&quot;跳出去&quot;的箭头、本地工具给&quot;在浏览器里打开&quot;。没标记的元素退回原来的通用判断</li>\n<li><strong>跟随提示</strong>（<code>FollowTip.vue</code>）：贴在光标旁的纸片，停留 350ms 才淡入，快速扫过不会乱弹；\n右边/下边放不下自动翻到左侧/上方，任何一边都不溢出；边框是一圈 SVG 路径，\n出现时沿路径描出来。内容同样来自 <code>data-tip</code>，构建期渲染的正文和代码块也能用</li>\n<li><strong>源绑定页面转场</strong>（<code>useViewTransition.ts</code>）：点文章卡片时，卡片标题飞到详情页标题的位置，\n返回时飞回去。用浏览器原生 View Transition，不支持的浏览器直接普通跳转</li>\n<li><strong>滚动视差</strong>（<code>useScrollDamp.ts</code> / <code>PageBackdrop.vue</code>）：滚动进度经统一阻尼后写进\n<code>--scroll-p</code>，背景图按这个值做几十像素的慢移。不劫持滚动本身，滚轮手感一点没变</li>\n<li><strong>按钮微交互</strong>（<code>directives/fx.ts</code> / <code>InkFrame.vue</code>）：<code>v-ink</code> 点击时沿边框描一圈，\n<code>v-magnetic</code> 让按钮朝光标偏最多 5px，<code>v-ripple</code> 从点击坐标扩散波纹。\n已落到番剧表、MD 阅读器、图片压缩、Word 转 PDF 和代码块复制按钮上</li>\n<li><strong>工具卡片临近感应</strong>（<code>NearField.vue</code>）：光标还在卡片 56px 外，描边和光晕就开始亮，\n<code>--near</code> 是连续值，靠近的过程是渐进的。本地工具用青色、外部站点用主色，一眼分得开</li>\n<li><strong>番剧表长列表交互</strong>（<code>AnimeTable.vue</code>）：鼠标所在行上下 2 行渐次亮起；分数格按分值\n画一圈描边；悬停某列时其它列压暗做参照；筛选变化时行做交错入场；右侧一枚随滚动\n更新的水印（<code>#89 / 174</code>），滚动快时一次性进入超过 8 行就跳过动画</li>\n<li><strong>交互观测开关</strong>（<code>InteractionObserver.vue</code>）：角落一个小按钮，打开后指针拖出一串\n会衰减的轨迹点，触发某个交互时在旁边浮出它的小字术语（<code>Row-Highlight</code>、\n<code>Source-View-Transition</code>…）。默认关闭、不持久化，纯粹给人看&quot;这地方做了什么&quot;</li>\n<li><strong>统一弹簧参数</strong>（<code>useMotion.ts</code>）：全站的跟随、磁吸、阻尼都走同一个\n<code>k = 1 - BASE^(dt/1000)</code>，掉帧时不会突然跳一下。<code>CursorGlow</code> 也换成了这一套</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>跟随提示停在左上角</strong>（<code>FollowTip.vue</code>）：rAF 在后台标签页、省电模式和部分应用内\nWebView 里会整段暂停，实测回调一次都不触发，提示就永远贴在 <code>(0,0)</code>。\n改成 <code>setTimeout</code> 驱动、位置直接写 <code>transform</code>，并去掉会互相覆盖的 <code>:style</code> 绑定；\n已贴住目标就停表，光标一动再拉起</li>\n</ul>\n"
+          },
+          {
+            "label": "调整",
+            "html": "<ul>\n<li>文章卡片、相册格子、灯箱的关闭/翻页按钮都补上了 <code>data-cursor</code> / <code>data-tip</code>，\n整站的光标语义和提示口径统一</li>\n<li>动效统一支持两条降级：<code>@media (prefers-reduced-motion: reduce)</code> 和设置里的\n<code>[data-motion='off']</code>，关掉之后不残留任何位移或描边动画</li>\n</ul>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.3.2",
         "date": "2026-11-28",
         "lead": "<p>三个 bug 的修复，外加更新日志独立成页。</p>\n",
@@ -527,7 +547,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.3.1",
         "date": "2026-11-28",
         "lead": "<p>两轮反馈的改动合在一起：上一轮是&quot;便条真的能跨网络 / 阅读器能粘贴 / .doc 也能转&quot;，\n这一轮是&quot;猜番要有终点和夸夸 / 便条板别限条数&quot;。</p>\n",
@@ -551,7 +571,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.3.0",
         "date": "2026-11-28",
         "lead": "<p>一轮大改造：首页后面多出一整叠「附录」、能在线读书、多一件留言的玩具，\n外加按第四轮反馈修的三处观感。</p>\n",
@@ -575,7 +595,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.2.1",
         "date": "2026-11-27",
         "lead": "<p>按第三轮反馈收掉的几处&quot;突兀&quot;的地方，外加验收时发现的一个真实 bug。</p>\n",
@@ -595,7 +615,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.2.0",
         "date": "2026-11-26",
         "lead": "<p>按用户第二轮反馈做的一轮集中改造：删掉多余文案、给全站加背景插画、\n重做转场、补足动效、把工具箱做成四个真正能用的本地工具。</p>\n",
@@ -619,7 +639,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 7,
         "version": "0.1.0",
         "date": "2026-11-26",
         "lead": "<p>首个完整版本。从空目录到可以上线的静态博客。</p>\n",

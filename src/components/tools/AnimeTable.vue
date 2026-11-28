@@ -19,9 +19,11 @@
  *   想让所有人都看到，点「导出 anime.json」，用它覆盖 public/data/anime.json
  *   再提交一次即可 —— 这一步是可选的，不做也一直有效，只是只对你这台电脑有效。
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { withBase } from '@/composables/useContent'
+import { motionEnabled } from '@/composables/useSettings'
 import { FileDown, Search, ArrowUpDown, ImageOff, Plus, RotateCw, Trash2, X } from '@lucide/vue'
+import InkFrame from '@/components/ui/InkFrame.vue'
 
 interface AnimeRow {
   name: string
@@ -473,10 +475,336 @@ function fmtScore(n: number): string {
 function barWidth(v: number): string {
   return `${Math.min(100, (v / topScore.value) * 100)}%`
 }
+
+/* ══ 行级指针交互 ═════════════════════════════════════════
+ *
+ * 三件事共用一个 pointermove 监听、一个 rAF：
+ *
+ *   1. 距离渐变行高亮 —— 光标落在两行缝隙里时，离谁近谁亮。
+ *      不用 :hover 的二元判断，而是把"到每一行中心的距离"
+ *      连续写进该行的 --row-near，透明度跟着走。
+ *   2. 列参照 —— 悬停某一列（画面/音效/…），该列全部单元格
+ *      按分数高低同步调亮或压暗，一眼横向对比。
+ *   3. 分数描边 —— 悬停单个单元格超过 120ms，画一圈按分数比例的
+ *      描边。快速扫过不触发，避免滚动时上百个 DOM 一起动。
+ *
+ * 【为什么不用每行一个监听】
+ *   174 行 × 7 列 = 1218 个单元格。逐元素绑定会在鼠标移动时
+ *   触发上千次回调。这里全部走事件委托，每帧只处理光标附近
+ *   那几行，其余不碰。
+ */
+/**
+ * 列表容器的 ref 不能挂在 <TransitionGroup> 上 —— 那是组件实例，不是 DOM。
+ * 挂在外层 <section> 上，再往下查 .anime-list。
+ */
+const rootEl = ref<HTMLElement | null>(null)
+function listHost(): HTMLElement | null {
+  return rootEl.value?.querySelector<HTMLElement>('.anime-list') ?? null
+}
+
+/** 当前悬停的维度列（'' 表示没有） */
+const hoverDim = ref<DimKey | ''>('')
+/** 正在画描边的单元格 key：`${行名}:${维度}` */
+const inkedCell = ref('')
+
+interface RowProbe {
+  el: HTMLElement
+  name: string
+  index: number
+  top: number
+  /** 上一帧写入的强度，避免重复写同样的值 */
+  lit: number
+}
+
+let rowProbes: RowProbe[] = []
+let pmY = -9999
+let pmRaf = 0
+let pmMoved = false
+let pmActive = false
+
+/** 停留计时：换行/换格就重置 */
+let inkTimer = 0
+
+/** 高亮的作用半径：到行中心的距离超过这个值就完全不亮 */
+const NEAR_RADIUS = 26
+
+function measureRows(): void {
+  const host = listHost()
+  if (!host) return
+  rowProbes = Array.from(host.querySelectorAll<HTMLElement>('.anime-row')).map((el, index) => {
+    const r = el.getBoundingClientRect()
+    return {
+      el,
+      name: el.dataset.rowName ?? '',
+      index,
+      top: r.top + r.height / 2,
+      lit: Number(el.dataset.rowNear ?? 0),
+    }
+  })
+}
+
+/**
+ * 每帧按"到行中心的距离"给附近的几行写强度。
+ *
+ * 【为什么不是只挑最近的一行】
+ *   只挑最近的一行，光标走到两行中间时高亮会"交接"一下——旧的灭、
+ *   新的亮，中间有一个都不到半亮的瞬间。给每一行算自己的强度，
+ *   缝隙两侧的行各亮一半，合起来是连续的，看起来就是光在流动。
+ *
+ * 【为什么是二次曲线】
+ *   线性衰减会让上下十几行都泛着一点亮，整屏发灰。
+ *   平方之后只有贴着光标的 2~3 行明显，远处迅速归零。
+ */
+function pmTick() {
+  const litNow = new Set<RowProbe>()
+
+  for (const row of rowProbes) {
+    const dist = Math.abs(pmY - row.top)
+    const raw = dist >= NEAR_RADIUS ? 0 : Math.pow(1 - dist / NEAR_RADIUS, 2)
+    if (raw > 0.01) litNow.add(row)
+    if (Math.abs(raw - row.lit) > 0.008) {
+      row.lit = raw
+      row.el.style.setProperty('--row-near', raw.toFixed(3))
+      row.el.dataset.rowNear = raw.toFixed(3)
+    }
+  }
+
+  // 上一帧亮着、这一帧不亮的行：清回 0，别留一条亮线
+  for (const row of rowProbes) {
+    if (!litNow.has(row) && row.lit !== 0) {
+      row.lit = 0
+      row.el.style.setProperty('--row-near', '0')
+      row.el.dataset.rowNear = '0'
+    }
+  }
+
+  pmRaf = pmActive || pmMoved ? requestAnimationFrame(pmTick) : 0
+  pmMoved = false
+}
+
+function onListMove(e: PointerEvent): void {
+  if (!motionEnabled.value) return
+  pmY = e.clientY
+  pmMoved = true
+  pmActive = true
+
+  const cell = (e.target as Element | null)?.closest<HTMLElement>('.anime-dim')
+  const dim = cell?.dataset.dim as DimKey | undefined
+  if ((dim ?? '') !== hoverDim.value) {
+    hoverDim.value = dim ?? ''
+    // 换列时旧格子的描边立刻撤掉
+    inkedCell.value = ''
+    window.clearTimeout(inkTimer)
+  }
+
+  // 单个单元格：停留 120ms 才画描边
+  if (cell && dim) {
+    const key = `${cell.dataset.row ?? ''}:${dim}`
+    if (key !== inkedCell.value) {
+      window.clearTimeout(inkTimer)
+      inkTimer = window.setTimeout(() => {
+        inkedCell.value = key
+      }, 120)
+    }
+  }
+
+  if (!pmRaf) pmRaf = requestAnimationFrame(pmTick)
+}
+
+function onListLeave(): void {
+  pmActive = false
+  hoverDim.value = ''
+  inkedCell.value = ''
+  window.clearTimeout(inkTimer)
+  for (const row of rowProbes) {
+    if (row.lit !== 0) {
+      row.lit = 0
+      row.el.style.setProperty('--row-near', '0')
+      row.el.dataset.rowNear = '0'
+    }
+  }
+  if (pmRaf) cancelAnimationFrame(pmRaf)
+  pmRaf = 0
+}
+
+/** 某一格是不是当前画着描边的那一格 */
+function isInked(name: string, dim: DimKey): boolean {
+  return inkedCell.value === `${name}:${dim}`
+}
+
+/**
+ * 单元格描边的 dashoffset：分数越高画得越满。
+ * 10 分 → 0（整圈），0 分 → 100（完全空）。
+ * pathLength 固定 100，所以不用量周长。
+ */
+function inkOffset(v: number): number {
+  return 100 - Math.max(0, Math.min(10, v)) * 10
+}
+
+/**
+ * 列参照的亮度：把这一列的分数映射成 0~1。
+ *
+ * 【为什么用 5 分抬基线】
+ *   这表的分数普遍在 6~10 之间，直接按 0~10 归一，整列都会挤在
+ *   60%~100%，看不出差别。先减掉 5 分再除以 5，让"6 分"和"9 分"
+ *   之间的距离拉开，对比才明显。
+ */
+function dimLevel(v: number): number {
+  return Math.max(0, Math.min(1, (v - 5) / 5))
+}
+
+/** 筛选是否处于"被筛过"的状态：用来决定比例环画多长 */
+const filtered = computed(
+  () => Boolean(keyword.value.trim()) || Boolean(statusFilter.value) || sortBy.value !== 'score',
+)
+/** 筛选结果占全表的比例（0~100），画在状态胶囊外的环上 */
+const viewRatio = computed(() => {
+  const total = rows.value.length
+  if (!total) return 0
+  return Math.round((view.value.length / total) * 100)
+})
+
+/* ── 筛选变更的数据流反馈 ────────────────────────────────
+ *
+ * 切换筛选/排序时给列表一个短暂的"正在重排"状态：
+ * 行先轻微压暗、错峰重新入场，让访客看见"这一百多条在重新排列"，
+ * 而不是页面直接跳变。
+ *
+ * 【为什么是 420ms】
+ *   刚好覆盖 TransitionGroup 的 leave（160ms）+ 行入场（420ms）的
+ *   前半段。再长会盖住用户接着做的操作。
+ */
+const refreshing = ref(false)
+let refreshTimer = 0
+
+/* ── 滚动水印 + 视口交错入场 ──────────────────────────────
+ *
+ * 水印回答"我看到哪了"：取离视口 42% 高度那条线最近的行，
+ * 把它的名次显示出来。174 行没有虚拟滚动，但视觉上一样能定位。
+ *
+ * 交错入场只动"刚进视口的那几行"：
+ *   - 一次回调里涌进来超过 8 行，判定为快速滚动，整批跳过动画；
+ *   - 动画本身从 opacity .35 起步，不是从 0 —— 就算观察器失效，
+ *     内容也只是"没做动画"，不会消失。
+ */
+const currentPos = ref(1)
+const totalCount = computed(() => rows.value.length)
+const watermarkVisible = ref(false)
+
+let watermarkRaf = 0
+let rowObserver: IntersectionObserver | null = null
+
+function updateWatermark(): void {
+  if (!rowProbes.length) return
+  const anchor = window.innerHeight * 0.42
+  let best = rowProbes[0]
+  let bestDist = Infinity
+  for (const row of rowProbes) {
+    const d = Math.abs(row.top - anchor)
+    if (d < bestDist) {
+      bestDist = d
+      best = row
+    }
+  }
+  currentPos.value = best.index + 1
+}
+
+/** 滚动/缩放共用一次 rAF：先重量，再更新水印 */
+function onTableScroll(): void {
+  if (watermarkRaf) return
+  watermarkRaf = requestAnimationFrame(() => {
+    watermarkRaf = 0
+    measureRows()
+    updateWatermark()
+  })
+}
+
+function armRowEntrance(): void {
+  rowObserver?.disconnect()
+  rowObserver = null
+  const host = listHost()
+  if (!motionEnabled.value || !host || typeof IntersectionObserver === 'undefined') return
+
+  rowObserver = new IntersectionObserver(
+    (entries) => {
+      const incoming = entries.filter((e) => e.isIntersecting)
+      if (!incoming.length) return
+      // 快速滚动：一次进来一大片，直接显示，不排队做动画
+      const skip = incoming.length > 8 || !motionEnabled.value
+      for (const entry of incoming) {
+        const el = entry.target as HTMLElement
+        rowObserver?.unobserve(el)
+        if (skip) continue
+        el.classList.add('is-entering')
+        window.setTimeout(() => el.classList.remove('is-entering'), 560)
+      }
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -8% 0px' },
+  )
+
+  for (const el of host.querySelectorAll<HTMLElement>('.anime-row')) {
+    rowObserver.observe(el)
+  }
+}
+
+function armWatermark(): void {
+  const host = listHost()
+  if (!host || typeof IntersectionObserver === 'undefined') {
+    watermarkVisible.value = true
+    return
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      watermarkVisible.value = entries.some((e) => e.isIntersecting)
+    },
+    { threshold: 0 },
+  )
+  io.observe(host)
+}
+
+watch([keyword, sortBy, statusFilter], () => {
+  if (!motionEnabled.value) return
+  refreshing.value = true
+  window.clearTimeout(refreshTimer)
+  refreshTimer = window.setTimeout(() => {
+    refreshing.value = false
+    // 重排动画结束后再挂交错入场，两套动画不要叠在一起
+    requestAnimationFrame(() => {
+      measureRows()
+      updateWatermark()
+      armRowEntrance()
+    })
+  }, 420)
+  // 数据换了一批，行位置全变了，先重量给水印用
+  requestAnimationFrame(() => {
+    measureRows()
+    updateWatermark()
+  })
+})
+
+onMounted(() => {
+  // 行高亮依赖每行的位置：首帧量一次，滚动/缩放时重量
+  measureRows()
+  updateWatermark()
+  armRowEntrance()
+  armWatermark()
+  window.addEventListener('scroll', onTableScroll, { passive: true })
+  window.addEventListener('resize', onTableScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', onTableScroll)
+  window.removeEventListener('resize', onTableScroll)
+  rowObserver?.disconnect()
+  window.clearTimeout(inkTimer)
+  window.clearTimeout(refreshTimer)
+  if (watermarkRaf) cancelAnimationFrame(watermarkRaf)
+  if (pmRaf) cancelAnimationFrame(pmRaf)
+})
 </script>
 
 <template>
-  <section class="anime-tool">
+  <section ref="rootEl" class="anime-tool">
     <!-- ── 工具栏 ─────────────────────────────────────── -->
     <div class="anime-bar">
       <label class="anime-search">
@@ -500,12 +828,40 @@ function barWidth(v: number): string {
         </select>
       </label>
 
-      <span class="anime-count">{{ view.length }} / {{ rows.length }} 部</span>
+      <span
+        class="anime-count"
+        :class="{ 'is-filtered': filtered }"
+        :style="{ '--ratio': viewRatio }"
+        :aria-label="`筛选后 ${view.length} 部，全表 ${rows.length} 部`"
+      >
+        <svg class="count-ring" viewBox="0 0 36 36" aria-hidden="true">
+          <circle class="count-ring-bg" cx="18" cy="18" r="16" />
+          <circle
+            class="count-ring-fill"
+            cx="18"
+            cy="18"
+            r="16"
+            pathLength="100"
+            :style="{ strokeDashoffset: 100 - viewRatio }"
+          />
+        </svg>
+        {{ view.length }} / {{ rows.length }} 部
+      </span>
     </div>
 
     <!-- ── 加一部 ─────────────────────────────────────── -->
     <div class="add-wrap">
-      <button v-if="!adding" type="button" class="add-open" @click="openForm">
+      <button
+        v-if="!adding"
+        v-ink
+        v-magnetic
+        type="button"
+        class="add-open"
+        data-cursor="pointer"
+        data-tip="加一部 · 分数只存在这台电脑"
+        @click="openForm"
+      >
+        <InkFrame :radius="9" />
         <Plus :size="15" :stroke-width="2.2" aria-hidden="true" />
         加一部
       </button>
@@ -564,7 +920,14 @@ function barWidth(v: number): string {
 
           <p v-if="formError" class="add-error">{{ formError }}</p>
 
-          <button type="submit" class="add-submit" :disabled="busy">
+          <button
+            v-ripple
+            type="submit"
+            class="add-submit"
+            data-cursor="pointer"
+            data-tip="加入榜单 · 会按分数插到正确名次"
+            :disabled="busy"
+          >
             {{ busy ? '正在加入…' : '加入榜单' }}
           </button>
         </div>
@@ -580,12 +943,23 @@ function barWidth(v: number): string {
     <!-- ── 表格 ───────────────────────────────────────── -->
     <div v-if="loading" class="anime-loading">正在读评分表…</div>
 
-    <TransitionGroup v-else-if="view.length" tag="ol" name="row" class="anime-list">
+    <TransitionGroup
+      v-else-if="view.length"
+      tag="ol"
+      name="row"
+      class="anime-list"
+      :class="{ 'is-scanning': Boolean(hoverDim), 'is-refreshing': refreshing }"
+      @pointermove="onListMove"
+      @pointerleave="onListLeave"
+    >
       <li
         v-for="(row, i) in view"
         :key="row.name"
         class="anime-row"
         :class="{ 'is-new': justAdded === row.name }"
+        :data-row-name="row.name"
+        data-fx="row"
+        :style="{ '--i': Math.min(i, 24) }"
       >
         <!-- 名次 -->
         <span class="anime-rank" :class="{ top: (rankOf.get(row.name) ?? 99) <= 3 }">
@@ -634,10 +1008,30 @@ function barWidth(v: number): string {
             v-for="d in DIMENSIONS"
             :key="d.key"
             class="anime-dim"
+            :class="{ 'is-lit': isInked(row.name, d.key) }"
+            :data-dim="d.key"
+            :data-row="row.name"
+            data-fx="dim"
+            :style="{ '--lvl': dimLevel(row[d.key]) }"
             :title="`${d.label} ${row[d.key]}`"
           >
             <span class="dim-label">{{ d.label }}</span>
             <span class="dim-val">{{ row[d.key] }}</span>
+            <!--
+              描边：一圈 SVG，长度按分数比例。停留 120ms 才画出来，
+              快速扫过时不触发——否则滚动时会有一百多个格子同时动。
+            -->
+            <svg class="dim-ink" viewBox="0 0 24 24" aria-hidden="true">
+              <rect
+                x="1"
+                y="1"
+                width="22"
+                height="22"
+                rx="6"
+                pathLength="100"
+                :style="{ strokeDashoffset: inkOffset(row[d.key]) }"
+              />
+            </svg>
           </span>
         </span>
 
@@ -669,6 +1063,19 @@ function barWidth(v: number): string {
 
     <p v-else class="anime-empty">没有符合条件的番。</p>
 
+    <!--
+      滚动水印：只在表格出现在视口里时才显示。
+      它不是导航，只是"我读到第几名"的一个旁注，所以 pointer-events: none。
+    -->
+    <Transition name="wm">
+      <div v-if="watermarkVisible && view.length" class="anime-watermark" aria-hidden="true">
+        <span class="wm-mark">现在看到</span>
+        <strong class="wm-pos">#{{ currentPos }}</strong>
+        <span class="wm-sep">/</span>
+        <span class="wm-total">{{ totalCount }} 部</span>
+      </div>
+    </Transition>
+
     <!-- ── 导出 ───────────────────────────────────────── -->
     <div v-if="extra.length" class="anime-export">
       <p class="export-note">
@@ -676,7 +1083,16 @@ function barWidth(v: number): string {
         <code>public/data/anime.json</code>
         ，再提交一次。
       </p>
-      <button type="button" class="export-btn" @click="exportJson">
+      <button
+        v-ink
+        v-magnetic
+        type="button"
+        class="export-btn"
+        data-cursor="pointer"
+        data-tip="导出 anime.json · 再覆盖 public/data 提交"
+        @click="exportJson"
+      >
+        <InkFrame :radius="9" />
         <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
         导出 anime.json
       </button>
@@ -743,12 +1159,58 @@ function barWidth(v: number): string {
 }
 
 .anime-count {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   margin-left: auto;
+  padding: 3px 10px 3px 4px;
+  border-radius: var(--r-pill);
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.06em;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+  transition: color var(--t-fast) var(--ease-out);
+}
+
+/*
+ * 比例环：描边长度 = 当前筛选结果占全表的比例。
+ * 全表时是完整一圈，筛到一半就只画一半——
+ * 一眼看到"还剩多少体量"，不用读数字。
+ */
+.count-ring {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  transform: rotate(-90deg);
+}
+
+.count-ring-bg,
+.count-ring-fill {
+  fill: none;
+  stroke-width: 3;
+}
+
+.count-ring-bg {
+  stroke: var(--line);
+}
+
+.count-ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset var(--t-slow) var(--ease-out);
+}
+
+/* 筛过之后数字变色，提醒"这不是全表" */
+.anime-count.is-filtered {
+  color: var(--accent);
+}
+
+/* 没筛选时环是满的，收得淡一点，别抢戏 */
+.anime-count:not(.is-filtered) .count-ring-fill {
+  opacity: 0.45;
 }
 
 .anime-error {
@@ -959,11 +1421,13 @@ function barWidth(v: number): string {
   display: grid;
   gap: 2px;
   margin: 0;
+  /* 行高亮要"冲出"圆角容器：左右各留出一点负边距的余量 */
   padding: 0;
   list-style: none;
 }
 
 .anime-row {
+  position: relative;
   display: grid;
   grid-template-columns: 30px 44px minmax(0, 1fr) 92px;
   align-items: center;
@@ -973,8 +1437,35 @@ function barWidth(v: number): string {
   transition: background-color var(--t-fast) var(--ease-out);
 }
 
-.anime-row:hover {
+/*
+ * 距离渐变行高亮：--row-near 由 AnimeTable 的 rAF 每帧写入（0~1）。
+ *
+ * 【为什么用伪元素而不是直接改 background】
+ *   行本身已经有 hover 的 --bg-soft 和 is-new 的闪光动画。
+ *   叠一层独立的伪元素，三个效果互不覆盖，
+ *   而且伪元素可以往左右各多伸出去一点，做出"高亮冲出表格"的纵深。
+ */
+.anime-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -10px;
+  border-radius: var(--r-input);
   background: var(--bg-soft);
+  opacity: calc(var(--row-near, 0) * 0.9);
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 90ms linear;
+}
+
+/* 行内的内容要压在伪元素上面 */
+.anime-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 真正的 hover 作为"落在行内"时的加强版；不再需要 transition 抢帧 */
+.anime-row:hover::before {
+  opacity: 1;
 }
 
 /*
@@ -985,8 +1476,10 @@ function barWidth(v: number): string {
  *   如果用 transition，类名移除的那一刻过渡属性也一起没了，颜色会直接跳回去。
  *   animation 只播一次、播完自己停在透明，类名什么时候摘都不影响观感。
  */
-.anime-row.is-new {
+.anime-row.is-new::before {
+  background: var(--accent-soft);
   animation: row-flash 1500ms var(--ease-out) forwards;
+  opacity: 1;
 }
 
 @keyframes row-flash {
@@ -1217,9 +1710,58 @@ function barWidth(v: number): string {
 }
 
 .anime-dim {
+  position: relative;
   display: grid;
   gap: 1px;
   justify-items: center;
+  padding: 3px 4px;
+  border-radius: 8px;
+  /*
+   * 列参照：--lvl 是这个格子自己的分数（0~1，5 分抬基线）。
+   * 只有整列被悬停时才点亮（.is-scanning），平时保持透明。
+   * 高分更亮、低分更暗，鼠标放在一列上就能横向比较。
+   */
+  background: color-mix(in srgb, var(--accent) calc(var(--lvl, 0) * 16%), transparent);
+  opacity: calc(0.72 + var(--lvl, 0) * 0.28);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+/* 没在扫列时，所有格子回到中性状态，不要满屏都是深浅块 */
+.anime-list:not(.is-scanning) .anime-dim {
+  background: transparent;
+  opacity: 1;
+}
+
+/* 正在扫的这一列：只有同一 data-dim 的格子才亮 */
+.anime-list.is-scanning .anime-dim:not(:hover) {
+  background: color-mix(in srgb, var(--accent) calc(var(--lvl, 0) * 10%), transparent);
+}
+
+/* 描边：一圈 24×24 的路径，长度按分数比例画出来 */
+.dim-ink {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms var(--ease-out);
+}
+
+.dim-ink rect {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 520ms var(--ease-out);
+}
+
+/* 停留够了才出现，出现时沿路径画一圈 */
+.anime-dim.is-lit .dim-ink {
+  opacity: 0.95;
 }
 
 .dim-label {
@@ -1286,6 +1828,71 @@ function barWidth(v: number): string {
   cursor: default;
 }
 
+/* ── 滚动水印 ───────────────────────────────────────────── */
+.anime-watermark {
+  position: sticky;
+  bottom: 14px;
+  z-index: 2;
+  justify-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.wm-mark,
+.wm-sep,
+.wm-total {
+  opacity: 0.7;
+}
+
+.wm-pos {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wm-enter-active,
+.wm-leave-active {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.wm-enter-from,
+.wm-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* ── 视口交错入场 ─────────────────────────────────────────
+ * 观察器只给刚进视口的那几行加 is-entering，560ms 后摘掉。
+ * 从 .35 起步而不是 0：就算动画没跑，内容也只是"没入场"而不是消失。
+ */
+.anime-row.is-entering {
+  animation: row-in 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 14ms);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ── 导出 ───────────────────────────────────────────────── */
 .anime-export {
   display: flex;
@@ -1331,6 +1938,34 @@ function barWidth(v: number): string {
   color: var(--accent);
 }
 
+/* ── 筛选变更：数据流反馈 ─────────────────────────────────
+ *
+ * 切换筛选/排序时，列表短暂进入"重排中"：
+ * 每行按 --i 错峰重新入场，像数据一格一格落位。
+ *
+ * 【为什么要错峰】
+ *   一百多条同时淡出淡入，观感是"闪了一下"，反而看不出发生了什么。
+ *   按顺序延迟，才读得出"它在重新排"。
+ *
+ * 【为什么封顶在 24 行】
+ *   超出视口的部分没人看得见，全部延迟只会让最后几行等太久。
+ */
+.anime-list.is-refreshing .anime-row {
+  animation: row-settle 420ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 12ms);
+}
+
+@keyframes row-settle {
+  from {
+    opacity: 0.25;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* 减少动效：让位和入场都不动，直接换位置 */
 @media (prefers-reduced-motion: reduce) {
   .row-move,
@@ -1343,8 +1978,22 @@ function barWidth(v: number): string {
   }
 
   .anime-cover.is-loading,
-  .anime-row.is-new {
+  .anime-row.is-new::before {
     animation: none;
+  }
+
+  .anime-list.is-refreshing .anime-row,
+  .anime-row.is-entering {
+    animation: none;
+  }
+
+  .wm-enter-active,
+  .wm-leave-active {
+    transition: none;
+  }
+
+  .anime-row::before {
+    transition: none;
   }
 }
 
@@ -1358,7 +2007,21 @@ function barWidth(v: number): string {
 }
 
 [data-motion='off'] .anime-cover.is-loading,
-[data-motion='off'] .anime-row.is-new {
+[data-motion='off'] .anime-row.is-new::before {
   animation: none;
+}
+
+[data-motion='off'] .anime-list.is-refreshing .anime-row,
+[data-motion='off'] .anime-row.is-entering {
+  animation: none;
+}
+
+[data-motion='off'] .wm-enter-active,
+[data-motion='off'] .wm-leave-active {
+  transition: none;
+}
+
+[data-motion='off'] .anime-row::before {
+  transition: none;
 }
 </style>

@@ -61,7 +61,13 @@ const style = computed(() => {
   filter: blur(3px) saturate(1.05);
   /* 极慢的呼吸位移，让页面"活着"，但几乎察觉不到 */
   animation: bg-drift 42s ease-in-out infinite alternate;
-  will-change: transform;
+  /*
+   * 视差：用独立的 translate 属性，和上面的 transform 动画叠加。
+   * --scroll-p 是全站共用的阻尼进度（useScrollDamp 写入 <html>），
+   * 背景层只走 22px，卡片走正常滚动——眼睛读到的是"远的东西慢"。
+   */
+  translate: 0 calc(var(--scroll-p, 0) * -22px);
+  will-change: transform, translate;
 }
 
 @keyframes bg-drift {
@@ -138,11 +144,13 @@ const style = computed(() => {
 /* 关掉动效时不要那点呼吸位移 */
 :global([data-motion='off'] .page-bg-img) {
   animation: none;
+  translate: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page-bg-img {
     animation: none;
+    translate: none;
   }
 }
 

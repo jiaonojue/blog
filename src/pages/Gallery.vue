@@ -55,7 +55,7 @@ onUnmounted(() => {
   <div class="container gallery-page">
     <header class="page-head">
       <TapeLabel>album</TapeLabel>
-      <h1 class="page-title t-display">相册</h1>
+      <h1 data-vt-dst class="page-title t-display">相册</h1>
       <p class="page-desc">随手拍下的风景、桌面、街角。点开可以看大图。</p>
     </header>
 
@@ -64,7 +64,13 @@ onUnmounted(() => {
     <!-- 瀑布流：用 CSS columns 最省事，图片高度不一也不会裂 -->
     <div v-else class="masonry">
       <RevealOnScroll v-for="(item, i) in gallery" :key="item.image" :delay="Math.min(i * 50, 250)">
-        <button class="tile" type="button" @click="open(i)">
+        <button
+          class="tile"
+          type="button"
+          data-cursor="zoom"
+          data-tip="点开放大 · 方向键可以左右翻"
+          @click="open(i)"
+        >
           <img
             :src="withBase(item.image)"
             :alt="item.caption || item.title"
@@ -91,12 +97,24 @@ onUnmounted(() => {
           :aria-label="currentItem.title"
           @click.self="close"
         >
-          <button class="lb-btn lb-close" type="button" @click="close">
+          <button
+            class="lb-btn lb-close"
+            type="button"
+            data-cursor="pointer"
+            data-tip="关闭 · 也可以按 Esc"
+            @click="close"
+          >
             <span class="sr-only">关闭</span>
             <X :size="20" :stroke-width="2" aria-hidden="true" />
           </button>
 
-          <button class="lb-btn lb-prev" type="button" @click="prev">
+          <button
+            class="lb-btn lb-prev"
+            type="button"
+            data-cursor="pointer"
+            data-tip="上一张 · 方向键 ←"
+            @click="prev"
+          >
             <span class="sr-only">上一张</span>
             <ChevronLeft :size="22" :stroke-width="2" aria-hidden="true" />
           </button>
@@ -112,7 +130,13 @@ onUnmounted(() => {
             </figcaption>
           </figure>
 
-          <button class="lb-btn lb-next" type="button" @click="next">
+          <button
+            class="lb-btn lb-next"
+            type="button"
+            data-cursor="pointer"
+            data-tip="下一张 · 方向键 →"
+            @click="next"
+          >
             <span class="sr-only">下一张</span>
             <ChevronRight :size="22" :stroke-width="2" aria-hidden="true" />
           </button>

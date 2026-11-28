@@ -99,7 +99,7 @@ onUnmounted(() => setBackdrop(''))
   <div class="container posts-page">
     <header class="page-head">
       <TapeLabel>archive</TapeLabel>
-      <h1 class="page-title t-display">文章</h1>
+      <h1 data-vt-dst class="page-title t-display">文章</h1>
       <p class="page-desc">番剧感想、技术备忘、生活随笔。写得慢，但每一篇都认真。</p>
     </header>
 

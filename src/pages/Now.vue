@@ -15,7 +15,7 @@ const updatedText = now.updated ? now.updated.replace(/-/g, '.') : ''
   <div class="container now-page">
     <header class="page-head">
       <TapeLabel>now</TapeLabel>
-      <h1 class="now-title t-display">
+      <h1 data-vt-dst class="now-title t-display">
         <TypeLine text="此刻" :speed="90" :start-delay="150" />
       </h1>
       <p v-if="updatedText" class="now-updated">最后更新于 {{ updatedText }}</p>

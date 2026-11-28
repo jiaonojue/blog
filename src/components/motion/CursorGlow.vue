@@ -4,11 +4,13 @@
  * 只在有真实指针的设备上启用（触屏设备不加载）。
  */
 import { ref, onMounted, onUnmounted } from 'vue'
+import { damp, hasFinePointer } from '@/composables/useMotion'
 
 const el = ref<HTMLDivElement | null>(null)
-const x = ref(-999)
-const y = ref(-999)
+let x = -999
+let y = -999
 let raf = 0
+let last = 0
 let targetX = -999
 let targetY = -999
 
@@ -17,19 +19,21 @@ function onMove(e: PointerEvent) {
   targetY = e.clientY
 }
 
-function loop() {
-  // 缓动跟随，比直接跟手更"呼吸"
-  x.value += (targetX - x.value) * 0.12
-  y.value += (targetY - y.value) * 0.12
+function loop(now: number) {
+  // 和光标、跟随提示、临近感应共用同一套阻尼：全站一种"手感"
+  const dt = last ? now - last : 16
+  last = now
+  x = damp(x, targetX, dt)
+  y = damp(y, targetY, dt)
   if (el.value) {
-    el.value.style.transform = `translate3d(${x.value - 160}px, ${y.value - 160}px, 0)`
+    el.value.style.transform = `translate3d(${x - 160}px, ${y - 160}px, 0)`
   }
   raf = requestAnimationFrame(loop)
 }
 
 onMounted(() => {
   // 触屏设备不启用
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  if (!hasFinePointer()) return
   window.addEventListener('pointermove', onMove, { passive: true })
   raf = requestAnimationFrame(loop)
 })

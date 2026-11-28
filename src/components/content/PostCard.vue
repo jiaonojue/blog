@@ -20,7 +20,14 @@ const read = computed(() => isRead(props.post.path))
 </script>
 
 <template>
-  <RouterLink :to="post.path" class="post-card" :style="{ '--tilt': `${tilt}deg` }">
+  <RouterLink
+    :to="post.path"
+    class="post-card"
+    data-vt-src
+    data-cursor="open"
+    :data-tip="`打开《${post.title}》`"
+    :style="{ '--tilt': `${tilt}deg` }"
+  >
     <article>
       <!-- 封面：没有封面时用纯色块 + 印章，不留空白 -->
       <div class="card-cover" :class="{ 'no-image': !coverUrl }">

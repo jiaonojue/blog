@@ -7,6 +7,7 @@ import type { Tool } from '@/types/content'
 import TapeLabel from '@/components/ui/TapeLabel.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import RevealOnScroll from '@/components/motion/RevealOnScroll.vue'
+import NearField from '@/components/motion/NearField.vue'
 import AnimeTable from '@/components/tools/AnimeTable.vue'
 import MarkdownReader from '@/components/tools/MarkdownReader.vue'
 import DocxToPdf from '@/components/tools/DocxToPdf.vue'
@@ -91,7 +92,7 @@ onMounted(() => setBackdrop('page:tools'))
   <div class="container tools-page">
     <header class="page-head">
       <TapeLabel>toolbox</TapeLabel>
-      <h1 class="page-title t-display">工具箱</h1>
+      <h1 data-vt-dst class="page-title t-display">工具箱</h1>
       <p class="page-desc">
         上面四个是本地工具：文件不离开你的电脑，全部在浏览器里跑。下面是我日常在用的外部站点。
       </p>
@@ -99,6 +100,11 @@ onMounted(() => setBackdrop('page:tools'))
 
     <!-- ══ 本地工具 ═══════════════════════════════════════ -->
     <section class="local-tools" aria-label="本地工具">
+      <!--
+        标签页也吃临近感应：它们是"切到另一个工具"的入口，
+        和下面的卡片是同一类东西。--near 让描边提前亮起来。
+      -->
+      <NearField host=".tab-bar" :buffer="36" />
       <div class="tab-bar" role="tablist" aria-label="本地工具">
         <button
           v-for="t in LOCAL_TABS"
@@ -108,6 +114,10 @@ onMounted(() => setBackdrop('page:tools'))
           :class="{ active: tab === t.key }"
           role="tab"
           :aria-selected="tab === t.key"
+          data-near
+          data-fx="near"
+          data-cursor="open"
+          :data-tip="`${t.label} · 在浏览器里本地运行`"
           @click="switchTab(t.key)"
         >
           <component :is="t.icon" :size="14" :stroke-width="1.85" aria-hidden="true" />
@@ -125,6 +135,7 @@ onMounted(() => setBackdrop('page:tools'))
 
     <!-- ══ 外部链接 ═══════════════════════════════════════ -->
     <section class="links-section" aria-label="常用站点">
+      <NearField host=".links-section" />
       <h2 class="links-title">
         <Link2 :size="13" :stroke-width="2" aria-hidden="true" />
         常用站点
@@ -135,13 +146,23 @@ onMounted(() => setBackdrop('page:tools'))
       <div v-for="section in grouped" :key="section.group" class="tool-group">
         <h3 class="group-title">{{ section.group }}</h3>
 
-        <div class="tool-grid">
+        <div class="tool-grid" data-fx="filter">
           <RevealOnScroll
             v-for="(tool, i) in section.items"
             :key="tool.name"
-            :delay="Math.min(i * 50, 200)"
+            :delay="Math.min(i * 60, 240)"
           >
-            <a :href="tool.url" class="tool-card" target="_blank" rel="noopener noreferrer">
+            <a
+              :href="tool.url"
+              class="tool-card"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-near
+              data-fx="near"
+              data-vt-src
+              data-cursor="external"
+              :data-tip="`${tool.name} · 跳转外部网站`"
+            >
               <span class="tool-icon" aria-hidden="true">
                 <component :is="iconFor(tool)" :size="17" :stroke-width="1.75" />
               </span>
@@ -191,6 +212,8 @@ onMounted(() => setBackdrop('page:tools'))
   border: 1px solid var(--line);
   background: var(--surface);
   box-shadow: var(--shadow);
+  /* 左侧一道青色：这一整块都是"文件不出浏览器"的本地工具 */
+  border-left: 3px solid var(--local-ink);
 }
 
 .tab-bar {
@@ -216,7 +239,19 @@ onMounted(() => setBackdrop('page:tools'))
   transition:
     background-color var(--t-fast) var(--ease-out),
     color var(--t-fast) var(--ease-out),
-    border-color var(--t-fast) var(--ease-out);
+    border-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+
+/*
+ * 临近感应：光标还在 36px 外，描边和底色就先亮起来。
+ * --near 是 0~1 的连续值（由 NearField 每帧写入），
+ * 所以靠近的过程是渐进的，不是"进/出"两档。
+ */
+.tab-btn[data-near] {
+  border-color: color-mix(in srgb, var(--accent) calc(var(--near, 0) * 62%), transparent);
+  box-shadow: 0 0 calc(var(--near, 0) * 14px)
+    color-mix(in srgb, var(--accent) calc(var(--near, 0) * 26%), transparent);
 }
 
 .tab-btn:hover {
@@ -228,6 +263,13 @@ onMounted(() => setBackdrop('page:tools'))
   border-color: var(--accent);
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+/* 本地工具用青色语义：和"跳去外面"的卡片一眼分开 */
+.tab-btn.active[data-near] {
+  border-color: var(--local-ink);
+  background: var(--local-soft);
+  color: var(--local-ink);
 }
 
 /* ── 外部链接 ───────────────────────────────────────────── */
@@ -277,7 +319,19 @@ onMounted(() => setBackdrop('page:tools'))
   background: var(--surface);
   transition:
     border-color var(--t-fast) var(--ease-out),
-    transform var(--t-fast) var(--ease-out);
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+
+/*
+ * 临近感应：描边和光晕跟着 --near 连续变化。
+ * 光标在 56px 外时 --near=0，什么都不发生；
+ * 越靠近越亮，进了卡片也保持最亮（矩形内距离按 0 算）。
+ */
+.tool-card[data-near] {
+  border-color: color-mix(in srgb, var(--accent) calc(var(--near, 0) * 58%), var(--line));
+  box-shadow: 0 0 calc(var(--near, 0) * 18px)
+    color-mix(in srgb, var(--accent) calc(var(--near, 0) * 22%), transparent);
 }
 
 .tool-card:hover {
@@ -287,6 +341,12 @@ onMounted(() => setBackdrop('page:tools'))
 
 [data-motion='off'] .tool-card:hover {
   transform: none;
+}
+
+/* 外链卡片：右上角一个小箭头，提示"会开新标签" */
+.tool-ext {
+  color: var(--ink-soft);
+  opacity: 0.6;
 }
 
 .tool-icon {
@@ -300,6 +360,8 @@ onMounted(() => setBackdrop('page:tools'))
   color: var(--accent);
 }
 
+/* 本地工具在左沿和标签上用青色区分，图标本身保持主色 */
+
 .tool-main {
   display: grid;
   gap: 3px;
@@ -311,11 +373,6 @@ onMounted(() => setBackdrop('page:tools'))
   align-items: center;
   gap: 5px;
   font-size: 14.5px;
-}
-
-.tool-ext {
-  color: var(--ink-soft);
-  opacity: 0.6;
 }
 
 .tool-desc {

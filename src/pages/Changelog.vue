@@ -36,7 +36,7 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
   <div class="container changelog-page">
     <header class="page-head">
       <TapeLabel>奥付 · changelog</TapeLabel>
-      <h1 class="cl-title t-display"><GlowTitle text="更新日志" /></h1>
+      <h1 data-vt-dst class="cl-title t-display"><GlowTitle text="更新日志" /></h1>
       <p class="cl-sub">每一次改动都在这里留个记号，像书末那页密密的出版记录。</p>
       <p v-if="changelog.updated" class="cl-updated">
         最终刷印 {{ changelog.updated.replace(/-/g, '.') }}

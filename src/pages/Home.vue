@@ -287,7 +287,7 @@ onUnmounted(() => {
       <div class="hero-veil" aria-hidden="true" />
 
       <div class="container hero-content">
-        <h1 class="hero-title t-display">
+        <h1 data-vt-dst class="hero-title t-display">
           <TypeLine :text="heroTagline" :speed="52" :start-delay="320" />
         </h1>
 

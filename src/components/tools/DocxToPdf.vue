@@ -22,6 +22,7 @@
 import { ref, shallowRef, nextTick } from 'vue'
 import { renderAsync } from 'docx-preview'
 import DropZone from '@/components/tools/DropZone.vue'
+import InkFrame from '@/components/ui/InkFrame.vue'
 import { FileType2, Printer, X, Loader2 } from '@lucide/vue'
 
 const fileName = ref('')
@@ -238,7 +239,17 @@ function close() {
     <div v-if="fileName" class="docx-bar">
       <span class="docx-file">{{ fileName }}</span>
 
-      <button type="button" class="docx-btn primary" :disabled="busy" @click="printAsPdf">
+      <button
+        v-ink
+        v-magnetic
+        type="button"
+        class="docx-btn primary"
+        data-cursor="pointer"
+        data-tip="打印 / 存为 PDF · 文件不离开浏览器"
+        :disabled="busy"
+        @click="printAsPdf"
+      >
+        <InkFrame :radius="9" />
         <Printer :size="13" :stroke-width="2" aria-hidden="true" />
         打印 / 存为 PDF
       </button>

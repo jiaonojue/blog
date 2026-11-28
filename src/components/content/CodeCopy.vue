@@ -16,6 +16,7 @@
  *   让用户自己按 Ctrl+C —— 总比什么都不发生强。
  */
 import { watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { motionEnabled } from '@/composables/useSettings'
 
 const props = defineProps<{ target: string }>()
 
@@ -68,6 +69,20 @@ function makeButton(pre: HTMLElement): HTMLButtonElement {
   btn.className = 'code-copy'
   btn.textContent = LABEL_COPY
   btn.setAttribute('aria-label', '复制这段代码')
+  // 语义标记：光标在这里变成复制图标，停留一会儿会有一句提示
+  btn.dataset.cursor = 'copy'
+  btn.dataset.tip = '复制这段代码 · 不联网'
+  // 点击时从落点扩散一圈波纹（这里按钮是脚本造的，直接挂监听）
+  btn.addEventListener('pointerdown', (e) => {
+    if (!motionEnabled.value) return
+    const r = btn.getBoundingClientRect()
+    const dot = document.createElement('span')
+    dot.className = 'fx-ripple'
+    dot.style.left = `${Math.max(0, Math.min(r.width, e.clientX - r.left))}px`
+    dot.style.top = `${Math.max(0, Math.min(r.height, e.clientY - r.top))}px`
+    btn.appendChild(dot)
+    window.setTimeout(() => dot.remove(), 640)
+  })
 
   btn.addEventListener('click', async () => {
     const code = pre.querySelector('code')?.textContent ?? ''
@@ -111,6 +126,9 @@ function attach(): void {
     if (el.querySelector(':scope > .code-copy')) continue
     // <pre> 要能定位按钮
     el.classList.add('has-copy')
+    // 代码块本身给文本 I 型光标 + 一句提示
+    el.dataset.cursor = 'text'
+    el.dataset.tip = '代码可以选中复制 · 也可以用右上角按钮'
     const btn = makeButton(el)
     el.appendChild(btn)
     buttons.push(btn)
@@ -165,6 +183,7 @@ onUnmounted(() => {
 
 .code-copy {
   position: absolute;
+  overflow: hidden;
   top: 8px;
   right: 8px;
   padding: 3px 9px;

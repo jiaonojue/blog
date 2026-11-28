@@ -28,7 +28,7 @@ const showIllustration = computed(
   <div class="container about-page">
     <header class="page-head">
       <TapeLabel>about</TapeLabel>
-      <h1 class="page-title t-display">关于</h1>
+      <h1 data-vt-dst class="page-title t-display">关于</h1>
     </header>
 
     <!-- ══ 上：插画 + 自我介绍正文 ══════════════════════════ -->

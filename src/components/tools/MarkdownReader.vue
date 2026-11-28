@@ -198,7 +198,14 @@ async function copySource() {
           {{ stats.chinese + stats.words }} 字 · {{ stats.lines }} 行 · 约 {{ stats.minutes }} 分钟
         </span>
 
-        <button type="button" class="md-btn" @click="copySource">
+        <button
+          v-ripple
+          type="button"
+          class="md-btn"
+          data-cursor="copy"
+          data-tip="复制原文 · 只写进剪贴板"
+          @click="copySource"
+        >
           <component :is="copied ? Check : Copy" :size="13" :stroke-width="2" aria-hidden="true" />
           {{ copied ? '已复制' : '复制原文' }}
         </button>

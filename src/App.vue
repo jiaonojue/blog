@@ -9,16 +9,31 @@ import PageBackdrop from '@/components/layout/PageBackdrop.vue'
 import BookSpine from '@/components/layout/BookSpine.vue'
 import CursorGlow from '@/components/motion/CursorGlow.vue'
 import CursorDot from '@/components/motion/CursorDot.vue'
+import FollowTip from '@/components/motion/FollowTip.vue'
 import { settings, motionEnabled } from '@/composables/useSettings'
+import { supportsViewTransition } from '@/composables/useViewTransition'
 import { initReadMarks } from '@/composables/useBook'
 import { activeBackdrop, setBackdrop } from '@/composables/useBackground'
+import { installScrollProgress } from '@/composables/useScrollDamp'
 import { site } from '@/data/site.config'
+import InteractionObserver from '@/components/motion/InteractionObserver.vue'
 
 const route = useRoute()
 const settingsOpen = ref(false)
 
 /** 转场名字由设置决定 */
 const transitionName = computed(() => (settings.value.transition === 'fade' ? 'fade' : 'drift'))
+
+/**
+ * 原生 View Transition 是否接管了页面切换。
+ *
+ * 【为什么要让 <Transition> 让位】
+ *   Vue 的 mode="out-in" 会先把旧组件卸掉、再挂新组件，
+ *   而原生转场要求"同一帧内完成 DOM 替换"才能拍出前后两张快照。
+ *   两个一起开，浏览器拍到的是空档，动画变成闪一下。
+ *   所以原生可用时把 :css 关掉，只留 key 切换；不可用时退回 drift/fade。
+ */
+const vtAvailable = supportsViewTransition()
 
 /**
  * 背景种子 —— 决定这一屏用哪张插画。
@@ -82,6 +97,7 @@ onMounted(() => {
   // 既読记录只能在浏览器里读：预渲染时 localStorage 不存在，
   // 提前读会让人工渲染的 HTML 和客户端首帧对不上，Vue 会报水合不一致。
   initReadMarks()
+  installScrollProgress()
   window.addEventListener('keydown', onKeydown)
 })
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
@@ -115,7 +131,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     -->
     <main id="main" class="app-main" data-pagefind-body>
       <RouterView v-slot="{ Component }">
-        <Transition :name="transitionName" mode="out-in">
+        <!--
+          【原生 View Transition 可用时】只保留 :key 让组件替换，
+          :css="false" 关掉 Vue 自己的过渡类——两个动画叠在一起会互相打断，
+          而且 mode="out-in" 会先把旧组件摘掉，原生转场就拍不到"旧页"了。
+        -->
+        <Transition v-if="vtAvailable" :css="false" mode="out-in">
+          <component :is="Component" :key="route.path" />
+        </Transition>
+        <Transition v-else :name="transitionName" mode="out-in">
           <component :is="Component" :key="route.path" />
         </Transition>
       </RouterView>
@@ -128,6 +152,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <!-- 桌面端专属的指针装饰 -->
     <CursorGlow v-if="motionEnabled && settings.cursorGlow" />
     <CursorDot v-if="motionEnabled && settings.customCursor" />
+    <!-- 跟随提示：语义由元素上的 data-tip 决定，自带边界翻转 -->
+    <FollowTip v-if="motionEnabled && settings.followTip" />
+    <!-- 交互观测：角落的小开关，打开后显示轨迹与术语 -->
+    <InteractionObserver />
   </div>
 </template>
 

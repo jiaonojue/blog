@@ -25,6 +25,8 @@ export interface Settings {
   cursorGlow: boolean
   /** 自定义光标 */
   customCursor: boolean
+  /** 跟随光标的一句话提示（停留一会儿才出现） */
+  followTip: boolean
   /** 光标拖尾（默认关） */
   cursorTrail: boolean
   /** 首页花瓣粒子 */
@@ -42,6 +44,7 @@ export const DEFAULTS: Settings = {
   loading: 'minimal',
   cursorGlow: true,
   customCursor: true,
+  followTip: true,
   cursorTrail: false,
   // 花瓣默认开：樱花是这个站的一部分。老访客的 localStorage 里存过 false 的话以他们为准
   petals: true,

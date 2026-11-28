@@ -17,6 +17,7 @@
  */
 import { computed, ref } from 'vue'
 import DropZone from '@/components/tools/DropZone.vue'
+import InkFrame from '@/components/ui/InkFrame.vue'
 import { Image as ImageIcon, Download, Trash2, Loader2 } from '@lucide/vue'
 
 /** 三种预设：改这里就能调整输出规格 */
@@ -244,7 +245,16 @@ const totalAfter = computed(() => items.value.reduce((s, i) => s + i.after, 0))
           {{ items.length }} 张 · {{ kb(totalBefore) }} →
           <strong>{{ kb(totalAfter) }}</strong>
         </span>
-        <button type="button" class="img-dl-all" @click="downloadAll">
+        <button
+          v-ink
+          v-magnetic
+          type="button"
+          class="img-dl-all"
+          data-cursor="pointer"
+          data-tip="全部下载 · 一次存下压缩后的文件"
+          @click="downloadAll"
+        >
+          <InkFrame :radius="9" />
           <Download :size="13" :stroke-width="2" aria-hidden="true" />
           全部下载
         </button>

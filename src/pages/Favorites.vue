@@ -46,7 +46,7 @@ const rowItems = computed(() => filtered.value.filter((f) => !isCardType(f)))
   <div class="container favorites-page">
     <header class="page-head">
       <TapeLabel>collection</TapeLabel>
-      <h1 class="page-title t-display">收藏</h1>
+      <h1 data-vt-dst class="page-title t-display">收藏</h1>
       <p class="page-desc">
         我喜欢的番、玩过的游戏、循环过的音乐、读过的书。评分很主观，仅供参考。
       </p>
