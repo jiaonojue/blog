@@ -95,19 +95,38 @@ const filtered = computed(() => {
 
 /* ── 分批渲染 ────────────────────────────────────────────── */
 
+/** 每页显示条数：年份/全部模式下用户自己选（工具行下拉），默认 40 */
+const PAGE_SIZES = [40, 100, 200] as const
+const pageSize = ref<number | 'all'>(40)
+
 /**
  * 全库可能有上千条：一次性塞进响应式数组会让主线程和图片
- * 请求一起炸。铺开器每 60ms 放 30 条，铺完为止；
- * 期间底部显示"正在铺开 x / y"。普通模式（latest / 单年）不用铺。
+ * 请求一起炸。选"全部"时走铺开器每 60ms 放 30 条；
+ * 期间底部显示"正在铺开 x / y"。
  */
 const shown = ref<AnimeCard[]>([])
 const spreading = ref(false)
 
 function resetShown() {
-  spreadDone.value = true
   spreading.value = false
-  shown.value = filtered.value.slice(0, PAGE)
+  if (pageSize.value === 'all') {
+    spreadAll()
+  } else {
+    spreadDone.value = true
+    shown.value = filtered.value.slice(0, pageSize.value)
+  }
 }
+
+/** 底部"再显示一页"：在当前基础上追加 pageSize 条 */
+function showNextBatch() {
+  if (pageSize.value === 'all') {
+    spreadAll()
+    return
+  }
+  shown.value = filtered.value.slice(0, shown.value.length + pageSize.value)
+}
+
+watch(pageSize, () => resetShown())
 
 function spreadAll() {
   const all = filtered.value
@@ -131,8 +150,11 @@ function spreadAll() {
 
 /* ── 加载更多（latest 模式按年份段追加）─────────────────── */
 
-const PAGE = 40
 const spreadDone = ref(true)
+/** 当前列表还有没铺出来的条目（latest 模式走"加载更多年份"，这里只管年份/全部模式） */
+const hasMore = computed(
+  () => mode.value !== 'latest' && !spreading.value && shown.value.length < filtered.value.length,
+)
 /** 加载更多时每次追加 2 个年份（约 10—30 条），拉完为止 */
 const YEARS_PER_MORE = 2
 
@@ -290,9 +312,10 @@ const yearNow = new Date().getFullYear()
           type="button"
           class="axis-btn axis-all"
           :class="{ active: mode === 'all' }"
+          :aria-label="`显示全部 ${index?.total ?? ''} 条`"
           @click="showAll"
         >
-          全部
+          全部{{ index ? ` ${index.total}` : '' }}
         </button>
       </nav>
 
@@ -324,6 +347,14 @@ const yearNow = new Date().getFullYear()
           </option>
         </select>
 
+        <label v-if="mode !== 'latest'" class="page-size">
+          显示
+          <select v-model.number="pageSize" aria-label="每页显示条数">
+            <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ n }} 条</option>
+            <option value="all">全部</option>
+          </select>
+        </label>
+
         <button v-if="filtering" type="button" class="clear-btn" @click="clearFilter">
           <X :size="12" :stroke-width="2" />
           清除筛选
@@ -332,10 +363,10 @@ const yearNow = new Date().getFullYear()
         <p v-if="index" class="view-state">
           {{
             mode === 'latest'
-              ? `最近 ${latest.length} 条`
+              ? `最近 ${latest.length} 条 · 全库 ${index.total} 部`
               : mode === 'year'
                 ? selectedYear + ' 年'
-                : '全部年份'
+                : `全部年份 · ${index.total} 部`
           }}
         </p>
       </div>
@@ -391,6 +422,25 @@ const yearNow = new Date().getFullYear()
       <div v-else-if="!spreadDone" class="chron-more">
         <button type="button" class="more-btn" @click="spreadAll">继续铺开</button>
       </div>
+      <div v-else-if="hasMore" class="chron-more">
+        <button type="button" class="more-btn" @click="showNextBatch">
+          <ChevronDown :size="14" :stroke-width="2" aria-hidden="true" />
+          再显示 {{ pageSize === 'all' ? '' : pageSize + ' 条' }}
+        </button>
+        <button
+          v-if="shown.length < filtered.length"
+          type="button"
+          class="more-btn"
+          @click="
+            () => {
+              pageSize = 'all'
+              spreadAll()
+            }
+          "
+        >
+          一次铺开剩余 {{ filtered.length - shown.length }} 条
+        </button>
+      </div>
       <div v-else-if="canLoadMore && !filtering" class="chron-more">
         <button type="button" class="more-btn" :disabled="loadingMore" @click="loadMore">
           <ChevronDown :size="14" :stroke-width="2" aria-hidden="true" />
@@ -399,6 +449,9 @@ const yearNow = new Date().getFullYear()
               ? '正在取年份…'
               : `加载更多（再取 ${Math.min(2, remainingYears.length)} 个年份）`
           }}
+        </button>
+        <button v-if="index" type="button" class="more-btn" @click="showAll">
+          一次看全部 · {{ index.total }} 部
         </button>
       </div>
 
@@ -571,6 +624,26 @@ const yearNow = new Date().getFullYear()
   color: var(--ink);
 }
 
+.page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.page-size select {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
 .clear-btn {
   display: inline-flex;
   align-items: center;
@@ -717,8 +790,10 @@ const yearNow = new Date().getFullYear()
 
 /* ── 底部操作 ───────────────────────────────────────────── */
 .chron-more {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
   margin: 40px 0 10px;
 }
 
