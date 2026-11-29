@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, onMounted } from 'vue'
 import { tools } from '@/composables/useContent'
+import { loadRecentTools, touchTool } from '@/composables/useAnimeLibrary'
 import { useSeo } from '@/composables/useSeo'
 import { setBackdrop } from '@/composables/useBackground'
 import type { Tool } from '@/types/content'
@@ -8,7 +9,7 @@ import TapeLabel from '@/components/ui/TapeLabel.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import RevealOnScroll from '@/components/motion/RevealOnScroll.vue'
 import NearField from '@/components/motion/NearField.vue'
-import AnimeTable from '@/components/tools/AnimeTable.vue'
+import AnimeTable from '@/components/tools/AnimeTableNew.vue'
 import MarkdownReader from '@/components/tools/MarkdownReader.vue'
 import DocxToPdf from '@/components/tools/DocxToPdf.vue'
 import ImageCompressor from '@/components/tools/ImageCompressor.vue'
@@ -79,13 +80,43 @@ const tab = ref<LocalTab>('anime')
 /** 记录哪些标签被打开过：打开过就一直保留，避免来回切换时反复重新解析 */
 const visited = ref<Set<LocalTab>>(new Set(['anime']))
 
+/** 最近使用：本地工具 + 外部站点共用一个列表，存在 localStorage */
+const recent = ref<string[]>([])
+
 function switchTab(key: LocalTab) {
   tab.value = key
   visited.value.add(key)
+  recent.value = touchTool(`local:${key}`)
+}
+
+const recentItems = computed(() =>
+  recent.value
+    .map((key) => {
+      const local = LOCAL_TABS.find((t) => `local:${t.key}` === key)
+      if (local) return { key, label: local.label, icon: local.icon, local: true as const }
+      const tool = tools.find((t) => `tool:${t.name}` === key)
+      if (tool) return { key, label: tool.name, icon: iconFor(tool), local: false as const }
+      return null
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null)
+    .slice(0, 4),
+)
+
+function openRecent(item: (typeof recentItems.value)[number]): void {
+  if (item.local) {
+    switchTab(item.key.replace('local:', '') as LocalTab)
+    return
+  }
+  const tool = tools.find((t) => t.name === item.label)
+  if (tool) window.open(tool.url, '_blank', 'noopener,noreferrer')
 }
 
 /** 工具页也换一张背景，和别的页面区分开 */
-onMounted(() => setBackdrop('page:tools'))
+onMounted(() => {
+  setBackdrop('page:tools')
+  // 本地新增放到 mounted 再读：预渲染的首帧不能带 localStorage 数据，避免水合不一致
+  recent.value = loadRecentTools()
+})
 </script>
 
 <template>
@@ -97,6 +128,27 @@ onMounted(() => setBackdrop('page:tools'))
         上面四个是本地工具：文件不离开你的电脑，全部在浏览器里跑。下面是我日常在用的外部站点。
       </p>
     </header>
+
+    <!-- ══ 最近使用 ═══════════════════════════════════════ -->
+    <section v-if="recentItems.length" class="recent-tools" aria-label="最近使用">
+      <p class="recent-label">
+        最近用过
+        <small>点一下就回去</small>
+      </p>
+      <div class="recent-row">
+        <button
+          v-for="item in recentItems"
+          :key="item.key"
+          type="button"
+          class="recent-chip"
+          @click="openRecent(item)"
+        >
+          <component :is="item.icon" :size="13" :stroke-width="1.9" />
+          {{ item.label }}
+          <span class="recent-kind">{{ item.local ? '本地' : '外链' }}</span>
+        </button>
+      </div>
+    </section>
 
     <!-- ══ 本地工具 ═══════════════════════════════════════ -->
     <section class="local-tools" aria-label="本地工具">
@@ -125,11 +177,22 @@ onMounted(() => setBackdrop('page:tools'))
         </button>
       </div>
 
-      <div class="tab-panel" role="tabpanel">
-        <AnimeTable v-if="tab === 'anime'" />
-        <MarkdownReader v-else-if="tab === 'md' && visited.has('md')" />
-        <DocxToPdf v-else-if="tab === 'docx' && visited.has('docx')" />
-        <ImageCompressor v-else-if="tab === 'image' && visited.has('image')" />
+      <div class="tool-shell">
+        <header class="tool-shell-head">
+          <span class="shell-mark" aria-hidden="true" />
+          <div class="shell-title">
+            <strong>{{ LOCAL_TABS.find((t) => t.key === tab)?.label }}</strong>
+            <span>在浏览器里本地运行 · 文件不离开这台电脑</span>
+          </div>
+          <RouterLink to="/" class="shell-back">返回首页 ↗</RouterLink>
+        </header>
+
+        <div class="tab-panel" role="tabpanel">
+          <AnimeTable v-if="tab === 'anime'" />
+          <MarkdownReader v-else-if="tab === 'md' && visited.has('md')" />
+          <DocxToPdf v-else-if="tab === 'docx' && visited.has('docx')" />
+          <ImageCompressor v-else-if="tab === 'image' && visited.has('image')" />
+        </div>
       </div>
     </section>
 
@@ -162,6 +225,7 @@ onMounted(() => setBackdrop('page:tools'))
               data-vt-src
               data-cursor="external"
               :data-tip="`${tool.name} · 跳转外部网站`"
+              @click="recent = touchTool(`tool:${tool.name}`)"
             >
               <span class="tool-icon" aria-hidden="true">
                 <component :is="iconFor(tool)" :size="17" :stroke-width="1.75" />
@@ -202,6 +266,115 @@ onMounted(() => setBackdrop('page:tools'))
   margin-top: 14px;
   color: var(--ink-soft);
   font-size: 15px;
+}
+
+/* ── 最近使用 ───────────────────────────────────────────── */
+.recent-tools {
+  margin-bottom: 20px;
+}
+
+.recent-label {
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.recent-label small {
+  margin-left: 6px;
+  font-family: var(--font-body);
+  letter-spacing: 0;
+  opacity: 0.7;
+}
+
+.recent-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-spring);
+}
+
+.recent-chip:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.recent-kind {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-soft);
+}
+
+/* ── 工具外壳 ───────────────────────────────────────────── */
+.tool-shell {
+  border-top: 1px dashed var(--line);
+  padding-top: 18px;
+}
+
+.tool-shell-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.shell-mark {
+  width: 3px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--local-ink);
+}
+
+.shell-title {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.shell-title strong {
+  font-size: 15px;
+}
+
+.shell-title span {
+  font-size: 11px;
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+.shell-back {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.shell-back:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recent-chip:hover {
+    transform: none;
+  }
 }
 
 /* ── 本地工具 ───────────────────────────────────────────── */

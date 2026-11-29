@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, nextTick } from 'vue'
+import { computed, ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { navItems, site } from '@/data/site.config'
 import { settings, motionEnabled, type ThemeName } from '@/composables/useSettings'
 import { MOYU_TABS, moyuActive, moyuTab, setMoyuTab } from '@/composables/useMoyuZone'
@@ -155,6 +155,35 @@ function cycleTheme() {
 const currentTheme = computed(
   () => themes.find((t) => t.key === settings.value.theme) ?? themes[0]!,
 )
+
+/*
+ * 滚动轻微收缩：页面往下走后，胶囊从 56px 收到 46px、内边距略紧。
+ *
+ * 【为什么是"轻微"而不是"变成极简小条"】
+ *   顶栏还有两个玩具：点栏目飞到左右变竖侧栏、滑到摸鱼分区切栏目。
+ *   如果滚动时大幅变形，两套状态会打起来——刚飞过去的侧栏又被压扁。
+ *   这里只做一点点尺寸变化，两件好事都留着。
+ *
+ * 【为什么用 setTimeout 而不是直接读 scrollY】
+ *   和站内其它滚动驱动的交互一样，rAF 在部分环境（IAB）里整段不触发；
+ *   setTimeout 更稳。用 passive 监听，不拦滚动。
+ */
+const scrolled = ref(false)
+let scrollTimer = 0
+
+function onScroll(): void {
+  if (scrollTimer) return
+  scrollTimer = window.setTimeout(() => {
+    scrollTimer = 0
+    scrolled.value = window.scrollY > 90
+  }, 60)
+}
+
+onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
+onUnmounted(() => {
+  window.removeEventListener('scroll', onScroll)
+  window.clearTimeout(scrollTimer)
+})
 </script>
 
 <template>
@@ -169,6 +198,7 @@ const currentTheme = computed(
       'is-appendix': moyuActive,
       'is-left': !moyuActive && dockSide === 'left',
       'is-right': !moyuActive && dockSide === 'right',
+      'is-scrolled': scrolled && !moyuActive,
     }"
     aria-label="主导航"
   >
@@ -335,6 +365,31 @@ const currentTheme = computed(
 .nav-dock.is-appendix .dock-inner {
   background: color-mix(in srgb, var(--surface) 92%, var(--accent) 5%);
   border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+
+/*
+ * 轻微收缩：只作用在居中横胶囊上，侧栏（.is-left / .is-right）保持原样，
+ * 否则飞行结束落地那一刻尺寸会变，动画衔接不上。
+ */
+.nav-dock.is-scrolled:not(.is-left):not(.is-right) .dock-inner {
+  height: 46px;
+  padding: 0 8px 0 10px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 10%);
+  transition:
+    height var(--t-slow) var(--ease-out),
+    padding var(--t-slow) var(--ease-out),
+    background-color var(--t-slow) var(--ease-out),
+    border-color var(--t-slow) var(--ease-out);
+}
+
+.nav-dock.is-scrolled:not(.is-left):not(.is-right) .dock-link {
+  padding-block: 5px;
+  font-size: 13px;
+}
+
+.nav-dock.is-scrolled:not(.is-left):not(.is-right) .dock-icon {
+  width: 30px;
+  height: 30px;
 }
 
 /* ── 顶栏玩具：停靠到屏幕两侧，竖成一条侧栏 ───────────────

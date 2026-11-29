@@ -508,10 +508,30 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-29 11:04:04",
+    "updated": "2026-11-29 12:30:09",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.3.5",
+        "date": "2026-11-29 11:56:31",
+        "lead": "<p>番剧评分表从&quot;一张纯文本表&quot;变成&quot;个人藏品展厅&quot;：四种视图、统计看板、图表联动、\n行内编辑、右键标记、详情弹窗、碎片彩蛋和本地生成海报。全程零运行时第三方依赖，\n底表 <code>anime.json</code> 一个字没动——所有新标记都走本地叠加层。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>四种视图一键切换</strong>（<code>AnimeTableNew.vue</code>）：列表 / 卡片画廊 / 横向时间轴 / 碎片彩蛋，\n状态与筛选条件全局同步。视图、排序、筛选、面板开合都写进 <code>localStorage</code>，刷新自动恢复</li>\n<li><strong>卡片画廊</strong>（<code>AnimeGallery.vue</code>）：每部番是一张带封面、年份、媒介彩色 badge 的卡片，\n内嵌六维微型雷达；hover 抬起 4px、雷达轻缩、浮出完整七项数值。≥9 分的高分藏品带一圈\n微弱呼吸光</li>\n<li><strong>横向时间轴</strong>（<code>AnimeTimeline.vue</code>）：按上映年份横向排开，色块颜色 = 媒介、高度 = 喜好分，\n一眼看懂历年看番轨迹；点色块进详情</li>\n<li><strong>统计看板</strong>（<code>AnimeStats.vue</code>）：总条目数 / 每年数量柱状图 / 媒介分布饼图 / 喜好分直方图，\n全部手写 SVG，不请求外部接口。点柱子、扇区、直方图柱子直接触发筛选，再点一次取消</li>\n<li><strong>六维雷达图组件</strong>（<code>AnimeRadar.vue</code>）：只画画面 / 音效 / 角色 / 逻辑 / 情节 / 主旨，\n把&quot;私心&quot;留作单独标记，高分作品不再被私心撑圆。mini 内嵌卡片、full 用于详情弹窗</li>\n<li><strong>详情弹窗</strong>（<code>AnimeDetail.vue</code>）：完整雷达 + 七项分数条 + 收藏 / 未看 / 未完 / 忘了 / 云\n快速标记 + 备注编辑；Teleport 到 body，不会被卡层裁掉，ESC 关闭</li>\n<li><strong>碎片模式彩蛋</strong>（<code>AnimeShards.vue</code>）：收藏变成一屏浮动封面碎片，鼠标靠近被推开，\n按住拖拽整个散开，粒子用命令式 style 写入、不走响应式。只作彩蛋，不是默认 UI</li>\n<li><strong>行内快速编辑</strong>：列表里双击分数或七项明细格直接改，回车/失焦保存、ESC 取消。\n底表条目把改动写进本地叠加层，导出 <code>anime.json</code> 时才合并；本地新增条目直接更新自己</li>\n<li><strong>右键标记</strong>：任意行右键弹出菜单，一键标「未看 / 未完 / 忘了 / 收藏」，点空白处收起</li>\n<li><strong>canvas 番评长图海报</strong>（<code>AnimePoster.vue</code>）：本地画一张 Top 10 长图 PNG 下载，\n含统计、媒介 badge、六维小条，等 webfont 加载完再画，不经过服务器、不引 html2canvas</li>\n<li><strong>侧边筛选面板</strong>：媒介彩色 badge、观看状态色块开关、年份双滑块、喜好区间滑块，\n多条件叠加、实时「共匹配 XX / 174 部」计数</li>\n<li><strong>工具箱首页卡片化 + 最近使用</strong>（<code>Tools.vue</code>）：本地工具和外部站点共用一个最近使用列表\n（存 localStorage）置顶显示；四个本地工具有了统一外壳头部（工具名 + 本地运行承诺 + 返回首页）</li>\n<li><strong>顶栏滚动轻微收缩</strong>（<code>NavDock.vue</code>）：下滚 90px 后胶囊从 56px 收成 46px、内边距略紧；\n侧栏停靠、飞行转场、摸鱼分区切栏目三套玩具全部保留，收缩只作用在居中横胶囊上</li>\n</ul>\n"
+          },
+          {
+            "label": "改动",
+            "html": "<ul>\n<li>新建 <code>useAnimeLibrary.ts</code>：统一七项权重、媒介 / 观看状态解析、本地标记与偏好存储、\n最近使用记录。首页抽签 / 猜番 / 十佳仍用各自的 <code>useAnimeList.ts</code>，互不干扰</li>\n<li>底表 <code>status</code> 字段把媒介（动漫 / 小说）和观看状态（未看 / 忘了）混在一起，\n新逻辑用 <code>mediaOf()</code> / <code>watchOf()</code> 拆开解析，不改原始数据</li>\n<li>媒介饼图下加一行「最多 / 最少」小结，直接标出藏得最多和最少的一类\n（当前全表：动漫 136 · 游戏 5），颜色沿用对应媒介色</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>双击七项明细格却打开了总分编辑</strong>：<code>&lt;li class=&quot;anime-row&quot;&gt;</code> 上有兜底的\n<code>@dblclick=&quot;startEdit(row, 'score')&quot;</code>，明细格的双击事件冒泡到行上，把它覆盖成编辑总分\n——双击「画面 10」弹出的却是 17220。明细格改用 <code>@dblclick.stop</code>，现在双击哪格就编辑哪格</li>\n</ul>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.3.4",
         "date": "2026-11-29 11:04:04",
         "lead": "<p>番剧评分表、页面/顶栏转场、阅读器配色的一轮修复：评分列不再卡、右下角「现在看到」\n真的跟着滚动和筛选走、顶栏从中间整体飞到侧边而不是淡入淡出、阅读器默认深色。\n更新日志的时间也记到了时分秒，不再只写日期。</p>\n",
@@ -523,7 +543,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.3.3",
         "date": "2026-11-29 02:12:02",
         "lead": "<p>全站交互的一轮翻新：把&quot;点得到&quot;变成&quot;看得出会发生什么&quot;。所有动效都能在设置里关掉，\n也同时尊重系统的「减少动态效果」。</p>\n",
@@ -543,7 +563,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.3.2",
         "date": "2026-11-28 21:56:36",
         "lead": "<p>三个 bug 的修复，外加更新日志独立成页。</p>\n",
@@ -559,7 +579,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.3.1",
         "date": "2026-11-28 14:36:27",
         "lead": "<p>两轮反馈的改动合在一起：上一轮是&quot;便条真的能跨网络 / 阅读器能粘贴 / .doc 也能转&quot;，\n这一轮是&quot;猜番要有终点和夸夸 / 便条板别限条数&quot;。</p>\n",
@@ -583,7 +603,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.3.0",
         "date": "2026-11-28 04:08:03",
         "lead": "<p>一轮大改造：首页后面多出一整叠「附录」、能在线读书、多一件留言的玩具，\n外加按第四轮反馈修的三处观感。</p>\n",
@@ -607,7 +627,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 7,
         "version": "0.2.1",
         "date": "2026-11-27 12:54:53",
         "lead": "<p>按第三轮反馈收掉的几处&quot;突兀&quot;的地方，外加验收时发现的一个真实 bug。</p>\n",
@@ -627,7 +647,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 8,
         "version": "0.2.0",
         "date": "2026-11-27 10:22:24",
         "lead": "<p>按用户第二轮反馈做的一轮集中改造：删掉多余文案、给全站加背景插画、\n重做转场、补足动效、把工具箱做成四个真正能用的本地工具。</p>\n",
@@ -651,7 +671,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 9,
         "version": "0.1.0",
         "date": "2026-11-26 04:29:51",
         "lead": "<p>首个完整版本。从空目录到可以上线的静态博客。</p>\n",
