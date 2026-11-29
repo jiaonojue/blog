@@ -58,7 +58,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <span ref="root" class="glow-title" :class="{ 'is-lit': lit }" aria-label="">
+  <span ref="root" class="glow-title" :class="{ 'is-lit': lit }">
     <span
       v-for="(c, i) in chars"
       :key="i"

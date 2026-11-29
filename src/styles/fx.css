@@ -59,13 +59,23 @@
  * 是 left:0/right:0 的整行容器，横竖切换外框不变，group 就没有位移可补间。
  */
 ::view-transition-group(dock) {
-  animation-duration: 420ms;
+  animation-duration: 460ms;
   animation-timing-function: cubic-bezier(0.32, 1.08, 0.48, 1);
 }
 
-::view-transition-old(dock),
+/*
+ * 不要交叉淡入淡出：那样看起来是"旧的糊掉、新的在终点亮起"。
+ * 让旧快照立刻藏起来、新快照全程可见，group 的位移动画就会
+ * 表现为"同一个胶囊从旧位置飞到新位置"。
+ */
+::view-transition-old(dock) {
+  animation: none;
+  opacity: 0;
+}
+
 ::view-transition-new(dock) {
-  animation-duration: 300ms;
+  animation: none;
+  opacity: 1;
 }
 
 /* 减少动效：整段关掉，退回瞬间切换（浏览器会自己跳过快照动画） */

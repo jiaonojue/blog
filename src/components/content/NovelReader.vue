@@ -116,8 +116,31 @@ const FONT_SIZES = [16, 17.5, 19] as const
 const fontStep = ref(1)
 const fontPx = computed(() => FONT_SIZES[fontStep.value] ?? 16.5)
 
-/** 纸色 / 夜间 */
-const night = ref(false)
+/**
+ * 纸色 / 夜间。默认夜间：阅读器嵌在摸鱼分区的深色卡片里，
+ * 一块白纸会很不搭；喜欢纸色的可以点工具条换回来，并记住选择。
+ */
+const NIGHT_KEY = 'site:novel:night'
+const night = ref(readNight())
+
+function readNight(): boolean {
+  if (typeof localStorage === 'undefined') return true
+  try {
+    const saved = localStorage.getItem(NIGHT_KEY)
+    return saved === null ? true : saved === '1'
+  } catch {
+    return true
+  }
+}
+
+function toggleNight() {
+  night.value = !night.value
+  try {
+    localStorage.setItem(NIGHT_KEY, night.value ? '1' : '0')
+  } catch {
+    /* 隐私模式下写不进去，本轮仍然能切 */
+  }
+}
 
 /** 竖排：只在桌面开，默认关 */
 const vertical = ref(false)
@@ -793,7 +816,7 @@ function isCurrent(no: number): boolean {
             class="ctrl-btn ctrl-wide"
             :aria-label="night ? '切换到纸色（浅色）' : '切换到夜间（深色）'"
             :title="night ? '切换到纸色' : '切换到夜间'"
-            @click="night = !night"
+            @click="toggleNight"
           >
             {{ night ? '纸色' : '夜间' }}
           </button>
