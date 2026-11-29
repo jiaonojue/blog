@@ -152,10 +152,16 @@ function assertFields(file, data, fields) {
   }
 }
 
-/** 日期统一成 YYYY-MM-DD */
+/**
+ * 日期统一成不带时区的本地时间：YYYY-MM-DD，可选带 HH:mm:ss。
+ * 文章发布日期只有日期就只显示日期；写全了时分秒就保留到秒。
+ */
 function toDateString(value) {
-  if (value instanceof Date) return value.toISOString().slice(0, 10)
-  return String(value).slice(0, 10)
+  if (value instanceof Date) return value.toISOString().slice(0, 19).replace('T', ' ')
+  const s = String(value).trim()
+  return /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?/.test(s)
+    ? s.slice(0, 19).replace('T', ' ')
+    : s.slice(0, 10)
 }
 
 const CATEGORY_KEYS = ['anime', 'tech', 'essay', 'fragment']
@@ -344,15 +350,18 @@ async function loadChangelog() {
   if (!existsSync(file)) return empty
   const { data, content } = matter(readFileSync(file, 'utf8'))
 
-  // 按 `## [版本号] — 日期` 切段。段前的引言单独留着（顶部那两行说明）。
+  // 按 `## [版本号] — 日期[ 时分秒]` 切段。段前的引言单独留着（顶部那两行说明）。
+  // 日期可带时分秒：一天里可能发好几版，精确到秒才分得清先后。
   const lines = content.split(/\r?\n/)
   const introLines = []
   const sections = []
   let current = null
   for (const line of lines) {
-    const m = line.match(/^##\s+\[([^\]]+)\]\s*[—–-]\s*(\d{4}-\d{2}-\d{2})\s*$/)
+    const m = line.match(
+      /^##\s+\[([^\]]+)\]\s*[—–-]\s*(\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}:\d{2})?)\s*$/,
+    )
     if (m) {
-      current = { version: m[1].trim(), date: m[2].trim(), body: [] }
+      current = { version: m[1].trim(), date: m[2].trim().replace('T', ' '), body: [] }
       sections.push(current)
     } else if (current) {
       current.body.push(line)

@@ -63,7 +63,10 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
         </div>
 
         <div class="cl-issue-body">
-          <p class="cl-date">{{ entry.date.replace(/-/g, '.') }}</p>
+          <p class="cl-date">
+            {{ entry.date.slice(0, 10).replace(/-/g, '.') }}
+            <span v-if="entry.date.length > 10" class="cl-time">{{ entry.date.slice(11) }}</span>
+          </p>
 
           <!-- eslint-disable-next-line vue/no-v-html -->
           <div v-if="entry.lead" class="cl-lead prose" v-html="entry.lead" />
@@ -188,6 +191,12 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
   letter-spacing: 0.1em;
   color: var(--ink-soft);
   margin-bottom: 12px;
+}
+
+/* 时分秒比日期再退一步，像版权页上印的刷印时刻 */
+.cl-time {
+  margin-left: 6px;
+  opacity: 0.72;
 }
 
 .cl-lead {
