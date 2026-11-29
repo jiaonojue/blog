@@ -23,7 +23,18 @@ try {
 }
 
 const all = {}
-for (const f of files) Object.assign(all, readJson(join(dir, f)))
+for (const f of files) {
+  const data = readJson(join(dir, f))
+  for (const [id, copy] of Object.entries(data)) {
+    // 字符串形态：整体替换；对象形态：按字段深合并——
+    // 否则「只有 introduction 的批次」会把「带 summary 的批次」整个覆盖掉（0.4.2 实踩）
+    if (typeof copy === 'string') {
+      all[id] = copy
+    } else {
+      all[id] = { ...all[id], ...copy }
+    }
+  }
+}
 
 let ok = 0
 const missing = []

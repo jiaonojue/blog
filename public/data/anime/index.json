@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-29T12:25:23.644Z",
-  "total": 174,
+  "generatedAt": "2026-11-29T13:37:09.219Z",
+  "total": 424,
   "rated": 174,
   "years": [
     {
       "year": 1995,
-      "count": 1
+      "count": 120
     },
     {
       "year": 1996,
-      "count": 0
+      "count": 131
     },
     {
       "year": 1997,
