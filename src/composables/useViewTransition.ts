@@ -45,6 +45,23 @@ export const supportsViewTransition = (): boolean =>
 /** 正在跑一段转场：期间新的导航直接放行，避免排队互相打断 */
 let busy = false
 
+/**
+ * 当前这段转场结束的 promise。
+ *
+ * 【给谁用】顶栏的 FLIP 动画。转场期间 DOM 被静态快照盖住，真实动画跑在下面
+ * 根本看不见；所以顶栏要等快照动画放完、真实页面露出来之后再飞。
+ */
+let currentVTDone: Promise<void> | null = null
+
+/**
+ * 等到当前这段页面转场结束再返回。
+ * 先让出一个宏任务，确保 RouterLink 触发的路由守卫已经跑起来、登记好转场。
+ */
+export async function afterViewTransition(): Promise<void> {
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 0))
+  if (currentVTDone) await currentVTDone
+}
+
 /** 最近一次按下指针时所在的转场源元素 */
 let sourceEl: HTMLElement | null = null
 
@@ -100,6 +117,10 @@ export function installViewTransitions(router: Router): () => void {
     if (!motionEnabled.value || busy) return true
 
     busy = true
+    let signalDone: (() => void) | null = null
+    currentVTDone = new Promise<void>((resolve) => {
+      signalDone = resolve
+    })
     let released = false
     let resolveNav: (() => void) | null = null
     const navDone = new Promise<void>((resolve) => {
@@ -144,6 +165,9 @@ export function installViewTransitions(router: Router): () => void {
         offAfter()
         offError()
         busy = false
+        currentVTDone = null
+        signalDone?.()
+        signalDone = null
         release()
         return
       }
@@ -158,6 +182,9 @@ export function installViewTransitions(router: Router): () => void {
           offError()
           busy = false
           clearNames()
+          currentVTDone = null
+          signalDone?.()
+          signalDone = null
         })
     })
   })

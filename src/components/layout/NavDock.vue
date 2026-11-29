@@ -12,6 +12,7 @@ import {
 import SiteMark from '@/components/ui/SiteMark.vue'
 import SearchPanel from '@/components/layout/SearchPanel.vue'
 import { Ellipsis, Settings } from '@lucide/vue'
+import { afterViewTransition } from '@/composables/useViewTransition'
 
 const emit = defineEmits<{ 'open-settings': [] }>()
 
@@ -50,17 +51,33 @@ async function flyTo(side: DockSide) {
   }
   if (dockSide.value === side) return
 
+  /*
+   * 顶栏不能跟着页面转场一起飞。
+   * View Transition 会把整个页面（包括这个胶囊）拍成静态位图，
+   * 真实 DOM 在快照下面动的动画谁也看不见——表现出来就是"先糊成一团，
+   * 下一瞬间胶囊已经贴在侧边了"。所以先等快照动画放完，页面露出来了再飞。
+   */
+  await afterViewTransition()
+  // 等的过程中用户可能又点了别处 / 换了页面，重新判断一次
+  if (dockSide.value === side) return
+
   const first = inner.getBoundingClientRect()
   setDockSide(side)
   await nextTick()
-  await new Promise((r) => requestAnimationFrame(r))
+  // 不用 rAF：View Transition 的快照阶段渲染帧是暂停的
+  await new Promise((r) => window.setTimeout(r, 16))
   const last = inner.getBoundingClientRect()
 
-  // FLIP：让元素看起来"从旧位置出发"。位移按中心点算，缩放按尺寸比算
+  // FLIP：让元素看起来"从旧位置出发"。位移按中心点算。
   const dx = first.left + first.width / 2 - (last.left + last.width / 2)
   const dy = first.top + first.height / 2 - (last.top + last.height / 2)
-  const sx = first.width / last.width
-  const sy = first.height / last.height
+  /*
+   * 缩放不用完整的宽高比：横胶囊（~500px）变竖侧栏（76px）时 sx 会到 6.5，
+   * 起手那一下会把胶囊横向抻成一条怪异的长条。压到 0.7~1.4 之间，
+   * "飞过去"的感觉主要交给位移和空翻，这点缩放只让尺寸变化有个交代。
+   */
+  const sx = Math.min(1.4, Math.max(0.7, first.width / last.width))
+  const sy = Math.min(1.4, Math.max(0.7, first.height / last.height))
 
   inner.animate(
     [
