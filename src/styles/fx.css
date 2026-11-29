@@ -18,12 +18,17 @@
  * view-transition-name: vt-src；新页面渲染完后，它的 h1 也挂上同一个名字。
  * 浏览器于是把"卡片"平滑地变成"标题"——起点就是访客刚才看的地方。
  */
+/*
+ * 【为什么四段时长统一到 420ms】
+ *   以前 old=240 / new=440 / group=460 各不相同，页面还在淡入时顶栏已经落地，
+ *   看起来就是"各动各的、不丝滑"。统一节奏后一起起步、一起收尾。
+ */
 ::view-transition-old(root) {
-  animation: 240ms var(--ease-out) both vt-old;
+  animation: 300ms var(--ease-out) both vt-old;
 }
 
 ::view-transition-new(root) {
-  animation: 440ms var(--ease-out) both vt-new;
+  animation: 420ms var(--ease-out) both vt-new;
 }
 
 @keyframes vt-old {
@@ -40,10 +45,27 @@
   }
 }
 
-/* 共享元素：稍长一点，让它"走完"这段距离再落地 */
+/* 共享元素：和页面同一节奏，用收敛过冲的曲线让它稳稳落地 */
 ::view-transition-group(vt-src) {
-  animation-duration: 460ms;
-  animation-timing-function: var(--ease-spring);
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 1.08, 0.48, 1);
+}
+
+/*
+ * 顶栏胶囊（.dock-inner）独立成一层，用浏览器原生 group 动画从旧位置飞到新位置。
+ * 它和页面转场同一套快照、同一时刻开跑，没有手势到动画的延迟。
+ * 横胶囊→竖侧栏的形变由浏览器插值，old/new 两张快照交叉淡入即可。
+ * 注意快照层必须挂在真正会位移的 .dock-inner 上，不能挂在 .nav-dock —— 后者
+ * 是 left:0/right:0 的整行容器，横竖切换外框不变，group 就没有位移可补间。
+ */
+::view-transition-group(dock) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.32, 1.08, 0.48, 1);
+}
+
+::view-transition-old(dock),
+::view-transition-new(dock) {
+  animation-duration: 300ms;
 }
 
 /* 减少动效：整段关掉，退回瞬间切换（浏览器会自己跳过快照动画） */

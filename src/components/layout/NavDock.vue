@@ -12,7 +12,7 @@ import {
 import SiteMark from '@/components/ui/SiteMark.vue'
 import SearchPanel from '@/components/layout/SearchPanel.vue'
 import { Ellipsis, Settings } from '@lucide/vue'
-import { afterViewTransition } from '@/composables/useViewTransition'
+import { withViewTransition } from '@/composables/useViewTransition'
 
 const emit = defineEmits<{ 'open-settings': [] }>()
 
@@ -25,9 +25,10 @@ const visibleItems = computed(() =>
  *
  * 点靠左的栏目，顶栏飞到屏幕左边竖成一条侧栏；靠右同理；
  * 点中间的栏目或左上角的印章，回到居中。
- * 真正的移动不是 CSS 过渡，而是 FLIP：先记录旧位置，
- * 换类让布局瞬间到位，再记录新位置，用 WAAPI 从旧位置飞过去，
- * 中途带一点空翻——布局永远是对的，动画只负责好看。
+ * 有 View Transition 时靠浏览器原生的 group 动画补间：快照层挂在真正
+ * 会位移的 .dock-inner 上，点击那一刻旧快照还在居中，回调里切到侧栏，
+ * 浏览器就把两者插值成一段飞行。布局在回调里瞬间到位，动画只负责好看。
+ * 没有 VT 的环境退回手写 FLIP（flyTo），同样带一点空翻。
  */
 
 const innerEl = ref<HTMLElement | null>(null)
@@ -52,15 +53,9 @@ async function flyTo(side: DockSide) {
   if (dockSide.value === side) return
 
   /*
-   * 顶栏不能跟着页面转场一起飞。
-   * View Transition 会把整个页面（包括这个胶囊）拍成静态位图，
-   * 真实 DOM 在快照下面动的动画谁也看不见——表现出来就是"先糊成一团，
-   * 下一瞬间胶囊已经贴在侧边了"。所以先等快照动画放完，页面露出来了再飞。
+   * 无 VT 环境的降级：手写 FLIP。
+   * 有 VT 时走 moveDock → withViewTransition，由浏览器原生 group 动画负责位移。
    */
-  await afterViewTransition()
-  // 等的过程中用户可能又点了别处 / 换了页面，重新判断一次
-  if (dockSide.value === side) return
-
   const first = inner.getBoundingClientRect()
   setDockSide(side)
   await nextTick()
@@ -102,12 +97,34 @@ async function flyTo(side: DockSide) {
  */
 function onNavClick(i: number, item: { path: string }) {
   const side = item.path === '/' ? 'center' : dockForIndex(i, visibleItems.value.length)
-  void flyTo(side)
+  moveDock(side)
 }
 
 /** 点印章回首页：顺便把顶栏送回居中 */
 function onBrandClick() {
-  void flyTo('center')
+  moveDock('center')
+}
+
+/**
+ * 导航时怎么让顶栏动起来。
+ *
+ * 有 View Transition 时把停靠位变更登记进转场回调：
+ *   · 拍旧快照时顶栏还在旧位置（居中胶囊）
+ *   · 回调里改停靠位 → 拍新快照时已是侧栏
+ *   · 浏览器原生补间，和页面内容同一时刻开跑，零延迟、同一节奏
+ * 没有 VT 的环境退回手写 FLIP（flyTo）。
+ */
+function moveDock(side: DockSide) {
+  const canUseVT =
+    motionEnabled.value &&
+    window.innerWidth >= DOCK_SIDE_MIN_WIDTH &&
+    typeof document !== 'undefined' &&
+    typeof document.startViewTransition === 'function'
+  if (canUseVT) {
+    withViewTransition(() => setDockSide(side))
+    return
+  }
+  void flyTo(side)
 }
 
 /*
@@ -291,6 +308,12 @@ const currentTheme = computed(
  * 胶囊跟过去的时候底色也得跟着变，否则会像一块贴错地方的白纸。
  */
 .dock-inner {
+  /*
+   * 快照层挂在真正会移动的胶囊上。
+   * .nav-dock 是 left:0/right:0 的整行容器，横竖切换时它的外框没变，
+   * 挂在它上面 group 就没有位移可以补间，只剩交叉淡入。
+   */
+  view-transition-name: dock;
   pointer-events: auto;
   display: flex;
   align-items: center;

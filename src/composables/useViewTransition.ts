@@ -46,20 +46,29 @@ export const supportsViewTransition = (): boolean =>
 let busy = false
 
 /**
- * 当前这段转场结束的 promise。
+ * 导航时登记的 DOM 变更，在 VT 拍"新快照"之前落地。
  *
- * 【给谁用】顶栏的 FLIP 动画。转场期间 DOM 被静态快照盖住，真实动画跑在下面
- * 根本看不见；所以顶栏要等快照动画放完、真实页面露出来之后再飞。
+ * 【为什么需要这个】
+ *   元素 @click 处理器先于路由守卫执行。如果点击时就改了 DOM，
+ *   VT 拍旧快照时元素已经在新位置，两张快照一样，动画就没了。
+ *   登记到回调里再改，旧快照=旧位置、新快照=新位置，浏览器自动补间。
  */
-let currentVTDone: Promise<void> | null = null
+let pendingMutations: Array<() => void> = []
 
-/**
- * 等到当前这段页面转场结束再返回。
- * 先让出一个宏任务，确保 RouterLink 触发的路由守卫已经跑起来、登记好转场。
- */
-export async function afterViewTransition(): Promise<void> {
-  await new Promise<void>((resolve) => window.setTimeout(resolve, 0))
-  if (currentVTDone) await currentVTDone
+function flushMutations(): void {
+  const list = pendingMutations
+  pendingMutations = []
+  for (const fn of list) fn()
+}
+
+/** 让一个 DOM 变更跟着这次页面转场一起发生；没有转场时立即执行 */
+export function withViewTransition(fn: () => void): void {
+  // 动效关 / 不支持 VT / 已有转场在跑：登记了也不会有人 flush，直接执行
+  if (!motionEnabled.value || busy || !supportsViewTransition()) {
+    fn()
+    return
+  }
+  pendingMutations.push(fn)
 }
 
 /** 最近一次按下指针时所在的转场源元素 */
@@ -117,10 +126,6 @@ export function installViewTransitions(router: Router): () => void {
     if (!motionEnabled.value || busy) return true
 
     busy = true
-    let signalDone: (() => void) | null = null
-    currentVTDone = new Promise<void>((resolve) => {
-      signalDone = resolve
-    })
     let released = false
     let resolveNav: (() => void) | null = null
     const navDone = new Promise<void>((resolve) => {
@@ -150,6 +155,9 @@ export function installViewTransitions(router: Router): () => void {
       try {
         vt = document.startViewTransition(async () => {
           release()
+          // 登记的动作（顶栏停靠位）必须在拍新快照前落地：
+          // 旧快照=点击前的居中胶囊，新快照=侧栏，浏览器补间才有位移可播。
+          flushMutations()
           // 导航完成（含懒加载 chunk 下载）后再等 DOM 刷完
           await Promise.race([navDone, new Promise<void>((r) => window.setTimeout(r, NAV_TIMEOUT))])
           await nextTick()
@@ -165,9 +173,8 @@ export function installViewTransitions(router: Router): () => void {
         offAfter()
         offError()
         busy = false
-        currentVTDone = null
-        signalDone?.()
-        signalDone = null
+        // 没跑成转场：把登记的动作补上，别让顶栏停在旧位置
+        flushMutations()
         release()
         return
       }
@@ -182,9 +189,6 @@ export function installViewTransitions(router: Router): () => void {
           offError()
           busy = false
           clearNames()
-          currentVTDone = null
-          signalDone?.()
-          signalDone = null
         })
     })
   })
