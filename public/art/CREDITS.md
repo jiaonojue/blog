@@ -79,6 +79,21 @@
 | `girls/insert-04.webp` | 放学路上 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=234631 | 仅个人展示 | 2026-11-28 | C | 首页「插画页」中挿之四 |
 | `girls/insert-05.webp` | 烟花的那天 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=211263 | 仅个人展示 | 2026-11-28 | C | 首页「插画页」中挿之五 |
 | `girls/insert-06.webp` | 夏天的猫 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=927 | 仅个人展示 | 2026-11-28 | C | 首页「插画页」中挿之六 |
+| `girls/girl-p4.png`（含 @2x） | 紫发小恶魔举叉牌 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7274361 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像之一，透明底 Q 版，脸部圆形裁切 |
+| `girls/girl-p5.png`（含 @2x） | 紫发小恶魔举白牌 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7274570 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像之二，透明底 Q 版，与 p4 同角色 |
+| `girls/girl-l6.png`（含 @2x） | 水手服小萝莉 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=6849187 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像之三，白底已圆形裁切 |
+| `girls/girl-k1.png`（含 @2x） | 银发兽耳蓝裙 | karv | https://safebooru.org/index.php?page=post&s=view&id=6903234 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，同画师成套 |
+| `girls/girl-c01.png`（含 @2x） | 白发蓝瞳睡衣 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7175355 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，透明底 |
+| `girls/girl-c06.png`（含 @2x） | 棕发泳装挥手 | 未标注 | https://safebooru.org （safebooru 检索，post ID 未能回查） | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-c07.png`（含 @2x） | 蓝发泳圈敬礼 | 未标注 | https://safebooru.org （safebooru 检索，post ID 未能回查） | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-d05.png`（含 @2x） | 紫发闭眼害羞 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=3876791 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-d07.png`（含 @2x） | 金发红裙笑脸 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=6654709 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-k04.png`（含 @2x） | 黄帽粉围巾冬季 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=3537580 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-k06.png`（含 @2x） | 黑发双马尾泳装 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=153848 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-k09.png`（含 @2x） | 浴衣棉花糖夏日祭 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=5141927 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-l02.png`（含 @2x） | 金发麻花辫白花帽 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=2977020 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，fate 系同人 |
+| `girls/girl-o02.png`（含 @2x） | 棕发双马尾粉帽 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7264158 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
+| `girls/girl-o04.png`（含 @2x） | 棕发蓝裙害羞 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7292885 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
 | anime/14741.webp 等 173 张 | 番剧封面合集 | 各作品版权方 | https://anilist.co | 仅个人展示 | 2026-11-26 | C | 工具页「番剧评分表」用；经 AniList 取到的作品封面，文件名即 AniList 作品 ID |
 
 ---

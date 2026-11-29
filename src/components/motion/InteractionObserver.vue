@@ -151,15 +151,15 @@ onUnmounted(stop)
 <style scoped>
 .obs {
   position: fixed;
-  right: 14px;
+  left: 14px;
   bottom: 14px;
   z-index: var(--z-nav);
 }
 
-/* 窄屏收成一个小点，别挡着底部 Dock */
+/* 窄屏收成一个小点，别挡着底部 Dock；右下角留给小萝莉 FAB */
 @media (max-width: 767px) {
   .obs {
-    right: 10px;
+    left: 10px;
     bottom: calc(96px + env(safe-area-inset-bottom));
   }
 

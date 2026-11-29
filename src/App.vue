@@ -17,6 +17,7 @@ import { activeBackdrop, setBackdrop } from '@/composables/useBackground'
 import { installScrollProgress } from '@/composables/useScrollDamp'
 import { site } from '@/data/site.config'
 import InteractionObserver from '@/components/motion/InteractionObserver.vue'
+import FabMenu from '@/components/fab/FabMenu.vue'
 
 const route = useRoute()
 const settingsOpen = ref(false)
@@ -154,8 +155,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <CursorDot v-if="motionEnabled && settings.customCursor" />
     <!-- 跟随提示：语义由元素上的 data-tip 决定，自带边界翻转 -->
     <FollowTip v-if="motionEnabled && settings.followTip" />
-    <!-- 交互观测：角落的小开关，打开后显示轨迹与术语 -->
+    <!-- 交互观测：左下角的小开关，打开后显示轨迹与术语 -->
     <InteractionObserver />
+    <!-- 右下角小萝莉径向菜单：设置快捷操作 + 里模式摸鱼跳转 -->
+    <FabMenu @open-settings="settingsOpen = true" />
   </div>
 </template>
 
