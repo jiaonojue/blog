@@ -48,10 +48,19 @@ let busy = false
 /** 最近一次按下指针时所在的转场源元素 */
 let sourceEl: HTMLElement | null = null
 
-/** 等两帧：足够浏览器把布局和绘制都刷一遍 */
-function twoFrames(): Promise<void> {
+/**
+ * 等浏览器把布局和绘制刷一遍。
+ *
+ * 【为什么不是 requestAnimationFrame】
+ *   实测在 `startViewTransition` 的回调里，rAF **一次都不触发**：
+ *   浏览器在快照阶段暂停了渲染帧，等回调返回才恢复。于是 `await twoFrames()`
+ *   永远不返回，导航只能靠 900ms 超时兜底放行——表现出来就是"点一下卡一秒、
+ *   而且之后所有转场都没了"（busy 一直不释放）。
+ *   `setTimeout` 不受快照阶段影响，用它给 Vue 一点时间把新 DOM 落定。
+ */
+function settleDom(): Promise<void> {
   return new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    window.setTimeout(resolve, 32)
   })
 }
 
@@ -123,7 +132,7 @@ export function installViewTransitions(router: Router): () => void {
           // 导航完成（含懒加载 chunk 下载）后再等 DOM 刷完
           await Promise.race([navDone, new Promise<void>((r) => window.setTimeout(r, NAV_TIMEOUT))])
           await nextTick()
-          await twoFrames()
+          await settleDom()
           // 源元素通常已经被换掉了；还活着的话先把名字摘掉再给目标
           if (sourceEl) sourceEl.style.removeProperty('view-transition-name')
           moveNameToDestination()
