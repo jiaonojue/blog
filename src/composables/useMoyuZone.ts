@@ -25,7 +25,7 @@ export const MOYU_TABS: readonly MoyuTab[] = [
   { key: 'novel', label: '读本', unit: '一本小说' },
   { key: 'gacha', label: '抽签', unit: '一次抽签' },
   { key: 'quiz', label: '猜番', unit: '一轮猜番' },
-  { key: 'top', label: '十佳', unit: '一份十佳' },
+  { key: 'chronicle', label: '年表', unit: '一格年表' },
   { key: 'notes', label: '便条', unit: '一块便条板' },
 ] as const
 

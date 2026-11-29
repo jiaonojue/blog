@@ -1,0 +1,32 @@
+{
+  "id": "minami-ke",
+  "title": "南家三姐妹",
+  "originalTitle": "みなみけ",
+  "aliases": ["Minami-ke", "南家"],
+  "year": 2007,
+  "status": "classic",
+  "cover": "/images/anime/minami-ke.webp",
+  "summary": "三姐妹一台戏：大姐端庄、二姐毒舌、小弟迷茫。家庭日常系喜剧的标杆，笑点密度和人物温度都拉得很满。",
+  "introduction": "2007 年首播的电视动画（后由不同公司接力制作多季），改编自樱场コケル的四格漫画。南家三姐妹住在一起：长女像小妈妈一样操持家务，次女在 Boys 气质与少女心之间横跳，三男则以「男子汉」自我要求而频频破防。作品围绕他们与邻家的同学、老师展开，笑点主要来自姐妹之间的错位反应与三男的性别焦虑。它没有戏剧冲突，全靠人物关系的化学反应支撑，是家庭日常系动画里完成度极高的一部，长期被当作放松向首选。",
+  "studio": "Daume",
+  "tags": ["喜剧", "日常", "校园", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 6,
+    "taste": 9,
+    "score": 14260
+  },
+  "hint": "大姐很懒，二姐负责做饭，小妹被同学当成男生。",
+  "legacy": {
+    "name": "南家三姐妹",
+    "legacyCover": "/art/anime/2963.webp",
+    "anilistId": 2963
+  }
+}

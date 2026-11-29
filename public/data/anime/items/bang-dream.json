@@ -1,0 +1,32 @@
+{
+  "id": "bang-dream",
+  "title": "BanG Dream!",
+  "originalTitle": "BanG Dream!（バンドリ！）",
+  "aliases": ["bang dream", "邦邦"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/bang-dream.webp",
+  "summary": "少女乐队 BanG Dream! 的起点：从一把吉他到一支乐队。音乐企划与群像成长的双轨，真实乐队与虚拟企划的融合是它的行业意义。",
+  "introduction": "SANZIGEN 等参与制作、2017 年首播（后续多季），是 Bushiroad 的多媒体企划「BanG Dream!」的动画主轴。高中女孩在角落里听到一把吉他声，从此开始组建乐队——成员的招募、磨合、演出与解散危机都有完整的节奏。作品与真实声优乐队并行运营，Live 演出的 3D 作画在后续季持续精进，成为「真实乐队 + 虚拟企划」模式的标杆。它是 2010 年代后半偶像与乐队系动画商业最重要的案例之一，乐队之间的对手关系（Roselia 等）也各有完整的群像。",
+  "studio": "Xebec",
+  "tags": ["喜剧", "剧情", "音乐", "日常", "乐队", "校园"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 6,
+    "theme": 4,
+    "taste": 7.1,
+    "score": 11440
+  },
+  "hint": "一个女生在旧仓库里捡到一把星形吉他。",
+  "legacy": {
+    "name": "BanG Dream!",
+    "legacyCover": "/art/anime/87435.webp",
+    "anilistId": 87435
+  }
+}

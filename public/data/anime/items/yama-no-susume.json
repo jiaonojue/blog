@@ -1,0 +1,32 @@
+{
+  "id": "yama-no-susume",
+  "title": "向山进发",
+  "originalTitle": "ヤマノススメ",
+  "aliases": ["Yama no Susume", "Encouragement of Climb", "向山进发", "登山少女"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/yama-no-susume.webp",
+  "summary": "恐高的少女被拉回山与朋友的怀抱。每集约十分钟，登山科普与友情治愈并行，是「短篇也能讲好成长」的证明。",
+  "introduction": "2013 年首播（后续多季以短篇形式播出），改编自同名漫画。小学时因意外恐高的少女在高中重逢儿时玩伴，被拉进「登山」这个看似与她无关的世界。作品每集约十分钟，把登山装备、路线规划、山峰地理的科普做得扎实，同时人物之间的治愈感与成长线也随季度逐渐加深。它是短篇动画长线运营的成功案例，第三季之后的作品体量与质量都有显著提升，被列为「治愈系运动番」的标杆；富士山、谷川岳等实景考据也是粉丝的乐趣。",
+  "studio": "8-bit",
+  "tags": ["冒险", "喜剧", "日常", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 9.2,
+    "score": 13900
+  },
+  "hint": "一个怕高的女生，被朋友一点点拉去爬山。",
+  "legacy": {
+    "name": "向山进发",
+    "legacyCover": "/art/anime/14355.webp",
+    "anilistId": 14355
+  }
+}

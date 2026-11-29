@@ -1,0 +1,32 @@
+{
+  "id": "lycoris-recoil",
+  "title": "莉可丽丝",
+  "originalTitle": "リコリス・リコイル",
+  "aliases": ["Lycoris Recoil", "Lycoris Recoil", "lycoris recoil"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/lycoris-recoil.webp",
+  "summary": "咖啡馆是掩护，少女们是特务——「Lycoris」组织的日常与阴谋。原创企划的黑马，把「枪战与治愈」的比例调到了前所未有的舒服。",
+  "introduction": "A-1 Pictures 制作、2022 年首播的原创电视动画。日本有一个由少女组成的秘密组织「Lycoris」，负责消灭犯罪于无形；两位少女——完美主义者与自由散漫者——被凑成搭档，在前台经营一家咖啡馆。作品前半是日常喜剧——咖啡、任务、互怼——后半转入组织阴谋的主线，情感的反转在第十话成为播出时的最大话题；枪战作画的流畅度与配乐的完成度都在 2022 年属于顶档。它是近年原创动画商业最成功的案例之一，续篇企划已确认，双子枪手的反差也成为流行符号。",
+  "studio": "A-1 Pictures",
+  "tags": ["动作", "日常", "枪战", "阴谋", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 7.5,
+    "theme": 4,
+    "taste": 8.4,
+    "score": 12525
+  },
+  "hint": "两个少女在咖啡店打工，其实是秘密组织的特工。",
+  "legacy": {
+    "name": "莉可丽丝",
+    "legacyCover": "/art/anime/143270.webp",
+    "anilistId": 143270
+  }
+}

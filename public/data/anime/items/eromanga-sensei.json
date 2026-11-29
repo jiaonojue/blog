@@ -1,0 +1,32 @@
+{
+  "id": "eromanga-sensei",
+  "title": "埃罗芒阿老师",
+  "originalTitle": "エロマンガ先生",
+  "aliases": ["Eromanga Sensei", "Eromanga Sensei", "埃罗芒阿", "黄漫老师", "eromanga sensei"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/eromanga-sensei.webp",
+  "summary": "轻小说作者哥哥与不露脸的插画师妹妹——「埃罗芒阿老师」就是她。创作题材与家庭喜剧的混合，对同人界与轻小说界的还原度极高。",
+  "introduction": "A-1 Pictures 制作、2017 年首播，改编自伏见司的轻小说（与《我的妹妹哪有这么可爱！》同作者）。轻小说作者哥哥与常年闭门不出的插画师妹妹通过网名合作，他不知道「埃罗芒阿老师」就是她；两人与邻家的天才作家、同学的朋友共同构成创作圈的小社会。作品对轻小说出版流程——截稿、插画、签名会、动画化——的描写极其详细，兄妹之间的家庭创伤与和解是情感主线。它在 2017 年商业成功度极高，也是「创作系」题材里细节密度最高的一部。",
+  "studio": "A-1 Pictures",
+  "tags": ["喜剧", "剧情", "福利", "恋爱", "日常", "戏仿"],
+  "note": "",
+  "media": ["动漫", "小说"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 7,
+    "taste": 9,
+    "score": 16350
+  },
+  "hint": "写轻小说的哥哥，发现给自己画插画的画师就是家里蹲的妹妹。",
+  "legacy": {
+    "name": "埃罗芒阿老师",
+    "legacyCover": "/art/anime/21685.webp",
+    "anilistId": 21685
+  }
+}

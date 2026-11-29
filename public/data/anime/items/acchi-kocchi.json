@@ -1,0 +1,32 @@
+{
+  "id": "acchi-kocchi",
+  "title": "一起一起这里那里",
+  "originalTitle": "あっちこっち",
+  "aliases": ["Acchi Kocchi", "Place to Place", "一起一起"],
+  "year": 2012,
+  "status": "finished",
+  "cover": "/images/anime/acchi-kocchi.webp",
+  "summary": "恋爱两人组与周围四个损友，全剧只有「有爱的日常」。短篇连缀的糖果系喜剧，人物冷热对位的化学反应一直在发糖。",
+  "introduction": "AIC Classic 制作、2012 年首播，改编自イシトモユキ的四格漫画。傲娇少女与钝感少年之间的冷战与试探，加上四位各怀绝技的损友，构成了每集固定格式的四段小故事。作品没有推进式剧情，全部依赖人物的化学反应：少女的恶作剧与少年的迟钝是引擎，损友们的吐槽是助燃剂。作画风格圆润可爱、节奏松弛，适合完全放松地看。它也是「四格漫画动画化的标准执行」的范本之一，粉色的滤镜与定格演出的使用都很有辨识度。",
+  "studio": "AIC",
+  "tags": ["喜剧", "恋爱", "日常", "校园", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8.5,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 8.6,
+    "theme": 4,
+    "taste": 8.6,
+    "score": 13420
+  },
+  "hint": "一个会不自觉打人的女生，和头上顶着一只猫的男生。",
+  "legacy": {
+    "name": "一起一起这里那里",
+    "legacyCover": "/art/anime/12291.webp",
+    "anilistId": 12291
+  }
+}

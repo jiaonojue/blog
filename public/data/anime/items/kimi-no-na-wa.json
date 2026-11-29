@@ -1,0 +1,32 @@
+{
+  "id": "kimi-no-na-wa",
+  "title": "你的名字。",
+  "originalTitle": "君の名は。",
+  "aliases": ["Kimi no Na wa.", "Your Name.", "你的名字"],
+  "year": 2016,
+  "status": "finished",
+  "cover": "/images/anime/kimi-no-na-wa.webp",
+  "summary": "互换身体的少男少女在寻找彼此的过程中对抗一场灾难。新海诚的国民级现象作，把「错过」与「拯救」写成了全球性的情感事件。",
+  "introduction": "新海诚 2016 年的剧场版作品，CoMix Wave Films 制作。东京少年与山间小镇少女周期性互换身体，在对方的日常里留下痕迹与玩笑；当互换停止，两人开始寻找对方——而一场灾难的真相让「找到」有了生死的意义。作品把新海诚一贯的「距离与错过」主题第一次推向了灾难叙事的尺度，RADWIMPS 的主题曲与高精度的背景美术共同造就了全球票房现象。它是日本影史票房最高的动画之一，也让新海诚成为宫崎骏之后国际认知度最高的日本动画导演，「圣地巡礼」的热潮至今未退。",
+  "studio": "CoMix Wave",
+  "tags": ["剧情", "恋爱", "超自然", "成长", "记忆操纵", "悲剧"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 9,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 5,
+    "taste": 8.1,
+    "score": 14500
+  },
+  "hint": "一男一女每隔几天互换身体，中间隔着三年。",
+  "legacy": {
+    "name": "你的名字。",
+    "legacyCover": "/art/anime/21519.webp",
+    "anilistId": 21519
+  }
+}

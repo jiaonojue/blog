@@ -1,0 +1,32 @@
+{
+  "id": "kiseijuu-sei-no-kakuritsu",
+  "title": "寄生兽 生命的准则",
+  "originalTitle": "寄生獣 セイの格率",
+  "aliases": ["Kiseijuu: Sei no Kakuritsu", "Parasyte -the maxim-", "寄生兽"],
+  "year": 2014,
+  "status": "finished",
+  "cover": "/images/anime/kiseijuu-sei-no-kakuritsu.webp",
+  "summary": "右手被外星寄生生物夺走的高中生，与「寄居在他身上的怪物」一起学习人是什么。Madhouse 的完成度与剧本深度都是 2014 年的顶档。",
+  "introduction": "Madhouse 制作、2014 年首播，改编自岩明均的经典漫画（1988—1995 年连载）。高中生遭遇外星生物的入侵，右手被一只无法完全寄生的个体占据，两者被迫共生。作品对「人性与兽性」「共生与掠夺」的哲学探讨是核心，节奏在动作、悬疑与日常之间切换流畅，Madhouse 的作画与演出——特别是搏斗戏与脸部特写——都处于当年 TV 动画的最高水准。它是 2014 年口碑最好的科幻恐怖动画之一，也是「经典漫画完美动画化」的案例，新译名的漫画版本也随动画播出再度畅销。",
+  "studio": "MADHOUSE",
+  "tags": ["动作", "剧情", "恐怖", "心理", "科幻", "生存"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 5,
+    "sound": 10,
+    "char": 5,
+    "logic": 10,
+    "plot": 6,
+    "theme": 6,
+    "taste": 4,
+    "score": 10850
+  },
+  "hint": "一个高中生的右手被外星生物占据，还跟它共用一条命。",
+  "legacy": {
+    "name": "寄生兽 生命的准则",
+    "legacyCover": "/art/anime/20623.webp",
+    "anilistId": 20623
+  }
+}

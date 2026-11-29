@@ -1,0 +1,54 @@
+[
+  {
+    "id": "toradora",
+    "title": "龙与虎",
+    "originalTitle": "とらドラ！",
+    "year": 2008,
+    "status": "classic",
+    "cover": "/images/anime/toradora.webp",
+    "summary": "毒手小个子女与「温柔脸恶男」联手互相攻略对方的好友，结果先动心的是自己。校园恋爱的王道教科书，糖与刀的节奏都递得极稳。",
+    "tags": ["喜剧", "剧情", "恋爱", "日常", "三角关系", "校园"],
+    "studio": "J.C.STAFF",
+    "hasRatings": true,
+    "score10": 8.9
+  },
+  {
+    "id": "kuroshitsuji",
+    "title": "黑执事",
+    "originalTitle": "黒執事",
+    "year": 2008,
+    "status": "classic",
+    "cover": "/images/anime/kuroshitsuji.webp",
+    "summary": "傲慢的少年伯爵与他的恶魔执事签订灵魂契约。维多利亚伦敦的悬疑推理与哥特美学，一纸契约换来一场复仇，也换来一段主仆之间的灰色情谊。",
+    "tags": ["动作", "喜剧", "奇幻", "悬疑", "超自然", "悲剧"],
+    "studio": "A-1 Pictures",
+    "hasRatings": true,
+    "score10": 7.4
+  },
+  {
+    "id": "toaru-majutsu-no-index",
+    "title": "魔法禁书目录",
+    "originalTitle": "とある魔術の禁書目録",
+    "year": 2008,
+    "status": "classic",
+    "cover": "/images/anime/toaru-majutsu-no-index.webp",
+    "summary": "超能力者的少年城市里，从天而降的修女带着十万三千册禁忌图书。科学与魔法双世界的宏大框架，从此铺开一个跨世纪的长篇宇宙。",
+    "tags": ["动作", "科幻", "超自然", "魔法", "超能力", "动漫"],
+    "studio": "J.C.STAFF",
+    "hasRatings": true,
+    "score10": 6.8
+  },
+  {
+    "id": "ch-os-head",
+    "title": "混沌之脑",
+    "originalTitle": "カオスヘッド",
+    "year": 2008,
+    "status": "classic",
+    "cover": "/images/anime/ch-os-head.webp",
+    "summary": "网名为「狂气」的少年在网聊里听说了一桩连环杀人案，随后现实开始追上预言。科幻惊悚与电波系演出并存，是《命运石之门》同世界观的前奏。",
+    "tags": ["悬疑", "心理", "科幻", "超自然", "记忆操纵", "阴谋"],
+    "studio": "MADHOUSE",
+    "hasRatings": true,
+    "score10": 3.1
+  }
+]

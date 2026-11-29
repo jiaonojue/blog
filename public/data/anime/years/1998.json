@@ -1,0 +1,15 @@
+[
+  {
+    "id": "cowboy-bebop",
+    "title": "星际牛仔",
+    "originalTitle": "カウボーイビバップ",
+    "year": 1998,
+    "status": "classic",
+    "cover": "/images/anime/cowboy-bebop.webp",
+    "summary": "赏金猎人在星系间流浪讨生活。爵士乐、武打与怀旧银幕趣味揉成一部 stylish 的太空歌剧，单元剧里各藏一段放不下的过去。",
+    "tags": ["动作", "冒险", "剧情", "科幻", "太空", "反英雄"],
+    "studio": "Sunrise",
+    "hasRatings": true,
+    "score10": 5.5
+  }
+]

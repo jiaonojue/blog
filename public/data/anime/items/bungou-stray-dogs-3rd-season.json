@@ -1,0 +1,32 @@
+{
+  "id": "bungou-stray-dogs-3rd-season",
+  "title": "文豪野犬",
+  "originalTitle": "文豪ストレイドッグス 第3シーズン",
+  "aliases": ["Bungou Stray Dogs 3rd Season", "Bungo Stray Dogs 3", "文野"],
+  "year": 2016,
+  "status": "finished",
+  "cover": "/images/anime/bungou-stray-dogs-3rd-season.webp",
+  "summary": "武装侦探社与异能组织在港口城市的博弈，全员以文豪为名。BONES 把异能战斗拍成了文学致敬的舞台，群像与动作都是高水位。",
+  "introduction": "BONES 制作、2016 年首播（后续多季），改编自朝雾カフカ的原作轻小说与春河 35 的漫画。横滨的武装侦探社成员以太宰治、中岛敦等文豪为名，异能力亦对应其代表作——与港口黑手党、军警等组织的斗争构成了都市异能的群像戏。作品的特点是「文学梗 + 高质量动作戏」：BONES 的作画让异能战斗有电影级的完成度，而人物关系的恩怨——太宰与中原中也的旧怨——是长线动力。它在海外的人气极高，剧场版与舞台剧持续扩展这个世界，第三季的五棱郭篇尤其被称赞。",
+  "studio": "bones",
+  "tags": ["动作", "喜剧", "悬疑", "超自然", "黑手党", "超能力"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 6,
+    "theme": 5,
+    "taste": 6.7,
+    "score": 12250
+  },
+  "hint": "一群用作家名字当能力的异能者，在横滨打架。",
+  "legacy": {
+    "name": "文豪野犬",
+    "legacyCover": "/art/anime/21311.webp",
+    "anilistId": 103223
+  }
+}

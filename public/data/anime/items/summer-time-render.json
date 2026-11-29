@@ -1,0 +1,32 @@
+{
+  "id": "summer-time-render",
+  "title": "夏日重现",
+  "originalTitle": "サマータイムレンダ",
+  "aliases": ["Summer Time Render", "Summer Time Rendering", "夏日重现", "夏日时光"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/summer-time-render.webp",
+  "summary": "回到小岛参加葬礼的少年陷入时间循环，而岛上的秘密是「影子」。悬疑、回归与动作的结构完成度极高，是 2022 年最佳悬疑番。",
+  "introduction": "OLM 制作、2022 年首播，改编自田中靖规的漫画。少年回岛参加青梅竹马的葬礼，却在当晚遭遇袭击身亡——然后回到了三天前。时间循环之外，岛上的「影子」会模仿并杀死当地人，少年必须在循环中找出影子与秘密的真相。作品把「循环」与「悬疑」的结构咬合得极紧：每一条时间线的情报都被有效利用，最终收束的完成度在同类里属于顶档；对白与配音也有极高的辨识度。它在 2022 年的口碑与传播度都是顶级的，真人剧与游戏企划同步展开。",
+  "studio": "OLM",
+  "tags": ["动作", "剧情", "悬疑", "超自然", "惊悚", "生存"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 8.6,
+    "score": 13720
+  },
+  "hint": "一个男生回故乡参加葬礼，发现这座岛会把时间倒回去。",
+  "legacy": {
+    "name": "夏日重现",
+    "legacyCover": "/art/anime/129201.webp",
+    "anilistId": 129201
+  }
+}

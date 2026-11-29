@@ -1,0 +1,54 @@
+[
+  {
+    "id": "jaku-chara-tomozaki-kun",
+    "title": "弱势角色友崎君",
+    "originalTitle": "弱キャラ友崎くん",
+    "year": 2021,
+    "status": "finished",
+    "cover": "/images/anime/jaku-chara-tomozaki-kun.webp",
+    "summary": "顶尖游戏玩家发现人生才是最不公平的游戏。把「社交技巧」当作攻略对象的教学式青春剧，设定与情感的比例处理得意外地好。",
+    "tags": ["喜剧", "剧情", "恋爱", "日常", "游戏改编", "校园"],
+    "studio": "project No.9",
+    "hasRatings": true,
+    "score10": 6.9
+  },
+  {
+    "id": "wonder-egg-priority",
+    "title": "奇蛋物语 / WONDER EGG PRIORITY",
+    "originalTitle": "ワンダーエッグ・プライオリティ",
+    "year": 2021,
+    "status": "finished",
+    "cover": "/images/anime/wonder-egg-priority.webp",
+    "summary": "少女砸开奇迹之蛋，进入另一个世界拯救自杀的朋友。CloverWorks 的视觉实验与情感强度都是 2021 年的话题中心，尽管剧本结局引发巨大争论。",
+    "tags": ["动作", "剧情", "奇幻", "悬疑", "心理", "科幻", "惊悚"],
+    "studio": "CloverWorks",
+    "hasRatings": true,
+    "score10": 6.9
+  },
+  {
+    "id": "shinigami-bocchan-to-kuro-maid",
+    "title": "死神少爷与黑女仆",
+    "originalTitle": "死神坊ちゃんと黒メイド",
+    "year": 2021,
+    "status": "finished",
+    "cover": "/images/anime/shinigami-bocchan-to-kuro-maid.webp",
+    "summary": "触碰到的一切都会枯萎的「死神少爷」与不离不弃的女仆。把「诅咒与陪伴」写成了最温柔的恋爱寓言，哥特美术与情感处理都是高水位。",
+    "tags": ["喜剧", "剧情", "恋爱", "超自然", "魔法", "少年向"],
+    "studio": "J.C.STAFF",
+    "hasRatings": true,
+    "score10": 3.2
+  },
+  {
+    "id": "mushoku-tensei-isekai-ittara-honki-dasu",
+    "title": "无职转生～到了异世界就拿出真本事～",
+    "originalTitle": "無職転生 ～異世界行ったら本気だす～",
+    "year": 2021,
+    "status": "finished",
+    "cover": "/images/anime/mushoku-tensei-isekai-ittara-honki-dasu.webp",
+    "summary": "三十四岁的废柴转生为婴儿，带着全部记忆重新开始人生。转生题材的「严肃人生剧」化：把悔恨、家庭与成长写得真正沉重，是异世界题材的分水岭作品。",
+    "tags": ["冒险", "剧情", "福利", "奇幻", "异世界", "转生"],
+    "studio": "Studio Bind",
+    "hasRatings": true,
+    "score10": 1.9
+  }
+]

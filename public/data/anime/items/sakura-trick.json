@@ -1,0 +1,32 @@
+{
+  "id": "sakura-trick",
+  "title": "樱Trick",
+  "originalTitle": "桜Trick",
+  "aliases": ["Sakura Trick", "Sakura Trick", "樱trick"],
+  "year": 2014,
+  "status": "finished",
+  "cover": "/images/anime/sakura-trick.webp",
+  "summary": "两个好朋友以「亲吻确认友情」开始的百合日常。没有戏剧冲突，全靠情感的温度与作画的柔软支撑，百合题材里纯度最高的一部。",
+  "introduction": "2014 年首播，改编自タチ的漫画。两位青梅竹马的少女进入同一所高中，为了确认「友情是否还在」而开始亲吻——此后两人的关系在朋友与恋人之间反复校准。作品几乎没有外部冲突，叙事全部由情感的温度变化驱动；作画对情感的细腻捕捉——手指、视线、呼吸——是同类里最出色的。它是 2014 年百合题材口碑最高的一部，也是「百合喜剧如何拍得自然不猎奇」的常被引用的案例，植物社的背景与校园的季节感也做得干净。",
+  "studio": "Studio DEEN",
+  "tags": ["喜剧", "恋爱", "日常", "校园", "三角关系", "成长"],
+  "note": "观看状态：未看",
+  "media": ["动漫"],
+  "watch": "未看",
+  "ratings": {
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 10,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 3700
+  },
+  "hint": "两个女生在放学后的教室里接吻。",
+  "legacy": {
+    "name": "樱Trick",
+    "legacyCover": "/art/anime/20047.webp",
+    "anilistId": 20047
+  }
+}

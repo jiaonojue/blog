@@ -1,0 +1,32 @@
+{
+  "id": "hagane-no-renkinjutsushi",
+  "title": "钢之炼金术师",
+  "originalTitle": "鋼の錬金術師",
+  "aliases": ["Hagane no Renkinjutsushi", "Fullmetal Alchemist", "钢炼"],
+  "year": 2003,
+  "status": "classic",
+  "cover": "/images/anime/hagane-no-renkinjutsushi.webp",
+  "summary": "触犯炼金术禁忌的兄弟踏上夺回身体的旅程。等价交换的规则背后是军部与国土炼成阵的巨大阴谋，动作戏与人情戏都极高完成度。",
+  "introduction": "BONES 制作、2003 年首播的电视动画，改编自荒川弘的同名漫画。兄弟俩为复活母亲触犯禁忌，一个失去左腿，另一个整条手臂与身体化作铠甲，两人成为国家炼金术师寻找复原的办法，却被卷入军方与石之科学者的长线阴谋。2003 版在原作连载未完的情况下自行走向了另一条结局，与后来的《钢之炼金术师 FULLMETAL ALCHEMY》构成同一 IP 的两条路线。它是北美市场最具认知度的日本动画之一，动作、群像与主题（等价交换、战争责任）都长期被视为教科书级。",
+  "studio": "bones",
+  "tags": ["动作", "冒险", "剧情", "奇幻", "炼金术", "哲学"],
+  "note": "观看状态：未完",
+  "media": ["动漫"],
+  "watch": "未完",
+  "ratings": {
+    "art": 5,
+    "sound": 5,
+    "char": 7,
+    "logic": 10,
+    "plot": 6,
+    "theme": 0,
+    "taste": 4,
+    "score": 7770
+  },
+  "hint": "两兄弟想复活母亲，付出了身体的代价。",
+  "legacy": {
+    "name": "钢之炼金术师",
+    "legacyCover": "/art/anime/121.webp",
+    "anilistId": 121
+  }
+}

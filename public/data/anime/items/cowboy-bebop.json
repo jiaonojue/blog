@@ -1,0 +1,32 @@
+{
+  "id": "cowboy-bebop",
+  "title": "星际牛仔",
+  "originalTitle": "カウボーイビバップ",
+  "aliases": ["Cowboy Bebop", "Cowboy Bebop", "cowboy bebop"],
+  "year": 1998,
+  "status": "classic",
+  "cover": "/images/anime/cowboy-bebop.webp",
+  "summary": "赏金猎人在星系间流浪讨生活。爵士乐、武打与怀旧银幕趣味揉成一部 stylish 的太空歌剧，单元剧里各藏一段放不下的过去。",
+  "introduction": "Sunrise 出品、渡边信一郎监督的 26 话系列，把西部片、黑帮片、间谍片的老桥段搬进星际舞台：赏金猎人小组靠追捕通缉犯勉强糊口，每一站的落脚都牵出各自的旧伤。菅野洋子的配乐横跨爵士、摇滚与波萨诺瓦，与作画的洒脱动作戏互相成就，让每集都像一部小成本电影。它当年收视平平，却随着海外放送与碟片发售封神，成为欧洲、美国影响最大的日本动画之一，也被无数次选入影史向的动画榜单。",
+  "studio": "Sunrise",
+  "tags": ["动作", "冒险", "剧情", "科幻", "太空", "反英雄"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 5,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 6,
+    "theme": 5,
+    "taste": 2.5,
+    "score": 9810
+  },
+  "hint": "一群赏金猎人在宇宙里追人，船上还养着一只柯基。",
+  "legacy": {
+    "name": "星际牛仔",
+    "legacyCover": "/art/anime/1.webp",
+    "anilistId": 1
+  }
+}

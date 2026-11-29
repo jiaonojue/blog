@@ -1,0 +1,32 @@
+{
+  "id": "tamako-market",
+  "title": "玉子市场",
+  "originalTitle": "たまこまーけっと",
+  "aliases": ["Tamako Market", "Tamako Market", "玉子"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/tamako-market.webp",
+  "summary": "商店街的打糕店女儿、一只会说话的鸟与一场选妃的闹剧。京都动画的商店街群像，音乐与日常同样甜，后续剧场版则完成了一次真正的成长。",
+  "introduction": "京都动画制作、2013 年首播，是玉子市场系列的正篇。商店街打糕店的女儿、邻家的竞争对手、一位来自南方小国的大鸟与「王子选妃」的闹剧共同构成日常，乐队部与商店街的人情味是全部的底色。TV 版被普遍认为节奏偏散，但 2014 年的剧场版《玉子爱情故事》把恋爱线拍成了一次完整的青春成长，评分逆袭成为系列公认的高点。两部连看，是「日常系 + 恋爱剧场版」的完整示范；商店街的群像（豆腐店、药局、澡堂）也是京都日常美学的延续。",
+  "studio": "Kyoto Animation",
+  "tags": ["喜剧", "日常", "成长", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 6,
+    "taste": 9.1,
+    "score": 15010
+  },
+  "hint": "商店街年糕店的女儿，和一只会说话、自认很了不起的鸟。",
+  "legacy": {
+    "name": "玉子市场",
+    "legacyCover": "/art/anime/16417.webp",
+    "anilistId": 16417
+  }
+}

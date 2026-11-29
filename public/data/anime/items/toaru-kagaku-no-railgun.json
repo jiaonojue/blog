@@ -1,0 +1,38 @@
+{
+  "id": "toaru-kagaku-no-railgun",
+  "title": "某科学的超电磁炮",
+  "originalTitle": "とある科学の超電磁砲",
+  "aliases": [
+    "Toaru Kagaku no Railgun",
+    "A Certain Scientific Railgun",
+    "超电磁炮",
+    "炮姐",
+    "超炮"
+  ],
+  "year": 2009,
+  "status": "classic",
+  "cover": "/images/anime/toaru-kagaku-no-railgun.webp",
+  "summary": "学园城市第三位的炮击少女与她的朋友们。以超电磁炮为主角的外传把世界观铺得比本篇更细，日常与案件的比例也调得更好看。",
+  "introduction": "J.C.STAFF 制作、2009 年首播，是《魔法禁书目录》的外传动画，主角换成能力排名第三位的少女御坂美琴。故事依旧发生在学园城市，但叙事重心从魔法侧转向能力者的日常：能力检测、都市传说、朋友之间的鸡毛蒜皮，穿插「幻想御手」「大霸星祭」等长篇事件。外传的世界观完整度与群像塑造普遍被认为优于本篇同期段落，白井黑子、初春饰利等配角的人气也反哺了整个系列，让它成为学园超能力题材的标杆之一。作画的电光演出是它的招牌。",
+  "studio": "J.C.STAFF",
+  "tags": ["动作", "奇幻", "科幻", "超能力", "机器人", "校园"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 10,
+    "char": 9,
+    "logic": 10,
+    "plot": 8,
+    "theme": 5,
+    "taste": 7,
+    "score": 13600
+  },
+  "hint": "学园都市里，一个能操控电的短发女生，最爱在自动贩卖机前踢一脚。",
+  "legacy": {
+    "name": "某科学的超电磁炮",
+    "legacyCover": "/art/anime/6213.webp",
+    "anilistId": 6213
+  }
+}

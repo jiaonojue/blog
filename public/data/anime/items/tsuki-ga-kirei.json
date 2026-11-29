@@ -1,0 +1,32 @@
+{
+  "id": "tsuki-ga-kirei",
+  "title": "月色真美",
+  "originalTitle": "月がきれい",
+  "aliases": ["Tsuki ga Kirei", "Tsukigakirei"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/tsuki-ga-kirei.webp",
+  "summary": "月色真美——一对普通初中生的普通恋爱，却在通讯软件时代拍出了前所未有的真实感。把「没有事件的恋爱」拍成了教科书。",
+  "introduction": "feel. 制作、2017 年首播的原创电视动画。初中三年级的少年少女在图书馆相遇，借书卡的数字成为约会的暗号——作品以最普通的校园恋爱为主体：社团、考试、家长的期待、手机上的忐忑。它的高明之处在于把现代恋爱的细节——已读、群聊、见面前的焦虑——写得极其诚实，几乎没有任何戏剧化放大；「月色真美」的含蓄呼应（夏目漱石的典故）则为全篇定了调。它在「写实恋爱」这个类型里被普遍认为是 TV 动画的最高完成度之一。",
+  "studio": "feel.",
+  "tags": ["剧情", "恋爱", "日常", "成长", "校园", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 9,
+    "logic": 10,
+    "plot": 10,
+    "theme": 6.9,
+    "taste": 9.5,
+    "score": 16345
+  },
+  "hint": "初中生第一次谈恋爱，把夏目漱石那句翻译当成告白。",
+  "legacy": {
+    "name": "月色真美",
+    "legacyCover": "/art/anime/98202.webp",
+    "anilistId": 98202
+  }
+}

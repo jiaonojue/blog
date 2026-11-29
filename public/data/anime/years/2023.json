@@ -1,0 +1,67 @@
+[
+  {
+    "id": "sousou-no-frieren",
+    "title": "葬送的芙莉莲",
+    "originalTitle": "葬送のフリーレン",
+    "year": 2023,
+    "status": "finished",
+    "cover": "/images/anime/sousou-no-frieren.webp",
+    "summary": "魔王被打倒之后，长生种才开始理解「时间」。把「葬送」写成了回望与前行，Madhouse 的作画与叙事节奏让它成为 2023 年的全球现象。",
+    "tags": ["冒险", "剧情", "奇幻", "旅行", "魔法", "精灵"],
+    "studio": "MADHOUSE",
+    "hasRatings": true,
+    "score10": 9.5
+  },
+  {
+    "id": "onii-chan-wa-oshimai",
+    "title": "别当欧尼酱了！",
+    "originalTitle": "お兄ちゃんはおしまい！",
+    "year": 2023,
+    "status": "finished",
+    "cover": "/images/anime/onii-chan-wa-oshimai.webp",
+    "summary": "为了游戏惩罚而变成妹妹的哥哥。把「身份转换」的喜剧与「自我认同的边缘试探」同时进行，作画的可爱度是它的护城河。",
+    "tags": ["喜剧", "福利", "日常", "成长", "校园", "动漫"],
+    "studio": "Studio Bind",
+    "hasRatings": true,
+    "score10": 8.1
+  },
+  {
+    "id": "16bit-sensation-another-layer",
+    "title": "16bit的感动 ANOTHER LAYER",
+    "originalTitle": "16bitセンセーション ANOTHER LAYER",
+    "year": 2023,
+    "status": "finished",
+    "cover": "/images/anime/16bit-sensation-another-layer.webp",
+    "summary": "回到 1992 年的美少女游戏黄金时代，参与制作一部 PC 游戏。把「同人游戏的历史」拍成了青春的热血剧，对行业的还原度极高。",
+    "tags": ["喜剧", "日常", "游戏改编", "历史", "动漫"],
+    "studio": "Studio Silver",
+    "hasRatings": true,
+    "score10": 7
+  },
+  {
+    "id": "mashle",
+    "title": "物理魔法使马修",
+    "originalTitle": "マッシュル-MASHLE-",
+    "year": 2023,
+    "status": "finished",
+    "cover": "/images/anime/mashle.webp",
+    "summary": "在魔法世界不会用魔法，但肌肉就是最强魔法。把「力量 vs 魔法」的规则喜剧拍成了健身宣言，吐槽与作画的爽快感都属顶档。",
+    "tags": ["动作", "喜剧", "奇幻", "魔法", "少年向", "戏仿"],
+    "studio": "A-1 Pictures",
+    "hasRatings": true,
+    "score10": 6.9
+  },
+  {
+    "id": "the-idolm-ster-cinderella-girls-u149",
+    "title": "偶像大师 灰姑娘女孩 U149",
+    "originalTitle": "アイドルマスター シンデレラガールズ U149",
+    "year": 2023,
+    "status": "finished",
+    "cover": "/images/anime/the-idolm-ster-cinderella-girls-u149.webp",
+    "summary": "十二岁以下的少女偶像们的「小小星光」。把偶像行业的残酷——身体、家庭、市场——拍进了治愈的外壳，是偶像题材里最诚实的一部。",
+    "tags": ["喜剧", "剧情", "音乐", "日常", "偶像", "动漫"],
+    "studio": "CygamesPictures",
+    "hasRatings": true,
+    "score10": 3.6
+  }
+]

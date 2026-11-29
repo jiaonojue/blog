@@ -1,0 +1,32 @@
+{
+  "id": "aho-girl",
+  "title": "笨女孩",
+  "originalTitle": "アホガール",
+  "aliases": ["Aho-Girl", "AHO-GIRL"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/aho-girl.webp",
+  "summary": "笨到没有极限的少女与她的青梅竹马。每话三段短篇的高密度搞笑，吐槽与颜艺都是顶档，短小但笑点极准。",
+  "introduction": "Diomedéa 制作、2017 年首播，改编自ヒロユキ的漫画。少女笨到令人发指，她的青梅竹马则必须在每一次灾难里拯救她。作品每集由三个短篇组成，节奏像漫才专场，笑点全部来自「笨到逻辑不通」的行为与周围人的反应；吐槽役的忍耐与爆发是喜剧的支点。它是 2017 年短篇搞笑里口碑最好的一部，体量轻、笑点密，适合作为碎片时间的喜剧补给；「香蕉皮」「机器娃娃」等梗的复用也形成了它自己的节奏语言。",
+  "studio": "diomedéa",
+  "tags": ["喜剧", "恋爱", "校园", "三角关系", "少年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 4,
+    "taste": 9,
+    "score": 13920
+  },
+  "hint": "一个考试成绩个位数、只会吃香蕉的女生。",
+  "legacy": {
+    "name": "笨女孩",
+    "legacyCover": "/art/anime/98251.webp",
+    "anilistId": 98251
+  }
+}

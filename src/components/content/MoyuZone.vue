@@ -11,7 +11,7 @@
  * 【顶部导航为什么跟着变】
  *   附录占满视口的时候，页面已经不在"首页"了，
  *   顶上的首页/文章/收藏/相册/关于 在这里一个都用不上。
- *   这时候把导航换成附录的几个栏目（读本/抽签/猜番/十佳/便条），
+ *   这时候把导航换成附录的几个栏目（读本/抽签/猜番/年表/便条），
  *   读者随时知道自己在哪一页、还能去哪个页。离开附录，导航自动换回来。
  *
  * 【为什么懒挂载】
@@ -38,7 +38,9 @@ import { MOYU_TABS, moyuActive, moyuTab, setMoyuTab, stepMoyu } from '@/composab
 const NovelReader = defineAsyncComponent(() => import('@/components/content/NovelReader.vue'))
 const AnimeGacha = defineAsyncComponent(() => import('@/components/content/AnimeGacha.vue'))
 const AnimeQuiz = defineAsyncComponent(() => import('@/components/content/AnimeQuiz.vue'))
-const AnimeTop = defineAsyncComponent(() => import('@/components/content/AnimeTop.vue'))
+const AnimeChronicleCard = defineAsyncComponent(
+  () => import('@/components/content/AnimeChronicleCard.vue'),
+)
 const NoteBoard = defineAsyncComponent(() => import('@/components/content/NoteBoard.vue'))
 
 const root = ref<HTMLElement | null>(null)
@@ -278,7 +280,7 @@ watch(moyuTab, () => {
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
             <div class="stage-page">
-              <div v-if="live" class="page-fill"><AnimeTop /></div>
+              <div v-if="live" class="page-fill"><AnimeChronicleCard /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
             <div class="stage-page">

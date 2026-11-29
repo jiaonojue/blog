@@ -1,0 +1,32 @@
+{
+  "id": "urara-meirochou",
+  "title": "Urara迷路帖",
+  "originalTitle": "うらら迷路帖",
+  "aliases": ["Urara Meirochou", "Urara Meirocho", "urara"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/urara-meirochou.webp",
+  "summary": "占卜师少女们在迷路町修行。江户风情的占卜题材与少女群像，把「占卜」拍成了关于运气与努力的青春喜剧。",
+  "introduction": "J.C.STAFF 制作、2017 年首播，改编自はりかも的漫画。立志成为占卜师的乡下少女来到迷路町，与三位同期的少女一起在占卜馆修行。作品把占卜的题材——梅花易数、塔罗、姓氏判断——拍出了江户时代的风情与少女群像的温度；每集由修行、比赛与日常三段构成，节奏稳定。作画的色彩与美术——和服、街景——是它的另一大看点，属于 2017 年治愈系群像里完成度不错的一部，占卜比赛篇的紧张感也超出预期。",
+  "studio": "J.C.STAFF",
+  "tags": ["喜剧", "奇幻", "日常", "魔法", "历史", "青年向"],
+  "note": "观看状态：未完",
+  "media": ["动漫"],
+  "watch": "未完",
+  "ratings": {
+    "art": 9,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 4560
+  },
+  "hint": "四个少女在一条迷宫一样的街上学习占卜。",
+  "legacy": {
+    "name": "Urara迷路帖",
+    "legacyCover": "/art/anime/21696.webp",
+    "anilistId": 21696
+  }
+}

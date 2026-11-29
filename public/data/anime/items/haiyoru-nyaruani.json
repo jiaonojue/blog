@@ -1,0 +1,32 @@
+{
+  "id": "haiyoru-nyaruani",
+  "title": "潜行吧！奈亚子",
+  "originalTitle": "這いよる!ニャルアニ",
+  "aliases": ["Haiyoru! Nyaruani", "Haiyoru! Nyaruani", "奈亚子"],
+  "year": 2010,
+  "status": "classic",
+  "cover": "/images/anime/haiyoru-nyaruani.webp",
+  "summary": "克苏鲁神话被萌化成「宇宙人少女与你同居」。一集十分钟的短篇喜剧，把恐怖神话里的老神们全部改造成吐槽役。",
+  "introduction": "改编自逢空万太的轻小说，2010 年以短篇动画形式播出（电视版与 Web 版并行）。故事设定是克苏鲁神话的邪神们以少女形态生活在我们身边：奈亚拉托提普成了黏糊糊的外星少女，克苏鲁、哈斯塔轮番登场，全部围绕一个普通高中生的独居生活展开。作品对原神话的梗还原度很高，「宇宙人也在为房租烦恼」的反差是全部笑点来源。体量短小、节奏极快，是研究克苏鲁文化如何被萌化吸收的代表性样本，也为后来的正式电视版铺了路。",
+  "studio": "DLE",
+  "tags": ["喜剧", "科幻", "戏仿", "Q版", "动漫"],
+  "note": "观看状态：未完",
+  "media": ["动漫"],
+  "watch": "未完",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 0,
+    "logic": 10,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8.1,
+    "score": 6250
+  },
+  "hint": "一个外星少女，其实是克苏鲁神话里的邪神。",
+  "legacy": {
+    "name": "潜行吧！奈亚子",
+    "legacyCover": "/art/anime/7596.webp",
+    "anilistId": 7596
+  }
+}

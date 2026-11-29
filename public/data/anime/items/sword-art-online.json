@@ -1,0 +1,32 @@
+{
+  "id": "sword-art-online",
+  "title": "刀剑神域",
+  "originalTitle": "ソードアート・オンライン",
+  "aliases": ["Sword Art Online", "Sword Art Online", "sao"],
+  "year": 2012,
+  "status": "finished",
+  "cover": "/images/anime/sword-art-online.webp",
+  "summary": "一万人被锁进死亡游戏：死亡在游戏里就是真实的死亡。虚拟世界与现世的双重叙事，把「MMO 的浪漫与代价」写成了现象级。",
+  "introduction": "A-1 Pictures 制作、2012 年首播，改编自川原砾的轻小说。一万名玩家被困在最新的 VRMMO 里，无法登出，死亡即真实死亡，只有通关才能离开。第一季由「艾恩葛朗特篇」与「妖精之舞篇」构成，前者写死亡游戏的残酷与攻略的浪漫，后者转向虚拟世界的另一重伦理问题。它是 2010 年代全球认知度最高的日本动画 IP 之一，把 VR 与网络生活的想象推向主流，后续多季、外传与剧场版持续扩展这个世界，游戏企划与音乐企划的联动也极为庞大。",
+  "studio": "A-1 Pictures",
+  "tags": ["动作", "冒险", "奇幻", "恋爱", "虚拟世界", "游戏改编"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 6,
+    "theme": 4,
+    "taste": 4,
+    "score": 10290
+  },
+  "hint": "一万人在虚拟世界里被困住，死了就真的死。",
+  "legacy": {
+    "name": "刀剑神域",
+    "legacyCover": "/art/anime/11757.webp",
+    "anilistId": 11757
+  }
+}

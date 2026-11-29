@@ -1,20 +1,25 @@
 <script setup lang="ts">
-/** 返回按钮 —— 优先回到上一页，没有历史就回文章列表 */
+/** 返回按钮 —— 优先回到上一页，没有历史就回 fallback 指的页面 */
 import { useRouter } from 'vue-router'
 import { ArrowLeft } from '@lucide/vue'
+
+const props = withDefaults(defineProps<{ fallback?: string; label?: string }>(), {
+  fallback: '/posts',
+  label: '返回',
+})
 
 const router = useRouter()
 
 function goBack() {
   if (window.history.length > 1) router.back()
-  else router.push('/posts')
+  else router.push(props.fallback)
 }
 </script>
 
 <template>
   <button class="back-btn no-print" type="button" @click="goBack">
     <ArrowLeft :size="15" :stroke-width="2" aria-hidden="true" />
-    返回
+    {{ label }}
   </button>
 </template>
 

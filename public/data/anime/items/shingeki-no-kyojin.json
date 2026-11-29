@@ -1,0 +1,32 @@
+{
+  "id": "shingeki-no-kyojin",
+  "title": "进击的巨人",
+  "originalTitle": "進撃の巨人",
+  "aliases": ["Shingeki no Kyojin", "Attack on Titan", "巨人", "进巨", "attack on titan", "aot"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/shingeki-no-kyojin.webp",
+  "summary": "人类被逼进三重巨墙之内，高墙之外是捕食人类的巨人。开篇即巅峰的震撼与不断翻转的世界观，把它推向了跨出动画圈的世界级现象。",
+  "introduction": "WIT STUDIO 制作、2013 年首播（后续各季由 MAPPA 接棒），改编自谏山创的漫画。人类在巨墙内生活了一个世纪，巨人的突然入侵把主角的家乡夷为平地，他加入调查兵团立誓驱逐巨人——而墙内的真相远比墙外的巨人更可怕。立体机动装置的动作设计开创了一种全新的空中战斗美学，第一季播出时引发的讨论跨越了动画圈的边界；世界观的多层翻转与对自由、战争与民族主义的探讨让它成为 2010 年代最具社会影响力的日本动画，大结局的全球同步播出也成了动画史的事件。",
+  "studio": "WIT STUDIO",
+  "tags": ["动作", "剧情", "奇幻", "悬疑", "悲剧", "军事"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 9,
+    "taste": 8.9,
+    "score": 17220
+  },
+  "hint": "高墙之内的人类，靠立体机动装置和墙外那些庞然大物作战。",
+  "legacy": {
+    "name": "进击的巨人",
+    "legacyCover": "/art/anime/16498.webp",
+    "anilistId": 16498
+  }
+}

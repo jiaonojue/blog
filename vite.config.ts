@@ -1,5 +1,5 @@
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
@@ -27,6 +27,22 @@ function includePostRoutes(): string[] {
     return (data.posts ?? [])
       .map((p) => p.path)
       .filter((p): p is string => typeof p === 'string' && p.length > 0)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * 动漫年表的详情页路由：每个作品一条 /anime/{id}。
+ * 直接扫 items/ 目录的文件名（文件名就是 id），不依赖派生文件的生成时机。
+ */
+function includeAnimeItemRoutes(): string[] {
+  const dir = fileURLToPath(new URL('./public/data/anime/items', import.meta.url))
+  if (!existsSync(dir)) return []
+  try {
+    return readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => `/anime/${f.slice(0, -5)}`)
   } catch {
     return []
   }
@@ -61,6 +77,7 @@ export default defineConfig({
       ...paths.filter((p) => !p.includes(':')),
       '/404',
       ...includePostRoutes(),
+      ...includeAnimeItemRoutes(),
     ],
   },
 })

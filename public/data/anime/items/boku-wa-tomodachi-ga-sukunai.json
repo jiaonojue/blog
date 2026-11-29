@@ -1,0 +1,32 @@
+{
+  "id": "boku-wa-tomodachi-ga-sukunai",
+  "title": "我的朋友很少",
+  "originalTitle": "僕は友達が少ない",
+  "aliases": ["Boku wa Tomodachi ga Sukunai", "Haganai", "友少"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/boku-wa-tomodachi-ga-sukunai.webp",
+  "summary": "一群交不到朋友的人成立「邻人部」研究怎么交朋友。反社交的社交喜剧，对话毒辣、互动真诚，把「孤独」写得又好笑又扎心。",
+  "introduction": "AIC Build 制作、2011 年首播（第二季由动画工房接力），改编自平坂读的轻小说。转学生与混血大小姐因为「交不到朋友」成立邻人部，陆续吸纳校内其他边缘人。每个人都在「如何交朋友」这个课题上出尽洋相，同时每个人也真实地被孤独困扰。作品的吐槽密度极高、对话节奏漂亮，而它在「社交焦虑」这件事上的诚实让它不止于搞笑——每一次微小的和解都比标准的友情番更有重量。",
+  "studio": "AIC Build",
+  "tags": ["喜剧", "福利", "恋爱", "日常", "校园", "小说"],
+  "note": "",
+  "media": ["小说"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 8.5,
+    "logic": 10,
+    "plot": 7.7,
+    "theme": 5,
+    "taste": 8.1,
+    "score": 12900
+  },
+  "hint": "一个不会和人打交道的男生，建了个社团研究怎么打交道。",
+  "legacy": {
+    "name": "我的朋友很少",
+    "legacyCover": "/art/anime/10719.webp",
+    "anilistId": 10719
+  }
+}

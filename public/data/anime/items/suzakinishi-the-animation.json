@@ -1,0 +1,32 @@
+{
+  "id": "suzakinishi-the-animation",
+  "title": "洲崎西 THE ANIMATION",
+  "originalTitle": "洲崎西 THE ANIMATION",
+  "aliases": ["Suzakinishi: THE ANIMATION", "洲崎西"],
+  "year": 2015,
+  "status": "finished",
+  "cover": "/images/anime/suzakinishi-the-animation.webp",
+  "summary": "两位声优的广播节目动画化：在虚构的广播室里把艺能界的自嘲全部演一遍。声优文化的自我指涉喜剧，粉丝向浓度极高。",
+  "introduction": "2015 年播出的短篇电视动画，改编自「洲崎西」——洲崎绫与西明日香主持的广播节目。两位声优在虚构的广播室里重演节目里的名场面：挑战企划、互相吐槽、聊声优业的日常。作品每集体量小，笑点来自两人的化学反应与「这是真事改编」的暧昧；对声优行业有兴趣的观众能从中学到大量行业生态。它是声优广播动画化的早期样本，播出时长短但粉丝黏度高，适合作为了解声优文化的轻量入口。",
+  "studio": "feel.",
+  "tags": ["喜剧", "日常", "动漫"],
+  "note": "观看状态：未看",
+  "media": ["动漫"],
+  "watch": "未看",
+  "ratings": {
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 2400
+  },
+  "hint": "两个声优的广播节目，被做成了动画。",
+  "legacy": {
+    "name": "洲崎西 THE ANIMATION",
+    "legacyCover": "/art/anime/21205.webp",
+    "anilistId": 21205
+  }
+}

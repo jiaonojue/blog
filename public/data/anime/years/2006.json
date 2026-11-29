@@ -1,0 +1,93 @@
+[
+  {
+    "id": "death-note",
+    "title": "死亡笔记",
+    "originalTitle": "DEATH NOTE",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/death-note.webp",
+    "summary": "捡到死亡笔记的优等生与追捕他的名侦探展开高智商对决。双主角的攻防战写成了心理战教科书， Madhouse 的演出节奏至今被反复拆解。",
+    "tags": ["悬疑", "心理", "超自然", "惊悚", "侦探", "反英雄"],
+    "studio": "MADHOUSE",
+    "hasRatings": true,
+    "score10": 7.4
+  },
+  {
+    "id": "usavich",
+    "title": "越狱兔",
+    "originalTitle": "ウサビッチ",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/usavich.webp",
+    "summary": "监狱里两只兔子的默剧日常：一半越狱、一半虐待狂民警。每集一分半，没有一句台词，却把苏联老动画的黑色幽默复活了。",
+    "tags": ["冒险", "喜剧", "动漫"],
+    "studio": "Kanaban Graphics",
+    "hasRatings": true,
+    "score10": 7.3
+  },
+  {
+    "id": "gintama",
+    "title": "银魂",
+    "originalTitle": "銀魂",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/gintama.webp",
+    "summary": "外星人占领江户之后，落魄武士开了一家万事屋。吐槽、乱舞与正经三个频道自由切换，最没节操的喜剧里藏着最认真的武士魂。",
+    "tags": ["动作", "喜剧", "剧情", "科幻", "戏仿", "武士"],
+    "studio": "Sunrise",
+    "hasRatings": true,
+    "score10": 7.3
+  },
+  {
+    "id": "fate-stay-night",
+    "title": "Fate/stay night",
+    "originalTitle": "Fate/stay night",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/fate-stay-night.webp",
+    "summary": "七个魔术师各带一名英灵 servant 互相残杀，争夺万能的许愿杯。少年被卷入圣杯战争，也继承了养父未竟的正义——型月世界观的门面之作。",
+    "tags": ["动作", "奇幻", "恋爱", "超自然", "魔法", "大逃杀"],
+    "studio": "Studio DEEN",
+    "hasRatings": true,
+    "score10": 6.6
+  },
+  {
+    "id": "suzumiya-haruhi-no-yuuutsu-2006",
+    "title": "凉宫春日的忧郁2006",
+    "originalTitle": "涼宮ハルヒの憂鬱",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/suzumiya-haruhi-no-yuuutsu-2006.webp",
+    "summary": "自称神、其实真可能是神的少女建立了改造社团。非线性的播出顺序、并肩而立的群像与一部独立电影，共同构成 2000 年代的动画现象级事件。",
+    "tags": ["喜剧", "悬疑", "科幻", "日常", "超自然", "校园"],
+    "studio": "Kyoto Animation",
+    "hasRatings": true,
+    "score10": 5.6
+  },
+  {
+    "id": "higurashi-no-naku-koro-ni",
+    "title": "寒蝉鸣泣之时",
+    "originalTitle": "ひぐらしのなく頃に",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/higurashi-no-naku-koro-ni.webp",
+    "summary": "昭和末年的乡下村落，连环离奇死亡在每年的祭典如期而至。同样的几周不断轮回，每条世界线把真相撕开一角——恐怖喜剧的外壳，悬疑结构是本体。",
+    "tags": ["恐怖", "悬疑", "心理", "超自然", "惊悚", "悲剧"],
+    "studio": "Studio DEEN",
+    "hasRatings": true,
+    "score10": 3.1
+  },
+  {
+    "id": "kyou-no-go-no-ni",
+    "title": "今天的5年2班",
+    "originalTitle": "今日の5の2",
+    "year": 2006,
+    "status": "classic",
+    "cover": "/images/anime/kyou-no-go-no-ni.webp",
+    "summary": "五年级教室里的擦边日常：一群小学生在「那种话题」面前越认真越好笑。短篇集锦式的半成人喜剧。",
+    "tags": ["喜剧", "福利", "恋爱", "校园", "动漫"],
+    "studio": "",
+    "hasRatings": true,
+    "score10": 2.5
+  }
+]

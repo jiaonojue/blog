@@ -1,0 +1,32 @@
+{
+  "id": "higurashi-no-naku-koro-ni",
+  "title": "寒蝉鸣泣之时",
+  "originalTitle": "ひぐらしのなく頃に",
+  "aliases": ["Higurashi no Naku Koro ni", "When They Cry", "寒蝉"],
+  "year": 2006,
+  "status": "classic",
+  "cover": "/images/anime/higurashi-no-naku-koro-ni.webp",
+  "summary": "昭和末年的乡下村落，连环离奇死亡在每年的祭典如期而至。同样的几周不断轮回，每条世界线把真相撕开一角——恐怖喜剧的外壳，悬疑结构是本体。",
+  "introduction": "Studio DEEN 制作、2006 年首播，改编自 07th Expansion 的同人游戏。雛見沢村绵流祭之夜总会发生一起分尸案，转学生和朋友们被卷进其中——然后故事重置回几天前。同一时间段反复出现，人物关系与真相的碎片在每条世界线里错位重组，前几章以为是猎奇恐怖片，往后走才发现是在拆一桩牵涉村落历史与派阀斗争的完整谜团。它的「出题—解谜」结构在悬疑动画里相当少见，粉丝社群对线索的考据也成了早期的动画网络文化现象。",
+  "studio": "Studio DEEN",
+  "tags": ["恐怖", "悬疑", "心理", "超自然", "惊悚", "悲剧"],
+  "note": "观看状态：云",
+  "media": ["动漫"],
+  "watch": "云",
+  "ratings": {
+    "art": 5,
+    "sound": 0,
+    "char": 0,
+    "logic": 10,
+    "plot": 0,
+    "theme": 5,
+    "taste": 3,
+    "score": 5650
+  },
+  "hint": "一个夏天，一个村子，每年都有人死。",
+  "legacy": {
+    "name": "寒蝉鸣泣之时",
+    "legacyCover": "/art/anime/934.webp",
+    "anilistId": 934
+  }
+}

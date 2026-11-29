@@ -1,0 +1,32 @@
+{
+  "id": "non-non-biyori",
+  "title": "悠哉日常大王",
+  "originalTitle": "のんのんびより",
+  "aliases": ["Non Non Biyori", "Non Non Biyori", "悠哉日常", "日常大王"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/non-non-biyori.webp",
+  "summary": "乡下小学只有五个学生，跨龄同班是这个日常的起点。SILVER LINK. 的乡村治愈喜剧，节奏慢、温度高，是「什么都不发生」也能封神的证明。",
+  "introduction": "SILVER LINK. 制作、2013 年首播（后续三季），改编自あっと的漫画。东京转学的女孩来到乡村小学，全校只有五个学生：从一年级到六年级混班。作品几乎没有任何事件，全部叙事由乡村的季节、小卖部的零食、放学路的长短组成，人物之间的年龄差制造了天然的反差萌。它把「乡下的时间」拍成了可以呼吸的空气，是治愈系日常里节奏最慢、回味最长的一部，每季的 ED 与环境音也是粉丝讨论的对象，电影版续篇把同一世界的时间继续向前推了几年。",
+  "studio": "SILVER LINK.",
+  "tags": ["日常", "成长", "校园", "动漫", "漫画"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 4,
+    "taste": 9.5,
+    "score": 15150
+  },
+  "hint": "全校只有五个学生的乡村小学，女孩见面就说\"喵帕斯\"。",
+  "legacy": {
+    "name": "悠哉日常大王",
+    "legacyCover": "/art/anime/17549.webp",
+    "anilistId": 17549
+  }
+}

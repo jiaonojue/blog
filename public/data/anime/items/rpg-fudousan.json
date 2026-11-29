@@ -1,0 +1,32 @@
+{
+  "id": "rpg-fudousan",
+  "title": "RPG不动产",
+  "originalTitle": "RPG不動産",
+  "aliases": ["RPG Fudousan", "RPG Real Estate", "rpg不动产"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/rpg-fudousan.webp",
+  "summary": "奇幻世界的房产中介：龙族的宅邸、史莱姆的租客与魔法师的装修。把「RPG 的世界」当成了服务业来写，治愈系的世界观喜剧。",
+  "introduction": "动画工房制作、2023 年首播，改编自同名漫画。在剑与魔法的奇幻世界，一位新人房产中介负责为各种族客户——龙族、精灵、史莱姆——寻找住房：防火的宅邸、对魔物友好的房东、地下城的学区。作品把 RPG 世界观的「常识」全部转换为服务业的问题与解决方案，设定的巧思与治愈的温度并行；四位女性职员的前辈-新人关系是情感主线。它是「世界观喜剧」里完成度很高的一部，龙族大小姐的宅邸篇是人气最高的单元。",
+  "studio": "Doga Kobo",
+  "tags": ["喜剧", "奇幻", "日常", "魔物娘", "龙", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 6,
+    "theme": 4,
+    "taste": 8,
+    "score": 11490
+  },
+  "hint": "一个精灵中介，专门给勇者们找房子。",
+  "legacy": {
+    "name": "RPG不动产",
+    "legacyCover": "/art/anime/130319.webp",
+    "anilistId": 130319
+  }
+}

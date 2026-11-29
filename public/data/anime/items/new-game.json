@@ -1,0 +1,32 @@
+{
+  "id": "new-game",
+  "title": "NEW GAME!",
+  "originalTitle": "NEW GAME!",
+  "aliases": ["new game"],
+  "year": 2016,
+  "status": "finished",
+  "cover": "/images/anime/new-game.webp",
+  "summary": "游戏公司的新人员工视角：加班、立绘、同人展与同事的温柔。芳文社职场治愈系的开山作，把「做游戏」拍成了可以向往的日常。",
+  "introduction": "动画工房制作、2016 年首播（后续两季），改编自得能正太郎的漫画。高中毕业直接进入游戏公司的新人少女，从画立绘开始学习行业的一切：加班的疲惫、前辈的鼓励、同人展的乐趣与公司搬迁的现实。作品对游戏开发流程——美术、程序、音乐、制作人——的描写有扎实调研，职场关系写得温柔而不失真；人物之间的羁绊，尤其前辈与新人，是情感主线。它是「工作题材 + 萌系日常」这个类型的开山与标杆，第二季后半的行业现实（搬迁、跳槽）处理也受到好评。",
+  "studio": "Doga Kobo",
+  "tags": ["喜剧", "日常", "游戏改编", "职场", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 10,
+    "char": 8,
+    "logic": 10,
+    "plot": 8,
+    "theme": 6,
+    "taste": 8.1,
+    "score": 13790
+  },
+  "hint": "一个刚毕业的女生进游戏公司，当角色设计。",
+  "legacy": {
+    "name": "NEW GAME!",
+    "legacyCover": "/art/anime/21455.webp",
+    "anilistId": 21455
+  }
+}

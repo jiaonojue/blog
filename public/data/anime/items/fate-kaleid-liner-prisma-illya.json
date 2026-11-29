@@ -1,0 +1,37 @@
+{
+  "id": "fate-kaleid-liner-prisma-illya",
+  "title": "Fate/kaleid liner 魔法少女☆伊莉雅",
+  "originalTitle": "Fate/kaleid liner プリズマ☆イリヤ",
+  "aliases": [
+    "Fate/kaleid liner Prisma☆Illya",
+    "Fate/kaleid liner Prisma☆Illya",
+    "伊莉雅",
+    "魔法少女伊莉雅"
+  ],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/fate-kaleid-liner-prisma-illya.webp",
+  "summary": "Fate 世界的魔法少女支线：伊莉雅变身收集卡片，把型月的世界观搬进了萌系战斗的舞台。光之巨人般的作画与认真到爆的战斗设计。",
+  "introduction": "SILVER LINK. 制作、2013 年首播（后续多季），改编自ひろやまひろし的漫画，是 Fate/stay night 的官方衍生。伊莉雅从普通小学生变成魔法少女，与同伴一起回收散落的卡片——而卡片背后正是型月世界观的英灵与魔术师。作品以「魔法少女战斗 + 型月梗」的双层结构运行，战斗作画的水准屡次被称赞为「魔法少女题材的最高作画」，与原作 Fate 的严肃感形成的反差也是乐趣之一。多季持续播出，粉丝群体稳定，续作的魔法少女三对三对决篇章尤其出色。",
+  "studio": "SILVER LINK.",
+  "tags": ["动作", "喜剧", "福利", "奇幻", "魔法少女", "魔法"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 7,
+    "char": 10,
+    "logic": 10,
+    "plot": 7,
+    "theme": 5,
+    "taste": 9.1,
+    "score": 13770
+  },
+  "hint": "一个普通小学生被一根会说话的魔法杖选中。",
+  "legacy": {
+    "name": "Fate/kaleid liner 魔法少女☆伊莉雅",
+    "legacyCover": "/art/anime/14829.webp",
+    "anilistId": 14829
+  }
+}

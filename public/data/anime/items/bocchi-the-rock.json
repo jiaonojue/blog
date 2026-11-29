@@ -1,0 +1,32 @@
+{
+  "id": "bocchi-the-rock",
+  "title": "孤独摇滚！",
+  "originalTitle": "ぼっち・ざ・ろっく！",
+  "aliases": ["Bocchi the Rock!", "BOCCHI THE ROCK!", "孤独摇滚", "波奇", "波奇酱"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/bocchi-the-rock.webp",
+  "summary": "重度社恐的吉他天才被拉进乐队，把「社恐的内心戏」拍成了摇滚。CloverWorks 的演出——内心崩坏、live 作画——让它成为 2022 年的现象级黑马。",
+  "introduction": "CloverWorks 制作、2022 年首播，改编自はまじあき的漫画。网络上人气很高的吉他手在现实中是重度社恐，被鼓手少女拉进乐队「团结 Band」，从第一场没有观众的 live 开始逐渐学会站在台上。作品的高明之处在于把社恐的内心戏视觉化——崩坏、发霉、精神污染演出——live 场面的作画与混音也达到剧场级水准；人物之间的羁绊，尤其是鼓手与吉他手之间，写得温暖而不煽情。它是 2022 年口碑与商业双爆发的一匹黑马，音乐企划也真实出道，社恐的描写成为跨圈层的话题。",
+  "studio": "CloverWorks",
+  "tags": ["喜剧", "音乐", "日常", "乐队", "成长", "青年向"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 10,
+    "logic": 10,
+    "plot": 8.5,
+    "theme": 5,
+    "taste": 8.8,
+    "score": 14115
+  },
+  "hint": "一个社恐吉他手，被路过的鼓手硬拉进乐队。",
+  "legacy": {
+    "name": "孤独摇滚！",
+    "legacyCover": "/art/anime/130003.webp",
+    "anilistId": 130003
+  }
+}

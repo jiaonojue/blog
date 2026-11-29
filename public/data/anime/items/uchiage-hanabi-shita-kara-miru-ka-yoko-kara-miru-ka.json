@@ -1,0 +1,32 @@
+{
+  "id": "uchiage-hanabi-shita-kara-miru-ka-yoko-kara-miru-ka",
+  "title": "烟花",
+  "originalTitle": "打ち上げ花火、下から見るか？横から見るか？",
+  "aliases": ["Uchiage Hanabi, Shita kara Miru ka? Yoko kara Miru ka?", "Fireworks", "打上花火"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/uchiage-hanabi-shita-kara-miru-ka-yoko-kara-miru-ka.webp",
+  "summary": "烟花从侧面看是圆的还是扁的？一场夏日的私奔与平行世界的假设。把「青春的如果」拍成了一场视觉实验，配乐是岩井俊二世界的延伸。",
+  "introduction": "SHAFT 制作、2017 年上映的剧场版动画，改编自岩井俊二 1993 年的真人短片。少年在暑假的最后一天犹豫要不要邀请少女，一场「如果」把当晚的烟花大会变成了平行世界的实验。作品把「青春的未选择」具象化为玻璃球里的世界，视觉实验——水下的烟花、玻璃中的倒影——是 SHAFT 风格的极致展示；剧本对「青春期的逃避与勇气」的处理两极分化，但配乐与美术的完成度得到一致认可。它是 2017 年剧场版动画里讨论度最高的一部。",
+  "studio": "Shaft",
+  "tags": ["剧情", "恋爱", "超自然", "哲学", "成长", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 10,
+    "char": 7,
+    "logic": 10,
+    "plot": 7,
+    "theme": 4,
+    "taste": 9,
+    "score": 13080
+  },
+  "hint": "一个夏天，一群小学生争论：从侧面看，天上那个是圆的还是扁的。",
+  "legacy": {
+    "name": "烟花",
+    "legacyCover": "/art/anime/97908.webp",
+    "anilistId": 97908
+  }
+}

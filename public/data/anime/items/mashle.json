@@ -1,0 +1,32 @@
+{
+  "id": "mashle",
+  "title": "物理魔法使马修",
+  "originalTitle": "マッシュル-MASHLE-",
+  "aliases": ["MASHLE", "MASHLE: MAGIC AND MUSCLES", "马修"],
+  "year": 2023,
+  "status": "finished",
+  "cover": "/images/anime/mashle.webp",
+  "summary": "在魔法世界不会用魔法，但肌肉就是最强魔法。把「力量 vs 魔法」的规则喜剧拍成了健身宣言，吐槽与作画的爽快感都属顶档。",
+  "introduction": "A-1 Pictures 制作、2023 年首播（后续季持续），改编自甲本一的漫画。在魔法决定一切的世界，主角没有一丝魔力——但他拥有无穷的肌肉力量，入学考试、决斗、面试全部靠蛮力解决。作品把「规则喜剧」做到极致：每一次「肌肉 vs 魔法」的对抗都是对类型套路的精准吐槽，作画的爆发力与配音的冷面吐槽是笑点来源。它是 2023 年喜剧动画里传播度最高的一部，第二季的神魔篇则把「肌肉流」推向了更大的舞台。",
+  "studio": "A-1 Pictures",
+  "tags": ["动作", "喜剧", "奇幻", "魔法", "少年向", "戏仿"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 8,
+    "theme": 4,
+    "taste": 8,
+    "score": 12500
+  },
+  "hint": "一个不会魔法的少年，靠一身肌肉在魔法学校活下去。",
+  "legacy": {
+    "name": "物理魔法使马修",
+    "legacyCover": "/art/anime/151801.webp",
+    "anilistId": 151801
+  }
+}

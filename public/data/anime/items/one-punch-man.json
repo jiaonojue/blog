@@ -1,0 +1,32 @@
+{
+  "id": "one-punch-man",
+  "title": "一拳超人",
+  "originalTitle": "ワンパンマン",
+  "aliases": ["One Punch Man", "One-Punch Man", "一拳"],
+  "year": 2015,
+  "status": "finished",
+  "cover": "/images/anime/one-punch-man.webp",
+  "summary": "一拳必杀的英雄却失去了战斗的快感。Madhouse 把网络漫画画成了动作美学奇观，「英雄协会」的设定则是社会讽刺的舞台。",
+  "introduction": "Madhouse 制作、2015 年首播（第二季由 J.C.STAFF 接手），改编自 ONE 的网络漫画（村田雄介重制版）。主角通过三年训练获得了「一拳解决任何敌人」的力量，却因此陷入无聊——故事的核心不是变强，而是「变强之后怎么办」。第一季的作画与分镜被视为 2015 年 TV 动画的动作巅峰，中村丰等参与的战斗场面成为拉片素材；英雄协会的官僚化、排名制度则是对社会评价体系的持续讽刺。它是全球范围认知度最高的日本动画之一，第三季延续这个世界的扩张。",
+  "studio": "MADHOUSE",
+  "tags": ["动作", "喜剧", "科幻", "超自然", "超能力", "戏仿"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 7,
+    "char": 10,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 8.5,
+    "score": 14040
+  },
+  "hint": "一个光头，打任何怪人都只用一下，为此非常烦恼。",
+  "legacy": {
+    "name": "一拳超人",
+    "legacyCover": "/art/anime/21087.webp",
+    "anilistId": 21087
+  }
+}

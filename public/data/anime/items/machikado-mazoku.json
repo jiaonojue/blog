@@ -1,0 +1,32 @@
+{
+  "id": "machikado-mazoku",
+  "title": "街角魔族",
+  "originalTitle": "まちカドまぞく",
+  "aliases": ["Machikado Mazoku", "The Demon Girl Next Door", "街角"],
+  "year": 2019,
+  "status": "finished",
+  "cover": "/images/anime/machikado-mazoku.webp",
+  "summary": "魔法少女与「自称魔王」的贫穷恶魔成为邻居兼损友。把「宿敌设定」拍成了温暖的日常喜剧，阴影线的演出与温柔的比例都拿捏得很准。",
+  "introduction": "J.C.STAFF 制作、2019 年首播（后续一季），改编自伊藤いづもの漫画。害羞的魔法少女在放学路上被贫穷的恶魔少女袭击——然而后者连房租都交不起，两人意外成为邻居与朋友。作品把「宿敌与朋友」的错位作为喜剧引擎，同时对「贫穷、孤独与互相照顾」的处理异常温柔；斜阴影线的作画风格与吉他片尾曲都有极高的辨识度。它是治愈系喜剧里设定与情感平衡最好的一部之一，姐妹与血脉的长线在第二季被揭开时也给出了动人的答案。",
+  "studio": "J.C.STAFF",
+  "tags": ["喜剧", "奇幻", "魔法少女", "日常", "戏仿", "魔法"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4.5,
+    "taste": 8.9,
+    "score": 14035
+  },
+  "hint": "一个少女觉醒后，发现要打倒的对手就住在隔壁。",
+  "legacy": {
+    "name": "街角魔族",
+    "legacyCover": "/art/anime/107490.webp",
+    "anilistId": 107490
+  }
+}

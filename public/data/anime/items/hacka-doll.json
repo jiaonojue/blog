@@ -1,0 +1,32 @@
+{
+  "id": "hacka-doll",
+  "title": "骇客娃娃",
+  "originalTitle": "ハッカドール",
+  "aliases": ["Hacka Doll", "Hacka Doll"],
+  "year": 2014,
+  "status": "finished",
+  "cover": "/images/anime/hacka-doll.webp",
+  "summary": "三位为「推送给你的信息」负责的 AI 娃娃，把你包围在定制化的快乐里。短篇与宅梗的电子偶像喜剧，是 2014 年网络文化的一次快照。",
+  "introduction": "2014 年以短篇（每话约五分钟）形式播出的电视动画，改编自 DeNA 的同名人形 IP。三位「Hacka Doll」AI 以推送给用户最合适的信息为使命，实际上她们的生活就是围绕宅属性用户的兴趣做定制：新闻、周边、同人展。作品全部由短篇构成，网络梗与业界自嘲密度极高；角色声优的表演与歌曲（个人向偶像路线）让 IP 延伸到音乐企划。它是 2010 年代中期「AI + 偶像」题材的早期样本，体量小、笑点密，也留下了「推荐算法拟人化」的时代注脚。",
+  "studio": "TRIGGER",
+  "tags": ["奇幻", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 6,
+    "theme": 4,
+    "taste": 7,
+    "score": 11190
+  },
+  "hint": "三个虚拟形象，专门讲解网络上的梗。",
+  "legacy": {
+    "name": "骇客娃娃",
+    "legacyCover": "/art/anime/102337.webp",
+    "anilistId": 102337
+  }
+}

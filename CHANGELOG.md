@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-29 15:36:50
+updated: 2026-11-29 20:20:11
 ---
 
 # 更新记录
@@ -7,6 +7,79 @@ updated: 2026-11-29 15:36:50
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.4.1] — 2026-11-29 20:20:11
+
+年表归位为隐藏栏目，交接手册补上踩坑经验。
+
+### 变更
+
+- **年表隐藏化**：从 `navItems` 移除「动漫年表」——顶栏、页脚、设置面板不再出现，
+  唯一入口回到首页摸鱼分区第四页的入口卡（站主明确要求"只可以从摸鱼分区进入"）。
+  `/anime` 路由与 174 个详情页的 SSG 预渲染保留，详情页「回年表」按钮不变
+- **交接手册**（`docs/anime-pipeline.md`）新增两节：「栏目定位」（年表是隐藏栏目、
+  入口唯一、别加回导航）与「经验教训」11 条——数据源可达性实测、限速器死锁与
+  exit 13、useSeo 不能异步调用、prettierWrite 出口、文案三铁律、seasonYear 跨年
+  语义、Page 分页上限、同 IP 多版本评分处理、验证顺序
+- **简介流程：站主同日改为「直接复制」**：优先直接复制 Bangumi / 萌娘百科简介，
+  只静默清理编辑提示/剧透并裁到字数范围，不再逐条人工概括；0.4.0 已审定的
+  174 条不回炉，流程适用于后续批次（含 1995—1996 试入库）
+
+---
+
+## [0.4.0] — 2026-11-29 19:54:16
+
+「十佳」谢幕，全站动漫 IP 资料库「动漫年表」登场。评分表的 174 条数据全部迁移进
+新的主数据系统——评分、别名、猜番提示、封面零丢失，此后评分表 / 抽签 / 猜番 /
+年表 / 文章引用共用同一份主数据，改一处全部同步。
+
+### 新增
+
+- **动漫年表页 `/anime`**（`AnimeChronicle.vue`）：年份轴 1995—2027、卡片网格、
+  搜索 / 类型筛选、加载更多（每次追加 2 个年份）、「全部」分批铺开渲染
+  （每 60ms 放 30 条，DOM 与图片请求不瞬间爆炸）；已加载年份在页面内存中缓存
+- **作品详情页 `/anime/:id`**（`AnimeItem.vue`）：封面 / 别名 / 状态徽章 / 简介 /
+  长介绍 / 备注栏；站主评过的作品带六维评分雷达（复用评分表手写 SVG）。
+  构建期扫描 items 把每个 id 预渲染成静态页（`vite.config.ts` 新增
+  `includeAnimeItemRoutes`）
+- **数据分片加载**（`useAnimeChronicle.ts`）：首屏只拉 `index.json` + `latest.json`
+  （40 条）；点年份拉 `years/{y}.json`；搜索和「显示全部」才拉全库摘要
+  `browse.json`；模块级 Promise 缓存防重复请求
+- **数据管道**（`scripts/anime/`）：`anime:fetch`（AniList 按年季抓取，限速 85/min、
+  429 退避、断点续传）→ `anime:zh`（萌娘百科 API 中文资料）→ `anime:items`
+  （IP 聚合 / 续作剥离 / slug 生成 / merge 式写入）→ `anime:covers`
+  （PIL 转 WebP 300×450 ≤80KB）→ `anime:copy`（文案合并）→ `anime:build`（派生）。
+  「添加 xxxx 年到 xxxx 年的所有番剧」= 按 `docs/anime-pipeline.md` 六步跑
+- **收录规则成文**（`docs/anime-data-rules.md`）：IP 边界 / 续作 / 重制 / 剧场版 /
+  未播五条规则 + status 枚举 + 字段规范；交接手册见 `docs/anime-pipeline.md`
+
+### 变更
+
+- **主数据单一来源**：`public/data/anime/items/{id}.json` 成为唯一手写源，
+  `anime.json` / `anime-hints.json` / `anime-aliases.json` 变为派生文件（挂进
+  `content:index` 自动生成）——评分表、抽签、猜番的加载代码零改动
+- **「十佳」栏目换为「年表」**：摸鱼分区第四页换成入口卡
+  （`AnimeChronicleCard.vue`，随机橱窗 + 跳转），顶栏附录栏目、FAB 里模式扇叶
+  （Trophy → CalendarDays）同步；`AnimeTop.vue` 移除
+- **十佳榜单转文章保留**：`content/posts/2026/top-ten-farewell.md` 记录 0.4 迁移
+  时的分数快照（前十名与口径备注），不再随表更新
+- **评分表导出改主数据补丁**：底表已是派生文件不能整份覆盖，导出内容变为
+  本地新增 + 改过分条目的补丁（`anime-patch.json`），配套合并命令
+  `npm run anime:patch`；底表行新增 `id` 字段用于映射
+- **封面迁移**：174 张封面从 `/art/anime/{BangumiID}.webp` 改名复制到
+  `/images/anime/{稳定ID}.webp`，旧目录删除，`CREDITS.md` 登记更新；
+  评分表「本地新增查封面」不再探测本地目录
+- **导航新增**：`navItems` 加「动漫年表」（visible，排在文章之后）
+- 文案补齐：174 条全部有 40—80 字 summary 与 150—300 字 introduction，
+  不写具名角色、不剧透；4 条 AniList 搜索失败条目人工补建
+
+### 素材
+
+- `public/images/anime/` 174 张封面（全部复用原评分表图片，≤80KB），
+  0.4.0 起年表与评分表共用，AniList 条目对应关系记录在 items 的
+  `legacy.anilistId` 字段
 
 ---
 

@@ -690,13 +690,13 @@
     "note": "FAB 菜单头像"
   },
   {
-    "file": "anime/14741.webp 等 173 张",
-    "title": "番剧封面合集",
+    "file": "../images/anime/ 共 174 张",
+    "title": "动漫年表封面合集",
     "author": "各作品版权方",
     "source": "https://anilist.co",
     "license": "仅个人展示",
     "date": "2026-11-26",
     "level": "C",
-    "note": "工具页「番剧评分表」用；经 AniList 取到的作品封面，文件名即 AniList 作品 ID"
+    "note": "年表 / 评分表 / 抽签 / 猜番共用；0.4.0 从 art/anime 迁入，文件名为作品稳定 ID，对应 AniList 条目见 items 的 legacy.anilistId"
   }
 ]

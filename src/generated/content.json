@@ -1,6 +1,26 @@
 {
   "posts": [
     {
+      "title": "十佳谢幕：0.4 之前的十部最高分",
+      "date": "2026-11-29 00:00:00",
+      "slug": "top-ten-farewell",
+      "year": "2026",
+      "category": "anime",
+      "tags": [
+        "榜单",
+        "备忘",
+        "站点日志"
+      ],
+      "summary": "首页附录的「十佳」栏目在 0.4.0 换成了年表入口。分数快照留下来：按当时的七项权重算出的十部最高分，一个不动的历史切片。",
+      "closing": "榜单会过期，看过的东西不会。",
+      "draft": false,
+      "sample": true,
+      "minutes": 2,
+      "chars": 597,
+      "sections": 2,
+      "path": "/posts/2026/top-ten-farewell"
+    },
+    {
       "title": "备忘：IPv6 连不上时，除了网卡还要改注册表",
       "date": "2026-11-26 00:00:00",
       "slug": "ipv6-disabledcomponents",
@@ -508,10 +528,42 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-29 15:36:50",
+    "updated": "2026-11-29 20:20:11",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.4.1",
+        "date": "2026-11-29 20:20:11",
+        "lead": "<p>年表归位为隐藏栏目，交接手册补上踩坑经验。</p>\n",
+        "groups": [
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>年表隐藏化</strong>：从 <code>navItems</code> 移除「动漫年表」——顶栏、页脚、设置面板不再出现，\n唯一入口回到首页摸鱼分区第四页的入口卡（站主明确要求&quot;只可以从摸鱼分区进入&quot;）。\n<code>/anime</code> 路由与 174 个详情页的 SSG 预渲染保留，详情页「回年表」按钮不变</li>\n<li><strong>交接手册</strong>（<code>docs/anime-pipeline.md</code>）新增两节：「栏目定位」（年表是隐藏栏目、\n入口唯一、别加回导航）与「经验教训」11 条——数据源可达性实测、限速器死锁与\nexit 13、useSeo 不能异步调用、prettierWrite 出口、文案三铁律、seasonYear 跨年\n语义、Page 分页上限、同 IP 多版本评分处理、验证顺序</li>\n<li><strong>简介流程：站主同日改为「直接复制」</strong>：优先直接复制 Bangumi / 萌娘百科简介，\n只静默清理编辑提示/剧透并裁到字数范围，不再逐条人工概括；0.4.0 已审定的\n174 条不回炉，流程适用于后续批次（含 1995—1996 试入库）</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
+        "version": "0.4.0",
+        "date": "2026-11-29 19:54:16",
+        "lead": "<p>「十佳」谢幕，全站动漫 IP 资料库「动漫年表」登场。评分表的 174 条数据全部迁移进\n新的主数据系统——评分、别名、猜番提示、封面零丢失，此后评分表 / 抽签 / 猜番 /\n年表 / 文章引用共用同一份主数据，改一处全部同步。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>动漫年表页 <code>/anime</code></strong>（<code>AnimeChronicle.vue</code>）：年份轴 1995—2027、卡片网格、\n搜索 / 类型筛选、加载更多（每次追加 2 个年份）、「全部」分批铺开渲染\n（每 60ms 放 30 条，DOM 与图片请求不瞬间爆炸）；已加载年份在页面内存中缓存</li>\n<li><strong>作品详情页 <code>/anime/:id</code></strong>（<code>AnimeItem.vue</code>）：封面 / 别名 / 状态徽章 / 简介 /\n长介绍 / 备注栏；站主评过的作品带六维评分雷达（复用评分表手写 SVG）。\n构建期扫描 items 把每个 id 预渲染成静态页（<code>vite.config.ts</code> 新增\n<code>includeAnimeItemRoutes</code>）</li>\n<li><strong>数据分片加载</strong>（<code>useAnimeChronicle.ts</code>）：首屏只拉 <code>index.json</code> + <code>latest.json</code>\n（40 条）；点年份拉 <code>years/{y}.json</code>；搜索和「显示全部」才拉全库摘要\n<code>browse.json</code>；模块级 Promise 缓存防重复请求</li>\n<li><strong>数据管道</strong>（<code>scripts/anime/</code>）：<code>anime:fetch</code>（AniList 按年季抓取，限速 85/min、\n429 退避、断点续传）→ <code>anime:zh</code>（萌娘百科 API 中文资料）→ <code>anime:items</code>\n（IP 聚合 / 续作剥离 / slug 生成 / merge 式写入）→ <code>anime:covers</code>\n（PIL 转 WebP 300×450 ≤80KB）→ <code>anime:copy</code>（文案合并）→ <code>anime:build</code>（派生）。\n「添加 xxxx 年到 xxxx 年的所有番剧」= 按 <code>docs/anime-pipeline.md</code> 六步跑</li>\n<li><strong>收录规则成文</strong>（<code>docs/anime-data-rules.md</code>）：IP 边界 / 续作 / 重制 / 剧场版 /\n未播五条规则 + status 枚举 + 字段规范；交接手册见 <code>docs/anime-pipeline.md</code></li>\n</ul>\n"
+          },
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>主数据单一来源</strong>：<code>public/data/anime/items/{id}.json</code> 成为唯一手写源，\n<code>anime.json</code> / <code>anime-hints.json</code> / <code>anime-aliases.json</code> 变为派生文件（挂进\n<code>content:index</code> 自动生成）——评分表、抽签、猜番的加载代码零改动</li>\n<li><strong>「十佳」栏目换为「年表」</strong>：摸鱼分区第四页换成入口卡\n（<code>AnimeChronicleCard.vue</code>，随机橱窗 + 跳转），顶栏附录栏目、FAB 里模式扇叶\n（Trophy → CalendarDays）同步；<code>AnimeTop.vue</code> 移除</li>\n<li><strong>十佳榜单转文章保留</strong>：<code>content/posts/2026/top-ten-farewell.md</code> 记录 0.4 迁移\n时的分数快照（前十名与口径备注），不再随表更新</li>\n<li><strong>评分表导出改主数据补丁</strong>：底表已是派生文件不能整份覆盖，导出内容变为\n本地新增 + 改过分条目的补丁（<code>anime-patch.json</code>），配套合并命令\n<code>npm run anime:patch</code>；底表行新增 <code>id</code> 字段用于映射</li>\n<li><strong>封面迁移</strong>：174 张封面从 <code>/art/anime/{BangumiID}.webp</code> 改名复制到\n<code>/images/anime/{稳定ID}.webp</code>，旧目录删除，<code>CREDITS.md</code> 登记更新；\n评分表「本地新增查封面」不再探测本地目录</li>\n<li><strong>导航新增</strong>：<code>navItems</code> 加「动漫年表」（visible，排在文章之后）</li>\n<li>文案补齐：174 条全部有 40—80 字 summary 与 150—300 字 introduction，\n不写具名角色、不剧透；4 条 AniList 搜索失败条目人工补建</li>\n</ul>\n"
+          },
+          {
+            "label": "素材",
+            "html": "<ul>\n<li><code>public/images/anime/</code> 174 张封面（全部复用原评分表图片，≤80KB），\n0.4.0 起年表与评分表共用，AniList 条目对应关系记录在 items 的\n<code>legacy.anilistId</code> 字段</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 3,
         "version": "0.3.6",
         "date": "2026-11-29 15:36:50",
         "lead": "<p>右下角多了位常驻的小萝莉圆钮：点她展开径向快捷菜单，连点五下解锁&quot;里模式&quot;。\n十五张头像全部经二次筛选（非 NSFW、无具名角色、幼态可爱），素材登记在\n<code>public/art/CREDITS.md</code>。</p>\n",
@@ -531,7 +583,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 4,
         "version": "0.3.5",
         "date": "2026-11-29 11:56:31",
         "lead": "<p>番剧评分表从&quot;一张纯文本表&quot;变成&quot;个人藏品展厅&quot;：四种视图、统计看板、图表联动、\n行内编辑、右键标记、详情弹窗、碎片彩蛋和本地生成海报。全程零运行时第三方依赖，\n底表 <code>anime.json</code> 一个字没动——所有新标记都走本地叠加层。</p>\n",
@@ -551,7 +603,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 5,
         "version": "0.3.4",
         "date": "2026-11-29 11:04:04",
         "lead": "<p>番剧评分表、页面/顶栏转场、阅读器配色的一轮修复：评分列不再卡、右下角「现在看到」\n真的跟着滚动和筛选走、顶栏从中间整体飞到侧边而不是淡入淡出、阅读器默认深色。\n更新日志的时间也记到了时分秒，不再只写日期。</p>\n",
@@ -563,7 +615,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 6,
         "version": "0.3.3",
         "date": "2026-11-29 02:12:02",
         "lead": "<p>全站交互的一轮翻新：把&quot;点得到&quot;变成&quot;看得出会发生什么&quot;。所有动效都能在设置里关掉，\n也同时尊重系统的「减少动态效果」。</p>\n",
@@ -583,7 +635,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 7,
         "version": "0.3.2",
         "date": "2026-11-28 21:56:36",
         "lead": "<p>三个 bug 的修复，外加更新日志独立成页。</p>\n",
@@ -599,7 +651,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 8,
         "version": "0.3.1",
         "date": "2026-11-28 14:36:27",
         "lead": "<p>两轮反馈的改动合在一起：上一轮是&quot;便条真的能跨网络 / 阅读器能粘贴 / .doc 也能转&quot;，\n这一轮是&quot;猜番要有终点和夸夸 / 便条板别限条数&quot;。</p>\n",
@@ -623,7 +675,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 9,
         "version": "0.3.0",
         "date": "2026-11-28 04:08:03",
         "lead": "<p>一轮大改造：首页后面多出一整叠「附录」、能在线读书、多一件留言的玩具，\n外加按第四轮反馈修的三处观感。</p>\n",
@@ -647,7 +699,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 10,
         "version": "0.2.1",
         "date": "2026-11-27 12:54:53",
         "lead": "<p>按第三轮反馈收掉的几处&quot;突兀&quot;的地方，外加验收时发现的一个真实 bug。</p>\n",
@@ -667,7 +719,7 @@
         ]
       },
       {
-        "chapter": 9,
+        "chapter": 11,
         "version": "0.2.0",
         "date": "2026-11-27 10:22:24",
         "lead": "<p>按用户第二轮反馈做的一轮集中改造：删掉多余文案、给全站加背景插画、\n重做转场、补足动效、把工具箱做成四个真正能用的本地工具。</p>\n",
@@ -691,7 +743,7 @@
         ]
       },
       {
-        "chapter": 10,
+        "chapter": 12,
         "version": "0.1.0",
         "date": "2026-11-26 04:29:51",
         "lead": "<p>首个完整版本。从空目录到可以上线的静态博客。</p>\n",

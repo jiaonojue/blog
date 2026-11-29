@@ -1,0 +1,32 @@
+{
+  "id": "shakugan-no-shana",
+  "title": "灼眼的夏娜",
+  "originalTitle": "灼眼のシャナ",
+  "aliases": ["Shakugan no Shana", "Shakugan no Shana", "夏娜"],
+  "year": 2005,
+  "status": "classic",
+  "cover": "/images/anime/shakugan-no-shana.webp",
+  "summary": "少年发现自己是已经死了的「火炬」，而追猎火把的炎发少女成了他的监护人。战斗奇幻与恋爱喜剧在此合流，一系列称谓从此进入动画语汇。",
+  "introduction": "J.C.STAFF 制作、2005 年首播，改编自高桥弥七郎的轻小说。平凡高中生在某天傍晚发现世界静止，随后得知自己早已死亡、此刻只是残存的余烬，吞噬人类的怪物仍在 hunt 剩余的火把——而阻止这一切的是一位持刀的红发少女。两人同居守战的设定把奇幻战斗与校园恋爱搅在一起，「傲娇」的少女形象经此作进一步定型，系列的战斗规则（徒劳的消耗、神格的布局）也做得相当完整，是 2000 年代中期轻小说改编浪潮的旗手之一。",
+  "studio": "J.C.STAFF",
+  "tags": ["动作", "喜剧", "剧情", "奇幻", "恋爱", "超自然"],
+  "note": "观看状态：未完",
+  "media": ["动漫"],
+  "watch": "未完",
+  "ratings": {
+    "art": 6,
+    "sound": 0,
+    "char": 8,
+    "logic": 10,
+    "plot": 6,
+    "theme": 0,
+    "taste": 3,
+    "score": 7220
+  },
+  "hint": "一个普通高中生，遇见了红发的火雾战士。",
+  "legacy": {
+    "name": "灼眼的夏娜",
+    "legacyCover": "/art/anime/355.webp",
+    "anilistId": 355
+  }
+}

@@ -31,6 +31,17 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/Favorites.vue'),
   },
   {
+    path: '/anime',
+    name: 'anime',
+    component: () => import('@/pages/AnimeChronicle.vue'),
+  },
+  {
+    path: '/anime/:id',
+    name: 'anime-item',
+    component: () => import('@/pages/AnimeItem.vue'),
+    props: true,
+  },
+  {
     path: '/gallery',
     name: 'gallery',
     component: () => import('@/pages/Gallery.vue'),

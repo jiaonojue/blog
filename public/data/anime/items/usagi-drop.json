@@ -1,0 +1,32 @@
+{
+  "id": "usagi-drop",
+  "title": "白兔糖",
+  "originalTitle": "うさぎドロップ",
+  "aliases": ["Usagi Drop", "Bunny Drop", "白兔糖"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/usagi-drop.webp",
+  "summary": "三十岁单身汉收养了祖父的私生女。育儿日常的温柔与狼狈都拍得很真，是同类题材里完成度最高的一部。",
+  "introduction": "Production I.G 制作、2011 年首播，改编自宇仁田ゆみ的漫画。祖父的葬礼上出现一位身份不明的六岁女孩，亲属们推诿之间，一位单身堂叔站出来收养了她。作品把育儿的现实困难——幼托、生病、工作与陪伴的冲突——写得诚实而不煽情，邻里与同事的帮助也有分寸；孩子的成长节奏与成年人的自我调整互为镜像。第一季覆盖原作前半的养育篇，漫画后半的十年后篇另有真人电影改编。它是 2011 年口碑最佳的家庭向动画之一，也是「育儿题材在动画里能走多远」的标杆。",
+  "studio": "Production I.G",
+  "tags": ["日常", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 7,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 5,
+    "taste": 9.5,
+    "score": 15240
+  },
+  "hint": "三十岁的单身男人，收养了外公的私生女。",
+  "legacy": {
+    "name": "白兔糖",
+    "legacyCover": "/art/anime/10162.webp",
+    "anilistId": 10162
+  }
+}

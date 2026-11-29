@@ -1,0 +1,32 @@
+{
+  "id": "saint-october",
+  "title": "神圣十月",
+  "originalTitle": "セイントオクトーバー",
+  "aliases": ["Saint October"],
+  "year": 2007,
+  "status": "classic",
+  "cover": "/images/anime/saint-october.webp",
+  "summary": "三个少女侦探社的悬疑轻喜剧：侦探、神父与神秘少年，案件背后藏着都市传说的暗线。属于 2007 年那种被低估的原创群像。",
+  "introduction": "Studio Comet 制作、2007 年播出的原创电视动画。舞台设定在近未来都市，三位身份迥异的少女组成侦探社接案，一位失忆的神秘少年拖着案件的主线——预言书与「在末世拯救世界」的暗线贯穿全篇。作品把每集的单元案件拍得干净利落，少女群像的羁绊和宗教暗示的收尾都很有 2000 年代中期原创动画的诚恳劲儿。播出当时热度平平，但复盘常被列为「当年不该漏掉」的名单成员，是研究那批原创企划的绝佳样本。",
+  "studio": "Studio Comet",
+  "tags": ["冒险", "剧情", "奇幻", "魔法少女", "悬疑", "侦探"],
+  "note": "观看状态：未看",
+  "media": ["动漫"],
+  "watch": "未看",
+  "ratings": {
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 10,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 3700
+  },
+  "hint": "教堂里的三个少女侦探。",
+  "legacy": {
+    "name": "神圣十月",
+    "legacyCover": "/art/anime/1724.webp",
+    "anilistId": 1724
+  }
+}

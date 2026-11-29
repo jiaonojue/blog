@@ -1,0 +1,32 @@
+{
+  "id": "sora-no-otoshimono",
+  "title": "天降之物",
+  "originalTitle": "そらのおとしもの",
+  "aliases": ["Sora no Otoshimono", "Heaven's Lost Property", "天降"],
+  "year": 2009,
+  "status": "classic",
+  "cover": "/images/anime/sora-no-otoshimono.webp",
+  "summary": "废品商少年捡到一位会唱「令人堕落之歌」的机械天使娘。喜剧外壳下是战争遗留的沉重设定，笑与刀的落差被拿捏得非常漂亮。",
+  "introduction": "AIC ASTA 制作、2009 年首播，改编自水无月すう的漫画。故事的舞台是延续战争创伤的卷贝利镇：少年樱井智树梦想「风平浪静的日常」，直到一位从天而降的机械天使闯进他的屋顶。前半是标准的性能喜剧——屁股骂战、房东追杀、邻家大姐姐轮番登场；后半逐渐揭开天使兵器与战争实验的背景，甜与苦的对比让结局的反差格外锋利。它当年的主线叙事与合唱配乐被反复讨论，是 2000 年代末期「笑中带刀」系动画的代表，续作剧场版补完了长线的收束。",
+  "studio": "AIC A.S.T.A.",
+  "tags": ["喜剧", "福利", "恋爱", "科幻", "日常", "超自然"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 6.5,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 10,
+    "theme": 8,
+    "taste": 8.3,
+    "score": 15170
+  },
+  "hint": "一个信奉\"和平至上\"的男生，头上掉下来一个机械天使。",
+  "legacy": {
+    "name": "天降之物",
+    "legacyCover": "/art/anime/5958.webp",
+    "anilistId": 5958
+  }
+}

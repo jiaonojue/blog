@@ -1,0 +1,32 @@
+{
+  "id": "clannad",
+  "title": "CLANNAD",
+  "originalTitle": "ＣＬＡＮＮＡＤ -クラナド-",
+  "aliases": ["Clannad", "clannad", "团子大家族"],
+  "year": 2007,
+  "status": "classic",
+  "cover": "/images/anime/clannad.webp",
+  "summary": "被学校与家庭双重放弃的少年在「想做的事」里重新站起来。Key 社家族主题的集大成之作，京都动画用一整个夏天讲完了团子大家族。",
+  "introduction": "京都动画制作、2007 年首播（次年第二季《CLANNAD ～AFTER STORY～》接棒），改编自 Key 社 2004 年的游戏。少年在与父亲的决裂中荒废学业，直到遇到一位迟迟不能毕业的少女和一群各有心事的同学，才重新找到活下去的支点。第一季是「团子大家族」的群像喜剧与个人线，第二季进入原生家庭、疾病与生死的长篇叙事，催泪浓度在 Key 系作品里最高。它把「家族」二字写透了，也是京都动画剧本与演出协调力的巅峰之一。",
+  "studio": "Kyoto Animation",
+  "tags": ["喜剧", "剧情", "恋爱", "日常", "超自然", "成长"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 5,
+    "sound": 10,
+    "char": 9,
+    "logic": 10,
+    "plot": 10,
+    "theme": 9,
+    "taste": 9.5,
+    "score": 16090
+  },
+  "hint": "樱花坡道上，一个觉得人生毫无乐趣的男生，遇见了一个自言自语的女孩。",
+  "legacy": {
+    "name": "CLANNAD",
+    "legacyCover": "/art/anime/2167.webp",
+    "anilistId": 2167
+  }
+}

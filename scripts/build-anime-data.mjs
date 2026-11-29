@@ -1,0 +1,217 @@
+/**
+ * 从 items/{id}.json 派生所有下游数据文件。
+ *
+ * 【为什么整个 data/anime 只有 items 是手维护的】
+ *   同一部作品要被评分表、抽签、猜番、年表、文章卡片共用。
+ *   如果各处各存一份，改一次译名要翻五个文件。
+ *   现在唯一的手写源是 items/，本脚本把它们"投影"成各消费方要的形状：
+ *
+ *   public/data/anime/index.json          年表首页的年份轴与版本信息
+ *   public/data/anime/latest.json         年表首屏 40 条（卡片摘要）
+ *   public/data/anime/years/{year}.json   每年卡片摘要（点年份时按需 fetch）
+ *   public/data/anime.json                评分表底表视图（AnimeRow 结构，带 ratings 的条目）
+ *   public/data/anime-hints.json          猜番提示（按底表 name 索引）
+ *   public/data/anime-aliases.json        简称/英文名（按底表 name 索引，值是单个字符串）
+ *
+ * 【什么时候跑】
+ *   挂在 npm run content:index 里，build/dev 前都会自动跑一遍；
+ *   也可以单独跑：node scripts/build-anime-data.mjs
+ *
+ * 【为什么派生文件要整文件重写而不是增量】
+ *   文件总量小（几百 KB），整写能保证内容与 items 严格一致，
+ *   不存在"上次跑到一半"的中间态；git diff 也能看清每次全量变化。
+ */
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import {
+  ANIME_DATA,
+  ITEMS_DIR,
+  readJson,
+  writeJson,
+  ensureDir,
+  prettierWrite,
+} from './anime/lib.mjs'
+
+/* ── 读全部 items ───────────────────────────────────────── */
+
+const files = readdirSync(ITEMS_DIR).filter((f) => f.endsWith('.json'))
+const items = files
+  .map((f) => {
+    try {
+      return readJson(join(ITEMS_DIR, f))
+    } catch (err) {
+      console.warn(`[anime] 跳过坏文件 ${f}：${err.message}`)
+      return null
+    }
+  })
+  .filter(Boolean)
+  .sort((a, b) => a.year - b.year || a.id.localeCompare(b.id))
+
+/* ── 校验：id/标题/封面路径必须齐整，坏数据在这里拦 ──────── */
+
+const seenIds = new Set()
+const seenTitles = new Set()
+for (const it of items) {
+  const problems = []
+  if (!it.id) problems.push('缺 id')
+  if (!it.title) problems.push('缺 title')
+  if (!it.year) problems.push('缺 year')
+  if (!it.cover || !it.cover.startsWith('/images/anime/'))
+    problems.push(`cover 不合规范：${it.cover}`)
+  if (seenIds.has(it.id)) problems.push('id 重复')
+  if (seenTitles.has(it.title))
+    problems.push(`title 重复（同 IP 拆条？见 docs/anime-data-rules.md）`)
+  seenIds.add(it.id)
+  seenTitles.add(it.title)
+  if (problems.length) {
+    throw new Error(`[anime] items/${it.id || '(无id)'}.json 校验失败：${problems.join('；')}`)
+  }
+}
+
+/** 卡片摘要：年表网格和文章引用用的最小字段集 */
+function cardOf(it) {
+  const card = {
+    id: it.id,
+    title: it.title,
+    originalTitle: it.originalTitle ?? '',
+    year: it.year,
+    status: it.status ?? 'finished',
+    cover: it.cover,
+    summary: it.summary ?? '',
+    tags: it.tags ?? [],
+    studio: it.studio ?? '',
+    hasRatings: Boolean(it.ratings),
+  }
+  if (it.ratings?.score) {
+    // 十分制口径与评分表一致（score / 1800）
+    card.score10 = Math.round((it.ratings.score / 1800) * 10) / 10
+  }
+  return card
+}
+
+/* ── 年份轴 / latest / years ─────────────────────────────── */
+
+const YEAR_MIN = 1995
+const YEAR_MAX = 2027
+
+const byYear = new Map()
+for (const it of items) {
+  const y = it.year
+  if (y < YEAR_MIN || y > YEAR_MAX) {
+    console.warn(`[anime] ${it.id} 年份 ${y} 超出 ${YEAR_MIN}—${YEAR_MAX}，进 index 的 other 分组`)
+  }
+  if (!byYear.has(y)) byYear.set(y, [])
+  byYear.get(y).push(it)
+}
+
+const years = []
+for (let y = YEAR_MIN; y <= YEAR_MAX; y++) {
+  years.push({ year: y, count: byYear.get(y)?.length ?? 0 })
+}
+
+/** LATEST_COUNT：年表首屏条数，30—50 之间。调大了先想想首屏图片请求量 */
+const LATEST_COUNT = 40
+
+// 默认首屏：最新的年份优先，同年里站主评过的、分高的在前——
+// 进页第一眼看到的应该是"这个库最有分量的一角"
+const latest = [...items]
+  .sort((a, b) => {
+    if (b.year !== a.year) return b.year - a.year
+    const sa = a.ratings?.score ?? 0
+    const sb = b.ratings?.score ?? 0
+    return sb - sa
+  })
+  .slice(0, LATEST_COUNT)
+  .map(cardOf)
+
+writeJson(join(ANIME_DATA, 'index.json'), {
+  version: 1,
+  generatedAt: new Date().toISOString(),
+  total: items.length,
+  rated: items.filter((i) => i.ratings).length,
+  years,
+})
+
+writeJson(join(ANIME_DATA, 'latest.json'), latest)
+
+/** browse.json：全库卡片摘要（不含 introduction / ratings 明细）。
+ *  "显示全部"、搜索、类型筛选用；首屏永远不加载它。 */
+const browse = items.map(cardOf)
+writeJson(join(ANIME_DATA, 'browse.json'), browse)
+
+const yearsDir = join(ANIME_DATA, 'years')
+ensureDir(yearsDir)
+for (const [y, list] of byYear) {
+  if (y < YEAR_MIN || y > YEAR_MAX) continue
+  // 年内按首播时间没法精确（items 只有年），按"评过分优先 + id 字典序"给稳定排序
+  writeJson(
+    join(yearsDir, `${y}.json`),
+    [...list]
+      .sort((a, b) => (b.ratings?.score ?? 0) - (a.ratings?.score ?? 0) || a.id.localeCompare(b.id))
+      .map(cardOf),
+  )
+}
+
+/* ── 评分表底表视图（AnimeRow）───────────────────────────── */
+
+const MEDIA_WORDS = ['动漫', '小说', '游戏', '漫画']
+const WATCH_WORDS = ['未看', '未完', '忘了', '云']
+
+/** media[] + watch → 评分表认识的复合 status 串（"动漫+小说"/"未完小说"） */
+function composeLegacyStatus(media, watch) {
+  const mediaPart = (media?.length ? media : ['动漫'])
+    .filter((m) => MEDIA_WORDS.includes(m))
+    .join('+')
+  const w = WATCH_WORDS.find((x) => x === watch) ?? ''
+  return w && mediaPart ? `${w}${mediaPart}` : w || mediaPart
+}
+
+const ratedRows = items
+  .filter((it) => it.ratings)
+  .map((it) => ({
+    id: it.id,
+    name: it.legacy?.name ?? it.title,
+    status: composeLegacyStatus(it.media, it.watch),
+    art: it.ratings.art,
+    sound: it.ratings.sound,
+    char: it.ratings.char,
+    logic: it.ratings.logic,
+    plot: it.ratings.plot,
+    theme: it.ratings.theme,
+    taste: it.ratings.taste,
+    score: it.ratings.score,
+    year: it.year,
+    cover: it.cover,
+    ...(it.legacy?.anilistId ? { anilistId: it.legacy.anilistId } : {}),
+  }))
+  // 底表保持原来的"分数最高在前"习惯，人工 diff 时好看
+  .sort((a, b) => b.score - a.score)
+
+writeJson(join(ANIME_DATA, '..', 'anime.json'), ratedRows)
+
+/* ── 猜番提示 / 别名（按底表 name 索引）──────────────────── */
+
+const hintsOut = {}
+const aliasesOut = {}
+for (const it of items) {
+  const name = it.legacy?.name ?? it.title
+  if (it.hint) hintsOut[name] = { hint: it.hint, aliases: (it.aliases ?? []).slice(0, 4) }
+  // 别名文件原来是单字符串：取第一个英文名/罗马字；没有英文名的条目不进这个文件
+  const alias = (it.aliases ?? []).find((a) => /^[\x20-\x7e]+$/.test(a))
+  if (alias) aliasesOut[name] = alias
+}
+
+writeJson(join(ANIME_DATA, '..', 'anime-hints.json'), hintsOut)
+writeJson(join(ANIME_DATA, '..', 'anime-aliases.json'), aliasesOut)
+
+// 产出即合规：派生文件每次整写，出口统一熨平，format:check 才能稳定通过
+prettierWrite([
+  'public/data/anime',
+  'public/data/anime.json',
+  'public/data/anime-hints.json',
+  'public/data/anime-aliases.json',
+])
+
+console.log(
+  `[anime] 派生完成：items ${items.length} 条（含评分 ${ratedRows.length}）→ index / latest(${latest.length}) / years / anime.json / hints(${Object.keys(hintsOut).length}) / aliases(${Object.keys(aliasesOut).length})`,
+)

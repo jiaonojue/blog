@@ -1,0 +1,32 @@
+{
+  "id": "slow-loop",
+  "title": "Slow Loop",
+  "originalTitle": "スローループ",
+  "aliases": ["slow loop"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/slow-loop.webp",
+  "summary": "飞钓少女与她的新家庭：继父、继姐与溪流边的日常。芳文社的「生活方式」系，把飞钓的技术细节与家庭的温度织在一起。",
+  "introduction": "Connect 参与、2022 年首播，改编自いとまさき的漫画。失去父亲的少女搬到母亲的再婚家庭，带着父亲留下的飞钓竿与继姐一家在溪流边重新开始。作品对飞钓——fly fishing——的描写极其专业：假蝇的绑法、抛竿的技巧、溪流的读法，每一集都有真实的科普；同时「重组家庭」的磨合——继姐的别扭、继父的笨拙——写得克制而温暖。它是治愈系里「技术细节 + 家庭温度」平衡最好的一部，溪流与季节的美术也让人安心。",
+  "studio": "CONNECT",
+  "tags": ["日常", "运动", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8.5,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 8,
+    "theme": 4,
+    "taste": 8.3,
+    "score": 12840
+  },
+  "hint": "一个喜欢钓鱼的女生，和新姐姐一起去海边甩竿。",
+  "legacy": {
+    "name": "Slow Loop",
+    "legacyCover": "/art/anime/127549.webp",
+    "anilistId": 127549
+  }
+}

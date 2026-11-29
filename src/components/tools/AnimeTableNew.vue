@@ -148,16 +148,6 @@ function cleanTitle(name: string): string {
     .trim()
 }
 
-function probeLocal(id: number): Promise<string | null> {
-  const path = `/art/anime/${id}.webp`
-  return new Promise((resolve) => {
-    const img = new Image()
-    img.onload = () => resolve(path)
-    img.onerror = () => resolve(null)
-    img.src = withBase(path)
-  })
-}
-
 async function lookup(name: string): Promise<{ year: number | null; cover: string | null }> {
   const known = base.value.find((r) => r.name === name)
   if (known?.cover) return { year: known.year ?? null, cover: known.cover }
@@ -181,10 +171,11 @@ async function lookup(name: string): Promise<{ year: number | null; cover: strin
   for (const keyword of candidates) {
     const hit = await ask(keyword)
     if (hit) {
-      const local = typeof hit.id === 'number' ? await probeLocal(hit.id) : null
       return {
         year: hit.seasonYear ?? null,
-        cover: local ?? hit.coverImage?.large ?? null,
+        // 0.4.0 起不再探测本地 /art/anime（封面已迁到 images/anime 且按作品 ID 命名），
+        // 本地新增直接用 AniList 的 CDN 图；合并进主数据时由 apply-patch 下载转存
+        cover: hit.coverImage?.large ?? null,
       }
     }
     await new Promise((r) => setTimeout(r, 700))
@@ -796,29 +787,60 @@ onUnmounted(() => {
   window.clearTimeout(pmTimer)
 })
 
-/* ── 导出 ────────────────────────────────────────────────── */
+/* ── 导出：主数据补丁 ────────────────────────────────────── */
 
+/**
+ * 底表 public/data/anime.json 现在是从 items/ 派生的构建产物，
+ * 整份覆盖会被下次构建冲掉。所以导出的是"补丁"：
+ *   - newItems：本地新增的条目（转成主数据条目的形状）
+ *   - scoreOverrides：本地改过分的已有条目（按 name 找回 id）
+ * 下载后放进 raw/anime/，跑 node scripts/anime/apply-patch.mjs 合并回 items/。
+ * 教程：docs/anime-pipeline.md。
+ */
 function exportJson(): void {
-  // rows 已经套过 marks 的分数覆盖，导出的是"你看到的那一版"
-  const clean = rows.value.map((r) => ({
-    name: r.name,
-    status: r.status,
-    art: r.art,
-    sound: r.sound,
-    char: r.char,
-    logic: r.logic,
-    plot: r.plot,
-    theme: r.theme,
-    taste: r.taste,
-    score: r.score,
-    year: r.year ?? null,
-    cover: r.cover ?? null,
-  }))
-  const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' })
+  const seenIds = new Map(rows.value.filter((r) => r.id).map((r) => [r.name, r.id!]))
+
+  const newItems = rows.value
+    .filter((r) => r.local)
+    .map((r) => ({
+      title: r.name,
+      originalTitle: '',
+      aliases: [] as string[],
+      year: r.year ?? null,
+      cover: r.cover ?? null,
+      anilistId: r.anilistId ?? null,
+      ratings: {
+        art: r.art,
+        sound: r.sound,
+        char: r.char,
+        logic: r.logic,
+        plot: r.plot,
+        theme: r.theme,
+        taste: r.taste,
+        score: r.score,
+      },
+    }))
+
+  const scoreOverrides = Object.entries(marks.value)
+    .filter(([, m]) => m.scores || m.scoreOverride !== undefined)
+    .map(([name, m]) => ({
+      name,
+      id: seenIds.get(name) ?? null,
+      scores: m.scores ?? {},
+      score: m.scoreOverride ?? null,
+    }))
+
+  const patch = {
+    exportedAt: new Date().toISOString(),
+    note: '评分表主数据补丁 —— 放到 raw/anime/anime-patch.json 后跑 node scripts/anime/apply-patch.mjs',
+    newItems,
+    scoreOverrides,
+  }
+  const blob = new Blob([JSON.stringify(patch, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = 'anime.json'
+  a.download = 'anime-patch.json'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -1294,9 +1316,14 @@ function exportJson(): void {
     <!-- ── 导出 ───────────────────────────────────────── -->
     <div class="anime-export">
       <p class="export-note">
-        新增的 {{ extra.length }} 条和你的标记都存在这台电脑的浏览器里。想让所有人看到，导出后覆盖
-        <code>public/data/anime.json</code>
-        ，再提交一次。
+        新增的 {{ extra.length }} 条和你的标记都存在这台电脑的浏览器里。想让所有人看到，导出
+        主数据补丁（本地新增 + 改过的分数），放到
+        <code>raw/anime/anime-patch.json</code>
+        再跑
+        <code>npm run anime:patch</code>
+        合并进年表主数据。教程见
+        <code>docs/anime-pipeline.md</code>
+        。
       </p>
       <div class="export-actions">
         <AnimePoster :rows="rows" />
@@ -1310,7 +1337,7 @@ function exportJson(): void {
         >
           <InkFrame :radius="9" />
           <FileDown :size="14" :stroke-width="2" />
-          导出 anime.json
+          导出主数据补丁
         </button>
       </div>
     </div>

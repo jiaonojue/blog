@@ -1,0 +1,32 @@
+{
+  "id": "kitakubu-katsudou-kiroku",
+  "title": "归宅部活动记录",
+  "originalTitle": "帰宅部活動記録",
+  "aliases": ["Kitakubu Katsudou Kiroku", "Chronicles of the Going Home Club", "归宅部"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/kitakubu-katsudou-kiroku.webp",
+  "summary": "归宅部不需要活动记录——但她们偏要成立一个「归宅部」并记录活动。吐槽漫画的粉碎机，把「动画自身的常识」全部拆掉。",
+  "introduction": "NOMAD 制作、2013 年首播，改编自くろば・U的漫画。四位以「回家」为活动宗旨的少女成立归宅部，然而每话她们都会卷入一段荒诞事件：拿致辞当诗歌、把广播变成自我介绍、对动画自身设定发起吐槽。作品的结构是短篇连缀加高密度吐槽，笑点主要来自「对动画常规的明知故犯」，角色各自的功能化设定（吐槽役、天然、眼镜役）也自嘲般地直白。它是 2013 年小成本喜剧动画的代表之一，适合当作对日常系套路已经熟悉的观众的甜点。",
+  "studio": "Nomad",
+  "tags": ["喜剧", "日常", "戏仿", "校园", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 8.5,
+    "logic": 10,
+    "plot": 6,
+    "theme": 4,
+    "taste": 8,
+    "score": 11655
+  },
+  "hint": "一个社团的活动内容，就是放学后直接回家。",
+  "legacy": {
+    "name": "归宅部活动记录",
+    "legacyCover": "/art/anime/18495.webp",
+    "anilistId": 18495
+  }
+}

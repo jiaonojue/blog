@@ -1,0 +1,32 @@
+{
+  "id": "ch-os-head",
+  "title": "混沌之脑",
+  "originalTitle": "カオスヘッド",
+  "aliases": ["ChäoS;HEAd", "ChäoS;HEAd", "chaos head"],
+  "year": 2008,
+  "status": "classic",
+  "cover": "/images/anime/ch-os-head.webp",
+  "summary": "网名为「狂气」的少年在网聊里听说了一桩连环杀人案，随后现实开始追上预言。科幻惊悚与电波系演出并存，是《命运石之门》同世界观的前奏。",
+  "introduction": "2008 年首播的电视动画，改编自 5pb. 与 Nitroplus 合作的悬疑游戏，与《命运石之门》共享「科学 ADV 系列」世界观。宅属性主角卷入一桩以「新盖尼亚」之名发布的连环杀人预言，现实与妄想、网络与街头的界线开始融化。动画用频繁的幻觉演出与不可靠叙述者还原原作的游玩体验，把「电波」做成了叙事方法本身。它名气不如后续的石之门，但世界观的基础在这一部里已经埋好：都市传说的暗层、带伏笔的收束方式，都让它在系列粉心中有不可替代的位置。",
+  "studio": "MADHOUSE",
+  "tags": ["悬疑", "心理", "科幻", "超自然", "记忆操纵", "阴谋"],
+  "note": "观看状态：云",
+  "media": ["动漫"],
+  "watch": "云",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 8.5,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 7,
+    "score": 5555
+  },
+  "hint": "涩谷连续发生怪事，目击者都说看到了同一个\"新世代\"。",
+  "legacy": {
+    "name": "混沌之脑",
+    "legacyCover": "/art/anime/4975.webp",
+    "anilistId": 4975
+  }
+}

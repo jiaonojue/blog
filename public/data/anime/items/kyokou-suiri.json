@@ -1,0 +1,32 @@
+{
+  "id": "kyokou-suiri",
+  "title": "虚构推理",
+  "originalTitle": "虚構推理",
+  "aliases": ["Kyokou Suiri", "In/Spectre"],
+  "year": 2020,
+  "status": "finished",
+  "cover": "/images/anime/kyokou-suiri.webp",
+  "summary": "知识量恐怖的少女用推理解决妖怪的麻烦。不是驱魔，是谈判——把「怪异」当成社会问题来处理的推理番，结构与节奏都属上乘。",
+  "introduction": "Brain's Base 制作、2020 年首播（后续一季），改编自城平京的漫画。一位身体娇小的少女是妖怪们共同的「智慧之神」，专门解决人与怪异之间的纠纷：被附身的姐姐、杀人的蛇神、都市传说的真相。作品的形式是推理剧——每个案子由大量线索与陈述构成，琴子的推理不是武力，而是信息的拼图；对「怪异的伦理」——它们为什么要作祟——的处理让它超越了一般的妖怪番。Brain's Base 的演出与配乐也属上乘，是与《冰菓》并列的「非本格推理」代表作。",
+  "studio": "Brain's Base",
+  "tags": ["喜剧", "悬疑", "恋爱", "超自然", "幽灵", "侦探"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 8,
+    "plot": 8.5,
+    "theme": 4,
+    "taste": 7.9,
+    "score": 13025
+  },
+  "hint": "一个只剩一只眼一条腿的少女，专门编造\"合理的解释\"。",
+  "legacy": {
+    "name": "虚构推理",
+    "legacyCover": "/art/anime/107201.webp",
+    "anilistId": 107201
+  }
+}

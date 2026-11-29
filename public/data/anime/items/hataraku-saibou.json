@@ -1,0 +1,32 @@
+{
+  "id": "hataraku-saibou",
+  "title": "工作细胞",
+  "originalTitle": "はたらく細胞",
+  "aliases": ["Hataraku Saibou", "Cells at Work!"],
+  "year": 2018,
+  "status": "finished",
+  "cover": "/images/anime/hataraku-saibou.webp",
+  "summary": "人体是一座城市：红细胞送货、白细胞巡逻、细菌入侵全员出动。科普拟人化的教科书案例，把「身体的知识」拍成了热血与萌并存的日常。",
+  "introduction": "david production 制作、2018 年首播（后续一季与特别篇），改编自清水茜的漫画。在人体内部，约三十七兆两千亿个细胞各司其职：红细胞运输氧气、白细胞消灭细菌、血小板修复伤口——每一个细胞都是一位员工。作品把医学知识——伤口、感冒、过敏、失血——全部拟人化，科普的准确性与剧情的热血度都维持在高质量；「细菌入侵」的战斗戏与「细胞分工」的日常戏交替进行。它在教育与娱乐的平衡上堪称典范，多国引进并用于科普推广，第二季对免疫机制的扩展也更深入。",
+  "studio": "david production",
+  "tags": ["动作", "喜剧", "科幻", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 8.5,
+    "theme": 4,
+    "taste": 8.3,
+    "score": 13295
+  },
+  "hint": "人体里面，一个路痴的运输员每天被卷进免疫战斗。",
+  "legacy": {
+    "name": "工作细胞",
+    "legacyCover": "/art/anime/100977.webp",
+    "anilistId": 100977
+  }
+}

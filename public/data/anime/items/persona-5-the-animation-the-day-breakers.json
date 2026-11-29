@@ -1,0 +1,38 @@
+{
+  "id": "persona-5-the-animation-the-day-breakers",
+  "title": "女神异闻录5",
+  "originalTitle": "PERSONA5 the Animation -THE DAY BREAKERS-",
+  "aliases": [
+    "PERSONA 5 the Animation: THE DAY BREAKERS",
+    "Persona 5 The Animation -the Day Breakers-",
+    "p5",
+    "persona5",
+    "persona 5"
+  ],
+  "year": 2016,
+  "status": "finished",
+  "cover": "/images/anime/persona-5-the-animation-the-day-breakers.webp",
+  "summary": "「盗走扭曲的欲望」：白天是高中生、夜晚是心之怪盗团。Atlus 的游戏 IP 改编，把 stylish 的 UI 与反体制叙事搬进动画。",
+  "introduction": "A-1 Pictures 制作、2016 年起播出的《女神异闻录5》动画系列（含特别篇与 TV 版）。故事围绕「心之怪盗团」展开：他们进入扭曲大人欲望的异世界，盗走「扭曲的核」使其悔改。游戏原作的 stylish 视觉——红黑 UI、爵士配乐——与社会批判的主题（权贵、欺压、体制）都被搬进动画；TV 版因体量压缩受到争议，但特别篇与部分集数的演出水准很高。它是游戏改编动画里视觉辨识度最高的作品之一，IP 的全球影响力也随游戏本身持续扩大。",
+  "studio": "A-1 Pictures",
+  "tags": ["动作", "奇幻", "超自然", "超能力", "校园", "游戏"],
+  "note": "",
+  "media": ["游戏"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 8,
+    "taste": 9,
+    "score": 16800
+  },
+  "hint": "白天是高中生，夜里潜入人心的殿堂，把扭曲的欲望偷走。",
+  "legacy": {
+    "name": "女神异闻录5",
+    "legacyCover": "/art/anime/21432.webp",
+    "anilistId": 21432
+  }
+}

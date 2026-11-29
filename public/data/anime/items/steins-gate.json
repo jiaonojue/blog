@@ -1,0 +1,32 @@
+{
+  "id": "steins-gate",
+  "title": "命运石之门",
+  "originalTitle": "シュタインズ・ゲート",
+  "aliases": ["Steins;Gate", "Steins;Gate", "石头门", "steins gate"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/steins-gate.webp",
+  "summary": "自封「疯狂科学家」的少年偶然发明了把短信发回过去的微波炉。时间线收束、世界线变动率，剧本结构是悬疑动画的天花板之一。",
+  "introduction": "WHITE FOX 制作、2011 年首播，改编自 5pb. 与 Nitroplus 的科学 ADV 系列，是《混沌之脑》的续作也是系列的完成形态。秋叶原的实验室偶然造出能向过去发送短信的机器，一段段微小的改动引发了不可逆的连锁反应——「世界线变动率」的概念被剧本地严格执行，每一条伏笔都在回收。前半是宅系喜剧节奏，中段转折之后变成用尽全力的高密度悬疑，结局的情感冲击与逻辑自洽都达到了同类作品的顶点。剧场版、游戏续作与海外联动延续了它的生命力，它至今仍是时间题材动画的标尺。",
+  "studio": "WHITE FOX",
+  "tags": ["剧情", "心理", "科幻", "惊悚", "时间循环", "阴谋"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8,
+    "sound": 7,
+    "char": 8.5,
+    "logic": 9.5,
+    "plot": 9,
+    "theme": 4,
+    "taste": 8.3,
+    "score": 13270
+  },
+  "hint": "一个自称疯狂科学家的人，做出了能发短信到过去的微波炉。",
+  "legacy": {
+    "name": "命运石之门",
+    "legacyCover": "/art/anime/9253.webp",
+    "anilistId": 9253
+  }
+}

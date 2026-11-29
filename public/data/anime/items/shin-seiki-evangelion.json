@@ -1,0 +1,32 @@
+{
+  "id": "shin-seiki-evangelion",
+  "title": "新世纪福音战士",
+  "originalTitle": "新世紀エヴァンゲリオン",
+  "aliases": ["Shin Seiki Evangelion", "Neon Genesis Evangelion", "eva", "福音战士"],
+  "year": 1995,
+  "status": "classic",
+  "cover": "/images/anime/shin-seiki-evangelion.webp",
+  "summary": "使徒降临的末世，十四岁少年被推上人造人形兵器。机战只是外壳，内核是把孤独、逃避与被需要的渴望摊开剖析，成为九十年代最具影响力的动画之一。",
+  "introduction": "1995 年由 GAINAX 制作、庵野秀明监督的电视动画，故事围绕神秘组织 NERV 防卫谜之敌「使徒」展开，少年驾驶者们的心理创伤与人际疏离才是真正的战场。制作上大量运用宗教意象、意识流独白与实验性演出，后段制作预算的紧张反而催生了电视动画史上最著名的抽象收尾。它与同期剧本、旧剧场版一道构成完整表达，催生了跨世纪的讨论热潮，深刻影响了此后日本动画对内心戏与解构叙事的处理方式，是公认的分水岭作品。",
+  "studio": "GAINAX",
+  "tags": ["动作", "剧情", "机甲", "悬疑", "心理", "科幻"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 5,
+    "sound": 10,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 9,
+    "taste": 9,
+    "score": 16050
+  },
+  "hint": "少年被多年不见的父亲叫来，坐进巨大的生物机器里对抗使徒。",
+  "legacy": {
+    "name": "新世纪福音战士",
+    "legacyCover": "/art/anime/30.webp",
+    "anilistId": 30
+  }
+}

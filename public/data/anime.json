@@ -1,5 +1,6 @@
 [
   {
+    "id": "chuunibyou-demo-koi-ga-shitai",
     "name": "中二病也要谈恋爱！",
     "status": "动漫+小说",
     "art": 10,
@@ -11,9 +12,11 @@
     "taste": 9.3,
     "score": 17340,
     "year": 2012,
-    "cover": "/art/anime/14741.webp"
+    "cover": "/images/anime/chuunibyou-demo-koi-ga-shitai.webp",
+    "anilistId": 14741
   },
   {
+    "id": "shingeki-no-kyojin",
     "name": "进击的巨人",
     "status": "动漫",
     "art": 10,
@@ -25,9 +28,11 @@
     "taste": 8.9,
     "score": 17220,
     "year": 2013,
-    "cover": "/art/anime/16498.webp"
+    "cover": "/images/anime/shingeki-no-kyojin.webp",
+    "anilistId": 16498
   },
   {
+    "id": "kodomo-no-jikan",
     "name": "萝莉的时间",
     "status": "动漫+漫画",
     "art": 8.5,
@@ -39,10 +44,11 @@
     "taste": 10,
     "score": 17190,
     "year": 2007,
-    "cover": "/art/anime/2403.webp",
+    "cover": "/images/anime/kodomo-no-jikan.webp",
     "anilistId": 2403
   },
   {
+    "id": "sousou-no-frieren",
     "name": "葬送的芙莉莲",
     "status": "动漫",
     "art": 9.5,
@@ -54,9 +60,11 @@
     "taste": 9.5,
     "score": 17100,
     "year": 2023,
-    "cover": "/art/anime/154587.webp"
+    "cover": "/images/anime/sousou-no-frieren.webp",
+    "anilistId": 154587
   },
   {
+    "id": "persona-5-the-animation-the-day-breakers",
     "name": "女神异闻录5",
     "status": "游戏",
     "art": 10,
@@ -68,10 +76,11 @@
     "taste": 9,
     "score": 16800,
     "year": 2016,
-    "cover": "/art/anime/21432.webp",
+    "cover": "/images/anime/persona-5-the-animation-the-day-breakers.webp",
     "anilistId": 21432
   },
   {
+    "id": "yahari-ore-no-seishun-love-come-wa-machigatteiru",
     "name": "我的青春恋爱物语果然有问题",
     "status": "小说",
     "art": 8,
@@ -83,9 +92,11 @@
     "taste": 9.5,
     "score": 16575,
     "year": 2013,
-    "cover": "/art/anime/14813.webp"
+    "cover": "/images/anime/yahari-ore-no-seishun-love-come-wa-machigatteiru.webp",
+    "anilistId": 14813
   },
   {
+    "id": "go-toubun-no-hanayome",
     "name": "五等分的新娘",
     "status": "动漫+小说",
     "art": 10,
@@ -97,9 +108,11 @@
     "taste": 9.5,
     "score": 16500,
     "year": 2019,
-    "cover": "/art/anime/103572.webp"
+    "cover": "/images/anime/go-toubun-no-hanayome.webp",
+    "anilistId": 103572
   },
   {
+    "id": "ano-hi-mita-hana-no-namae-wo-bokutachi-wa-mada-shiranai",
     "name": "我们仍未知道那天所看见的花的名字。",
     "status": "动漫",
     "art": 10,
@@ -111,10 +124,11 @@
     "taste": 9.3,
     "score": 16440,
     "year": 2011,
-    "cover": "/art/anime/9989.webp",
+    "cover": "/images/anime/ano-hi-mita-hana-no-namae-wo-bokutachi-wa-mada-shiranai.webp",
     "anilistId": 9989
   },
   {
+    "id": "eromanga-sensei",
     "name": "埃罗芒阿老师",
     "status": "动漫+小说",
     "art": 10,
@@ -126,9 +140,11 @@
     "taste": 9,
     "score": 16350,
     "year": 2017,
-    "cover": "/art/anime/21685.webp"
+    "cover": "/images/anime/eromanga-sensei.webp",
+    "anilistId": 21685
   },
   {
+    "id": "tsuki-ga-kirei",
     "name": "月色真美",
     "status": "动漫",
     "art": 10,
@@ -140,10 +156,11 @@
     "taste": 9.5,
     "score": 16345,
     "year": 2017,
-    "cover": "/art/anime/98202.webp",
+    "cover": "/images/anime/tsuki-ga-kirei.webp",
     "anilistId": 98202
   },
   {
+    "id": "sakurasou-no-pet-na-kanojo",
     "name": "樱花庄的宠物女孩",
     "status": "未完小说",
     "art": 9,
@@ -155,9 +172,11 @@
     "taste": 9,
     "score": 16200,
     "year": 2012,
-    "cover": "/art/anime/13759.webp"
+    "cover": "/images/anime/sakurasou-no-pet-na-kanojo.webp",
+    "anilistId": 13759
   },
   {
+    "id": "hentai-ouji-to-warawanai-neko",
     "name": "变态王子与不笑猫",
     "status": "动漫",
     "art": 10,
@@ -169,24 +188,11 @@
     "taste": 10,
     "score": 16200,
     "year": 2013,
-    "cover": "/art/anime/15225.webp",
+    "cover": "/images/anime/hentai-ouji-to-warawanai-neko.webp",
     "anilistId": 15225
   },
   {
-    "name": "ATRI -My Dear Moments- -",
-    "status": "游戏",
-    "art": 10,
-    "sound": 9,
-    "char": 9,
-    "logic": 10,
-    "plot": 9,
-    "theme": 8,
-    "taste": 8.9,
-    "score": 16090,
-    "year": 2024,
-    "cover": "/art/anime/154963.webp"
-  },
-  {
+    "id": "clannad",
     "name": "CLANNAD",
     "status": "动漫",
     "art": 5,
@@ -198,9 +204,27 @@
     "taste": 9.5,
     "score": 16090,
     "year": 2007,
-    "cover": "/art/anime/2167.webp"
+    "cover": "/images/anime/clannad.webp",
+    "anilistId": 2167
   },
   {
+    "id": "atri-my-dear-moments",
+    "name": "ATRI -My Dear Moments- -",
+    "status": "游戏",
+    "art": 10,
+    "sound": 9,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 8,
+    "taste": 8.9,
+    "score": 16090,
+    "year": 2024,
+    "cover": "/images/anime/atri-my-dear-moments.webp",
+    "anilistId": 154963
+  },
+  {
+    "id": "shin-seiki-evangelion",
     "name": "新世纪福音战士",
     "status": "动漫",
     "art": 5,
@@ -212,10 +236,11 @@
     "taste": 9,
     "score": 16050,
     "year": 1995,
-    "cover": "/art/anime/30.webp",
+    "cover": "/images/anime/shin-seiki-evangelion.webp",
     "anilistId": 30
   },
   {
+    "id": "toradora",
     "name": "龙与虎",
     "status": "动漫",
     "art": 10,
@@ -227,11 +252,13 @@
     "taste": 9.5,
     "score": 16050,
     "year": 2008,
-    "cover": "/art/anime/4224.webp"
+    "cover": "/images/anime/toradora.webp",
+    "anilistId": 4224
   },
   {
+    "id": "ore-no-imouto-ga-konna-ni-kawaii-wake-ga-nai",
     "name": "我的妹妹哪有这么可爱！",
-    "status": "动漫+漫画+游戏",
+    "status": "动漫+游戏+漫画",
     "art": 9,
     "sound": 10,
     "char": 10,
@@ -241,9 +268,11 @@
     "taste": 9.5,
     "score": 15810,
     "year": 2010,
-    "cover": "/art/anime/8769.webp"
+    "cover": "/images/anime/ore-no-imouto-ga-konna-ni-kawaii-wake-ga-nai.webp",
+    "anilistId": 8769
   },
   {
+    "id": "sen-to-chihiro-no-kamikakushi",
     "name": "千与千寻",
     "status": "动漫",
     "art": 10,
@@ -255,9 +284,11 @@
     "taste": 9,
     "score": 15790,
     "year": 2001,
-    "cover": "/art/anime/199.webp"
+    "cover": "/images/anime/sen-to-chihiro-no-kamikakushi.webp",
+    "anilistId": 199
   },
   {
+    "id": "imouto-sae-ireba-ii",
     "name": "如果有妹妹就好了。",
     "status": "动漫+小说",
     "art": 9,
@@ -269,9 +300,11 @@
     "taste": 9.3,
     "score": 15785,
     "year": 2017,
-    "cover": "/art/anime/98596.webp"
+    "cover": "/images/anime/imouto-sae-ireba-ii.webp",
+    "anilistId": 98596
   },
   {
+    "id": "kaguya-sama-wa-kokurasetai-tensaitachi-no-renai-zunousen",
     "name": "辉夜大小姐想让我告白～天才们的恋爱头脑战～",
     "status": "动漫",
     "art": 9,
@@ -283,9 +316,11 @@
     "taste": 9.3,
     "score": 15750,
     "year": 2019,
-    "cover": "/art/anime/101921.webp"
+    "cover": "/images/anime/kaguya-sama-wa-kokurasetai-tensaitachi-no-renai-zunousen.webp",
+    "anilistId": 101921
   },
   {
+    "id": "hanasaku-iroha",
     "name": "花开伊吕波",
     "status": "动漫",
     "art": 8,
@@ -297,9 +332,11 @@
     "taste": 8.9,
     "score": 15640,
     "year": 2011,
-    "cover": "/art/anime/9289.webp"
+    "cover": "/images/anime/hanasaku-iroha.webp",
+    "anilistId": 9289
   },
   {
+    "id": "ichigo-mashimaro",
     "name": "草莓棉花糖",
     "status": "动漫+漫画",
     "art": 10,
@@ -311,9 +348,27 @@
     "taste": 10,
     "score": 15300,
     "year": 2005,
-    "cover": "/art/anime/488.webp"
+    "cover": "/images/anime/ichigo-mashimaro.webp",
+    "anilistId": 488
   },
   {
+    "id": "usagi-drop",
+    "name": "白兔糖",
+    "status": "动漫",
+    "art": 10,
+    "sound": 7,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 5,
+    "taste": 9.5,
+    "score": 15240,
+    "year": 2011,
+    "cover": "/images/anime/usagi-drop.webp",
+    "anilistId": 10162
+  },
+  {
+    "id": "ryuuou-no-oshigoto",
     "name": "龙王的工作!",
     "status": "动漫",
     "art": 10,
@@ -325,24 +380,11 @@
     "taste": 9.5,
     "score": 15240,
     "year": 2018,
-    "cover": "/art/anime/99507.webp",
+    "cover": "/images/anime/ryuuou-no-oshigoto.webp",
     "anilistId": 99507
   },
   {
-    "name": "白兔糖",
-    "status": "",
-    "art": 10,
-    "sound": 7,
-    "char": 10,
-    "logic": 10,
-    "plot": 10,
-    "theme": 5,
-    "taste": 9.5,
-    "score": 15240,
-    "year": 2011,
-    "cover": "/art/anime/10162.webp"
-  },
-  {
+    "id": "sora-no-otoshimono",
     "name": "天降之物",
     "status": "动漫+漫画",
     "art": 6.5,
@@ -354,10 +396,11 @@
     "taste": 8.3,
     "score": 15170,
     "year": 2009,
-    "cover": "/art/anime/5958.webp",
+    "cover": "/images/anime/sora-no-otoshimono.webp",
     "anilistId": 5958
   },
   {
+    "id": "diabolik-lovers",
     "name": "魔鬼恋人",
     "status": "动漫+游戏",
     "art": 8.5,
@@ -369,10 +412,11 @@
     "taste": 10,
     "score": 15150,
     "year": 2013,
-    "cover": "/art/anime/17513.webp",
+    "cover": "/images/anime/diabolik-lovers.webp",
     "anilistId": 17513
   },
   {
+    "id": "non-non-biyori",
     "name": "悠哉日常大王",
     "status": "动漫+漫画",
     "art": 10,
@@ -384,9 +428,11 @@
     "taste": 9.5,
     "score": 15150,
     "year": 2013,
-    "cover": "/art/anime/17549.webp"
+    "cover": "/images/anime/non-non-biyori.webp",
+    "anilistId": 17549
   },
   {
+    "id": "mahou-shoujo-madoka-magica",
     "name": "魔法少女小圆",
     "status": "动漫",
     "art": 7.5,
@@ -398,10 +444,11 @@
     "taste": 8.3,
     "score": 15025,
     "year": 2011,
-    "cover": "/art/anime/9756.webp",
+    "cover": "/images/anime/mahou-shoujo-madoka-magica.webp",
     "anilistId": 9756
   },
   {
+    "id": "tamako-market",
     "name": "玉子市场",
     "status": "动漫",
     "art": 10,
@@ -413,10 +460,11 @@
     "taste": 9.1,
     "score": 15010,
     "year": 2013,
-    "cover": "/art/anime/16417.webp",
+    "cover": "/images/anime/tamako-market.webp",
     "anilistId": 16417
   },
   {
+    "id": "koisuru-asteroid",
     "name": "恋爱小行星",
     "status": "动漫+漫画",
     "art": 10,
@@ -428,10 +476,11 @@
     "taste": 9.4,
     "score": 15010,
     "year": 2020,
-    "cover": "/art/anime/108092.webp",
+    "cover": "/images/anime/koisuru-asteroid.webp",
     "anilistId": 108092
   },
   {
+    "id": "grand-blue",
     "name": "碧蓝之海",
     "status": "动漫",
     "art": 9,
@@ -443,10 +492,11 @@
     "taste": 9.5,
     "score": 14800,
     "year": 2018,
-    "cover": "/art/anime/100922.webp",
+    "cover": "/images/anime/grand-blue.webp",
     "anilistId": 100922
   },
   {
+    "id": "rokujouma-no-shinryakusha",
     "name": "三坪房间的侵略者！？",
     "status": "动漫",
     "art": 8,
@@ -458,10 +508,11 @@
     "taste": 8.9,
     "score": 14720,
     "year": 2014,
-    "cover": "/art/anime/20638.webp",
+    "cover": "/images/anime/rokujouma-no-shinryakusha.webp",
     "anilistId": 20638
   },
   {
+    "id": "karakai-jouzu-no-takagi-san",
     "name": "擅长捉弄人的高木同学",
     "status": "动漫+漫画",
     "art": 10,
@@ -473,10 +524,11 @@
     "taste": 9.5,
     "score": 14700,
     "year": 2018,
-    "cover": "/art/anime/99468.webp",
+    "cover": "/images/anime/karakai-jouzu-no-takagi-san.webp",
     "anilistId": 99468
   },
   {
+    "id": "watashi-ni-tenshi-ga-maiorita",
     "name": "天使降临到了我身边！",
     "status": "动漫",
     "art": 10,
@@ -488,10 +540,11 @@
     "taste": 9.5,
     "score": 14700,
     "year": 2019,
-    "cover": "/art/anime/102680.webp",
+    "cover": "/images/anime/watashi-ni-tenshi-ga-maiorita.webp",
     "anilistId": 102680
   },
   {
+    "id": "ansatsu-kyoushitsu",
     "name": "暗杀教室",
     "status": "动漫",
     "art": 7,
@@ -503,10 +556,11 @@
     "taste": 8.8,
     "score": 14650,
     "year": 2015,
-    "cover": "/art/anime/20755.webp",
+    "cover": "/images/anime/ansatsu-kyoushitsu.webp",
     "anilistId": 20755
   },
   {
+    "id": "mahou-shoujo-nante-mou-ii-desu-kara",
     "name": "魔法少女什么的已经够了啦。",
     "status": "动漫",
     "art": 10,
@@ -518,10 +572,11 @@
     "taste": 9,
     "score": 14640,
     "year": 2016,
-    "cover": "/art/anime/21422.webp",
+    "cover": "/images/anime/mahou-shoujo-nante-mou-ii-desu-kara.webp",
     "anilistId": 21422
   },
   {
+    "id": "duo-bao-xingyun-xing",
     "name": "幸运星",
     "status": "动漫",
     "art": 9,
@@ -533,9 +588,11 @@
     "taste": 10,
     "score": 14610,
     "year": 2007,
-    "cover": "/art/anime/1887.webp"
+    "cover": "/images/anime/duo-bao-xingyun-xing.webp",
+    "anilistId": 129299
   },
   {
+    "id": "onii-chan-wa-oshimai",
     "name": "别当欧尼酱了！",
     "status": "动漫+漫画",
     "art": 10,
@@ -547,25 +604,11 @@
     "taste": 9.4,
     "score": 14580,
     "year": 2023,
-    "cover": "/art/anime/147864.webp",
+    "cover": "/images/anime/onii-chan-wa-oshimai.webp",
     "anilistId": 147864
   },
   {
-    "name": "终将成为你",
-    "status": "动漫",
-    "art": 7,
-    "sound": 7,
-    "char": 9,
-    "logic": 10,
-    "plot": 9,
-    "theme": 7,
-    "taste": 8.3,
-    "score": 14500,
-    "year": 2018,
-    "cover": "/art/anime/101573.webp",
-    "anilistId": 101573
-  },
-  {
+    "id": "kimi-no-na-wa",
     "name": "你的名字。",
     "status": "动漫",
     "art": 10,
@@ -577,9 +620,27 @@
     "taste": 8.1,
     "score": 14500,
     "year": 2016,
-    "cover": "/art/anime/21519.webp"
+    "cover": "/images/anime/kimi-no-na-wa.webp",
+    "anilistId": 21519
   },
   {
+    "id": "yagate-kimi-ni-naru",
+    "name": "终将成为你",
+    "status": "动漫",
+    "art": 7,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 7,
+    "taste": 8.3,
+    "score": 14500,
+    "year": 2018,
+    "cover": "/images/anime/yagate-kimi-ni-naru.webp",
+    "anilistId": 101573
+  },
+  {
+    "id": "adachi-to-shimamura",
     "name": "安达与岛村",
     "status": "动漫+小说",
     "art": 10,
@@ -591,10 +652,11 @@
     "taste": 8.9,
     "score": 14500,
     "year": 2020,
-    "cover": "/art/anime/109287.webp",
+    "cover": "/images/anime/adachi-to-shimamura.webp",
     "anilistId": 109287
   },
   {
+    "id": "toaru-kagaku-no-accelerator",
     "name": "某科学的一方通行",
     "status": "动漫",
     "art": 10,
@@ -606,10 +668,11 @@
     "taste": 8.5,
     "score": 14490,
     "year": 2019,
-    "cover": "/art/anime/104463.webp",
+    "cover": "/images/anime/toaru-kagaku-no-accelerator.webp",
     "anilistId": 104463
   },
   {
+    "id": "kono-bijutsu-bu-ni-wa-mondai-ga-aru",
     "name": "这个美术社大有问题！",
     "status": "动漫",
     "art": 10,
@@ -621,10 +684,11 @@
     "taste": 8.9,
     "score": 14410,
     "year": 2016,
-    "cover": "/art/anime/21457.webp",
+    "cover": "/images/anime/kono-bijutsu-bu-ni-wa-mondai-ga-aru.webp",
     "anilistId": 21457
   },
   {
+    "id": "bakemonogatari",
     "name": "化物语",
     "status": "动漫",
     "art": 10,
@@ -636,9 +700,11 @@
     "taste": 8.5,
     "score": 14400,
     "year": 2009,
-    "cover": "/art/anime/5081.webp"
+    "cover": "/images/anime/bakemonogatari.webp",
+    "anilistId": 5081
   },
   {
+    "id": "sakamoto-desu-ga",
     "name": "在下坂本，有何贵干？",
     "status": "动漫",
     "art": 8,
@@ -650,10 +716,11 @@
     "taste": 9,
     "score": 14400,
     "year": 2016,
-    "cover": "/art/anime/21595.webp",
+    "cover": "/images/anime/sakamoto-desu-ga.webp",
     "anilistId": 21595
   },
   {
+    "id": "k-on",
     "name": "K-ON! 轻音少女",
     "status": "动漫",
     "art": 10,
@@ -665,10 +732,11 @@
     "taste": 8.7,
     "score": 14350,
     "year": 2009,
-    "cover": "/art/anime/5680.webp",
+    "cover": "/images/anime/k-on.webp",
     "anilistId": 5680
   },
   {
+    "id": "minami-ke",
     "name": "南家三姐妹",
     "status": "动漫",
     "art": 7,
@@ -680,10 +748,11 @@
     "taste": 9,
     "score": 14260,
     "year": 2007,
-    "cover": "/art/anime/2963.webp",
+    "cover": "/images/anime/minami-ke.webp",
     "anilistId": 2963
   },
   {
+    "id": "gabriel-dropout",
     "name": "珈百璃的堕落",
     "status": "动漫",
     "art": 9,
@@ -695,9 +764,11 @@
     "taste": 9,
     "score": 14200,
     "year": 2017,
-    "cover": "/art/anime/21878.webp"
+    "cover": "/images/anime/gabriel-dropout.webp",
+    "anilistId": 21878
   },
   {
+    "id": "nami-yo-kiitekure",
     "name": "听我的电波吧",
     "status": "动漫",
     "art": 7,
@@ -709,10 +780,11 @@
     "taste": 8.3,
     "score": 14160,
     "year": 2020,
-    "cover": "/art/anime/112353.webp",
+    "cover": "/images/anime/nami-yo-kiitekure.webp",
     "anilistId": 112353
   },
   {
+    "id": "seishun-buta-yarou-wa-bunny-girl-senpai-no-yume-wo-minai",
     "name": "青春猪头少年不会梦到兔女郎学姐",
     "status": "动漫+小说",
     "art": 7,
@@ -724,9 +796,11 @@
     "taste": 8.5,
     "score": 14130,
     "year": 2018,
-    "cover": "/art/anime/101291.webp"
+    "cover": "/images/anime/seishun-buta-yarou-wa-bunny-girl-senpai-no-yume-wo-minai.webp",
+    "anilistId": 101291
   },
   {
+    "id": "bocchi-the-rock",
     "name": "孤独摇滚！",
     "status": "动漫",
     "art": 9,
@@ -738,9 +812,11 @@
     "taste": 8.8,
     "score": 14115,
     "year": 2022,
-    "cover": "/art/anime/130003.webp"
+    "cover": "/images/anime/bocchi-the-rock.webp",
+    "anilistId": 130003
   },
   {
+    "id": "nichijou",
     "name": "日常",
     "status": "动漫",
     "art": 9,
@@ -752,9 +828,11 @@
     "taste": 9,
     "score": 14070,
     "year": 2011,
-    "cover": "/art/anime/10165.webp"
+    "cover": "/images/anime/nichijou.webp",
+    "anilistId": 10165
   },
   {
+    "id": "watashi-ga-motenai-no-wa-dou-kangaetemo-omaera-ga-warui",
     "name": "我不受欢迎，怎么想都是你们的错！(丧女)",
     "status": "动漫",
     "art": 7,
@@ -766,25 +844,11 @@
     "taste": 9.1,
     "score": 14070,
     "year": 2013,
-    "cover": "/art/anime/16742.webp",
+    "cover": "/images/anime/watashi-ga-motenai-no-wa-dou-kangaetemo-omaera-ga-warui.webp",
     "anilistId": 16742
   },
   {
-    "name": "我想吃掉你的胰脏",
-    "status": "动漫",
-    "art": 8,
-    "sound": 7,
-    "char": 9,
-    "logic": 10,
-    "plot": 8.8,
-    "theme": 6,
-    "taste": 7.8,
-    "score": 14050,
-    "year": 2018,
-    "cover": "/art/anime/99750.webp",
-    "anilistId": 99750
-  },
-  {
+    "id": "no-game-no-life",
     "name": "NO GAME NO LIFE 游戏人生",
     "status": "动漫",
     "art": 9,
@@ -796,9 +860,27 @@
     "taste": 8.9,
     "score": 14050,
     "year": 2014,
-    "cover": "/art/anime/19815.webp"
+    "cover": "/images/anime/no-game-no-life.webp",
+    "anilistId": 19815
   },
   {
+    "id": "kimi-no-suizou-wo-tabetai",
+    "name": "我想吃掉你的胰脏",
+    "status": "动漫",
+    "art": 8,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 8.8,
+    "theme": 6,
+    "taste": 7.8,
+    "score": 14050,
+    "year": 2018,
+    "cover": "/images/anime/kimi-no-suizou-wo-tabetai.webp",
+    "anilistId": 99750
+  },
+  {
+    "id": "yuru-camp",
     "name": "摇曳露营△",
     "status": "动漫",
     "art": 10,
@@ -810,9 +892,11 @@
     "taste": 8.9,
     "score": 14050,
     "year": 2018,
-    "cover": "/art/anime/98444.webp"
+    "cover": "/images/anime/yuru-camp.webp",
+    "anilistId": 98444
   },
   {
+    "id": "one-punch-man",
     "name": "一拳超人",
     "status": "动漫",
     "art": 10,
@@ -824,9 +908,11 @@
     "taste": 8.5,
     "score": 14040,
     "year": 2015,
-    "cover": "/art/anime/21087.webp"
+    "cover": "/images/anime/one-punch-man.webp",
+    "anilistId": 21087
   },
   {
+    "id": "machikado-mazoku",
     "name": "街角魔族",
     "status": "动漫",
     "art": 9,
@@ -838,9 +924,11 @@
     "taste": 8.9,
     "score": 14035,
     "year": 2019,
-    "cover": "/art/anime/107490.webp"
+    "cover": "/images/anime/machikado-mazoku.webp",
+    "anilistId": 107490
   },
   {
+    "id": "gekkan-shoujo-nozaki-kun",
     "name": "月刊少女野崎君",
     "status": "动漫",
     "art": 7,
@@ -852,9 +940,11 @@
     "taste": 9,
     "score": 13920,
     "year": 2014,
-    "cover": "/art/anime/20668.webp"
+    "cover": "/images/anime/gekkan-shoujo-nozaki-kun.webp",
+    "anilistId": 20668
   },
   {
+    "id": "aho-girl",
     "name": "笨女孩",
     "status": "动漫",
     "art": 7,
@@ -866,10 +956,11 @@
     "taste": 9,
     "score": 13920,
     "year": 2017,
-    "cover": "/art/anime/98251.webp",
+    "cover": "/images/anime/aho-girl.webp",
     "anilistId": 98251
   },
   {
+    "id": "yama-no-susume",
     "name": "向山进发",
     "status": "动漫",
     "art": 9,
@@ -881,10 +972,11 @@
     "taste": 9.2,
     "score": 13900,
     "year": 2013,
-    "cover": "/art/anime/14355.webp",
+    "cover": "/images/anime/yama-no-susume.webp",
     "anilistId": 14355
   },
   {
+    "id": "magic-kaito-1412",
     "name": "魔术快斗1412",
     "status": "动漫",
     "art": 8,
@@ -896,10 +988,11 @@
     "taste": 8.8,
     "score": 13890,
     "year": 2014,
-    "cover": "/art/anime/20790.webp",
+    "cover": "/images/anime/magic-kaito-1412.webp",
     "anilistId": 20790
   },
   {
+    "id": "himegoto",
     "name": "搞姬日常",
     "status": "动漫+漫画",
     "art": 7,
@@ -911,10 +1004,11 @@
     "taste": 8.8,
     "score": 13860,
     "year": 2014,
-    "cover": "/art/anime/20634.webp",
+    "cover": "/images/anime/himegoto.webp",
     "anilistId": 20634
   },
   {
+    "id": "jashin-chan-dropkick",
     "name": "邪神与厨二病少女",
     "status": "动漫",
     "art": 9,
@@ -926,10 +1020,11 @@
     "taste": 9,
     "score": 13840,
     "year": 2018,
-    "cover": "/art/anime/100714.webp",
+    "cover": "/images/anime/jashin-chan-dropkick.webp",
     "anilistId": 100714
   },
   {
+    "id": "ooya-san-wa-shishunki",
     "name": "房东妹子青春期",
     "status": "动漫",
     "art": 9,
@@ -941,10 +1036,11 @@
     "taste": 8.9,
     "score": 13810,
     "year": 2016,
-    "cover": "/art/anime/21359.webp",
+    "cover": "/images/anime/ooya-san-wa-shishunki.webp",
     "anilistId": 21359
   },
   {
+    "id": "new-game",
     "name": "NEW GAME!",
     "status": "动漫",
     "art": 7,
@@ -956,9 +1052,11 @@
     "taste": 8.1,
     "score": 13790,
     "year": 2016,
-    "cover": "/art/anime/21455.webp"
+    "cover": "/images/anime/new-game.webp",
+    "anilistId": 21455
   },
   {
+    "id": "shinryaku-ika-musume",
     "name": "侵略！乌贼娘",
     "status": "漫画",
     "art": 9,
@@ -970,10 +1068,11 @@
     "taste": 8.8,
     "score": 13780,
     "year": 2010,
-    "cover": "/art/anime/8557.webp",
+    "cover": "/images/anime/shinryaku-ika-musume.webp",
     "anilistId": 8557
   },
   {
+    "id": "fate-kaleid-liner-prisma-illya",
     "name": "Fate/kaleid liner 魔法少女☆伊莉雅",
     "status": "动漫",
     "art": 10,
@@ -985,9 +1084,11 @@
     "taste": 9.1,
     "score": 13770,
     "year": 2013,
-    "cover": "/art/anime/14829.webp"
+    "cover": "/images/anime/fate-kaleid-liner-prisma-illya.webp",
+    "anilistId": 14829
   },
   {
+    "id": "summer-time-render",
     "name": "夏日重现",
     "status": "动漫+漫画",
     "art": 9,
@@ -999,9 +1100,11 @@
     "taste": 8.6,
     "score": 13720,
     "year": 2022,
-    "cover": "/art/anime/129201.webp"
+    "cover": "/images/anime/summer-time-render.webp",
+    "anilistId": 129201
   },
   {
+    "id": "ueno-san-wa-bukiyou",
     "name": "笨拙之极的上野",
     "status": "动漫",
     "art": 7,
@@ -1013,9 +1116,11 @@
     "taste": 8.6,
     "score": 13690,
     "year": 2019,
-    "cover": "/art/anime/101773.webp"
+    "cover": "/images/anime/ueno-san-wa-bukiyou.webp",
+    "anilistId": 101773
   },
   {
+    "id": "kobayashi-san-chi-no-maidragon",
     "name": "小林家的龙女仆",
     "status": "动漫",
     "art": 9,
@@ -1027,9 +1132,11 @@
     "taste": 8.7,
     "score": 13640,
     "year": 2017,
-    "cover": "/art/anime/21776.webp"
+    "cover": "/images/anime/kobayashi-san-chi-no-maidragon.webp",
+    "anilistId": 21776
   },
   {
+    "id": "joshikousei-no-mudazukai",
     "name": "女高中生的虚度日常",
     "status": "动漫",
     "art": 7,
@@ -1041,10 +1148,11 @@
     "taste": 8.8,
     "score": 13635,
     "year": 2019,
-    "cover": "/art/anime/105081.webp",
+    "cover": "/images/anime/joshikousei-no-mudazukai.webp",
     "anilistId": 105081
   },
   {
+    "id": "charlotte",
     "name": "Charlotte",
     "status": "动漫",
     "art": 9,
@@ -1056,9 +1164,11 @@
     "taste": 8.3,
     "score": 13630,
     "year": 2015,
-    "cover": "/art/anime/20997.webp"
+    "cover": "/images/anime/charlotte.webp",
+    "anilistId": 20997
   },
   {
+    "id": "tonari-no-kyuuketsuki-san",
     "name": "邻家索菲",
     "status": "动漫",
     "art": 9,
@@ -1070,10 +1180,11 @@
     "taste": 9,
     "score": 13620,
     "year": 2018,
-    "cover": "/art/anime/101371.webp",
+    "cover": "/images/anime/tonari-no-kyuuketsuki-san.webp",
     "anilistId": 101371
   },
   {
+    "id": "endro",
     "name": "ENDRO~!",
     "status": "动漫",
     "art": 9,
@@ -1085,9 +1196,11 @@
     "taste": 9,
     "score": 13620,
     "year": 2019,
-    "cover": "/art/anime/103301.webp"
+    "cover": "/images/anime/endro.webp",
+    "anilistId": 103301
   },
   {
+    "id": "toaru-kagaku-no-railgun",
     "name": "某科学的超电磁炮",
     "status": "动漫",
     "art": 9,
@@ -1099,25 +1212,11 @@
     "taste": 7,
     "score": 13600,
     "year": 2009,
-    "cover": "/art/anime/6213.webp",
+    "cover": "/images/anime/toaru-kagaku-no-railgun.webp",
     "anilistId": 6213
   },
   {
-    "name": "天使的3P！",
-    "status": "动漫",
-    "art": 7,
-    "sound": 7,
-    "char": 7,
-    "logic": 10,
-    "plot": 8,
-    "theme": 6,
-    "taste": 8.9,
-    "score": 13560,
-    "year": 2017,
-    "cover": "/art/anime/97683.webp",
-    "anilistId": 97683
-  },
-  {
+    "id": "papa-no-iukoto-wo-kikinasai",
     "name": "要听爸爸的话！",
     "status": "小说",
     "art": 4,
@@ -1129,10 +1228,27 @@
     "taste": 8.5,
     "score": 13560,
     "year": 2012,
-    "cover": "/art/anime/11179.webp",
+    "cover": "/images/anime/papa-no-iukoto-wo-kikinasai.webp",
     "anilistId": 11179
   },
   {
+    "id": "tenshi-no-3p",
+    "name": "天使的3P！",
+    "status": "动漫",
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 8,
+    "theme": 6,
+    "taste": 8.9,
+    "score": 13560,
+    "year": 2017,
+    "cover": "/images/anime/tenshi-no-3p.webp",
+    "anilistId": 97683
+  },
+  {
+    "id": "seitokai-yakuindomo",
     "name": "妄想学生会",
     "status": "动漫",
     "art": 6.5,
@@ -1144,10 +1260,11 @@
     "taste": 10,
     "score": 13540,
     "year": 2010,
-    "cover": "/art/anime/8675.webp",
+    "cover": "/images/anime/seitokai-yakuindomo.webp",
     "anilistId": 8675
   },
   {
+    "id": "baka-to-test-to-shoukanjuu",
     "name": "笨蛋、测验、召唤兽",
     "status": "动漫",
     "art": 6.5,
@@ -1159,10 +1276,11 @@
     "taste": 8.7,
     "score": 13490,
     "year": 2010,
-    "cover": "/art/anime/6347.webp",
+    "cover": "/images/anime/baka-to-test-to-shoukanjuu.webp",
     "anilistId": 6347
   },
   {
+    "id": "seitokai-no-ichizon",
     "name": "学生会的一己之见",
     "status": "动漫",
     "art": 7,
@@ -1174,10 +1292,11 @@
     "taste": 8.9,
     "score": 13445,
     "year": 2009,
-    "cover": "/art/anime/5909.webp",
+    "cover": "/images/anime/seitokai-no-ichizon.webp",
     "anilistId": 5909
   },
   {
+    "id": "ore-no-nounai-sentakushi-ga-gakuen-love-comedy-wo-zenryoku-de-ja",
     "name": "我的脑内恋碍选项",
     "status": "动漫",
     "art": 7,
@@ -1189,10 +1308,11 @@
     "taste": 8.9,
     "score": 13440,
     "year": 2013,
-    "cover": "/art/anime/19221.webp",
+    "cover": "/images/anime/ore-no-nounai-sentakushi-ga-gakuen-love-comedy-wo-zenryoku-de-ja.webp",
     "anilistId": 19221
   },
   {
+    "id": "acchi-kocchi",
     "name": "一起一起这里那里",
     "status": "动漫",
     "art": 8.5,
@@ -1204,24 +1324,11 @@
     "taste": 8.6,
     "score": 13420,
     "year": 2012,
-    "cover": "/art/anime/12291.webp",
+    "cover": "/images/anime/acchi-kocchi.webp",
     "anilistId": 12291
   },
   {
-    "name": "间谍过家家",
-    "status": "动漫",
-    "art": 8,
-    "sound": 7,
-    "char": 8,
-    "logic": 10,
-    "plot": 8.8,
-    "theme": 4,
-    "taste": 8.9,
-    "score": 13370,
-    "year": 2022,
-    "cover": "/art/anime/140960.webp"
-  },
-  {
+    "id": "yuru-yuri",
     "name": "摇曳百合",
     "status": "动漫",
     "art": 8,
@@ -1233,10 +1340,27 @@
     "taste": 8.6,
     "score": 13370,
     "year": 2011,
-    "cover": "/art/anime/10495.webp",
+    "cover": "/images/anime/yuru-yuri.webp",
     "anilistId": 10495
   },
   {
+    "id": "spy-family",
+    "name": "间谍过家家",
+    "status": "动漫",
+    "art": 8,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 8.8,
+    "theme": 4,
+    "taste": 8.9,
+    "score": 13370,
+    "year": 2022,
+    "cover": "/images/anime/spy-family.webp",
+    "anilistId": 140960
+  },
+  {
+    "id": "himouto-umaru-chan",
     "name": "干物妹！小埋",
     "status": "动漫",
     "art": 7,
@@ -1248,9 +1372,11 @@
     "taste": 8.9,
     "score": 13340,
     "year": 2015,
-    "cover": "/art/anime/20987.webp"
+    "cover": "/images/anime/himouto-umaru-chan.webp",
+    "anilistId": 20987
   },
   {
+    "id": "kuroshitsuji",
     "name": "黑执事",
     "status": "动漫+漫画",
     "art": 9,
@@ -1262,9 +1388,11 @@
     "taste": 8.8,
     "score": 13330,
     "year": 2008,
-    "cover": "/art/anime/4898.webp"
+    "cover": "/images/anime/kuroshitsuji.webp",
+    "anilistId": 4898
   },
   {
+    "id": "tonari-no-kaibutsu-kun",
     "name": "邻座的怪同学",
     "status": "动漫",
     "art": 7,
@@ -1276,10 +1404,11 @@
     "taste": 8.8,
     "score": 13300,
     "year": 2012,
-    "cover": "/art/anime/14227.webp",
+    "cover": "/images/anime/tonari-no-kaibutsu-kun.webp",
     "anilistId": 14227
   },
   {
+    "id": "hataraku-saibou",
     "name": "工作细胞",
     "status": "动漫",
     "art": 9,
@@ -1291,10 +1420,11 @@
     "taste": 8.3,
     "score": 13295,
     "year": 2018,
-    "cover": "/art/anime/100977.webp",
+    "cover": "/images/anime/hataraku-saibou.webp",
     "anilistId": 100977
   },
   {
+    "id": "death-note",
     "name": "死亡笔记",
     "status": "动漫",
     "art": 7,
@@ -1306,9 +1436,11 @@
     "taste": 8.6,
     "score": 13270,
     "year": 2006,
-    "cover": "/art/anime/1535.webp"
+    "cover": "/images/anime/death-note.webp",
+    "anilistId": 1535
   },
   {
+    "id": "steins-gate",
     "name": "命运石之门",
     "status": "动漫",
     "art": 8,
@@ -1320,23 +1452,11 @@
     "taste": 8.3,
     "score": 13270,
     "year": 2011,
-    "cover": "/art/anime/9253.webp"
+    "cover": "/images/anime/steins-gate.webp",
+    "anilistId": 9253
   },
   {
-    "name": "One Room",
-    "status": "动漫",
-    "art": 10,
-    "sound": 9,
-    "char": 10,
-    "logic": 10,
-    "plot": 10,
-    "theme": 0,
-    "taste": 9.3,
-    "score": 13170,
-    "year": 2017,
-    "cover": "/art/anime/97857.webp"
-  },
-  {
+    "id": "gochuumon-wa-usagi-desu-ka",
     "name": "请问您今天要来点兔子吗？",
     "status": "动漫",
     "art": 8.5,
@@ -1348,10 +1468,27 @@
     "taste": 8.1,
     "score": 13170,
     "year": 2014,
-    "cover": "/art/anime/20517.webp",
+    "cover": "/images/anime/gochuumon-wa-usagi-desu-ka.webp",
     "anilistId": 20517
   },
   {
+    "id": "one-room",
+    "name": "One Room",
+    "status": "动漫",
+    "art": 10,
+    "sound": 9,
+    "char": 10,
+    "logic": 10,
+    "plot": 10,
+    "theme": 0,
+    "taste": 9.3,
+    "score": 13170,
+    "year": 2017,
+    "cover": "/images/anime/one-room.webp",
+    "anilistId": 97857
+  },
+  {
+    "id": "isekai-oji-san",
     "name": "异世界舅舅",
     "status": "动漫+漫画",
     "art": 8,
@@ -1363,10 +1500,11 @@
     "taste": 8.2,
     "score": 13135,
     "year": 2022,
-    "cover": "/art/anime/135806.webp",
+    "cover": "/images/anime/isekai-oji-san.webp",
     "anilistId": 135806
   },
   {
+    "id": "usavich",
     "name": "越狱兔",
     "status": "动漫",
     "art": 7,
@@ -1377,13 +1515,14 @@
     "theme": 4,
     "taste": 8.6,
     "score": 13120,
-    "year": null,
-    "cover": "/art/anime/3737.webp",
+    "year": 2006,
+    "cover": "/images/anime/usavich.webp",
     "anilistId": 3737
   },
   {
+    "id": "gintama",
     "name": "银魂",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 7,
     "sound": 7,
     "char": 8,
@@ -1393,10 +1532,11 @@
     "taste": 8.5,
     "score": 13100,
     "year": 2006,
-    "cover": "/art/anime/918.webp",
+    "cover": "/images/anime/gintama.webp",
     "anilistId": 918
   },
   {
+    "id": "uchiage-hanabi-shita-kara-miru-ka-yoko-kara-miru-ka",
     "name": "烟花",
     "status": "动漫",
     "art": 9,
@@ -1408,9 +1548,11 @@
     "taste": 9,
     "score": 13080,
     "year": 2017,
-    "cover": "/art/anime/97908.webp"
+    "cover": "/images/anime/uchiage-hanabi-shita-kara-miru-ka-yoko-kara-miru-ka.webp",
+    "anilistId": 97908
   },
   {
+    "id": "tensei-shitara-slime-datta-ken",
     "name": "关于我转生变成史莱姆这档事",
     "status": "动漫",
     "art": 7,
@@ -1422,9 +1564,11 @@
     "taste": 8.8,
     "score": 13045,
     "year": 2018,
-    "cover": "/art/anime/101280.webp"
+    "cover": "/images/anime/tensei-shitara-slime-datta-ken.webp",
+    "anilistId": 101280
   },
   {
+    "id": "kyokou-suiri",
     "name": "虚构推理",
     "status": "动漫",
     "art": 9,
@@ -1436,9 +1580,11 @@
     "taste": 7.9,
     "score": 13025,
     "year": 2020,
-    "cover": "/art/anime/107201.webp"
+    "cover": "/images/anime/kyokou-suiri.webp",
+    "anilistId": 107201
   },
   {
+    "id": "denpa-onna-to-seishun-otoko",
     "name": "电波女与青春男",
     "status": "动漫",
     "art": 8,
@@ -1450,9 +1596,11 @@
     "taste": 8.1,
     "score": 13020,
     "year": 2011,
-    "cover": "/art/anime/9379.webp"
+    "cover": "/images/anime/denpa-onna-to-seishun-otoko.webp",
+    "anilistId": 9379
   },
   {
+    "id": "hanamaru-youchien",
     "name": "花丸幼稚园",
     "status": "动漫",
     "art": 8.5,
@@ -1464,10 +1612,11 @@
     "taste": 8.1,
     "score": 12945,
     "year": 2010,
-    "cover": "/art/anime/6574.webp",
+    "cover": "/images/anime/hanamaru-youchien.webp",
     "anilistId": 6574
   },
   {
+    "id": "boku-wa-tomodachi-ga-sukunai",
     "name": "我的朋友很少",
     "status": "小说",
     "art": 7,
@@ -1479,9 +1628,11 @@
     "taste": 8.1,
     "score": 12900,
     "year": 2011,
-    "cover": "/art/anime/10719.webp"
+    "cover": "/images/anime/boku-wa-tomodachi-ga-sukunai.webp",
+    "anilistId": 10719
   },
   {
+    "id": "slow-loop",
     "name": "Slow Loop",
     "status": "动漫",
     "art": 8.5,
@@ -1493,11 +1644,13 @@
     "taste": 8.3,
     "score": 12840,
     "year": 2022,
-    "cover": "/art/anime/127549.webp"
+    "cover": "/images/anime/slow-loop.webp",
+    "anilistId": 127549
   },
   {
+    "id": "youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e",
     "name": "欢迎来到实力至上主义的教室",
-    "status": "动漫+小说",
+    "status": "动漫",
     "art": 7,
     "sound": 7,
     "char": 10,
@@ -1507,9 +1660,11 @@
     "taste": 8.8,
     "score": 12782,
     "year": 2017,
-    "cover": "/art/anime/98659.webp"
+    "cover": "/images/anime/youkoso-jitsuryoku-shijou-shugi-no-kyoushitsu-e.webp",
+    "anilistId": 98659
   },
   {
+    "id": "danshi-koukousei-no-nichijou",
     "name": "男子高中生的日常",
     "status": "动漫",
     "art": 7,
@@ -1521,10 +1676,11 @@
     "taste": 8.4,
     "score": 12780,
     "year": 2012,
-    "cover": "/art/anime/11843.webp",
+    "cover": "/images/anime/danshi-koukousei-no-nichijou.webp",
     "anilistId": 11843
   },
   {
+    "id": "akebi-chan-no-sailor-fuku",
     "name": "明日同学的水手服",
     "status": "动漫",
     "art": 7.5,
@@ -1536,10 +1692,11 @@
     "taste": 8.1,
     "score": 12760,
     "year": 2022,
-    "cover": "/art/anime/131548.webp",
+    "cover": "/images/anime/akebi-chan-no-sailor-fuku.webp",
     "anilistId": 131548
   },
   {
+    "id": "kiniro-mosaic",
     "name": "黄金拼图",
     "status": "动漫",
     "art": 7,
@@ -1551,10 +1708,11 @@
     "taste": 8,
     "score": 12635,
     "year": 2013,
-    "cover": "/art/anime/16732.webp",
+    "cover": "/images/anime/kiniro-mosaic.webp",
     "anilistId": 16732
   },
   {
+    "id": "tonikaku-kawaii",
     "name": "总之就是非常可爱",
     "status": "动漫",
     "art": 7,
@@ -1566,9 +1724,11 @@
     "taste": 8,
     "score": 12615,
     "year": 2020,
-    "cover": "/art/anime/116267.webp"
+    "cover": "/images/anime/tonikaku-kawaii.webp",
+    "anilistId": 116267
   },
   {
+    "id": "hyouka",
     "name": "冰菓",
     "status": "动漫",
     "art": 10,
@@ -1580,9 +1740,11 @@
     "taste": 7,
     "score": 12580,
     "year": 2012,
-    "cover": "/art/anime/12189.webp"
+    "cover": "/images/anime/hyouka.webp",
+    "anilistId": 12189
   },
   {
+    "id": "denki-gai-no-honya-san",
     "name": "电器街的漫画店",
     "status": "动漫",
     "art": 7,
@@ -1594,10 +1756,11 @@
     "taste": 8.5,
     "score": 12540,
     "year": 2014,
-    "cover": "/art/anime/20710.webp",
+    "cover": "/images/anime/denki-gai-no-honya-san.webp",
     "anilistId": 20710
   },
   {
+    "id": "ro-kyu-bu",
     "name": "萝球社！",
     "status": "动漫",
     "art": 8,
@@ -1609,10 +1772,11 @@
     "taste": 8.8,
     "score": 12530,
     "year": 2011,
-    "cover": "/art/anime/10572.webp",
+    "cover": "/images/anime/ro-kyu-bu.webp",
     "anilistId": 10572
   },
   {
+    "id": "lycoris-recoil",
     "name": "莉可丽丝",
     "status": "动漫",
     "art": 8,
@@ -1624,10 +1788,11 @@
     "taste": 8.4,
     "score": 12525,
     "year": 2022,
-    "cover": "/art/anime/143270.webp",
+    "cover": "/images/anime/lycoris-recoil.webp",
     "anilistId": 143270
   },
   {
+    "id": "16bit-sensation-another-layer",
     "name": "16bit的感动 ANOTHER LAYER",
     "status": "动漫",
     "art": 9,
@@ -1639,10 +1804,11 @@
     "taste": 8.3,
     "score": 12510,
     "year": 2023,
-    "cover": "/art/anime/159559.webp",
+    "cover": "/images/anime/16bit-sensation-another-layer.webp",
     "anilistId": 159559
   },
   {
+    "id": "mashle",
     "name": "物理魔法使马修",
     "status": "动漫",
     "art": 7,
@@ -1654,10 +1820,11 @@
     "taste": 8,
     "score": 12500,
     "year": 2023,
-    "cover": "/art/anime/151801.webp",
+    "cover": "/images/anime/mashle.webp",
     "anilistId": 151801
   },
   {
+    "id": "jaku-chara-tomozaki-kun",
     "name": "弱势角色友崎君",
     "status": "动漫",
     "art": 7,
@@ -1669,10 +1836,11 @@
     "taste": 8.3,
     "score": 12480,
     "year": 2021,
-    "cover": "/art/anime/112443.webp",
+    "cover": "/images/anime/jaku-chara-tomozaki-kun.webp",
     "anilistId": 112443
   },
   {
+    "id": "wonder-egg-priority",
     "name": "奇蛋物语 / WONDER EGG PRIORITY",
     "status": "动漫",
     "art": 10,
@@ -1684,9 +1852,11 @@
     "taste": 8.9,
     "score": 12480,
     "year": 2021,
-    "cover": "/art/anime/124845.webp"
+    "cover": "/images/anime/wonder-egg-priority.webp",
+    "anilistId": 124845
   },
   {
+    "id": "kaichou-wa-maid-sama",
     "name": "会长是女仆大人",
     "status": "动漫",
     "art": 6.5,
@@ -1698,10 +1868,11 @@
     "taste": 8.2,
     "score": 12440,
     "year": 2010,
-    "cover": "/art/anime/7054.webp",
+    "cover": "/images/anime/kaichou-wa-maid-sama.webp",
     "anilistId": 7054
   },
   {
+    "id": "bungou-stray-dogs-3rd-season",
     "name": "文豪野犬",
     "status": "动漫",
     "art": 9,
@@ -1713,9 +1884,11 @@
     "taste": 6.7,
     "score": 12250,
     "year": 2016,
-    "cover": "/art/anime/21311.webp"
+    "cover": "/images/anime/bungou-stray-dogs-3rd-season.webp",
+    "anilistId": 103223
   },
   {
+    "id": "saiki-kusuo-no-nan-ona",
     "name": "齐木楠雄的灾难",
     "status": "动漫",
     "art": 7,
@@ -1727,10 +1900,11 @@
     "taste": 8.2,
     "score": 12225,
     "year": 2013,
-    "cover": "/art/anime/19469.webp",
+    "cover": "/images/anime/saiki-kusuo-no-nan-ona.webp",
     "anilistId": 19469
   },
   {
+    "id": "hitorigurashi-no-shougakusei",
     "name": "独自生活的小学生",
     "status": "动漫",
     "art": 7,
@@ -1742,10 +1916,11 @@
     "taste": 8.9,
     "score": 12210,
     "year": 2017,
-    "cover": "/art/anime/98615.webp",
+    "cover": "/images/anime/hitorigurashi-no-shougakusei.webp",
     "anilistId": 98615
   },
   {
+    "id": "toaru-majutsu-no-index",
     "name": "魔法禁书目录",
     "status": "动漫",
     "art": 8,
@@ -1757,9 +1932,11 @@
     "taste": 6,
     "score": 12195,
     "year": 2008,
-    "cover": "/art/anime/4654.webp"
+    "cover": "/images/anime/toaru-majutsu-no-index.webp",
+    "anilistId": 4654
   },
   {
+    "id": "kotonoha-no-niwa",
     "name": "言叶之庭",
     "status": "动漫",
     "art": 7,
@@ -1771,10 +1948,11 @@
     "taste": 7,
     "score": 12090,
     "year": 2013,
-    "cover": "/art/anime/16782.webp",
+    "cover": "/images/anime/kotonoha-no-niwa.webp",
     "anilistId": 16782
   },
   {
+    "id": "mitsuboshi-colors",
     "name": "三颗星彩色冒险",
     "status": "动漫",
     "art": 6,
@@ -1786,10 +1964,11 @@
     "taste": 8.8,
     "score": 12050,
     "year": 2018,
-    "cover": "/art/anime/98439.webp",
+    "cover": "/images/anime/mitsuboshi-colors.webp",
     "anilistId": 98439
   },
   {
+    "id": "tsurezure-children",
     "name": "徒然喜欢你",
     "status": "动漫",
     "art": 8.5,
@@ -1801,24 +1980,11 @@
     "taste": 7.8,
     "score": 12015,
     "year": 2017,
-    "cover": "/art/anime/98291.webp",
+    "cover": "/images/anime/tsurezure-children.webp",
     "anilistId": 98291
   },
   {
-    "name": "GJ部",
-    "status": "动漫",
-    "art": 7,
-    "sound": 7,
-    "char": 7,
-    "logic": 10,
-    "plot": 7,
-    "theme": 4,
-    "taste": 8.1,
-    "score": 11970,
-    "year": 2013,
-    "cover": "/art/anime/14811.webp"
-  },
-  {
+    "id": "date-a-live",
     "name": "约会大作战",
     "status": "动漫",
     "art": 7,
@@ -1830,12 +1996,29 @@
     "taste": 8.1,
     "score": 11970,
     "year": 2013,
-    "cover": "/art/anime/15583.webp",
+    "cover": "/images/anime/date-a-live.webp",
     "anilistId": 15583
   },
   {
+    "id": "gj-bu",
+    "name": "GJ部",
+    "status": "动漫",
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 7,
+    "theme": 4,
+    "taste": 8.1,
+    "score": 11970,
+    "year": 2013,
+    "cover": "/images/anime/gj-bu.webp",
+    "anilistId": 14811
+  },
+  {
+    "id": "tenki-no-ko",
     "name": "天气之子",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 10,
     "sound": 9,
     "char": 9,
@@ -1845,9 +2028,11 @@
     "taste": 1,
     "score": 11920,
     "year": 2019,
-    "cover": "/art/anime/106286.webp"
+    "cover": "/images/anime/tenki-no-ko.webp",
+    "anilistId": 106286
   },
   {
+    "id": "arknights-reimei-zensou",
     "name": "明日方舟 黎明前奏",
     "status": "动漫+游戏",
     "art": 8.5,
@@ -1859,9 +2044,11 @@
     "taste": 8,
     "score": 11850,
     "year": 2022,
-    "cover": "/art/anime/140660.webp"
+    "cover": "/images/anime/arknights-reimei-zensou.webp",
+    "anilistId": 140660
   },
   {
+    "id": "fate-stay-night",
     "name": "Fate/stay night",
     "status": "动漫",
     "art": 8,
@@ -1873,9 +2060,11 @@
     "taste": 3,
     "score": 11800,
     "year": 2006,
-    "cover": "/art/anime/356.webp"
+    "cover": "/images/anime/fate-stay-night.webp",
+    "anilistId": 356
   },
   {
+    "id": "suzumiya-haruhi-no-yuuutsu-2009",
     "name": "凉宫春日的忧郁2009",
     "status": "动漫",
     "art": 7,
@@ -1887,9 +2076,11 @@
     "taste": 7,
     "score": 11750,
     "year": 2009,
-    "cover": "/art/anime/4382.webp"
+    "cover": "/images/anime/suzumiya-haruhi-no-yuuutsu-2009.webp",
+    "anilistId": 4382
   },
   {
+    "id": "jojo-no-kimyou-na-bouken-ougon-no-kaze",
     "name": "JOJO的奇妙冒险 黄金之风",
     "status": "动漫",
     "art": 6,
@@ -1901,10 +2092,11 @@
     "taste": 4.5,
     "score": 11715,
     "year": 2018,
-    "cover": "/art/anime/102883.webp",
+    "cover": "/images/anime/jojo-no-kimyou-na-bouken-ougon-no-kaze.webp",
     "anilistId": 102883
   },
   {
+    "id": "kitakubu-katsudou-kiroku",
     "name": "归宅部活动记录",
     "status": "动漫",
     "art": 7,
@@ -1916,10 +2108,11 @@
     "taste": 8,
     "score": 11655,
     "year": 2013,
-    "cover": "/art/anime/18495.webp",
+    "cover": "/images/anime/kitakubu-katsudou-kiroku.webp",
     "anilistId": 18495
   },
   {
+    "id": "rpg-fudousan",
     "name": "RPG不动产",
     "status": "动漫",
     "art": 7,
@@ -1931,10 +2124,11 @@
     "taste": 8,
     "score": 11490,
     "year": 2022,
-    "cover": "/art/anime/130319.webp",
+    "cover": "/images/anime/rpg-fudousan.webp",
     "anilistId": 130319
   },
   {
+    "id": "ochikobore-fruit-tart",
     "name": "满溢的水果挞",
     "status": "动漫",
     "art": 7,
@@ -1946,10 +2140,11 @@
     "taste": 7.9,
     "score": 11460,
     "year": 2020,
-    "cover": "/art/anime/108713.webp",
+    "cover": "/images/anime/ochikobore-fruit-tart.webp",
     "anilistId": 108713
   },
   {
+    "id": "bang-dream",
     "name": "BanG Dream!",
     "status": "动漫",
     "art": 7,
@@ -1961,9 +2156,11 @@
     "taste": 7.1,
     "score": 11440,
     "year": 2017,
-    "cover": "/art/anime/87435.webp"
+    "cover": "/images/anime/bang-dream.webp",
+    "anilistId": 87435
   },
   {
+    "id": "rikei-ga-koi-ni-ochita-no-de-shoumei-shitemita",
     "name": "理科生坠入情网，故尝试证明。",
     "status": "动漫",
     "art": 7,
@@ -1975,9 +2172,11 @@
     "taste": 7.4,
     "score": 11420,
     "year": 2020,
-    "cover": "/art/anime/107067.webp"
+    "cover": "/images/anime/rikei-ga-koi-ni-ochita-no-de-shoumei-shitemita.webp",
+    "anilistId": 107067
   },
   {
+    "id": "hacka-doll",
     "name": "骇客娃娃",
     "status": "动漫",
     "art": 7,
@@ -1989,12 +2188,13 @@
     "taste": 7,
     "score": 11190,
     "year": 2014,
-    "cover": "/art/anime/102337.webp",
+    "cover": "/images/anime/hacka-doll.webp",
     "anilistId": 102337
   },
   {
+    "id": "meitantei-conan-hannin-no-hanzawa-san",
     "name": "名侦探柯南 犯人犯泽先生",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 7,
     "sound": 7,
     "char": 7,
@@ -2004,10 +2204,11 @@
     "taste": 7,
     "score": 11190,
     "year": 2022,
-    "cover": "/art/anime/140005.webp",
+    "cover": "/images/anime/meitantei-conan-hannin-no-hanzawa-san.webp",
     "anilistId": 140005
   },
   {
+    "id": "kiseijuu-sei-no-kakuritsu",
     "name": "寄生兽 生命的准则",
     "status": "动漫",
     "art": 5,
@@ -2019,10 +2220,11 @@
     "taste": 4,
     "score": 10850,
     "year": 2014,
-    "cover": "/art/anime/20623.webp",
+    "cover": "/images/anime/kiseijuu-sei-no-kakuritsu.webp",
     "anilistId": 20623
   },
   {
+    "id": "poputepipikku",
     "name": "pop子和pipi美的日常",
     "status": "动漫",
     "art": 5,
@@ -2034,10 +2236,11 @@
     "taste": 7,
     "score": 10710,
     "year": 2018,
-    "cover": "/art/anime/98549.webp",
+    "cover": "/images/anime/poputepipikku.webp",
     "anilistId": 98549
   },
   {
+    "id": "byousoku-5-centimeter",
     "name": "秒速5厘米",
     "status": "动漫",
     "art": 9,
@@ -2049,10 +2252,11 @@
     "taste": 4,
     "score": 10550,
     "year": 2007,
-    "cover": "/art/anime/1689.webp",
+    "cover": "/images/anime/byousoku-5-centimeter.webp",
     "anilistId": 1689
   },
   {
+    "id": "yosuga-no-sora",
     "name": "缘之空",
     "status": "动漫",
     "art": 6.5,
@@ -2064,9 +2268,11 @@
     "taste": 8.2,
     "score": 10530,
     "year": 2010,
-    "cover": "/art/anime/8861.webp"
+    "cover": "/images/anime/yosuga-no-sora.webp",
+    "anilistId": 8861
   },
   {
+    "id": "sword-art-online",
     "name": "刀剑神域",
     "status": "动漫",
     "art": 7,
@@ -2078,9 +2284,11 @@
     "taste": 4,
     "score": 10290,
     "year": 2012,
-    "cover": "/art/anime/11757.webp"
+    "cover": "/images/anime/sword-art-online.webp",
+    "anilistId": 11757
   },
   {
+    "id": "air",
     "name": "AIR",
     "status": "动漫",
     "art": 4,
@@ -2092,9 +2300,11 @@
     "taste": 7,
     "score": 10135,
     "year": 2005,
-    "cover": "/art/anime/101.webp"
+    "cover": "/images/anime/air.webp",
+    "anilistId": 101
   },
   {
+    "id": "suzumiya-haruhi-no-yuuutsu-2006",
     "name": "凉宫春日的忧郁2006",
     "status": "动漫",
     "art": 7,
@@ -2106,9 +2316,11 @@
     "taste": 7,
     "score": 10070,
     "year": 2006,
-    "cover": "/art/anime/849.webp"
+    "cover": "/images/anime/suzumiya-haruhi-no-yuuutsu-2006.webp",
+    "anilistId": 849
   },
   {
+    "id": "cowboy-bebop",
     "name": "星际牛仔",
     "status": "动漫",
     "art": 5,
@@ -2120,12 +2332,13 @@
     "taste": 2.5,
     "score": 9810,
     "year": 1998,
-    "cover": "/art/anime/1.webp",
+    "cover": "/images/anime/cowboy-bebop.webp",
     "anilistId": 1
   },
   {
+    "id": "arakawa-under-the-bridge",
     "name": "荒川爆笑团",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 9,
     "sound": 7,
     "char": 0,
@@ -2135,12 +2348,13 @@
     "taste": 8,
     "score": 9400,
     "year": 2010,
-    "cover": "/art/anime/7647.webp",
+    "cover": "/images/anime/arakawa-under-the-bridge.webp",
     "anilistId": 7647
   },
   {
+    "id": "yojouhan-shinwa-taikei",
     "name": "四叠半神话大系",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 4,
     "sound": 7,
     "char": 7,
@@ -2150,11 +2364,13 @@
     "taste": 6.8,
     "score": 8610,
     "year": 2010,
-    "cover": "/art/anime/7785.webp"
+    "cover": "/images/anime/yojouhan-shinwa-taikei.webp",
+    "anilistId": 7785
   },
   {
+    "id": "hagane-no-renkinjutsushi",
     "name": "钢之炼金术师",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 5,
     "sound": 5,
     "char": 7,
@@ -2164,11 +2380,13 @@
     "taste": 4,
     "score": 7770,
     "year": 2003,
-    "cover": "/art/anime/121.webp"
+    "cover": "/images/anime/hagane-no-renkinjutsushi.webp",
+    "anilistId": 121
   },
   {
+    "id": "shakugan-no-shana",
     "name": "灼眼的夏娜",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 6,
     "sound": 0,
     "char": 8,
@@ -2178,12 +2396,13 @@
     "taste": 3,
     "score": 7220,
     "year": 2005,
-    "cover": "/art/anime/355.webp",
+    "cover": "/images/anime/shakugan-no-shana.webp",
     "anilistId": 355
   },
   {
+    "id": "the-idolm-ster-cinderella-girls-u149",
     "name": "偶像大师 灰姑娘女孩 U149",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 10,
     "sound": 0,
     "char": 0,
@@ -2193,12 +2412,13 @@
     "taste": 9,
     "score": 6400,
     "year": 2023,
-    "cover": "/art/anime/146975.webp",
+    "cover": "/images/anime/the-idolm-ster-cinderella-girls-u149.webp",
     "anilistId": 146975
   },
   {
+    "id": "haiyoru-nyaruani",
     "name": "潜行吧！奈亚子",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 7,
     "sound": 7,
     "char": 0,
@@ -2208,10 +2428,11 @@
     "taste": 8.1,
     "score": 6250,
     "year": 2010,
-    "cover": "/art/anime/7596.webp",
+    "cover": "/images/anime/haiyoru-nyaruani.webp",
     "anilistId": 7596
   },
   {
+    "id": "shinigami-bocchan-to-kuro-maid",
     "name": "死神少爷与黑女仆",
     "status": "动漫",
     "art": 6,
@@ -2223,12 +2444,13 @@
     "taste": 7,
     "score": 5680,
     "year": 2021,
-    "cover": "/art/anime/129277.webp",
+    "cover": "/images/anime/shinigami-bocchan-to-kuro-maid.webp",
     "anilistId": 129277
   },
   {
+    "id": "higurashi-no-naku-koro-ni",
     "name": "寒蝉鸣泣之时",
-    "status": "云",
+    "status": "云动漫",
     "art": 5,
     "sound": 0,
     "char": 0,
@@ -2238,12 +2460,13 @@
     "taste": 3,
     "score": 5650,
     "year": 2006,
-    "cover": "/art/anime/934.webp",
+    "cover": "/images/anime/higurashi-no-naku-koro-ni.webp",
     "anilistId": 934
   },
   {
+    "id": "ch-os-head",
     "name": "混沌之脑",
-    "status": "云",
+    "status": "云动漫",
     "art": 7,
     "sound": 7,
     "char": 8.5,
@@ -2253,12 +2476,13 @@
     "taste": 7,
     "score": 5555,
     "year": 2008,
-    "cover": "/art/anime/4975.webp",
+    "cover": "/images/anime/ch-os-head.webp",
     "anilistId": 4975
   },
   {
+    "id": "koe-no-katachi",
     "name": "声之形",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 10,
     "sound": 0,
     "char": 10,
@@ -2268,11 +2492,13 @@
     "taste": 0,
     "score": 4800,
     "year": 2016,
-    "cover": "/art/anime/20954.webp"
+    "cover": "/images/anime/koe-no-katachi.webp",
+    "anilistId": 20954
   },
   {
+    "id": "kyou-no-go-no-ni",
     "name": "今天的5年2班",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 9,
     "sound": 0,
     "char": 0,
@@ -2282,12 +2508,13 @@
     "taste": 8,
     "score": 4560,
     "year": 2006,
-    "cover": "/art/anime/837.webp",
+    "cover": "/images/anime/kyou-no-go-no-ni.webp",
     "anilistId": 837
   },
   {
+    "id": "urara-meirochou",
     "name": "Urara迷路帖",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 9,
     "sound": 0,
     "char": 0,
@@ -2297,12 +2524,13 @@
     "taste": 8,
     "score": 4560,
     "year": 2017,
-    "cover": "/art/anime/21696.webp",
+    "cover": "/images/anime/urara-meirochou.webp",
     "anilistId": 21696
   },
   {
+    "id": "ch-os-child",
     "name": "混沌之子",
-    "status": "云",
+    "status": "云动漫",
     "art": 6,
     "sound": 0,
     "char": 0,
@@ -2312,12 +2540,13 @@
     "taste": 8,
     "score": 3840,
     "year": 2017,
-    "cover": "/art/anime/21126.webp",
+    "cover": "/images/anime/ch-os-child.webp",
     "anilistId": 21126
   },
   {
+    "id": "saint-october",
     "name": "神圣十月",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2327,27 +2556,13 @@
     "taste": 8,
     "score": 3700,
     "year": 2007,
-    "cover": "/art/anime/1724.webp",
+    "cover": "/images/anime/saint-october.webp",
     "anilistId": 1724
   },
   {
-    "name": "樱Trick",
-    "status": "未看",
-    "art": 0,
-    "sound": 0,
-    "char": 0,
-    "logic": 10,
-    "plot": 0,
-    "theme": 0,
-    "taste": 8,
-    "score": 3700,
-    "year": 2014,
-    "cover": "/art/anime/20047.webp",
-    "anilistId": 20047
-  },
-  {
+    "id": "black-bullet",
     "name": "漆黑的子弹",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2357,12 +2572,29 @@
     "taste": 8,
     "score": 3700,
     "year": 2014,
-    "cover": "/art/anime/20457.webp",
+    "cover": "/images/anime/black-bullet.webp",
     "anilistId": 20457
   },
   {
+    "id": "sakura-trick",
+    "name": "樱Trick",
+    "status": "未看动漫",
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 10,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 3700,
+    "year": 2014,
+    "cover": "/images/anime/sakura-trick.webp",
+    "anilistId": 20047
+  },
+  {
+    "id": "mushoku-tensei-isekai-ittara-honki-dasu",
     "name": "无职转生～到了异世界就拿出真本事～",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2372,11 +2604,13 @@
     "taste": 7,
     "score": 3400,
     "year": 2021,
-    "cover": "/art/anime/108465.webp"
+    "cover": "/images/anime/mushoku-tensei-isekai-ittara-honki-dasu.webp",
+    "anilistId": 108465
   },
   {
+    "id": "kamisama-no-memochou",
     "name": "神的记事本",
-    "status": "未完",
+    "status": "未完动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2386,12 +2620,13 @@
     "taste": 8,
     "score": 2400,
     "year": 2011,
-    "cover": "/art/anime/10568.webp",
+    "cover": "/images/anime/kamisama-no-memochou.webp",
     "anilistId": 10568
   },
   {
+    "id": "recorder-to-randoseru",
     "name": "竖笛与双肩书包",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2401,12 +2636,13 @@
     "taste": 8,
     "score": 2400,
     "year": 2012,
-    "cover": "/art/anime/14627.webp",
+    "cover": "/images/anime/recorder-to-randoseru.webp",
     "anilistId": 14627
   },
   {
+    "id": "suzakinishi-the-animation",
     "name": "洲崎西 THE ANIMATION",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2416,11 +2652,13 @@
     "taste": 8,
     "score": 2400,
     "year": 2015,
-    "cover": "/art/anime/21205.webp"
+    "cover": "/images/anime/suzakinishi-the-animation.webp",
+    "anilistId": 21205
   },
   {
+    "id": "12-sai-chiccha-na-mune-no-tokimeki",
     "name": "12岁。～小小胸口的怦然心动～",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2430,12 +2668,13 @@
     "taste": 8,
     "score": 2400,
     "year": 2016,
-    "cover": "/art/anime/21609.webp",
+    "cover": "/images/anime/12-sai-chiccha-na-mune-no-tokimeki.webp",
     "anilistId": 21609
   },
   {
-    "name": "斯特拉的魔法",
-    "status": "未看",
+    "id": "re-zero-kara-hajimeru-isekai-seikatsu",
+    "name": "Re:从零开始的异世界生活",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2445,12 +2684,29 @@
     "taste": 8,
     "score": 2400,
     "year": 2016,
-    "cover": "/art/anime/21597.webp",
+    "cover": "/images/anime/re-zero-kara-hajimeru-isekai-seikatsu.webp",
+    "anilistId": 21355
+  },
+  {
+    "id": "stella-no-mahou",
+    "name": "斯特拉的魔法",
+    "status": "未看动漫",
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 2400,
+    "year": 2016,
+    "cover": "/images/anime/stella-no-mahou.webp",
     "anilistId": 21597
   },
   {
+    "id": "iya-na-kao-sare-nagara-opantsu-misete-moraitai",
     "name": "一脸嫌弃表情的妹子给你看胖次",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2460,41 +2716,13 @@
     "taste": 8,
     "score": 2400,
     "year": 2018,
-    "cover": "/art/anime/101970.webp",
+    "cover": "/images/anime/iya-na-kao-sare-nagara-opantsu-misete-moraitai.webp",
     "anilistId": 101970
   },
   {
-    "name": "Re:从零开始的异世界生活",
-    "status": "未看",
-    "art": 0,
-    "sound": 0,
-    "char": 0,
-    "logic": 0,
-    "plot": 0,
-    "theme": 0,
-    "taste": 8,
-    "score": 2400,
-    "year": 2016,
-    "cover": "/art/anime/21355.webp"
-  },
-  {
-    "name": "就算是爸爸也想做",
-    "status": "未看",
-    "art": 0,
-    "sound": 0,
-    "char": 0,
-    "logic": 0,
-    "plot": 0,
-    "theme": 0,
-    "taste": 8,
-    "score": 2400,
-    "year": 2019,
-    "cover": "/art/anime/106165.webp",
-    "anilistId": 106165
-  },
-  {
+    "id": "miru-tights",
     "name": "裤袜视界",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2504,12 +2732,29 @@
     "taste": 8,
     "score": 2400,
     "year": 2019,
-    "cover": "/art/anime/106967.webp",
+    "cover": "/images/anime/miru-tights.webp",
     "anilistId": 106967
   },
   {
+    "id": "papa-datte-shitai",
+    "name": "就算是爸爸也想做",
+    "status": "未看动漫",
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 2400,
+    "year": 2019,
+    "cover": "/images/anime/papa-datte-shitai.webp",
+    "anilistId": 106165
+  },
+  {
+    "id": "22-7",
     "name": "22/7",
-    "status": "未看",
+    "status": "未看动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2519,11 +2764,13 @@
     "taste": 8,
     "score": 2400,
     "year": 2020,
-    "cover": "/art/anime/99807.webp"
+    "cover": "/images/anime/22-7.webp",
+    "anilistId": 99807
   },
   {
+    "id": "tokyo-ghoul",
     "name": "东京食尸鬼",
-    "status": "忘了",
+    "status": "忘了动漫",
     "art": 0,
     "sound": 0,
     "char": 0,
@@ -2533,7 +2780,7 @@
     "taste": 0,
     "score": 0,
     "year": 2014,
-    "cover": "/art/anime/20605.webp",
+    "cover": "/images/anime/tokyo-ghoul.webp",
     "anilistId": 20605
   }
 ]

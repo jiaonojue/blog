@@ -1,0 +1,32 @@
+{
+  "id": "mahou-shoujo-madoka-magica",
+  "title": "魔法少女小圆",
+  "originalTitle": "魔法少女まどか☆マギカ",
+  "aliases": ["Mahou Shoujo Madoka☆Magica", "Puella Magi Madoka Magica", "小圆", "魔圆"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/mahou-shoujo-madoka-magica.webp",
+  "summary": "许愿成为魔法少女的代价是什么？三集定型的类型颠覆之作，把「希望与绝望的等价交换」写成了哲学命题，也改写了魔法少女这个类型本身。",
+  "introduction": "SHAFT 制作、2011 年首播，虚渊玄编剧、新房昭之监督。少女们面对的契约不是愿望成真那么简单——魔法少女的魔法之源是希望，而等量的绝望会以更可怕的形式回来。第三集的类型颠覆成为播出史上的标志性事件，此后每一话都在重新定义观众的预期。其叙事结构（轮回、因果、熵）与视觉（剧团イヌカレー的异空间演出）共同把它推上了「2011 年最伟大动画」的位置；衍生剧场版《叛逆的物语》进一步拓展了世界观，几乎凭一己之力把魔法少女类型从低幼推向了成人向的严肃叙事。",
+  "studio": "Shaft",
+  "tags": ["动作", "剧情", "奇幻", "魔法少女", "心理", "惊悚"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7.5,
+    "sound": 10,
+    "char": 9,
+    "logic": 10,
+    "plot": 9.1,
+    "theme": 7,
+    "taste": 8.3,
+    "score": 15025
+  },
+  "hint": "契约能实现一个愿望，代价是成为魔法少女去和魔女战斗。",
+  "legacy": {
+    "name": "魔法少女小圆",
+    "legacyCover": "/art/anime/9756.webp",
+    "anilistId": 9756
+  }
+}

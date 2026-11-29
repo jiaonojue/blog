@@ -1,0 +1,32 @@
+{
+  "id": "diabolik-lovers",
+  "title": "魔鬼恋人",
+  "originalTitle": "DIABOLIK LOVERS",
+  "aliases": ["DIABOLIK LOVERS", "Diabolik Lovers", "diabolik lovers"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/diabolik-lovers.webp",
+  "summary": "六位吸血鬼兄弟与一位被送来的少女。乙女游戏的暗黑系改编，哥特氛围与情感张力让它成为该类型最有辨识度的一部。",
+  "introduction": "ZEXCS 制作、2013 年首播（后续多季），改编自 Rejet 的乙女游戏。少女被父亲送到一座幽暗宅邸，与六位吸血鬼兄弟同住，故事以她的视角展开。作品不提供传统的甜蜜恋爱，而是把「支配与被支配」的张力作为情感引擎，哥特式的服装与音乐是其视觉签名。它在乙女游戏改编里属于风格最强烈的一支，粉丝群的黏性极高，舞台剧、广播剧等衍生内容持续多年，是研究乙女系动画美学的重要样本；系列的多季动画与线下企划构成了一条完整的产业链。",
+  "studio": "ZEXCS",
+  "tags": ["剧情", "恐怖", "恋爱", "超自然", "吸血鬼", "校园"],
+  "note": "",
+  "media": ["动漫", "游戏"],
+  "watch": "",
+  "ratings": {
+    "art": 8.5,
+    "sound": 8,
+    "char": 10,
+    "logic": 10,
+    "plot": 9,
+    "theme": 6,
+    "taste": 10,
+    "score": 15150
+  },
+  "hint": "女高中生被送进一屋子吸血鬼兄弟的宅邸里住下。",
+  "legacy": {
+    "name": "魔鬼恋人",
+    "legacyCover": "/art/anime/17513.webp",
+    "anilistId": 17513
+  }
+}

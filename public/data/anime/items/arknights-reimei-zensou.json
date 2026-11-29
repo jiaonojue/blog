@@ -1,0 +1,32 @@
+{
+  "id": "arknights-reimei-zensou",
+  "title": "明日方舟 黎明前奏",
+  "originalTitle": "アークナイツ 黎明前奏",
+  "aliases": ["Arknights: Reimei Zensou", "Arknights: PRELUDE TO DAWN", "明日方舟"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/arknights-reimei-zensou.webp",
+  "summary": "矿石病的世界里，「感染」是一种身份的烙印。手游《明日方舟》的动画化起点，把游戏的世界观——天灾、感染者、罗德岛——拍成了末世群像。",
+  "introduction": "Yostar Pictures 制作、2022 年首播，是手机游戏《明日方舟》动画化的第一季。泰拉大陆的天灾带来一种无法治愈的矿石病，感染者被社会隔离；制药公司罗德岛收留感染者并提供治疗，同时与各方的冲突不断升级。作品忠实还原了游戏的美术与世界观设定——干员、源石、整合运动——主线围绕一艘移动舰船的旅程展开；对「感染与歧视」的社会隐喻是原作的核心，动画在呈现上有完整的还原。它是手游改编里世界观还原度最高的一部，后续季持续扩展。",
+  "studio": "Yostar Pictures",
+  "tags": ["动作", "剧情", "奇幻", "科幻", "悲剧", "疫病"],
+  "note": "",
+  "media": ["动漫", "游戏"],
+  "watch": "",
+  "ratings": {
+    "art": 8.5,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 6,
+    "theme": 4,
+    "taste": 8,
+    "score": 11850
+  },
+  "hint": "一个失忆的博士，带着一支由感染者组成的队伍。",
+  "legacy": {
+    "name": "明日方舟 黎明前奏",
+    "legacyCover": "/art/anime/140660.webp",
+    "anilistId": 140660
+  }
+}

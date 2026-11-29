@@ -1,0 +1,80 @@
+[
+  {
+    "id": "kodomo-no-jikan",
+    "title": "萝莉的时间",
+    "originalTitle": "こどものじかん",
+    "year": 2007,
+    "status": "classic",
+    "cover": "/images/anime/kodomo-no-jikan.webp",
+    "summary": "小学教师遇到一位拼命讨好他的早熟女生。题材踩在伦理的钢丝上，但漫画与动画都把它处理成关于家庭创伤的叙事，争议之外有真东西。",
+    "tags": ["喜剧", "剧情", "福利", "校园", "三角关系", "青年向"],
+    "studio": "diomedéa",
+    "hasRatings": true,
+    "score10": 9.6
+  },
+  {
+    "id": "clannad",
+    "title": "CLANNAD",
+    "originalTitle": "ＣＬＡＮＮＡＤ -クラナド-",
+    "year": 2007,
+    "status": "classic",
+    "cover": "/images/anime/clannad.webp",
+    "summary": "被学校与家庭双重放弃的少年在「想做的事」里重新站起来。Key 社家族主题的集大成之作，京都动画用一整个夏天讲完了团子大家族。",
+    "tags": ["喜剧", "剧情", "恋爱", "日常", "超自然", "成长"],
+    "studio": "Kyoto Animation",
+    "hasRatings": true,
+    "score10": 8.9
+  },
+  {
+    "id": "duo-bao-xingyun-xing",
+    "title": "幸运星",
+    "originalTitle": "夺宝幸运星",
+    "year": 2007,
+    "status": "classic",
+    "cover": "/images/anime/duo-bao-xingyun-xing.webp",
+    "summary": "三位高中女生与毒舌老师、双胞胎妹妹的吐槽日常。京都动画用最精致的作画画最闲的日常，偶像宅文化也随之进入主流。",
+    "tags": ["冒险", "喜剧", "奇幻", "动漫"],
+    "studio": "",
+    "hasRatings": true,
+    "score10": 8.1
+  },
+  {
+    "id": "minami-ke",
+    "title": "南家三姐妹",
+    "originalTitle": "みなみけ",
+    "year": 2007,
+    "status": "classic",
+    "cover": "/images/anime/minami-ke.webp",
+    "summary": "三姐妹一台戏：大姐端庄、二姐毒舌、小弟迷茫。家庭日常系喜剧的标杆，笑点密度和人物温度都拉得很满。",
+    "tags": ["喜剧", "日常", "校园", "动漫"],
+    "studio": "Daume",
+    "hasRatings": true,
+    "score10": 7.9
+  },
+  {
+    "id": "byousoku-5-centimeter",
+    "title": "秒速5厘米",
+    "originalTitle": "秒速５センチメートル",
+    "year": 2007,
+    "status": "classic",
+    "cover": "/images/anime/byousoku-5-centimeter.webp",
+    "summary": "两个少年少女被东京的距离和时间一点点拉开。三段式短篇拼成的恋爱挽歌，每一帧都是壁纸，每一句独白都是回不去的道歉。",
+    "tags": ["剧情", "恋爱", "日常", "成长", "悲剧", "旅行"],
+    "studio": "CoMix Wave",
+    "hasRatings": true,
+    "score10": 5.9
+  },
+  {
+    "id": "saint-october",
+    "title": "神圣十月",
+    "originalTitle": "セイントオクトーバー",
+    "year": 2007,
+    "status": "classic",
+    "cover": "/images/anime/saint-october.webp",
+    "summary": "三个少女侦探社的悬疑轻喜剧：侦探、神父与神秘少年，案件背后藏着都市传说的暗线。属于 2007 年那种被低估的原创群像。",
+    "tags": ["冒险", "剧情", "奇幻", "魔法少女", "悬疑", "侦探"],
+    "studio": "Studio Comet",
+    "hasRatings": true,
+    "score10": 2.1
+  }
+]

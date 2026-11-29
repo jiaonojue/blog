@@ -1,0 +1,32 @@
+{
+  "id": "hanamaru-youchien",
+  "title": "花丸幼稚园",
+  "originalTitle": "はなまる幼稚園",
+  "aliases": ["Hanamaru Youchien", "Hanamaru Kindergarten", "花丸"],
+  "year": 2010,
+  "status": "classic",
+  "cover": "/images/anime/hanamaru-youchien.webp",
+  "summary": "幼稚园老师与三位小魔王的日常。把「小朋友的认真」当笑点当泪点都用足了，治愈浓度极高的一部。",
+  "introduction": "Gainax 制作、2010 年首播，改编自同名漫画。新手老师、单亲爸爸与他的儿子进入花丸幼稚园，班上三位小朋友各有一套「我很懂事」的行为逻辑，把老师的耐心和恋爱的心事一起搅浑。作品对小朋友的描写非常克制：孩子是真的孩子，笑点来自他们的天真，而不是装萌。主线里老师与同事之间的淡淡情愫、单亲爸爸的育儿焦虑，都处理得温柔而不煽情。它是「幼女系日常」这个小众题材的完成度代表，治愈系粉丝的常青选择。",
+  "studio": "GAINAX",
+  "tags": ["喜剧", "恋爱", "日常", "校园", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8.5,
+    "sound": 7,
+    "char": 8.5,
+    "logic": 10,
+    "plot": 8,
+    "theme": 4,
+    "taste": 8.1,
+    "score": 12945
+  },
+  "hint": "幼儿园里，一个小女孩喜欢上了班上的男老师。",
+  "legacy": {
+    "name": "花丸幼稚园",
+    "legacyCover": "/art/anime/6574.webp",
+    "anilistId": 6574
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "seitokai-yakuindomo",
+  "title": "妄想学生会",
+  "originalTitle": "生徒会役員共",
+  "aliases": ["Seitokai Yakuindomo", "Seitokai Yakuindomo", "妄想学生会", "黄段子学生会"],
+  "year": 2010,
+  "status": "classic",
+  "cover": "/images/anime/seitokai-yakuindomo.webp",
+  "summary": "女多男少的学生会里，黄段子是官方语言。吐槽与接梗密度冠绝同类，把「下流话」拍出了正经的对联式喜剧节奏。",
+  "introduction": "GoHands 制作、2010 年首播（后续两季与剧场版），改编自氏家ト全的四格漫画。男主角作为唯一男生进入一贯制高中的学生会，身边三位女性成员——会长、书记、会计——轮流用「下流话」把他夹在中间。作品的全部结构是「吐槽—接梗—抖包袱」，一段一段像漫才的对口，节奏几乎从不失手。它在「下流梗喜剧」这个类型里完成度最高，也证明了黄段子可以拍得干净、聪明、不油腻；TV 之后的剧场版仍是同样的配方，粉丝群一直非常稳定。",
+  "studio": "GoHands",
+  "tags": ["喜剧", "日常", "校园", "戏仿", "少年向", "Q版"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 6.5,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 10,
+    "score": 13540
+  },
+  "hint": "一个男生进了原本是女校的学校，被塞进全是女生的干部室。",
+  "legacy": {
+    "name": "妄想学生会",
+    "legacyCover": "/art/anime/8675.webp",
+    "anilistId": 8675
+  }
+}

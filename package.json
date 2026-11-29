@@ -1,6 +1,6 @@
 {
   "name": "blog",
-  "version": "0.3.6",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "个人博客：番剧感想、技术备忘与随笔",
@@ -10,7 +10,14 @@
   "scripts": {
     "dev": "npm run content:index && vite --host 127.0.0.1 --port 5178",
     "build": "npm run content:index && vite-ssg build && npm run build:post",
-    "content:index": "node scripts/build-content-index.mjs",
+    "content:index": "node scripts/build-content-index.mjs && node scripts/build-anime-data.mjs",
+    "anime:fetch": "node scripts/anime/fetch-anilist.mjs",
+    "anime:zh": "node scripts/anime/fetch-moegirl.mjs",
+    "anime:items": "node scripts/anime/build-items.mjs",
+    "anime:build": "node scripts/build-anime-data.mjs",
+    "anime:patch": "node scripts/apply-patch.mjs",
+    "anime:covers": "node scripts/run-py.mjs scripts/anime/optimize-covers.py",
+    "anime:copy": "node scripts/anime/apply-copywriting.mjs",
     "build:post": "node scripts/postbuild.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4178",
     "typecheck": "vue-tsc --noEmit",

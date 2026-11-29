@@ -1,0 +1,32 @@
+{
+  "id": "gintama",
+  "title": "银魂",
+  "originalTitle": "銀魂",
+  "aliases": ["Gintama", "Gintama"],
+  "year": 2006,
+  "status": "classic",
+  "cover": "/images/anime/gintama.webp",
+  "summary": "外星人占领江户之后，落魄武士开了一家万事屋。吐槽、乱舞与正经三个频道自由切换，最没节操的喜剧里藏着最认真的武士魂。",
+  "introduction": "Sunrise 制作、2006 年起长期播出的电视动画，改编自空知英秋的漫画。故事的江户被架空成「外星人与武士混居」的舞台，万事屋三人组收钱办事、三餐不继，笑点横跨对动画业界的自嘲、对社会的无差别吐槽与跨次元的胡闹。但每当篇章转正，它又能拿出少年漫画最标准的燃——章回结构与武士道的内核让长期观众死心塌地。系列动画跨越十余年、几度「完结又复活」，本身就成了日本 TV 动画长寿与制作韧性的一段传奇。",
+  "studio": "Sunrise",
+  "tags": ["动作", "喜剧", "剧情", "科幻", "戏仿", "武士"],
+  "note": "观看状态：未完",
+  "media": ["动漫"],
+  "watch": "未完",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 8,
+    "theme": 5,
+    "taste": 8.5,
+    "score": 13100
+  },
+  "hint": "一个开万事屋的懒散男人，身边有个戴眼镜的少年和一只大狗。",
+  "legacy": {
+    "name": "银魂",
+    "legacyCover": "/art/anime/918.webp",
+    "anilistId": 918
+  }
+}

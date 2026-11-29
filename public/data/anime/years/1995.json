@@ -1,0 +1,15 @@
+[
+  {
+    "id": "shin-seiki-evangelion",
+    "title": "新世纪福音战士",
+    "originalTitle": "新世紀エヴァンゲリオン",
+    "year": 1995,
+    "status": "classic",
+    "cover": "/images/anime/shin-seiki-evangelion.webp",
+    "summary": "使徒降临的末世，十四岁少年被推上人造人形兵器。机战只是外壳，内核是把孤独、逃避与被需要的渴望摊开剖析，成为九十年代最具影响力的动画之一。",
+    "tags": ["动作", "剧情", "机甲", "悬疑", "心理", "科幻"],
+    "studio": "GAINAX",
+    "hasRatings": true,
+    "score10": 8.9
+  }
+]

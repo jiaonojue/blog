@@ -1,0 +1,32 @@
+{
+  "id": "ch-os-child",
+  "title": "混沌之子",
+  "originalTitle": "カオスチャイルド",
+  "aliases": ["ChäoS;Child", "Chaos;Child", "chaos child"],
+  "year": 2017,
+  "status": "finished",
+  "cover": "/images/anime/ch-os-child.webp",
+  "summary": "回到那个城市，回到那个孩子气的夏天。《混沌之脑》的正统续作，悬疑与心理创伤的双线，把「回忆的可靠性」变成了案件本身。",
+  "introduction": "2017 年首播，改编自 5pb. 的科学 ADV 系列游戏《CHAOS;CHILD》。涉谷地震六年后，城市再度出现离奇命案，而现场与网络上的「妄想预告」同步出现——一群拥有特殊能力的少年少女被卷入其中。作品延续了系列「现实与妄想不可靠」的主题，剧本对记忆与创伤的处理比前作更沉；动画因体量压缩受到部分争议，但悬疑结构与世界观自洽度依然在线，系列粉的必看作品。它与新盖尼亚的暗线一起，构成科学 ADV 世界观的另一半拼图。",
+  "studio": "SILVER LINK.",
+  "tags": ["恐怖", "悬疑", "心理", "科幻", "超自然", "超能力"],
+  "note": "观看状态：云",
+  "media": ["动漫"],
+  "watch": "云",
+  "ratings": {
+    "art": 6,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 3840
+  },
+  "hint": "涩谷再次发生怪事，这次和一群人共享同一场梦有关。",
+  "legacy": {
+    "name": "混沌之子",
+    "legacyCover": "/art/anime/21126.webp",
+    "anilistId": 21126
+  }
+}

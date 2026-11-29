@@ -599,62 +599,81 @@ cover: /art/posts/my-post.webp
 总分 = 七项加权和 × 1000，取整。**权重都在 `AnimeTable.vue` 顶部的 `W` 常量里**，
 想调就改那一处，全表会重新排序。
 
-### 11.3 让所有人都看到（导出）
+### 11.3 让所有人都看到（导出主数据补丁）
 
 新加的条目只存在**你这台电脑的浏览器**里（localStorage）。你自己看是够的，
-但别人打开网站看不到。想让所有人看到，做一次导出：
+但别人打开网站看不到。0.4.0 起底表 `public/data/anime.json` 变成了**从年表主数据
+（`public/data/anime/items/`）派生的构建产物**——整份覆盖会被下次构建冲掉，
+所以导出的是一份「补丁」：
 
-1. 点评分表底部的 **「导出 anime.json」**
-2. 浏览器会下载一个 `anime.json`
-3. 用它**覆盖** `public/data/anime.json`
-4. 提交推送（`git add -A && git commit -m "更新评分表" && git push`）
+1. 点评分表底部的 **「导出主数据补丁」**，得到 `anime-patch.json`
+2. 把它放进 `raw/anime/`（覆盖同名文件）
+3. 跑 `npm run anime:patch` —— 改过的分数直接写回主数据；新加的条目
+   自动查 AniList 补齐资料、下载封面
+4. 跑 `npm run anime:build`（或随便跑一次 `npm run build`）重新派生
+5. 提交推送
 
 之后所有人看到的都是这一份。**这一步是可选的**——不导出也一直有效，只是只对你这台电脑有效。
 
-> 导出的是**合并后的全表**（底表 + 你新加的），所以直接覆盖就行，不用担心丢数据。
+> 新增条目建好只是占位（没有简介），记得按 `docs/anime-data-rules.md` §7
+> 给它补上 `summary` / `introduction`。完整流程见 `docs/anime-pipeline.md`。
 
-### 11.4 手动改 `public/data/anime.json`
+### 11.4 手动改底表？——改主数据去
 
-想批量改、或者补一张查不到的封面，直接编辑这个文件。它就是一个数组，每一条长这样：
+**`public/data/anime.json` 现在是派生文件，不要手改**（下次构建就没了）。
+想改一部作品的评分 / 译名 / 简介 / 封面，改它唯一的手写源：
+
+```
+public/data/anime/items/{id}.json        ← 一部作品一个文件，id 永不改
+```
+
+一条长这样：
 
 ```json
 {
-  "name": "葬送的芙莉莲",
-  "status": "动漫",
-  "art": 10,
-  "sound": 9,
-  "char": 9,
-  "logic": 9,
-  "plot": 10,
-  "theme": 9,
-  "taste": 10,
-  "score": 17930,
+  "id": "sousou-no-frieren",
+  "title": "葬送的芙莉莲",
+  "originalTitle": "葬送のフリーレン",
+  "aliases": ["Sousou no Frieren"],
   "year": 2023,
-  "cover": "/art/anime/154587.webp"
+  "status": "finished",
+  "cover": "/images/anime/sousou-no-frieren.webp",
+  "summary": "……",
+  "introduction": "……",
+  "studio": "Madhouse",
+  "tags": ["奇幻", "剧情"],
+  "note": "",
+  "ratings": {
+    "art": 10,
+    "sound": 9,
+    "char": 9,
+    "logic": 9,
+    "plot": 10,
+    "theme": 9,
+    "taste": 10,
+    "score": 17930
+  }
 }
 ```
 
-| 字段     | 说明                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------- |
-| `name`   | 番名，**不能重复**（重复的话新增时会提示已存在）                                                   |
-| `status` | 状态，自由文本                                                                                     |
-| 七项分数 | `art` 画面 / `sound` 音效 / `char` 角色 / `logic` 逻辑 / `plot` 情节 / `theme` 主旨 / `taste` 喜好 |
-| `score`  | 总分。手改分数后要一起改，页面不会自动重算已发布的行                                               |
-| `year`   | 年份，可以写 `null`                                                                                |
-| `cover`  | 封面路径。放一张图进 `public/art/anime/`，写 `/art/anime/文件名.webp`                              |
+字段规范、status 枚举、收录规则全部在 `docs/anime-data-rules.md`。
+改完跑一次 `npm run anime:build`，评分表 / 年表 / 抽签 / 猜番四处同步生效。
 
-> 封面文件名习惯用 AniList 的作品 ID，这样一看就知道是哪部。
-> 比如 `154587.webp` → `anilist.co/anime/154587`。不是强制的。
+> 封面放 `public/images/anime/{id}.webp`（300×450、≤80KB），文件名就是 id。
 
 ### 11.5 删掉一条
 
 - **本地新加的**：行右侧有垃圾桶按钮，点了立刻消失
-- **底表里的**：直接在 `public/data/anime.json` 里删掉那一条，然后提交
+- **主数据里的**：删掉 `public/data/anime/items/{id}.json` 和对应的
+  `public/images/anime/{id}.webp`，然后跑一次 `npm run anime:build`
 
 ### 11.6 `public/data/anime-aliases.json` 是干什么的
 
 AniList 只认日文原名和罗马音，**不认简体中文名**。
 所以有个中译名 → 罗马音的对照表，新增条目查封面时先查这张表：
+
+> 0.4.0 起这个文件也由 `npm run anime:build` 从主数据的 `aliases` 字段派生，
+> 手改会被覆盖——给作品加别名请改 items 里的 `aliases` 数组。
 
 ```json
 {
@@ -663,9 +682,10 @@ AniList 只认日文原名和罗马音，**不认简体中文名**。
 }
 ```
 
-**你新加一部查不到封面时**，可以自己往这里补一行：左边写你输的中文名，右边写罗马音
-（不知道罗马音就去 AniList 搜一下，把英文标题抄过来）。加完刷新页面再点「重查」。
-没补也能用，只是没封面。
+**你新加一部查不到封面时**，可以给主数据条目的 `aliases` 补上英文名/罗马音
+（不知道罗马音就去 AniList 搜一下，把英文标题抄过来），跑 `npm run anime:build`
+之后别名表里就有了。新增条目没封面时直接用 AniList 的 CDN 图，合并进主数据
+时由 `apply-patch` 下载转存。
 
 ---
 

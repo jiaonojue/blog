@@ -1,0 +1,32 @@
+{
+  "id": "mitsuboshi-colors",
+  "title": "三颗星彩色冒险",
+  "originalTitle": "三ツ星カラーズ",
+  "aliases": ["Mitsuboshi Colors", "Mitsuboshi Colors", "三颗星"],
+  "year": 2018,
+  "status": "finished",
+  "cover": "/images/anime/mitsuboshi-colors.webp",
+  "summary": "三位小学女生的「正义使者」游戏：巡逻、解决纠纷、保卫商店街。把「孩子的想象力」拍成了真实的英雄主义，治愈系的天花板之一。",
+  "introduction": "Silver Link. 与 connects 参与、2018 年首播，改编自カトウタカヒロ的漫画。三位小学女生自称「彩色战队」，在商店街巡逻、帮阿姨找猫、对抗「邪恶大叔」——她们的游戏在成年人眼里是日常，在她们眼里是正义。作品对儿童视角与成年人世界的错位描写极其自然，笑点来自孩子们的认真，感动也来自孩子们的认真。它是「孩子视角」题材里完成度最高的一部，商店街的人情味也是一大看点，反派「警察大叔」的配合演出更是笑料担当。",
+  "studio": "SILVER LINK.",
+  "tags": ["喜剧", "日常", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 6,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 7,
+    "theme": 4,
+    "taste": 8.8,
+    "score": 12050
+  },
+  "hint": "三个小学生在商店街里当\"正义的伙伴\"。",
+  "legacy": {
+    "name": "三颗星彩色冒险",
+    "legacyCover": "/art/anime/98439.webp",
+    "anilistId": 98439
+  }
+}

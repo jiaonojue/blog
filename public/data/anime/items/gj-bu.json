@@ -1,0 +1,32 @@
+{
+  "id": "gj-bu",
+  "title": "GJ部",
+  "originalTitle": "GJ部",
+  "aliases": ["GJ-bu", "GJ Club", "gj部"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/gj-bu.webp",
+  "summary": "以「帮助人」为名义的社团实际上是茶话会。学生会一己之见的同类，节奏紧凑、笑点直接，小体量喜剧的稳定输出。",
+  "introduction": "动画工房制作、2013 年首播，改编自新井輝的轻小说。GJ 部（GJ 即 Good Job）的社团活动内容名义上是「帮助人」，实际是五位成员的茶话会与互怼日常。作品的全部叙事都在同一个活动室完成，每集由数个短篇组成，节奏与《学生会的一己之见》相近；人物个性鲜明——傲娇、天然、腹黑、吐槽役——化学反应稳定。它是 2013 年日常喜剧里完成度扎实、但知名度偏低的一部，适合作为同类型的补充清单。",
+  "studio": "Doga Kobo",
+  "tags": ["喜剧", "日常", "校园", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 7,
+    "theme": 4,
+    "taste": 8.1,
+    "score": 11970
+  },
+  "hint": "一个男生被拉进一个什么都不做的社团。",
+  "legacy": {
+    "name": "GJ部",
+    "legacyCover": "/art/anime/14811.webp",
+    "anilistId": 14811
+  }
+}

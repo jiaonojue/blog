@@ -1,0 +1,41 @@
+[
+  {
+    "id": "ichigo-mashimaro",
+    "title": "草莓棉花糖",
+    "originalTitle": "苺ましまろ",
+    "year": 2005,
+    "status": "classic",
+    "cover": "/images/anime/ichigo-mashimaro.webp",
+    "summary": "姐姐的视角看一群幼儿园到小学年纪的小姑娘，用最正经的画风干最没谱的事。日常系吐槽喜剧的早期范本。",
+    "tags": ["喜剧", "日常", "校园", "动漫", "漫画"],
+    "studio": "Daume",
+    "hasRatings": true,
+    "score10": 8.5
+  },
+  {
+    "id": "air",
+    "title": "AIR",
+    "originalTitle": "AIR",
+    "year": 2005,
+    "status": "classic",
+    "cover": "/images/anime/air.webp",
+    "summary": "流浪的人偶师在海边小镇遇到一位总在折纸飞机的少女，追寻跨越千年的翅膀传说。Key 社催泪三部曲之首，京都动画把它拍成了夏日散文诗。",
+    "tags": ["剧情", "恋爱", "日常", "超自然", "悲剧", "转生"],
+    "studio": "Kyoto Animation",
+    "hasRatings": true,
+    "score10": 5.6
+  },
+  {
+    "id": "shakugan-no-shana",
+    "title": "灼眼的夏娜",
+    "originalTitle": "灼眼のシャナ",
+    "year": 2005,
+    "status": "classic",
+    "cover": "/images/anime/shakugan-no-shana.webp",
+    "summary": "少年发现自己是已经死了的「火炬」，而追猎火把的炎发少女成了他的监护人。战斗奇幻与恋爱喜剧在此合流，一系列称谓从此进入动画语汇。",
+    "tags": ["动作", "喜剧", "剧情", "奇幻", "恋爱", "超自然"],
+    "studio": "J.C.STAFF",
+    "hasRatings": true,
+    "score10": 4
+  }
+]

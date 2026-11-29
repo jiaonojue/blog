@@ -1,0 +1,32 @@
+{
+  "id": "yuru-yuri",
+  "title": "摇曳百合",
+  "originalTitle": "ゆるゆり",
+  "aliases": ["Yuru Yuri", "YuruYuri"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/yuru-yuri.webp",
+  "summary": "上学不对劲、放学也不对劲——眼镜支配的闲散放学后。百合元素的日常喜剧，槽点密度高到接近闹剧，但人物之间的感情又意外地真诚。",
+  "introduction": "动画工房制作、2011 年首播（后续多季），改编自なもり的漫画。七位少女组成的「娱乐部」日常是打闹、恶作剧与互相侵占个人空间，百合情感以玩笑的方式反复出现，从不严肃但始终在场。作品把「放学后什么都没干」的空虚感拍成了高密度的喜剧，人物之间的默契与真感情在闹剧的缝隙里一直发光。它是百合日常系里长线人气最稳的一部，每一季的演出水准都在线，角色歌与广播企划的商业延伸也极为持久。",
+  "studio": "Doga Kobo",
+  "tags": ["喜剧", "日常", "校园", "三角关系", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8,
+    "sound": 7,
+    "char": 8,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 8.6,
+    "score": 13370
+  },
+  "hint": "四个女生占了一间废弃的茶道部教室，当自己的活动室。",
+  "legacy": {
+    "name": "摇曳百合",
+    "legacyCover": "/art/anime/10495.webp",
+    "anilistId": 10495
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "air",
+  "title": "AIR",
+  "originalTitle": "AIR",
+  "aliases": ["Air"],
+  "year": 2005,
+  "status": "classic",
+  "cover": "/images/anime/air.webp",
+  "summary": "流浪的人偶师在海边小镇遇到一位总在折纸飞机的少女，追寻跨越千年的翅膀传说。Key 社催泪三部曲之首，京都动画把它拍成了夏日散文诗。",
+  "introduction": "京都动画制作、2005 年首播，改编自 Key 社 2000 年发售的美少女游戏。故事从夏天开始：吉他、乌鸦、蝉鸣与一位体弱少女的执念，前半段是轻松的日常喜剧，后半段翻开「AIR」篇进入跨越千年的轮回悲剧。京都动画用大量留白、逆光与夏日空气感把原作的抒情推到极致，配合鸟之诗的旋律，让它成为「Key 系催泪」叙事的奠基之作，也直接奠定了此后京都动画在制作水准上的口碑。",
+  "studio": "Kyoto Animation",
+  "tags": ["剧情", "恋爱", "日常", "超自然", "悲剧", "转生"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 4,
+    "sound": 10,
+    "char": 7,
+    "logic": 5,
+    "plot": 6,
+    "theme": 3.9,
+    "taste": 7,
+    "score": 10135
+  },
+  "hint": "一个旅行的人偶师，来到海边小镇，遇见一个想飞的女孩。",
+  "legacy": {
+    "name": "AIR",
+    "legacyCover": "/art/anime/101.webp",
+    "anilistId": 101
+  }
+}

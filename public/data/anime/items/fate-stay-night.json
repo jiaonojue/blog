@@ -1,0 +1,32 @@
+{
+  "id": "fate-stay-night",
+  "title": "Fate/stay night",
+  "originalTitle": "Fate/stay night",
+  "aliases": ["fsn", "fate stay night"],
+  "year": 2006,
+  "status": "classic",
+  "cover": "/images/anime/fate-stay-night.webp",
+  "summary": "七个魔术师各带一名英灵 servant 互相残杀，争夺万能的许愿杯。少年被卷入圣杯战争，也继承了养父未竟的正义——型月世界观的门面之作。",
+  "introduction": "Studio DEEN 制作、2006 年首播，改编自 TYPE-MOON 2004 年的经典 PC 游戏。冬木市的圣杯战争每数十年一届，七位御主与七骑英灵以命相搏；本作主角意外召唤出剑之骑士，从此站上战场。游戏的三条路线在当年各成一支线，2006 版以女主角线（Saber）为主轴，把世界观、魔术规则与骑士道的两难讲得最为周正。它奠定了型月 IP 的商业基本盘，衍生出《Fate/Zero》《魔法少女☆伊莉雅》等庞大的子孙系作品。",
+  "studio": "Studio DEEN",
+  "tags": ["动作", "奇幻", "恋爱", "超自然", "魔法", "大逃杀"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 8,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 8,
+    "theme": 5,
+    "taste": 3,
+    "score": 11800
+  },
+  "hint": "七个魔术师召唤七个英灵，争夺一个能实现愿望的杯子。",
+  "legacy": {
+    "name": "Fate/stay night",
+    "legacyCover": "/art/anime/356.webp",
+    "anilistId": 356
+  }
+}

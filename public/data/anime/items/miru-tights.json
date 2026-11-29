@@ -1,0 +1,32 @@
+{
+  "id": "miru-tights",
+  "title": "裤袜视界",
+  "originalTitle": "みるタイツ",
+  "aliases": ["Miru Tights", "裤袜"],
+  "year": 2019,
+  "status": "finished",
+  "cover": "/images/anime/miru-tights.webp",
+  "summary": "以裤袜为主题的女性日常短篇集。把「腿部特写」拍成了美学课题，同时是「女性视角日常」的一次温和尝试。",
+  "introduction": "2019 年以 Web 短篇形式播出的原创动画，由横山伸也主导。四组女高中生与女教师的生活片段，全部以裤袜的视觉细节为连接点：放学后的解剖课、办公室的疲惫、周末的化妆。作品同时满足了两个受众：偏爱视觉表现的观众获得画面服务，而日常向的观众获得一组温柔的女性群像；制作组对腿部的作画认真到接近写生。它是 Web 短篇企划里「设定即卖点」的高完成度案例，续作企划也延续了这个思路。",
+  "studio": "Yokohama Animation Lab",
+  "tags": ["福利", "日常", "校园", "动漫"],
+  "note": "观看状态：未看",
+  "media": ["动漫"],
+  "watch": "未看",
+  "ratings": {
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 2400
+  },
+  "hint": "三个女生，镜头总是停在腿上。",
+  "legacy": {
+    "name": "裤袜视界",
+    "legacyCover": "/art/anime/106967.webp",
+    "anilistId": 106967
+  }
+}

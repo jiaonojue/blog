@@ -1,0 +1,32 @@
+{
+  "id": "endro",
+  "title": "ENDRO~!",
+  "originalTitle": "えんどろ〜！",
+  "aliases": ["Endro~!", "ENDRO!", "endro"],
+  "year": 2019,
+  "status": "finished",
+  "cover": "/images/anime/endro.webp",
+  "summary": "勇者打倒了魔王——但她把魔王送到了过去，然后魔王成了她们的房东。反异世界的日常喜剧，把「善恶的设定」全部温柔地拆掉。",
+  "introduction": "Studio 五组参与、2019 年首播，是「异世界喜剧」的原创企划。勇者一行在打败大魔王的瞬间把她的灵魂送到了过去——魔王转世成普通少女，与勇者们成为同学与房客。作品把「勇者与魔王的宿敌设定」全部融化在日常里：一起吃饭、一起打工、一起应对考试；同时对「异世界的经济、魔法、职业」的吐槽密度也很高。它是 2019 年治愈系喜剧里完成度扎实的一部，人物之间毫无恶意的化学反应是其最大魅力，「魔王想认真过日子」的设定在同类里也属别致。",
+  "studio": "Studio Gokumi",
+  "tags": ["喜剧", "奇幻", "日常", "戏仿", "魔法", "精灵"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 9,
+    "score": 13620
+  },
+  "hint": "勇者小队每次打倒魔王，魔王都会在第二天早上复活。",
+  "legacy": {
+    "name": "ENDRO~!",
+    "legacyCover": "/art/anime/103301.webp",
+    "anilistId": 103301
+  }
+}

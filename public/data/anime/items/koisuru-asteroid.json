@@ -1,0 +1,32 @@
+{
+  "id": "koisuru-asteroid",
+  "title": "恋爱小行星",
+  "originalTitle": "恋する小惑星〈アステロイド〉",
+  "aliases": ["Koisuru Asteroid", "Asteroid in Love"],
+  "year": 2020,
+  "status": "finished",
+  "cover": "/images/anime/koisuru-asteroid.webp",
+  "summary": "地学部的四位少女与她们的星空、地质与恋爱。芳文社的「科学 + 治愈」配方，把天文与地质的科普拍进了日常。",
+  "introduction": "动画工房制作、2020 年首播，改编自 Quro 的漫画。两位少女在小学约定「一起找小行星」，高中重逢后加入地学部，与部员们一起做天文观测、地质考察、野外调查。作品对地学知识的科普——星座、岩石、气象——做得扎实，四位少女的性格互补与部门活动的温馨是全部看点；作画对星空与山野的描绘也属高水准。它是芳文社治愈系里「科学元素」最浓的一部，观测会的夜晚段落尤其出色，「小学之约」的长线也在第一季内完成了情感闭环。",
+  "studio": "Doga Kobo",
+  "tags": ["喜剧", "日常", "校园", "成长", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 5,
+    "taste": 9.4,
+    "score": 15010
+  },
+  "hint": "两个女生在地质研究会里，想发现一颗新的星体。",
+  "legacy": {
+    "name": "恋爱小行星",
+    "legacyCover": "/art/anime/108092.webp",
+    "anilistId": 108092
+  }
+}

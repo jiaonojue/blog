@@ -1,0 +1,32 @@
+{
+  "id": "grand-blue",
+  "title": "碧蓝之海",
+  "originalTitle": "ぐらんぶる",
+  "aliases": ["Grand Blue", "Grand Blue Dreaming"],
+  "year": 2018,
+  "status": "finished",
+  "cover": "/images/anime/grand-blue.webp",
+  "summary": "大学第一年，被表哥拉进了「全裸潜水部」。大学生活的荒诞喜剧，把「青春的失控」拍成了会让人笑到失声的群像戏。",
+  "introduction": "ZERO-G 制作、2018 年首播，改编自井上坚二（原作）与吉冈公威（作画）的漫画。刚进大学的男主角以为迎接他的是自由，结果被表哥和他的朋友们拖进潜水部——入部仪式是一段全裸对饮。作品每集一个事件——饮酒、考试、旅行、潜水——笑点密度与夸张程度在同类里属于顶档，而它真正出色的地方是把大学生活的空虚与友情写得诚实；潜水篇的教学与事故描写也有足够的真实感。它是 2018 年喜剧动画里口碑最高的一部，真人剧版的选角也成了话题。",
+  "studio": "Zero-G",
+  "tags": ["喜剧", "日常", "运动", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 10,
+    "char": 9,
+    "logic": 10,
+    "plot": 10,
+    "theme": 4,
+    "taste": 9.5,
+    "score": 14800
+  },
+  "hint": "大一新生被拖进潜水社团，第一晚就被灌到断片。",
+  "legacy": {
+    "name": "碧蓝之海",
+    "legacyCover": "/art/anime/100922.webp",
+    "anilistId": 100922
+  }
+}

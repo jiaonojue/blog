@@ -1,0 +1,80 @@
+[
+  {
+    "id": "sora-no-otoshimono",
+    "title": "天降之物",
+    "originalTitle": "そらのおとしもの",
+    "year": 2009,
+    "status": "classic",
+    "cover": "/images/anime/sora-no-otoshimono.webp",
+    "summary": "废品商少年捡到一位会唱「令人堕落之歌」的机械天使娘。喜剧外壳下是战争遗留的沉重设定，笑与刀的落差被拿捏得非常漂亮。",
+    "tags": ["喜剧", "福利", "恋爱", "科幻", "日常", "超自然"],
+    "studio": "AIC A.S.T.A.",
+    "hasRatings": true,
+    "score10": 8.4
+  },
+  {
+    "id": "bakemonogatari",
+    "title": "化物语",
+    "originalTitle": "化物語",
+    "year": 2009,
+    "status": "classic",
+    "cover": "/images/anime/bakemonogatari.webp",
+    "summary": "少年被螃蟹吸走了体重，怪异谈在校园里接二连三。对话马拉松与实验演出把「怪异」讲成青春的暗喻，西尾维新与新房昭之的合流之作。",
+    "tags": ["喜剧", "剧情", "悬疑", "心理", "恋爱", "超自然"],
+    "studio": "Shaft",
+    "hasRatings": true,
+    "score10": 8
+  },
+  {
+    "id": "k-on",
+    "title": "K-ON! 轻音少女",
+    "originalTitle": "けいおん!",
+    "year": 2009,
+    "status": "classic",
+    "cover": "/images/anime/k-on.webp",
+    "summary": "轻音部四位少女从买乐器到办演唱会，音乐是名义，日常是本体。京都动画把「部活日常」画成了商业模式，也画成了时代的青春记忆。",
+    "tags": ["喜剧", "音乐", "日常", "乐队", "校园", "成长"],
+    "studio": "Kyoto Animation",
+    "hasRatings": true,
+    "score10": 8
+  },
+  {
+    "id": "toaru-kagaku-no-railgun",
+    "title": "某科学的超电磁炮",
+    "originalTitle": "とある科学の超電磁砲",
+    "year": 2009,
+    "status": "classic",
+    "cover": "/images/anime/toaru-kagaku-no-railgun.webp",
+    "summary": "学园城市第三位的炮击少女与她的朋友们。以超电磁炮为主角的外传把世界观铺得比本篇更细，日常与案件的比例也调得更好看。",
+    "tags": ["动作", "奇幻", "科幻", "超能力", "机器人", "校园"],
+    "studio": "J.C.STAFF",
+    "hasRatings": true,
+    "score10": 7.6
+  },
+  {
+    "id": "seitokai-no-ichizon",
+    "title": "学生会的一己之见",
+    "originalTitle": "生徒会の一存",
+    "year": 2009,
+    "status": "classic",
+    "cover": "/images/anime/seitokai-no-ichizon.webp",
+    "summary": "学生会室是吐槽教室：颜值与成绩双高的成员们日常互怼。轻小说改编喜剧的精简版范本，一话一梗、节奏紧凑不注水。",
+    "tags": ["喜剧", "戏仿", "校园", "游戏改编", "动漫"],
+    "studio": "Studio DEEN",
+    "hasRatings": true,
+    "score10": 7.5
+  },
+  {
+    "id": "suzumiya-haruhi-no-yuuutsu-2009",
+    "title": "凉宫春日的忧郁2009",
+    "originalTitle": "涼宮ハルヒの憂鬱",
+    "year": 2009,
+    "status": "classic",
+    "cover": "/images/anime/suzumiya-haruhi-no-yuuutsu-2009.webp",
+    "summary": "团长的舞台复活：2009 年再放送版把系列按时间线重排并补上消失前的最后篇章，是凉宫春日现象的完整收束。",
+    "tags": ["喜剧", "悬疑", "科幻", "日常", "超自然", "校园"],
+    "studio": "Kyoto Animation",
+    "hasRatings": true,
+    "score10": 6.5
+  }
+]

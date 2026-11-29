@@ -32,7 +32,7 @@ import {
   BookOpen,
   Dices,
   Gamepad2,
-  Trophy,
+  CalendarDays,
   StickyNote,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
@@ -191,7 +191,7 @@ const moyuIcons = {
   novel: BookOpen,
   gacha: Dices,
   quiz: Gamepad2,
-  top: Trophy,
+  chronicle: CalendarDays,
   notes: StickyNote,
 } as const
 

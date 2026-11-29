@@ -17,6 +17,8 @@ import { site } from '@/data/site.config'
 /* ── 类型 ─────────────────────────────────────────────────── */
 
 export interface AnimeRow {
+  /** 主数据里的稳定 id（items/{id}.json 的文件名）。本地新增的条目没有 */
+  id?: string
   name: string
   status: string
   art: number
@@ -30,7 +32,7 @@ export interface AnimeRow {
   year?: number | null
   cover?: string | null
   anilistId?: number
-  /** 本地新增 / 本地修改过的条目，导出 anime.json 时会合并 */
+  /** 本地新增 / 本地修改过的条目，导出主数据补丁时会带上 */
   local?: boolean
 }
 

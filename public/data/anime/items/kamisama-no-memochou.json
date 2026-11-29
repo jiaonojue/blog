@@ -1,0 +1,32 @@
+{
+  "id": "kamisama-no-memochou",
+  "title": "神的记事本",
+  "originalTitle": "神様のメモ帳",
+  "aliases": ["Kamisama no Memochou", "Heaven's Memo Pad"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/kamisama-no-memochou.webp",
+  "summary": "大学生与睡衣侦探一起解开网络与现实的悬案。青年向的温柔侦探群像，节奏安静，孤独感却异常清晰。",
+  "introduction": "J.C.STAFF 制作、2011 年首播，改编自杉井光的轻小说。主角是一位普通大学生，被拉进「NEET 侦探」爱丽丝的侦探事务所，承接的案子多为离家少女、网络欺诈这类「社会暗面的日常案件」。作品不是本格推理，而是青年向的社会派叙事：每个案子背后都有一个人的孤独与自救，侦探小组的关系网也写得克制而温暖。与同期高热度的悬疑番相比，它更安静，也因此更接近真实生活的质感，是 2011 年被低估的青春群像。",
+  "studio": "J.C.STAFF",
+  "tags": ["悬疑", "侦探", "哲学", "动漫"],
+  "note": "观看状态：未完",
+  "media": ["动漫"],
+  "watch": "未完",
+  "ratings": {
+    "art": 0,
+    "sound": 0,
+    "char": 0,
+    "logic": 0,
+    "plot": 0,
+    "theme": 0,
+    "taste": 8,
+    "score": 2400
+  },
+  "hint": "一个尼特族侦探，躲在房间里靠电脑破案。",
+  "legacy": {
+    "name": "神的记事本",
+    "legacyCover": "/art/anime/10568.webp",
+    "anilistId": 10568
+  }
+}

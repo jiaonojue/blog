@@ -1,0 +1,32 @@
+{
+  "id": "ichigo-mashimaro",
+  "title": "草莓棉花糖",
+  "originalTitle": "苺ましまろ",
+  "aliases": ["Ichigo Mashimaro", "Strawberry Marshmallow", "草莓"],
+  "year": 2005,
+  "status": "classic",
+  "cover": "/images/anime/ichigo-mashimaro.webp",
+  "summary": "姐姐的视角看一群幼儿园到小学年纪的小姑娘，用最正经的画风干最没谱的事。日常系吐槽喜剧的早期范本。",
+  "introduction": "改编自バラエティ漫画杂志连载的四格漫画，2005 年起多次动画化。故事基本上是「大姐姐伊藤伸恵带着两个妹妹、邻家两位小学生和一只猫」的日常：她们打游戏、想点心、互相拆台，笑点全部来自小学生一本正经地不干正事。作品几乎没有剧情推进，靠人物反应和节奏取胜，是「日常系」这个类型成形期的代表作，其声优班底的化学反应也让系列在多年间持续推出新作短篇与 OVA。",
+  "studio": "Daume",
+  "tags": ["喜剧", "日常", "校园", "动漫", "漫画"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 10,
+    "sound": 10,
+    "char": 10,
+    "logic": 10,
+    "plot": 9,
+    "theme": 5,
+    "taste": 10,
+    "score": 15300
+  },
+  "hint": "一个英语很烂的二十岁女生，和四个小学生混在一起过日子。",
+  "legacy": {
+    "name": "草莓棉花糖",
+    "legacyCover": "/art/anime/488.webp",
+    "anilistId": 488
+  }
+}

@@ -19,9 +19,11 @@
 > 本站目前所有插画均为 `C` 级：个人非商业展示，不提供转载或商用授权。
 > 如你是权利方且不希望作品出现在这里，请通过仓库 Issues 联系下架。
 >
-> **关于 `anime/` 目录**：番剧评分表里的 173 张封面来自 AniList 的作品条目，
-> 文件名就是 AniList 的作品 ID（例如 `14741.webp` → anilist.co/anime/14741）。
-> 数量太多，逐个列成 173 行会把这张表撑成一堵墙，所以合并成一行登记。
+> **关于动漫封面（`../images/anime/`）**：年表与评分表的封面来自 AniList 的作品条目，
+> 0.4.0 起统一放在 `public/images/anime/`，文件名是作品的稳定英文 ID（例如
+> `cowboy-bebop.webp`，即年表详情页 `/anime/cowboy-bebop`）。数量太多，逐个列行
+> 会把这张表撑成一堵墙，所以合并成一行登记；每张图对应的 AniList 条目记录在
+> `public/data/anime/items/*.json` 的 `legacy.anilistId` 字段里。
 
 | 文件名 | 作品名 | 作者 | 出处 | 许可 | 获取日期 | 级别 | 备注 |
 |---|---|---|---|---|---|---|---|
@@ -94,7 +96,7 @@
 | `girls/girl-l02.png`（含 @2x） | 金发麻花辫白花帽 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=2977020 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，fate 系同人 |
 | `girls/girl-o02.png`（含 @2x） | 棕发双马尾粉帽 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7264158 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
 | `girls/girl-o04.png`（含 @2x） | 棕发蓝裙害羞 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7292885 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
-| anime/14741.webp 等 173 张 | 番剧封面合集 | 各作品版权方 | https://anilist.co | 仅个人展示 | 2026-11-26 | C | 工具页「番剧评分表」用；经 AniList 取到的作品封面，文件名即 AniList 作品 ID |
+| ../images/anime/ 共 174 张 | 动漫年表封面合集 | 各作品版权方 | https://anilist.co | 仅个人展示 | 2026-11-26 | C | 年表 / 评分表 / 抽签 / 猜番共用；0.4.0 从 art/anime 迁入，文件名为作品稳定 ID，对应 AniList 条目见 items 的 legacy.anilistId |
 
 ---
 

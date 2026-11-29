@@ -1,0 +1,32 @@
+{
+  "id": "death-note",
+  "title": "死亡笔记",
+  "originalTitle": "DEATH NOTE",
+  "aliases": ["DEATH NOTE", "Death Note", "death note", "dn"],
+  "year": 2006,
+  "status": "classic",
+  "cover": "/images/anime/death-note.webp",
+  "summary": "捡到死亡笔记的优等生与追捕他的名侦探展开高智商对决。双主角的攻防战写成了心理战教科书， Madhouse 的演出节奏至今被反复拆解。",
+  "introduction": "Madhouse 制作、2006 年首播，改编自大场鸫原作、小畑健作画的漫画。成绩优异的高中生得到一本「写上名字就能杀人」的笔记本，立志以私刑净化世界；而国际刑警请出的谜之侦探誓要抓住他。整部作品的主体是两个人隔空互相试探身份的心理战——每一次铺牌与反铺都干净利落，几乎没有冗余情节。它在少年漫画里是罕见的犯罪心理题材巅峰，真人影剧在多国翻拍，海外影响力长期居于日本动画前列。",
+  "studio": "MADHOUSE",
+  "tags": ["悬疑", "心理", "超自然", "惊悚", "侦探", "反英雄"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 9,
+    "logic": 8.5,
+    "plot": 8.5,
+    "theme": 5,
+    "taste": 8.6,
+    "score": 13270
+  },
+  "hint": "一本只要写上名字就会应验的册子，落在了一个优等生手里。",
+  "legacy": {
+    "name": "死亡笔记",
+    "legacyCover": "/art/anime/1535.webp",
+    "anilistId": 1535
+  }
+}

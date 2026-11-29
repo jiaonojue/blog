@@ -1,0 +1,32 @@
+{
+  "id": "kiniro-mosaic",
+  "title": "黄金拼图",
+  "originalTitle": "きんいろモザイク",
+  "aliases": ["Kiniro Mosaic", "KINMOZA!"],
+  "year": 2013,
+  "status": "finished",
+  "cover": "/images/anime/kiniro-mosaic.webp",
+  "summary": "日本少女与英国少女的跨海友谊，从小学的一张明信片开始。日常系百合喜剧，语种的错位与文化的反差让笑点自然又温暖。",
+  "introduction": "Studio Gokumi 制作、2013 年首播（后续两季），改编自原悠衣的四格漫画。小学时接待过英国交换少女的日本女孩，高中时竟然在学校重逢了她——四个日本女孩与两个英国女孩的日常就此展开。作品对「语言不通到半通」的描写非常俏皮，英语台词的发音也是话题之一；人物之间的好感表达直接而不过火，是百合日常系里温度最高的一部。作画与配乐的完成度让它成为 2013 年日常系口碑之作，英国元素（伦敦回忆、红茶、校服）的运用也别具一格。",
+  "studio": "Studio Gokumi",
+  "tags": ["喜剧", "日常", "校园", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 10,
+    "char": 8,
+    "logic": 10,
+    "plot": 7.5,
+    "theme": 4,
+    "taste": 8,
+    "score": 12635
+  },
+  "hint": "一个英国女孩来日本，住进日本女孩家里。",
+  "legacy": {
+    "name": "黄金拼图",
+    "legacyCover": "/art/anime/16732.webp",
+    "anilistId": 16732
+  }
+}

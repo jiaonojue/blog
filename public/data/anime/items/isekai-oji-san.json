@@ -1,0 +1,32 @@
+{
+  "id": "isekai-oji-san",
+  "title": "异世界舅舅",
+  "originalTitle": "異世界おじさん",
+  "aliases": ["Isekai Oji-san", "Uncle from Another World", "舅舅"],
+  "year": 2022,
+  "status": "finished",
+  "cover": "/images/anime/isekai-oji-san.webp",
+  "summary": "从异世界回来的舅舅：昏迷十七年后醒来，讲述「不被异世界善待」的真相。把异世界题材的浪漫全部拆穿，同时是「现实与想象」的温柔喜剧。",
+  "introduction": "AtelierPontdarc 制作、2022 年首播，改编自同名漫画。昏迷十七年的舅舅醒来后声称自己在异世界生活了十七年，他的外甥是唯一相信的人——两人在录制分享视频的同时，舅舅讲述的不是爽文，而是一次次的失败与不被善待。作品对异世界题材的吐槽精准——升级失败、恋爱失败、种族歧视——而对「舅舅与外甥的现实生活」的描写——网吧、住房、亲情——则异常温柔；它是异世界题材里自我批判最彻底的一部。制作因疫情与事故多次延期，反而成为它的另一段传奇。",
+  "studio": "Atelier Pontdarc",
+  "tags": ["冒险", "喜剧", "奇幻", "戏仿", "异世界", "魔法"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 8,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 8.5,
+    "theme": 4,
+    "taste": 8.2,
+    "score": 13135
+  },
+  "hint": "一个从剑与魔法的世界回来的中年男人，用录像带讲他的冒险。",
+  "legacy": {
+    "name": "异世界舅舅",
+    "legacyCover": "/art/anime/135806.webp",
+    "anilistId": 135806
+  }
+}

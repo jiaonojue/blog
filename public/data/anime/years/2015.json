@@ -1,0 +1,67 @@
+[
+  {
+    "id": "ansatsu-kyoushitsu",
+    "title": "暗杀教室",
+    "originalTitle": "暗殺教室",
+    "year": 2015,
+    "status": "finished",
+    "cover": "/images/anime/ansatsu-kyoushitsu.webp",
+    "summary": "最好的老师是个要毁灭地球的章鱼形怪物，学生们的任务是杀了他。教育喜剧与暗杀悬疑的双线结构，把「师生情」写出了真正的重量。",
+    "tags": ["动作", "喜剧", "剧情", "超自然", "校园", "少年向"],
+    "studio": "Lerche",
+    "hasRatings": true,
+    "score10": 8.1
+  },
+  {
+    "id": "one-punch-man",
+    "title": "一拳超人",
+    "originalTitle": "ワンパンマン",
+    "year": 2015,
+    "status": "finished",
+    "cover": "/images/anime/one-punch-man.webp",
+    "summary": "一拳必杀的英雄却失去了战斗的快感。Madhouse 把网络漫画画成了动作美学奇观，「英雄协会」的设定则是社会讽刺的舞台。",
+    "tags": ["动作", "喜剧", "科幻", "超自然", "超能力", "戏仿"],
+    "studio": "MADHOUSE",
+    "hasRatings": true,
+    "score10": 7.8
+  },
+  {
+    "id": "charlotte",
+    "title": "Charlotte",
+    "originalTitle": "Charlotte(シャーロット)",
+    "year": 2015,
+    "status": "finished",
+    "cover": "/images/anime/charlotte.webp",
+    "summary": "青春期特有、但不完整的能力——青春期的孩子们在用残缺的超能力逃避现实。麻枝准的青春群像，把「能力」当成了成长的隐喻。",
+    "tags": ["喜剧", "剧情", "恋爱", "科幻", "超自然", "超能力"],
+    "studio": "P.A.WORKS",
+    "hasRatings": true,
+    "score10": 7.6
+  },
+  {
+    "id": "himouto-umaru-chan",
+    "title": "干物妹！小埋",
+    "originalTitle": "干物妹！うまるちゃん",
+    "year": 2015,
+    "status": "finished",
+    "cover": "/images/anime/himouto-umaru-chan.webp",
+    "summary": "校外是完美淑女、校内也是，回家就变成干物妹。宅属性自嘲与家庭喜剧的混合物，节奏轻快，梗密度高。",
+    "tags": ["喜剧", "日常", "Q版", "戏仿", "校园", "动漫"],
+    "studio": "Doga Kobo",
+    "hasRatings": true,
+    "score10": 7.4
+  },
+  {
+    "id": "suzakinishi-the-animation",
+    "title": "洲崎西 THE ANIMATION",
+    "originalTitle": "洲崎西 THE ANIMATION",
+    "year": 2015,
+    "status": "finished",
+    "cover": "/images/anime/suzakinishi-the-animation.webp",
+    "summary": "两位声优的广播节目动画化：在虚构的广播室里把艺能界的自嘲全部演一遍。声优文化的自我指涉喜剧，粉丝向浓度极高。",
+    "tags": ["喜剧", "日常", "动漫"],
+    "studio": "feel.",
+    "hasRatings": true,
+    "score10": 1.3
+  }
+]

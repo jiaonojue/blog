@@ -1,0 +1,32 @@
+{
+  "id": "denki-gai-no-honya-san",
+  "title": "电器街的漫画店",
+  "originalTitle": "デンキ街の本屋さん",
+  "aliases": ["Denki-Gai no Honya-san", "DENKI-GAI", "电器街"],
+  "year": 2014,
+  "status": "finished",
+  "cover": "/images/anime/denki-gai-no-honya-san.webp",
+  "summary": "电器街的漫画书店里，店员们全是怪人。职场喜剧与宅文化自画像，把书店当成微型社会来写，节奏与笑点都干净利落。",
+  "introduction": "2014 年首播，改编自紀伊カンナ的漫画。故事发生在秋叶原系的大型漫画书店，店员们的日常：补货、客服、同人志贩售会、写手副业……每个人在店里都是怪人，下了班各自有另一种人生。作品对书店工作的细节描写非常真实——打包、盘点、防作弊——宅文化的自嘲也毫不客气；人物之间的恋爱线（店长的暗恋、搭档的默契）写得克制而可爱。它是「职场喜剧 + 宅文化」混合类型里完成度很高的一部，播出量小但口碑稳定。",
+  "studio": "Shin-Ei Animation",
+  "tags": ["喜剧", "日常", "青年向", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 7,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 8,
+    "theme": 4,
+    "taste": 8.5,
+    "score": 12540
+  },
+  "hint": "一家书店的店员们，每天在店里胡闹。",
+  "legacy": {
+    "name": "电器街的漫画店",
+    "legacyCover": "/art/anime/20710.webp",
+    "anilistId": 20710
+  }
+}

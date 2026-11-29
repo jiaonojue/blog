@@ -1,0 +1,32 @@
+{
+  "id": "nichijou",
+  "title": "日常",
+  "originalTitle": "日常",
+  "aliases": ["Nichijou", "Nichijou - My Ordinary Life"],
+  "year": 2011,
+  "status": "finished",
+  "cover": "/images/anime/nichijou.webp",
+  "summary": "机械少女、天才少女与普通高中生在同一所高中，日常被画成了高作量的荒诞喜剧。京都动画作画水准的天花板，笑点密度与美术量都是史诗级。",
+  "introduction": "京都动画制作、2011 年首播，改编自新井圭一的漫画。东云研究所的机械少女名乃、渴望成为正常人的天才少女，以及普通得不能再普通的三位女高中生，共同构成一个不断被无意义事件炸开的日常。京都动画投入了远超同类作品的作画量：踢腿的力学、落物的时间感、图腾化的抽象演出，每一秒都在展示「作画可以多用力」。播出时收视平平，却因网络传播成为长尾传奇，被普遍认为是日常系动画作画的最高峰，也是京都动画「不计成本」时期最著名的注脚。",
+  "studio": "Kyoto Animation",
+  "tags": ["喜剧", "日常", "校园", "戏仿", "机器人", "动漫"],
+  "note": "",
+  "media": ["动漫"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 7,
+    "logic": 10,
+    "plot": 10,
+    "theme": 4,
+    "taste": 9,
+    "score": 14070
+  },
+  "hint": "一个机器人转学生，和一群女高中生的超现实日常。",
+  "legacy": {
+    "name": "日常",
+    "legacyCover": "/art/anime/10165.webp",
+    "anilistId": 10165
+  }
+}

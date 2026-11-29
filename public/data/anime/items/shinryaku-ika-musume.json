@@ -1,0 +1,32 @@
+{
+  "id": "shinryaku-ika-musume",
+  "title": "侵略！乌贼娘",
+  "originalTitle": "侵略!イカ娘",
+  "aliases": ["Shinryaku! Ika Musume", "Squid Girl", "乌贼娘"],
+  "year": 2010,
+  "status": "classic",
+  "cover": "/images/anime/shinryaku-ika-musume.webp",
+  "summary": "鱿鱼少女立志征服人类，结果被拉去海边居酒屋打工抵债。每集三段式的治愈喜剧，梗密度与温柔比例都调得刚刚好。",
+  "introduction": "2010 年首播（后续多季），改编自安部真弘的漫画。乌贼娘从深海来到陆地准备「侵略人类」，第一站就被赖账的海之家拉去打工抵债——侵略计划暂时搁置，打工日常开启。每集固定三段小故事，节奏像单元剧一样干净；笑点来自「认真侵略」与「意外能干」的反差，而不是装萌。作品对海边小镇生活的描写非常松弛，配乐与作画把夏日感做足，是治愈系喜剧里播出时间最长、人气最稳的一部，长线的「侵略进度条」也成了粉丝之间的暗号。",
+  "studio": "diomedéa",
+  "tags": ["喜剧", "日常", "魔物娘", "漫画"],
+  "note": "",
+  "media": ["漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 9,
+    "theme": 4,
+    "taste": 8.8,
+    "score": 13780
+  },
+  "hint": "一只会说话的海里生物上了岸，宣布要征服人类。",
+  "legacy": {
+    "name": "侵略！乌贼娘",
+    "legacyCover": "/art/anime/8557.webp",
+    "anilistId": 8557
+  }
+}

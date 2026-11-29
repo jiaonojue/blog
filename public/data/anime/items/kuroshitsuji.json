@@ -1,0 +1,32 @@
+{
+  "id": "kuroshitsuji",
+  "title": "黑执事",
+  "originalTitle": "黒執事",
+  "aliases": ["Kuroshitsuji", "Black Butler"],
+  "year": 2008,
+  "status": "classic",
+  "cover": "/images/anime/kuroshitsuji.webp",
+  "summary": "傲慢的少年伯爵与他的恶魔执事签订灵魂契约。维多利亚伦敦的悬疑推理与哥特美学，一纸契约换来一场复仇，也换来一段主仆之间的灰色情谊。",
+  "introduction": "A-1 Pictures 制作、2008 年首播的电视动画，改编自枢やな的同名漫画。故事发生在架空维多利亚时代的英国：凡多姆海恩家的年幼家主为追查灭门之仇，与执事立约——执事帮他复仇，报酬是猎取他的灵魂。原作漫画的单元案件（印度篇、马戏团篇、豪华客轮篇等）写出了维多利亚社会的华丽与阴影，动画前三季与剧场版覆盖了其中多段名篇。哥特式的服装美术、西洋背景与主仆契约的张力让它在中日两地都拥有极高的商业成功，舞台剧与真人剧的衍生持续多年，是研究哥特美学如何被日式改编的代表案例。",
+  "studio": "A-1 Pictures",
+  "tags": ["动作", "喜剧", "奇幻", "悬疑", "超自然", "悲剧"],
+  "note": "",
+  "media": ["动漫", "漫画"],
+  "watch": "",
+  "ratings": {
+    "art": 9,
+    "sound": 7,
+    "char": 9,
+    "logic": 10,
+    "plot": 8,
+    "theme": 4,
+    "taste": 8.8,
+    "score": 13330
+  },
+  "hint": "一个贵族少年，和与他签下契约的恶魔管家。",
+  "legacy": {
+    "name": "黑执事",
+    "legacyCover": "/art/anime/4898.webp",
+    "anilistId": 4898
+  }
+}
