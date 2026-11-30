@@ -12,8 +12,6 @@
     "build": "npm run content:index && vite-ssg build && npm run build:post",
     "content:index": "node scripts/build-content-index.mjs && node scripts/build-anime-data.mjs",
     "anime:fetch": "node scripts/anime/fetch-anilist.mjs",
-    "anime:manami": "node scripts/anime/fetch-manami.mjs",
-    "anime:bgm": "node scripts/anime/fetch-bgm.mjs",
     "anime:zh": "node scripts/anime/fetch-moegirl.mjs",
     "anime:items": "node scripts/anime/build-items.mjs",
     "anime:build": "node scripts/build-anime-data.mjs",

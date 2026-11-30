@@ -51,33 +51,32 @@
 ### 怎么下载
 
 数据文件不在仓库主分支，在 releases（`latest` 永远指向最新版，也有 `2026-27` 这类周版本）。
-**用封装脚本**（自动走可通链路、断点存在即跳过）：
 
-```bash
-npm run anime:manami                 # anilist-minified.json（~1.6MB），够补中文名用
-npm run anime:manami -- --full       # 加下全量库（zst ~6MB）并自动解压
-npm run anime:manami -- --direct     # 网络正常的环境优先走官方地址
-npm run anime:manami -- --version 2026-27 --force   # 指定版本 / 强制重下
+**下载工具在项目外的工具箱里**：`C:\Users\jueding\Documents\anime-network-kit\`（双击 `一键下载.bat`
+选 `[2]` / `[3]`，或命令行 `node fetch-manami.mjs` / `--full`）。那份脚本多链路自动回退
+（官方直连 → `ghproxy.net` → `gcore.jsdelivr.net`），所有请求带 `--noproxy '*'` 和 `-4`，
+**开不开 Steam++ 都能用**；详细教程见工具箱的 `README.md`。
+
+**下载文件放在 `tmp/anime-offline-database/`**（站主 2026-11-30 指定，`tmp/` 已 gitignore，不进仓库）：
+
 ```
-
-脚本做的事：默认把官方 release URL 前面拼 `https://ghproxy.net/`（本环境直连 `raw.githubusercontent.com` 和 release download 都被重置，代理可通）；加 `--direct` 则先试官方地址、失败自动回退代理。**网络环境变了就先探测**：
-
-```bash
-curl -L -o /dev/null -w '%{http_code}\n' --max-time 15 \
-  'https://ghproxy.net/https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'
+tmp/anime-offline-database/
+  anilist-minified.json                        1.6MB，补中文名够用
+  anime-offline-database-minified.json.zst     5.8MB 压缩包
+  anime-offline-database-minified.json         60MB 解压后全量库（41537 条）
 ```
 
 原始命令（网络好的机器直接跑）：
 
 ```bash
-curl -L -o raw/anime/manami/anilist-minified.json \
+curl -L -o tmp/anime-offline-database/anilist-minified.json \
   'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'
-curl -L -o raw/anime/manami/anime-offline-database-minified.json.zst \
+curl -L -o tmp/anime-offline-database/anime-offline-database-minified.json.zst \
   'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anime-offline-database-minified.json.zst'
-zstd -d raw/anime/manami/anime-offline-database-minified.json.zst
+zstd -d tmp/anime-offline-database/anime-offline-database-minified.json.zst
 ```
 
-`raw/` 已被 gitignore，下载物不进仓库。README 与 schema 在 master 分支，可用 `gcore.jsdelivr.net` 或 `api.github.com` 读：
+README 与 schema 在 master 分支，可用 `gcore.jsdelivr.net` 或 `api.github.com` 读：
 
 ```bash
 curl -L 'https://gcore.jsdelivr.net/gh/manami-project/anime-offline-database@master/README.md'
@@ -112,28 +111,30 @@ curl -L 'https://gcore.jsdelivr.net/gh/manami-project/anime-offline-database@mas
   TLS 握手仍被 reset —— **SNI 级阻断**，换 IP / 换端口（8443、2053…）都无效；
 - 公共 CORS 代理要么要 key、要么已失活；本机注册表里记录的代理端口（`127.0.0.1:26561`）没有进程在监听。
 
-### 抓取流程（已封装）
+### 抓取流程
 
-```bash
-# 抓 subject 2、1313 的简介原文，落到 raw/anime/bgm/{id}.json
-node scripts/anime/fetch-bgm.mjs --ids 2,1313
-# 或 npm run anime:bgm -- --ids 2,1313
-```
+**抓取工具在项目外的工具箱里**：`C:\Users\jueding\Documents\anime-network-kit\`（双击 `一键下载.bat`
+选 `[4]`，或命令行 `node fetch-bgm.mjs --ids 2,1313`）。那份脚本双通道自动选择，
+所有请求带 `--noproxy '*'`，开不开 Steam++ 都能用；详细教程见工具箱的 `README.md`。
+
+抓下来的简介原文落在 `tmp/anime-bgm/{id}.json`（`tmp/` 已 gitignore）。
 
 脚本逻辑：
 
-1. 先试本机直连（8s 超时）；网络环境正常时直接用，无需 Actions。
-2. 本机不通则从 `git credential` 读 GitHub token（需 `workflow` scope），
-   触发 `.github/workflows/fetch-bgm.yml`，在 Actions 的境外网络里 curl Bangumi API。
-3. 轮询运行完成，下载 `bgm-subjects` artifact 并解压到 `raw/anime/bgm/`。
+1. 通道 A 本机直连（curl `--noproxy '*'` + `-4`，绕开 Steam++ 系统代理和 IPv6 污染，
+   10s 超时）；网络环境正常时直接用，无需 Actions。
+2. 本机不通则走通道 B：从 `git credential` 读 GitHub token（需 `workflow` scope），
+   触发本仓库的 `.github/workflows/fetch-bgm.yml`，在 Actions 的境外网络里 curl Bangumi API。
+3. 轮询运行完成，下载 `bgm-subjects` artifact 并解压到 `tmp/anime-bgm/`。
 4. 输出只保留 `id / name / name_cn / summary / date / platform`，**summary 是简介原文**，
    文案管道按第 6 步规则复制（去掉剧透结尾、裁到规定字数）。
 
 ### 注意事项
 
-- workflow 文件必须先推送到 `main`，GitHub API 才能通过 `workflow_dispatch` 触发它；
+- workflow 文件（`.github/workflows/fetch-bgm.yml`）必须留在 `main` 分支，GitHub API 才能通过
+  `workflow_dispatch` 触发它——这是唯一必须留在项目里的网络相关文件；
 - token 走 `git credential fill`（本机已配 credential manager），也可显式 `GITHUB_TOKEN=xxx`；
-- `raw/` 已 gitignore，抓下来的简介原文不进仓库；
+- `tmp/` 已 gitignore，抓下来的简介原文不进仓库；
 - 单批别塞太多 ID（Actions 有运行时长限制），大批量分批跑。
 
 ---

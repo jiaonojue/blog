@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30 13:40:00
+updated: 2026-11-30 14:30:00
 ---
 
 # 更新记录
@@ -10,32 +10,36 @@ updated: 2026-11-30 13:40:00
 
 ---
 
-## [0.4.7] — 2026-11-30 13:40:00
+## [0.4.7] — 2026-11-30 14:30:00
 
-修复两条数据管道的联网问题：GitHub release 下载走通代理，Bangumi 简介改走 GitHub Actions 境外网络抓取。
+修复两条数据管道的联网问题。下载工具放在**项目外**的工具箱
+`C:\Users\jueding\Documents\anime-network-kit\`（双击 `一键下载.bat`，教程见其 `README.md`），
+项目里只留经验文档与必需的 Actions workflow。
 
 ### 新增
 
-- **`npm run anime:manami`**（`scripts/anime/fetch-manami.mjs`）——manami 数据下载脚本：
-  默认经 `ghproxy.net` 代理（本环境直连 release 被重置），`--direct` 可优先官方地址并自动回退；
-  `--full` 加下全量库并自动 zstd 解压，已有文件跳过，`--force` 强制重下
-- **`npm run anime:bgm -- --ids 2,1313`**（`scripts/anime/fetch-bgm.mjs` + `.github/workflows/fetch-bgm.yml`）——
-  Bangumi 简介抓取：先试本机直连，不通则触发 Actions（境外网络）抓 API，下载 artifact 解压到
-  `raw/anime/bgm/{id}.json`，保留 `name / name_cn / summary` 原文供文案管道复制。token 从
-  git credential 或 `GITHUB_TOKEN` 读取。
+- **项目外工具箱**：`netdoctor.mjs`（网络自检）、`fetch-manami.mjs`（manami 多链路下载）、
+  `fetch-bgm.mjs`（Bangumi 双通道抓取）、`一键下载.bat`、`README.md`。
+  所有请求带 `--noproxy '*'` 和 `-4`，**开不开 Steam++ 都能用**——
+  Steam++ 会改系统代理（`127.0.0.1:26561`）和 hosts，这些脚本不依赖也不修改它们
+- **`.github/workflows/fetch-bgm.yml`**：唯一留在项目里的网络相关文件，Bangumi 抓取的
+  Actions 境外网络出口，必须留在 main 分支才能被 `workflow_dispatch` 触发
 
 ### 修复
 
 - **GitHub 下载链路**：实测 `raw.githubusercontent.com` 与官方 release download 在本机被重置，
-  `ghproxy.net` 代理可用——已成功下载 `anilist-minified.json`（1.6MB）与全量库（zst 5.8MB →
-  解压 59MB / 41537 条），0.4.6 里「下载链路不通」的备注作废
+  工具箱脚本多链路回退（官方直连 → `ghproxy.net` → `gcore.jsdelivr.net`），已成功下载
+  `anilist-minified.json`（1.6MB）与全量库（zst 5.8MB → 解压 59MB / 41537 条）。
+  下载文件放 `tmp/anime-offline-database/`（之前对话指定），0.4.6 里「下载链路不通」的备注作废
 - **Bangumi 抓取链路**：定位为本机 DNS 污染 + SNI 级阻断（换 Cloudflare 真实 IP 后 TLS 仍被 reset，
-  换端口无效，公共代理要 key 或已失活），改用 GitHub Actions 境外网络作为抓取出口
+  换端口无效，公共代理要 key 或已失活），工具箱脚本先试本机直连（绕开系统代理/IPv6），
+  不通则借 Actions 境外网络，简介原文落到 `tmp/anime-bgm/{id}.json`
 
 ### 变更
 
-- `docs/anime-pipeline.md` §〇·五 / §〇·六 / §〇·七 更新网络环境说明、manami 下载方式（改用脚本）
-  与 Bangumi 抓取流程；第 6 步简介底稿来源加上 Bangumi 原文优先
+- `docs/anime-pipeline.md` §〇·五 / §〇·六 / §〇·七 更新网络环境说明，下载/抓取改指向项目外工具箱，
+  路径改为 `tmp/`；第 6 步简介底稿来源加上 Bangumi 原文优先。
+  0.4.7 初版曾把脚本放进 `scripts/anime/`，本次按站主「本对话文件不放项目目录」的要求移出。
 
 ---
 
