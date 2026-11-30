@@ -10,6 +10,39 @@ updated: 2026-11-30 10:42:00
 
 ---
 
+## [0.4.6] — 2026-11-30 11:55:00
+
+站主指定新的番剧中文名数据源：`manami-project/anime-offline-database`。本次先把下载方式、
+对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。
+
+### 新增
+
+- **manami 离线库接入说明**（`docs/anime-pipeline.md` §〇·六）——下次补中文名的首选来源：
+  - 库地址：<https://github.com/manami-project/anime-offline-database>，许可 ODbL-1.0 + DbCL-1.0，
+    每周更新（2026-27 版 41537 条）；数据文件在 releases，不在仓库主分支
+  - 下载：`curl -L -o raw/anime/manami/anilist-minified.json \
+'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'`
+    （约 2MB，够用；全量库 59MB / zst 6MB 按需下；`raw/` 不进仓库）
+  - 用法：从每条记录的 `sources` 里取 `anilist.co/anime/{id}`，按 `anilistId` 对齐本站
+    `items/{id}.json`（老条目在 `legacy.anilistId`），从 `synonyms` 里挑纯中文名（含汉字、
+    不含假名/韩文/西里尔），只改 `title` 不改 id/year/ratings，跑 `prettierWrite` +
+    `npm run anime:build`，命中数与改名清单记进 CHANGELOG
+  - **限制**：这个库没有简介字段，中文简介仍要另找来源
+
+### 修复
+
+- 0.4.5 提交里混进 172 张已删条目的孤儿封面（删条目在前、转码在后导致清单漏掉），
+  已全部清除，封面与条目现在严格一一对应（各 1826）
+
+### 备注
+
+- 本环境实测：`api.github.com` 可读 README / releases 元数据但很快触发 403 限流，
+  `raw.githubusercontent.com` 与 release download 均超时不通（后者 302 跳到 API）。
+  本次只通过 API 读到 README，确认字段结构与中文别名样例（Death Note → 「死亡笔记」）；
+  下载链路通了以后按上面流程批量跑即可。
+
+---
+
 ## [0.4.5] — 2026-11-30 10:42:00
 
 2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。

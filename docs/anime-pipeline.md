@@ -17,7 +17,9 @@
 
 ## 〇·五、经验教训（0.4.0 实跑换来的，省你半小时排障）
 
+0. **中文名优先试 manami 离线库**（站主 2026-11-30 指定，详见 §〇·六）：`manami-project/anime-offline-database` 的 `synonyms` 里中文别名比 AniList 自带的多得多。**下次补中文名先跑这条管道**，别再一上来就爬萌娘百科。
 1. **数据源可达性**（2026-11-29 实测）：AniList GraphQL ✅ 通；萌娘百科 `api.php` ✅ 通（网页有 Cloudflare，API 没问题）；`api.bgm.tv` ❌ 超时；`zh.wikipedia.org` ❌ 超时。**重试前先 curl 探测，别对着不可达的源白等**。
+   - 2026-11-30 补测：萌娘百科 `api.php` 的搜索接口已返回 `Unauthorized API call`（匿名调用被封），网页搜索虽然 200 但误判严重；`raw.githubusercontent.com` 与 GitHub release download 在本环境不通（后者 302 跳到 API 触发限流）。
 2. **限速器死锁**：`lib.mjs` 的 `RateLimiter` 里，**429 重试绝不能递归调用 `anilistQuery` 重新入队**——下一个槽位在等当前任务 settle，当前任务又在等重试结果，互相等待 → 事件循环清空 → Node 以 exit 13 无声退出。重试循环必须放在同一队列槽位内部（现在的实现已修正，改它之前想清楚）。
 3. **顶层 await + fetch 必须带超时**：`AbortSignal.timeout(30_000)`。挂死的请求会拖住整个限速队列，进程以 exit 13 静默死亡，日志只有一行 `Detected unsettled top-level await`。
 4. **`useSeo()` 不能在 Promise.then 里调**：它内部用 `useRoute()`/`useHead()`，异步上下文拿不到组件实例会抛错，被 catch 吞掉后页面显示"没有资料"（实际是 SEO 报错）。详情页这类"数据到了才有标题"的场景用响应式 `useHead`（见 `AnimeItem.vue` 的写法）。
@@ -32,6 +34,52 @@
 10. **同 IP 多版本评分的坑**：底表里同一 IP 的两版可能各有一条评分（如凉宫 2006/2009）。规则是一个 IP 一条，但站主的评分是两条独立事实——**先分立建档、note 里互相标注，合并裁决留给站主**，别自作主张丢数据。
 11. **验证顺序**：`npm run check` 全绿 → 起 dev/preview 用浏览器过一遍年表页/详情页/摸鱼分区入口卡 → 确认 dist 里 `dist/anime/{id}.html` 数量与 items 一致。SSG 预渲染的详情页 HTML 里只有骨架（数据是 onMounted fetch 的），grep 正文搜不到简介是**正常**的，水合后才有。
 12. **文案批次之间是深合并**：`apply-copywriting.mjs` 对多个批次文件按字段深合并（0.4.2 起）——早期版本用 `Object.assign` 按「文件→整个条目」浅覆盖，导致「只有 introduction 的批次」把「带 summary 的批次」整个顶掉（表现为 introduction 全写入、summary 全空）。写新批次时不用再担心，但别删深合并逻辑。
+
+---
+
+## 〇·六、manami 离线库：批量补中文名（站主指定优先）
+
+> 数据源：<https://github.com/manami-project/anime-offline-database>
+> 许可：ODbL-1.0 + DbCL-1.0（用数据时在 CHANGELOG 里注明出处，别抹掉来源）。
+
+### 这个库有什么、没什么
+
+- **有**：每条动画的 `sources`（各家数据库 URL，含 `https://anilist.co/anime/{id}`）、`title`、`synonyms`（多语言别名，中文覆盖很全）、`tags`、`animeSeason`、`type`、`episodes`、`score`。
+- **没有**：**简介**（description）。中文简介不要指望它，还要另找来源（见 §第 3 步）。
+- 规模：2026-27 版 41537 条，每周更新；数据文件已从仓库移到 releases。
+
+### 怎么下载
+
+数据文件不在仓库主分支，在 releases（`latest` 永远指向最新版，也有 `2026-27` 这类周版本）：
+
+```bash
+# 小文件：AniList ID → 条目映射，约 2MB，够我们用
+curl -L -o raw/anime/manami/anilist-minified.json \
+  'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'
+
+# 全量库：约 59MB（minified）/ 6MB（.zst 压缩），需要更多字段时再下
+curl -L -o raw/anime/manami/anime-offline-database-minified.json.zst \
+  'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anime-offline-database-minified.json.zst'
+```
+
+`raw/` 已被 gitignore，下载物不进仓库。**下载前先 curl 探测可达性**——本环境 2026-11-30 实测 `api.github.com` 可读元数据但很快 403 限流，`raw.githubusercontent.com` 与 release download 超时不通；在能联网的环境里按上面命令跑即可。README 与 schema 在 master 分支：
+
+```bash
+curl -L 'https://api.github.com/repos/manami-project/anime-offline-database/readme' \
+  | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(Buffer.from(JSON.parse(s).content,'base64').toString('utf8')))"
+```
+
+### 怎么对齐到本站数据
+
+1. `anilist-minified.json` 的每条记录带 `sources`，从里面挑出 `anilist.co/anime/{id}` 的 ID。
+2. 本站 `items/{id}.json` 已有 `anilistId`（老条目在 `legacy.anilistId`），按这个 ID 对齐——**不要用标题猜匹配**，会像萌娘网页搜索那样张冠李戴。
+3. 从命中的 `synonyms` 里挑纯中文名：含汉字、且不含日文假名 / 韩文 / 西里尔字母；优先取最短的那个（通常是通行译名，如「死亡笔记」而不是「死亡筆記本」）。
+4. 只写 `title`，**不改 `id` / `year` / `ratings`**；写完跑 `prettierWrite([ITEMS_DIR])` 和 `npm run anime:build`。
+5. 命中率、改名清单写进 `CHANGELOG.md`——站主明确要求把「使用方法和过程」记在更新日志里。
+
+### 实测记录（2026-11-30）
+
+本环境下载链路不通，没跑成批量改名；只通过 GitHub API 读到 README，确认了字段结构与中文别名样例（Death Note → 「死亡笔记」/「死亡筆記本」）。当时改用 AniList 自带 synonyms 补了 153 条中文名，其余改为日文官方原名。下次在网络可用的环境里按上面流程重跑，可覆盖更多条目。
 
 ---
 
