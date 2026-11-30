@@ -528,10 +528,30 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-30 20:18:05",
+    "updated": "2026-11-30 23:45:33",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.5.0",
+        "date": "2026-11-30 23:45:33",
+        "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>1997—1999 全量入库</strong>：AniList 抓 12 个季度 462 条（剔除成人内容、按 JP 过滤掉\n13 条非日本作品），IP 聚合后新建 <strong>407 条</strong>，含 407 张 300×450 WebP 封面（≤80KB）。\n独立剧场版 / OVA 按规则单独成条（复核清单：剧场版 80、OVA 123、丢弃特别篇 44），\n与前批次「柯南 / 哆啦A梦 / 蜡笔小新剧场版」的处理一致</li>\n<li><strong>中文名与简介</strong>：用 <code>bangumi-data</code> 的 AniList↔Bangumi ID 对齐，252 个 subject 走\nGitHub Actions 境外网络抓 Bangumi 原文（两批，252/252 全部抓到）。本批 408 条里\n<strong>287 条换成中文标题</strong>、<strong>121 条写入 Bangumi 中文简介原文</strong>；124 条 Bangumi 只给\n日文原文已按语言校验拒收（含假名一律拒），其余留空，不自己概括</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>清理历史孤儿封面</strong>：删掉 172 张没有对应 items 的 WebP（0.4.5 剔除非日本条目时\n只删了数据没删图，其中含「巴啦啦小魔仙」「再见茱迪」等已剔除作品）——年表目录\n现在 2233 条数据 ↔ 2233 张封面一一对应</li>\n<li><strong>两处重名消歧</strong>：<code>MAZE☆爆熱時空 (TV)</code> 与 <code>宇宙战舰山本洋子 (1999)</code> 因新 TV 条目\n撞上 1996 年老 OVA 条目而加后缀（老条目不动）</li>\n</ul>\n"
+          },
+          {
+            "label": "备注",
+            "html": "<ul>\n<li>本批标题仍非中文的 120 条是 Bangumi / manami / <code>bangumi-data</code> 都没有通行中文译名的\n冷门 OVA / 特别篇（如 <code>AIKa</code>、<code>Arc the Lad</code>、<code>Aesop World</code>），保留拉丁或日文原名；\n简介为空的 285 条构成：124 条日文原文拒收 + 161 条 Bangumi 无 subject 或简介为空。\n数据源缺口不自行降级处理，等站主确认</li>\n<li>管道走的还是 <code>docs/anime-pipeline.md</code> 六步流程；<code>npm run check</code> 全绿\n（typecheck / ESLint / Prettier / build / 资源校验），dist 预渲染详情页 2233 页与 items 一致</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -543,7 +563,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -567,7 +587,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -587,7 +607,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -607,7 +627,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -627,7 +647,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 7,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",

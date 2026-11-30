@@ -1,0 +1,15 @@
+{
+  "id": "tekken",
+  "anilistId": 537,
+  "title": "鉄拳",
+  "originalTitle": "鉄拳",
+  "aliases": ["Tekken: The Motion Picture"],
+  "year": 1998,
+  "status": "classic",
+  "cover": "/images/anime/tekken.webp",
+  "summary": "",
+  "introduction": "",
+  "studio": "Studio DEEN",
+  "tags": ["动作", "冒险", "科幻", "运动", "武斗", "血腥"],
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+}
