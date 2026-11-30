@@ -528,10 +528,22 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-30 19:10:00",
+    "updated": "2026-11-30 20:18:05",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.4.9",
+        "date": "2026-11-30 20:18:05",
+        "lead": "",
+        "groups": [
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>年表列表简介改为固定单行省略号</strong>：卡片简介只显示一行，超长部分用 <code>…</code> 收尾，卡片行距\n保持一致；完整简介不截断，点开 <code>/anime/:id</code> 详情页仍是全文展示。只改年表主列表，\n摸鱼分区与工具箱的番剧展示不受影响。</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -555,7 +567,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -575,7 +587,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -595,7 +607,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -615,7 +627,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",

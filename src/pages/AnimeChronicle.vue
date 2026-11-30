@@ -760,14 +760,16 @@ const yearNow = new Date().getFullYear()
   white-space: nowrap;
 }
 
-/* 简介不设行数上限：站主要的是完整复制来的原文，不是被截断的摘要 */
+/* 列表简介固定单行省略号：卡片行距一致，完整原文留给详情页 */
 .chron-summary {
   margin-top: 7px;
+  height: 1.65em;
   font-size: 12.5px;
   line-height: 1.65;
   color: var(--ink-soft);
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chron-tags {
@@ -842,7 +844,10 @@ const yearNow = new Date().getFullYear()
   }
 
   .chron-summary {
-    display: block;
+    height: 1.65em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 </style>
