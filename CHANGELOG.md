@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30 10:42:00
+updated: 2026-11-30 13:40:00
 ---
 
 # 更新记录
@@ -7,6 +7,35 @@ updated: 2026-11-30 10:42:00
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.4.7] — 2026-11-30 13:40:00
+
+修复两条数据管道的联网问题：GitHub release 下载走通代理，Bangumi 简介改走 GitHub Actions 境外网络抓取。
+
+### 新增
+
+- **`npm run anime:manami`**（`scripts/anime/fetch-manami.mjs`）——manami 数据下载脚本：
+  默认经 `ghproxy.net` 代理（本环境直连 release 被重置），`--direct` 可优先官方地址并自动回退；
+  `--full` 加下全量库并自动 zstd 解压，已有文件跳过，`--force` 强制重下
+- **`npm run anime:bgm -- --ids 2,1313`**（`scripts/anime/fetch-bgm.mjs` + `.github/workflows/fetch-bgm.yml`）——
+  Bangumi 简介抓取：先试本机直连，不通则触发 Actions（境外网络）抓 API，下载 artifact 解压到
+  `raw/anime/bgm/{id}.json`，保留 `name / name_cn / summary` 原文供文案管道复制。token 从
+  git credential 或 `GITHUB_TOKEN` 读取。
+
+### 修复
+
+- **GitHub 下载链路**：实测 `raw.githubusercontent.com` 与官方 release download 在本机被重置，
+  `ghproxy.net` 代理可用——已成功下载 `anilist-minified.json`（1.6MB）与全量库（zst 5.8MB →
+  解压 59MB / 41537 条），0.4.6 里「下载链路不通」的备注作废
+- **Bangumi 抓取链路**：定位为本机 DNS 污染 + SNI 级阻断（换 Cloudflare 真实 IP 后 TLS 仍被 reset，
+  换端口无效，公共代理要 key 或已失活），改用 GitHub Actions 境外网络作为抓取出口
+
+### 变更
+
+- `docs/anime-pipeline.md` §〇·五 / §〇·六 / §〇·七 更新网络环境说明、manami 下载方式（改用脚本）
+  与 Bangumi 抓取流程；第 6 步简介底稿来源加上 Bangumi 原文优先
 
 ---
 

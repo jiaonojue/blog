@@ -18,8 +18,8 @@
 ## 〇·五、经验教训（0.4.0 实跑换来的，省你半小时排障）
 
 0. **中文名优先试 manami 离线库**（站主 2026-11-30 指定，详见 §〇·六）：`manami-project/anime-offline-database` 的 `synonyms` 里中文别名比 AniList 自带的多得多。**下次补中文名先跑这条管道**，别再一上来就爬萌娘百科。
-1. **数据源可达性**（2026-11-29 实测）：AniList GraphQL ✅ 通；萌娘百科 `api.php` ✅ 通（网页有 Cloudflare，API 没问题）；`api.bgm.tv` ❌ 超时；`zh.wikipedia.org` ❌ 超时。**重试前先 curl 探测，别对着不可达的源白等**。
-   - 2026-11-30 补测：萌娘百科 `api.php` 的搜索接口已返回 `Unauthorized API call`（匿名调用被封），网页搜索虽然 200 但误判严重；`raw.githubusercontent.com` 与 GitHub release download 在本环境不通（后者 302 跳到 API 触发限流）。
+1. **数据源可达性**（2026-11-30 实测，链路修复后）：AniList GraphQL ✅ 通；GitHub release ✅ 通（走 `ghproxy.net` 镜像，见 §〇·六）；萌娘百科 `api.php` ✅ 通；`api.bgm.tv` ❌ 本机 SNI 阻断，走 GitHub Actions 境外网络（见 §〇·七）；`zh.wikipedia.org` ❌ 超时。**重试前先 curl 探测，别对着不可达的源白等**。
+   - 萌娘百科 `api.php` 的搜索接口已返回 `Unauthorized API call`（匿名调用被封），网页搜索虽然 200 但误判严重；`raw.githubusercontent.com` 在本环境被重置（真实 IP 也握手失败）。
 2. **限速器死锁**：`lib.mjs` 的 `RateLimiter` 里，**429 重试绝不能递归调用 `anilistQuery` 重新入队**——下一个槽位在等当前任务 settle，当前任务又在等重试结果，互相等待 → 事件循环清空 → Node 以 exit 13 无声退出。重试循环必须放在同一队列槽位内部（现在的实现已修正，改它之前想清楚）。
 3. **顶层 await + fetch 必须带超时**：`AbortSignal.timeout(30_000)`。挂死的请求会拖住整个限速队列，进程以 exit 13 静默死亡，日志只有一行 `Detected unsettled top-level await`。
 4. **`useSeo()` 不能在 Promise.then 里调**：它内部用 `useRoute()`/`useHead()`，异步上下文拿不到组件实例会抛错，被 catch 吞掉后页面显示"没有资料"（实际是 SEO 报错）。详情页这类"数据到了才有标题"的场景用响应式 `useHead`（见 `AnimeItem.vue` 的写法）。
@@ -50,23 +50,37 @@
 
 ### 怎么下载
 
-数据文件不在仓库主分支，在 releases（`latest` 永远指向最新版，也有 `2026-27` 这类周版本）：
+数据文件不在仓库主分支，在 releases（`latest` 永远指向最新版，也有 `2026-27` 这类周版本）。
+**用封装脚本**（自动走可通链路、断点存在即跳过）：
 
 ```bash
-# 小文件：AniList ID → 条目映射，约 2MB，够我们用
-curl -L -o raw/anime/manami/anilist-minified.json \
-  'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'
-
-# 全量库：约 59MB（minified）/ 6MB（.zst 压缩），需要更多字段时再下
-curl -L -o raw/anime/manami/anime-offline-database-minified.json.zst \
-  'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anime-offline-database-minified.json.zst'
+npm run anime:manami                 # anilist-minified.json（~1.6MB），够补中文名用
+npm run anime:manami -- --full       # 加下全量库（zst ~6MB）并自动解压
+npm run anime:manami -- --direct     # 网络正常的环境优先走官方地址
+npm run anime:manami -- --version 2026-27 --force   # 指定版本 / 强制重下
 ```
 
-`raw/` 已被 gitignore，下载物不进仓库。**下载前先 curl 探测可达性**——本环境 2026-11-30 实测 `api.github.com` 可读元数据但很快 403 限流，`raw.githubusercontent.com` 与 release download 超时不通；在能联网的环境里按上面命令跑即可。README 与 schema 在 master 分支：
+脚本做的事：默认把官方 release URL 前面拼 `https://ghproxy.net/`（本环境直连 `raw.githubusercontent.com` 和 release download 都被重置，代理可通）；加 `--direct` 则先试官方地址、失败自动回退代理。**网络环境变了就先探测**：
 
 ```bash
-curl -L 'https://api.github.com/repos/manami-project/anime-offline-database/readme' \
-  | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(Buffer.from(JSON.parse(s).content,'base64').toString('utf8')))"
+curl -L -o /dev/null -w '%{http_code}\n' --max-time 15 \
+  'https://ghproxy.net/https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'
+```
+
+原始命令（网络好的机器直接跑）：
+
+```bash
+curl -L -o raw/anime/manami/anilist-minified.json \
+  'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'
+curl -L -o raw/anime/manami/anime-offline-database-minified.json.zst \
+  'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anime-offline-database-minified.json.zst'
+zstd -d raw/anime/manami/anime-offline-database-minified.json.zst
+```
+
+`raw/` 已被 gitignore，下载物不进仓库。README 与 schema 在 master 分支，可用 `gcore.jsdelivr.net` 或 `api.github.com` 读：
+
+```bash
+curl -L 'https://gcore.jsdelivr.net/gh/manami-project/anime-offline-database@master/README.md'
 ```
 
 ### 怎么对齐到本站数据
@@ -79,7 +93,48 @@ curl -L 'https://api.github.com/repos/manami-project/anime-offline-database/read
 
 ### 实测记录（2026-11-30）
 
-本环境下载链路不通，没跑成批量改名；只通过 GitHub API 读到 README，确认了字段结构与中文别名样例（Death Note → 「死亡笔记」/「死亡筆記本」）。当时改用 AniList 自带 synonyms 补了 153 条中文名，其余改为日文官方原名。下次在网络可用的环境里按上面流程重跑，可覆盖更多条目。
+下载链路已修复并跑通：`npm run anime:manami` 经 `ghproxy.net` 成功下载
+`anilist-minified.json`（1.6MB，deadEntries 193170 条）与全量库
+`anime-offline-database-minified.json.zst`（5.8MB → 解压 59MB / 41537 条），数据完整可读。
+（`synonyms` 里 Death Note → 「死亡笔记」/「死亡筆記本」样例已确认。）
+此前 0.4.6 因链路不通改用 AniList 自带 synonyms 补的 153 条中文名，可用全量库复核覆盖。
+
+---
+
+## 〇·七、Bangumi 简介抓取：本机被 SNI 阻断，走 GitHub Actions
+
+> 适用：站主要求「去 Bangumi 抓番剧简介原文」时。本机 `api.bgm.tv` 连不上，别再对着它 curl 白等。
+
+### 为什么本机不行
+
+- 本地 DNS 把 `api.bgm.tv` / `bgm.tv` 解析到随机假 IP（Facebook 段 `31.13.x.x` 等）；
+- 用 DoH（`doh.pub`）查到真实 IP 是 Cloudflare 段（`104.26.8.23` 等），但用 `--resolve` 强制指定后
+  TLS 握手仍被 reset —— **SNI 级阻断**，换 IP / 换端口（8443、2053…）都无效；
+- 公共 CORS 代理要么要 key、要么已失活；本机注册表里记录的代理端口（`127.0.0.1:26561`）没有进程在监听。
+
+### 抓取流程（已封装）
+
+```bash
+# 抓 subject 2、1313 的简介原文，落到 raw/anime/bgm/{id}.json
+node scripts/anime/fetch-bgm.mjs --ids 2,1313
+# 或 npm run anime:bgm -- --ids 2,1313
+```
+
+脚本逻辑：
+
+1. 先试本机直连（8s 超时）；网络环境正常时直接用，无需 Actions。
+2. 本机不通则从 `git credential` 读 GitHub token（需 `workflow` scope），
+   触发 `.github/workflows/fetch-bgm.yml`，在 Actions 的境外网络里 curl Bangumi API。
+3. 轮询运行完成，下载 `bgm-subjects` artifact 并解压到 `raw/anime/bgm/`。
+4. 输出只保留 `id / name / name_cn / summary / date / platform`，**summary 是简介原文**，
+   文案管道按第 6 步规则复制（去掉剧透结尾、裁到规定字数）。
+
+### 注意事项
+
+- workflow 文件必须先推送到 `main`，GitHub API 才能通过 `workflow_dispatch` 触发它；
+- token 走 `git credential fill`（本机已配 credential manager），也可显式 `GITHUB_TOKEN=xxx`；
+- `raw/` 已 gitignore，抓下来的简介原文不进仓库；
+- 单批别塞太多 ID（Actions 有运行时长限制），大批量分批跑。
 
 ---
 
@@ -111,7 +166,7 @@ public/images/anime/         → public/data/anime/years/*.json   按年数据
 
 - **AniList GraphQL**（`graphql.anilist.co`）——列表、英文资料、封面 CDN，本环境已验证可达
 - **萌娘百科 MediaWiki API**（`zh.moegirl.org.cn/api.php`）——中文名与中文摘要，已验证可达
-- Bangumi（`api.bgm.tv`）与中文维基在本环境不可达，**不要把流程押在它们上面**
+- Bangumi（`api.bgm.tv`）本机不可达，但可走 GitHub Actions 境外网络（见 §〇·七）；中文维基在本环境不可达
 
 ### 第 1 步：抓 AniList 季度列表
 
@@ -183,8 +238,9 @@ npm run check        # typecheck + lint + format + build + assets 全过才算�
 
 **简介怎么写（2026-11-29 站主最新指示）：优先直接复制 Bangumi / 萌娘百科的简介原文，不用逐条自己概括。**
 
-- 底稿来源：`raw/anime/moegirl/{anilistId}.json` 的 `chosen.extract`（第 2 步已抓好）。
-  没有萌娘摘要的条目，用 AniList 的 `description`（英文）或其他能找到的公开简介
+- 底稿来源优先级：① `raw/anime/bgm/{id}.json` 的 `summary`（§〇·七 抓的 Bangumi 简介原文，首选）；
+  ② `raw/anime/moegirl/{anilistId}.json` 的 `chosen.extract`（第 2 步已抓好）；
+  ③ 都没有时用 AniList 的 `description`（英文）或其他能找到的公开简介
 - 直接复制时仍需做最低限度清理：去掉明显剧透结尾、把不匹配的字长裁到 summary 40—80 字 /
   introduction 150—300 字范围；静默去掉「本节内容需随剧情更新」一类编辑提示
 - 0.4.0 已完成的 174 条是人工审定的，**不要回炉**；本流程适用于后续批次（含 1995—1996 试入库）

@@ -1,0 +1,71 @@
+# 抓 Bangumi 番剧简介（本机 api.bgm.tv 被 SNI 阻断，借助 Actions 境外网络）。
+# 由 scripts/anime/fetch-bgm.mjs 通过 API 触发，也可在 Actions 页面手动运行。
+# 产出 bgm-subjects artifact，脚本下载后解压到 raw/anime/bgm/。
+
+name: 抓取 Bangumi 简介
+
+on:
+  workflow_dispatch:
+    inputs:
+      subjects:
+        description: '要抓的 subject ID，逗号分隔（如 2,1313,21878）'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v5
+
+      - name: 安装 Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: 抓取 Bangumi subject
+        env:
+          SUBJECTS: ${{ inputs.subjects }}
+        run: |
+          mkdir -p bgm-out
+          failed=0
+          for id in $(echo "$SUBJECTS" | tr ',' ' '); do
+            id=$(echo "$id" | xargs)
+            [ -z "$id" ] && continue
+            echo "抓取 subject $id …"
+            if curl -fsS --retry 3 --max-time 30 \
+                -H 'User-Agent: myfirhtml/0.4 (anime chronicle data pipeline)' \
+                "https://api.bgm.tv/v0/subjects/$id" -o "bgm-out/$id.raw.json"; then
+              node -e '
+                const fs = require("fs");
+                const id = process.argv[1];
+                const raw = JSON.parse(fs.readFileSync(`bgm-out/${id}.raw.json`, "utf8"));
+                const out = {
+                  id: raw.id,
+                  name: raw.name,
+                  name_cn: raw.name_cn,
+                  summary: raw.summary,
+                  date: raw.date,
+                  platform: raw.platform,
+                };
+                fs.writeFileSync(`bgm-out/${id}.json`, JSON.stringify(out, null, 2) + "\n");
+                console.log(`${id} OK ${out.name_cn || out.name} summary=${out.summary?.length ?? 0} 字`);
+              ' "$id" || failed=1
+              rm -f "bgm-out/$id.raw.json"
+            else
+              echo "$id 抓取失败"
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then echo "有条目抓取失败"; exit 1; fi
+
+      - name: 上传结果
+        uses: actions/upload-artifact@v4
+        with:
+          name: bgm-subjects
+          path: bgm-out/*.json
+          retention-days: 7
