@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-30 14:30:00
+updated: 2026-11-30 19:10:00
 ---
 
 # 更新记录
@@ -7,6 +7,56 @@ updated: 2026-11-30 14:30:00
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.4.8] — 2026-11-30 19:10:00
+
+番剧数据全面转用**现成中文原文**：标题换成通行中文译名，简介直接复制 Bangumi 原文，
+不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。
+
+### 新增
+
+- **`bangumi-data` 作为标题与 ID 对齐桥**（<https://github.com/bangumi-data/bangumi-data>）：
+  它同时带 `aniList`、`bangumi`、`mal` 等站点 ID，正好补上 manami 库没有 Bangumi 链接的空缺。
+  下载走 `ghproxy.net` 镜像（7.6MB，本机直连不通）：
+  ```bash
+  curl -4 --noproxy '*' -fsSL --max-time 400 \
+    -o tmp/bangumi-data/data.json \
+    'https://ghproxy.net/https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json'
+  ```
+- **Bangumi 简介抓取管道**：先用 `bangumi-data` 的 AniList↔Bangumi ID 对齐，
+  再用 `titleTranslate` 标题兜底，得到 1356 个 subject ID；本机 `api.bgm.tv` 被 SNI 阻断，
+  借 GitHub Actions 境外网络分 8 批并行抓（每批 250 条），产出落 `tmp/anime-bgm/{id}.json`
+
+### 变更
+
+- **标题全部改中文**：1826 条里 **1419 条**现在是中文名（本次改名 1249 条）。
+  优先级：Bangumi `name_cn` → `bangumi-data` 的 `zh-Hans` → manami 中文 synonym → 保留原名。
+  剩下 374 条是**确实没有通行中文译名**的冷门 OVA / 特别篇（367 条含假名）+ 33 条官方
+  拉丁字母名（`AIR`、`Free!`、`NEW GAME!`、`K` 这类，本来就该保留拉丁写法）
+- **简介直接复制 Bangumi 原文**：**764 条**替换为 Bangumi 上的中文原文，不概括、不截断、不加省略号。
+  原先由我写的 350 条「XXXX 年首播的电视动画…」这类公式化摘要已全部清空——
+  站主要的是现成原文，宁可留空也不放自己概括的内容
+- **摘要语言校验**：Bangumi 的 `summary` 并不保证是中文，冷门条目存日文原文的有 **495 条**。
+  已加 `isChineseText()` 校验（含假名即判非中文），这批全部拒收、不再写入
+- **重名消歧**：12 组同名作品按季数 / 形态 / 年份加后缀区分，
+  如「银之匙 Silver Spoon (第二季)」「武装神姬 (OVA)」「宇宙兄弟 (Apo's Dream)」
+
+### 修复
+
+- **`.github/workflows/fetch-bgm.yml`**：原先只要有 1 条 subject 抓取失败就 `exit 1`，
+  已抓到的 249 条也一并作废、artifact 不上传。改为部分失败只告警，
+  并补 `if-no-files-found: warn`，整批不再白跑
+
+### 备注
+
+- **简介现状**：1826 条里 **832 条有中文原文**（764 条 Bangumi 原文 + 68 条原本就是中文的旧文案），
+  **994 条留空**。留空的构成：495 条 Bangumi 只给日文原文、已拒收；350 条旧文案是我自己概括的、
+  按规矩清掉；其余是 Bangumi 也没有 subject 或 `summary` 为空的冷门 OVA / 短篇 / 特别篇
+- **标题现状**：1419 条中文 + 33 条官方拉丁字母名 + 374 条无中文译名的日文原名
+- 数据来源许可：`bangumi-data` 为 MIT；`manami-project/anime-offline-database`
+  为 ODbL-1.0 + DbCL-1.0；Bangumi 简介遵循其站点的 CC 协议
 
 ---
 

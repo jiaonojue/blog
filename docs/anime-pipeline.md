@@ -17,8 +17,11 @@
 
 ## 〇·五、经验教训（0.4.0 实跑换来的，省你半小时排障）
 
-0. **中文名优先试 manami 离线库**（站主 2026-11-30 指定，详见 §〇·六）：`manami-project/anime-offline-database` 的 `synonyms` 里中文别名比 AniList 自带的多得多。**下次补中文名先跑这条管道**，别再一上来就爬萌娘百科。
-1. **数据源可达性**（2026-11-30 实测，链路修复后）：AniList GraphQL ✅ 通；GitHub release ✅ 通（走 `ghproxy.net` 镜像，见 §〇·六）；萌娘百科 `api.php` ✅ 通；`api.bgm.tv` ❌ 本机 SNI 阻断，走 GitHub Actions 境外网络（见 §〇·七）；`zh.wikipedia.org` ❌ 超时。**重试前先 curl 探测，别对着不可达的源白等**。
+0. **中文名与简介的硬规矩**（站主 2026-11-30 定，详见 §〇·八）：番剧标题必须是中文名，简介必须是**复制来的现成中文原文**，不许自己概括。**做不到要先问站主**，别自作主张。
+   - 中文名优先顺序：Bangumi `name_cn` → `bangumi-data` 的 `zh-Hans` → manami `synonyms` → 保留原名
+   - 简介唯一可用来源是 Bangumi `summary`（AniList 只有英文，萌娘网页搜索误判严重）
+   - 别指望 manami 库补简介——它**没有简介字段**，也没有 Bangumi 链接
+1. **数据源可达性**（2026-11-30 实测，链路修复后）：AniList GraphQL ✅ 通；GitHub release ✅ 通（走 `ghproxy.net` 镜像，见 §〇·六）；`ghproxy.net` 下载 `bangumi-data` ✅ 通（7.6MB 需 400s 超时）；萌娘百科 `api.php` ✅ 通；`api.bgm.tv` ❌ 本机 SNI 阻断，走 GitHub Actions 境外网络（见 §〇·七）；`zh.wikipedia.org` ❌ 超时；`r.jina.ai` ❌ 不通。**重试前先 curl 探测，别对着不可达的源白等**。
    - 萌娘百科 `api.php` 的搜索接口已返回 `Unauthorized API call`（匿名调用被封），网页搜索虽然 200 但误判严重；`raw.githubusercontent.com` 在本环境被重置（真实 IP 也握手失败）。
 2. **限速器死锁**：`lib.mjs` 的 `RateLimiter` 里，**429 重试绝不能递归调用 `anilistQuery` 重新入队**——下一个槽位在等当前任务 settle，当前任务又在等重试结果，互相等待 → 事件循环清空 → Node 以 exit 13 无声退出。重试循环必须放在同一队列槽位内部（现在的实现已修正，改它之前想清楚）。
 3. **顶层 await + fetch 必须带超时**：`AbortSignal.timeout(30_000)`。挂死的请求会拖住整个限速队列，进程以 exit 13 静默死亡，日志只有一行 `Detected unsettled top-level await`。
@@ -96,7 +99,120 @@ curl -L 'https://gcore.jsdelivr.net/gh/manami-project/anime-offline-database@mas
 `anilist-minified.json`（1.6MB，deadEntries 193170 条）与全量库
 `anime-offline-database-minified.json.zst`（5.8MB → 解压 59MB / 41537 条），数据完整可读。
 （`synonyms` 里 Death Note → 「死亡笔记」/「死亡筆記本」样例已确认。）
-此前 0.4.6 因链路不通改用 AniList 自带 synonyms 补的 153 条中文名，可用全量库复核覆盖。
+
+**重要更正**：`anilist-minified.json` 只有 `deadEntries`（193170 个失效 AniList ID），
+**不是可用番剧数据**；真正能用的是全量库 `anime-offline-database-minified.json`。
+另外全量库 **没有任何 Bangumi 链接**（41537 条里 `bgm.tv` 链接数为 0），
+所以它只能补中文名，补简介必须另找 `bangumi-data` + Bangumi API（见 §〇·八）。
+
+### 0.4.8 实际跑出来的结果
+
+- 全量库 `synonyms` 贡献中文名 **89 条**（覆盖率低于预期，单靠它远远不够）
+- 与 `bangumi-data` 合并后：1826 条里 1419 条拿到中文名（见 §〇·八）
+
+---
+
+## 〇·八、bangumi-data + Bangumi：中文名与简介的完整管道（0.4.8 定型）
+
+> **站主 2026-11-30 定下的规矩：番剧标题必须是中文名，简介必须是复制来的现成中文原文。
+> 以后每次都这么做；如果因为数据源原因做不到，必须先跟站主确认，不许自作主张概括。**
+
+### 为什么需要 bangumi-data
+
+manami 库有中文 `synonyms` 但没有 Bangumi ID，Bangumi 有简介但没有 AniList ID。
+`bangumi-data`（<https://github.com/bangumi-data/bangumi-data>，MIT）正好是桥梁——
+每条记录带 `sites` 数组，同时给出 `aniList` / `bangumi` / `mal` / `anidb` 的 ID，
+还有 `titleTranslate['zh-Hans']` 中文译名。
+
+### 下载
+
+```bash
+mkdir -p tmp/bangumi-data
+curl -4 --noproxy '*' -fsSL --max-time 400 \
+  -o tmp/bangumi-data/data.json \
+  'https://ghproxy.net/https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json'
+```
+
+7.6MB / 8933 条。官方 raw 直连不通，必须走 `ghproxy.net` 镜像（本机实测可用）。
+`tmp/` 已 gitignore，不进仓库。
+
+### 对齐流程
+
+1. **AniList ID 精确对齐**（首选）：`items/{id}.json` 的 `anilistId` →
+   `bangumi-data` 里 `sites[site=aniList].id` → 同条目的 `sites[site=bangumi].id`。
+   实测 1826 条里 **1167 条**命中
+2. **标题兜底**（其次）：把 `bangumi-data` 的 `title` + 所有 `titleTranslate` 做
+   归一化（小写、去空格和标点）建索引，用条目的 `originalTitle` / `title` / `aliases` 反查。
+   实测补到 **189 条**（`12-sai`、`16bit`、`22/7`、`安达与岛村` 这类没 `anilistId` 的老条目）
+3. 合计 **1356 个 Bangumi subject ID**
+
+### 抓简介
+
+本机 `api.bgm.tv` 是 SNI 级阻断（见 §〇·七），必须走 GitHub Actions：
+
+- workflow：`.github/workflows/fetch-bgm.yml`，`workflow_dispatch` 输入 `subjects`（逗号分隔）
+- **每批 250 条**，并行 dispatch 多批（实测 5 批并行 25 分钟全部完成）
+- artifact 名 `bgm-subjects`，解压到 `tmp/anime-bgm/{id}.json`
+- **注意**：workflow 曾经「只要 1 条失败就 exit 1」，导致 249 条成功数据跟着作废。
+  0.4.8 已改成部分失败只告警
+
+### 字段映射
+
+| 目标字段          | 来源                                     | 规则                                                     |
+| ----------------- | ---------------------------------------- | -------------------------------------------------------- |
+| `title`           | `bangumi.name_cn`                        | 必须纯中文（含汉字、不含假名）；空或拉丁文则降级         |
+| `title`（降级 1） | `bangumi-data.titleTranslate['zh-Hans']` | 过滤出纯中文                                             |
+| `title`（降级 2） | manami `synonyms`                        | 过滤出纯中文                                             |
+| `summary`         | `bangumi.summary`                        | **原文直接复制**，`\r\n` 归一为 `\n`，不截断、不加省略号 |
+| `introduction`    | 同 `summary`                             | 详情页展示用，与年表卡片一致                             |
+
+### ⚠️ 摘要必须校验语言（0.4.8 踩过的坑）
+
+**Bangumi 的 `summary` 不保证是中文。** 冷门条目有大量直接存日文原文的——
+0.4.8 第一次写入时，1259 条里混进了 495 条日文简介，站点看起来像日文站。
+现在写入前必须过 `isChineseText()`：
+
+```js
+function isChineseText(s) {
+  if (!s || !/[一-鿿]/.test(s)) return false
+  if (/[\u3040-\u30ff]/.test(s)) return false // 含假名一律判非中文
+  const han = (s.match(/[一-鿿]/g) || []).length
+  return han / s.length >= 0.25 // 汉字占比过低也不合格
+}
+```
+
+日文简介一律拒收，不要「先放上去以后再说」。
+
+### 我自己写的公式化摘要也要清掉
+
+`summary` 以「XXXX 年首播的电视动画…」「改编自…」「《X》的剧场版…」开头的，
+是 0.4.5 之前我自己概括的文案，站主明确不要。0.4.8 清了 350 条。
+判断函数 `looksFormulaic()` 在 `tmp/apply-bgm.mjs` 里。
+
+### 重名消歧（必须做）
+
+`build-anime-data.mjs` 会校验 title 唯一，撞名直接 build 失败。
+`bangumi.name_cn` 经常把续作/OVA 译成同一个名字，所以改名后要按优先级加后缀：
+
+1. 原标题里的季数标记：`第二季` / `2nd Season` / `Part IV`
+2. 原标题里的形态标记：`剧场版` / `OVA` / `OAD`
+3. 原标题里的独立副标题：`#0`、`Apo's Dream`
+4. 年份
+
+例：`银之匙 Silver Spoon (第二季)`、`武装神姬 (OVA)`、`宇宙兄弟 (Apo's Dream)`、
+`凉宫春日的忧郁 (2009)`。0.4.8 处理了 12 组。
+
+### 已知缺口（不要假装做到了）
+
+- **374 条标题不是中文**：367 条是冷门 OVA / 特别篇 / 短篇，Bangumi 的 `name_cn` 也是空的
+  （已实查 44 条确认），另外 33 条是官方拉丁字母名（`AIR`、`Free!`、`NEW GAME!`、`K`），
+  本来就该保留拉丁写法
+- **994 条没有简介**：495 条 Bangumi 只给日文原文（已拒收）、350 条旧文案是我自己概括的
+  （已清空）、其余是 Bangumi 也没有 subject 或 `summary` 为空的冷门 OVA / 短篇 / 特别篇
+- **补不了的不要硬补**：AniList 的 `description` 只有英文，不符合「中文原文」要求；
+  萌娘百科网页搜索误判严重（0.4.5 踩过坑）。宁缺毋滥，等站主给可用来源
+- **做不到要问站主**：站主定的规矩是「如果以后因为某些原因做不到标题和简介，需要等我确认情况」。
+  数据源缺口不是我能自行决定降级处理的理由
 
 ---
 

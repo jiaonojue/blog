@@ -528,10 +528,74 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-30 10:42:00",
+    "updated": "2026-11-30 19:10:00",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.4.8",
+        "date": "2026-11-30 19:10:00",
+        "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong><code>bangumi-data</code> 作为标题与 ID 对齐桥</strong>（<a href=\"https://github.com/bangumi-data/bangumi-data\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/bangumi-data/bangumi-data</a>）：\n它同时带 <code>aniList</code>、<code>bangumi</code>、<code>mal</code> 等站点 ID，正好补上 manami 库没有 Bangumi 链接的空缺。\n下载走 <code>ghproxy.net</code> 镜像（7.6MB，本机直连不通）：<pre class=\"shiki shiki-themes github-light vitesse-dark\" style=\"background-color:#fff;--shiki-dark-bg:#121212;color:#24292e;--shiki-dark:#dbd7caee\" tabindex=\"0\"><code class=\"language-bash\"><span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#80A665\">curl</span><span style=\"color:#005CC5;--shiki-dark:#C99076\"> -4</span><span style=\"color:#005CC5;--shiki-dark:#C99076\"> --noproxy</span><span style=\"color:#032F62;--shiki-dark:#C98A7D77\"> '</span><span style=\"color:#032F62;--shiki-dark:#C98A7D\">*</span><span style=\"color:#032F62;--shiki-dark:#C98A7D77\">'</span><span style=\"color:#005CC5;--shiki-dark:#C99076\"> -fsSL</span><span style=\"color:#005CC5;--shiki-dark:#C99076\"> --max-time</span><span style=\"color:#005CC5;--shiki-dark:#4C9A91\"> 400</span><span style=\"color:#005CC5;--shiki-dark:#C99076\"> \\</span></span>\n<span class=\"line\"><span style=\"color:#005CC5;--shiki-dark:#C99076\">  -o</span><span style=\"color:#032F62;--shiki-dark:#C98A7D\"> tmp/bangumi-data/data.json</span><span style=\"color:#005CC5;--shiki-dark:#C99076\"> \\</span></span>\n<span class=\"line\"><span style=\"color:#032F62;--shiki-dark:#C98A7D77\">  '</span><span style=\"color:#032F62;--shiki-dark:#C98A7D\">https://ghproxy.net/https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json</span><span style=\"color:#032F62;--shiki-dark:#C98A7D77\">'</span></span></code></pre>\n</li>\n<li><strong>Bangumi 简介抓取管道</strong>：先用 <code>bangumi-data</code> 的 AniList↔Bangumi ID 对齐，\n再用 <code>titleTranslate</code> 标题兜底，得到 1356 个 subject ID；本机 <code>api.bgm.tv</code> 被 SNI 阻断，\n借 GitHub Actions 境外网络分 8 批并行抓（每批 250 条），产出落 <code>tmp/anime-bgm/{id}.json</code></li>\n</ul>\n"
+          },
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>标题全部改中文</strong>：1826 条里 <strong>1419 条</strong>现在是中文名（本次改名 1249 条）。\n优先级：Bangumi <code>name_cn</code> → <code>bangumi-data</code> 的 <code>zh-Hans</code> → manami 中文 synonym → 保留原名。\n剩下 374 条是<strong>确实没有通行中文译名</strong>的冷门 OVA / 特别篇（367 条含假名）+ 33 条官方\n拉丁字母名（<code>AIR</code>、<code>Free!</code>、<code>NEW GAME!</code>、<code>K</code> 这类，本来就该保留拉丁写法）</li>\n<li><strong>简介直接复制 Bangumi 原文</strong>：<strong>764 条</strong>替换为 Bangumi 上的中文原文，不概括、不截断、不加省略号。\n原先由我写的 350 条「XXXX 年首播的电视动画…」这类公式化摘要已全部清空——\n站主要的是现成原文，宁可留空也不放自己概括的内容</li>\n<li><strong>摘要语言校验</strong>：Bangumi 的 <code>summary</code> 并不保证是中文，冷门条目存日文原文的有 <strong>495 条</strong>。\n已加 <code>isChineseText()</code> 校验（含假名即判非中文），这批全部拒收、不再写入</li>\n<li><strong>重名消歧</strong>：12 组同名作品按季数 / 形态 / 年份加后缀区分，\n如「银之匙 Silver Spoon (第二季)」「武装神姬 (OVA)」「宇宙兄弟 (Apo's Dream)」</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong><code>.github/workflows/fetch-bgm.yml</code></strong>：原先只要有 1 条 subject 抓取失败就 <code>exit 1</code>，\n已抓到的 249 条也一并作废、artifact 不上传。改为部分失败只告警，\n并补 <code>if-no-files-found: warn</code>，整批不再白跑</li>\n</ul>\n"
+          },
+          {
+            "label": "备注",
+            "html": "<ul>\n<li><strong>简介现状</strong>：1826 条里 <strong>832 条有中文原文</strong>（764 条 Bangumi 原文 + 68 条原本就是中文的旧文案），\n<strong>994 条留空</strong>。留空的构成：495 条 Bangumi 只给日文原文、已拒收；350 条旧文案是我自己概括的、\n按规矩清掉；其余是 Bangumi 也没有 subject 或 <code>summary</code> 为空的冷门 OVA / 短篇 / 特别篇</li>\n<li><strong>标题现状</strong>：1419 条中文 + 33 条官方拉丁字母名 + 374 条无中文译名的日文原名</li>\n<li>数据来源许可：<code>bangumi-data</code> 为 MIT；<code>manami-project/anime-offline-database</code>\n为 ODbL-1.0 + DbCL-1.0；Bangumi 简介遵循其站点的 CC 协议</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
+        "version": "0.4.7",
+        "date": "2026-11-30 14:30:00",
+        "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>项目外工具箱</strong>：<code>netdoctor.mjs</code>（网络自检）、<code>fetch-manami.mjs</code>（manami 多链路下载）、\n<code>fetch-bgm.mjs</code>（Bangumi 双通道抓取）、<code>一键下载.bat</code>、<code>README.md</code>。\n所有请求带 <code>--noproxy '*'</code> 和 <code>-4</code>，<strong>开不开 Steam++ 都能用</strong>——\nSteam++ 会改系统代理（<code>127.0.0.1:26561</code>）和 hosts，这些脚本不依赖也不修改它们</li>\n<li><strong><code>.github/workflows/fetch-bgm.yml</code></strong>：唯一留在项目里的网络相关文件，Bangumi 抓取的\nActions 境外网络出口，必须留在 main 分支才能被 <code>workflow_dispatch</code> 触发</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>GitHub 下载链路</strong>：实测 <code>raw.githubusercontent.com</code> 与官方 release download 在本机被重置，\n工具箱脚本多链路回退（官方直连 → <code>ghproxy.net</code> → <code>gcore.jsdelivr.net</code>），已成功下载\n<code>anilist-minified.json</code>（1.6MB）与全量库（zst 5.8MB → 解压 59MB / 41537 条）。\n下载文件放 <code>tmp/anime-offline-database/</code>（之前对话指定），0.4.6 里「下载链路不通」的备注作废</li>\n<li><strong>Bangumi 抓取链路</strong>：定位为本机 DNS 污染 + SNI 级阻断（换 Cloudflare 真实 IP 后 TLS 仍被 reset，\n换端口无效，公共代理要 key 或已失活），工具箱脚本先试本机直连（绕开系统代理/IPv6），\n不通则借 Actions 境外网络，简介原文落到 <code>tmp/anime-bgm/{id}.json</code></li>\n</ul>\n"
+          },
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><code>docs/anime-pipeline.md</code> §〇·五 / §〇·六 / §〇·七 更新网络环境说明，下载/抓取改指向项目外工具箱，\n路径改为 <code>tmp/</code>；第 6 步简介底稿来源加上 Bangumi 原文优先。\n0.4.7 初版曾把脚本放进 <code>scripts/anime/</code>，本次按站主「本对话文件不放项目目录」的要求移出。</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 3,
+        "version": "0.4.6",
+        "date": "2026-11-30 11:55:00",
+        "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>manami 离线库接入说明</strong>（<code>docs/anime-pipeline.md</code> §〇·六）——下次补中文名的首选来源：\n<ul>\n<li>库地址：<a href=\"https://github.com/manami-project/anime-offline-database\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/manami-project/anime-offline-database</a>，许可 ODbL-1.0 + DbCL-1.0，\n每周更新（2026-27 版 41537 条）；数据文件在 releases，不在仓库主分支</li>\n<li>下载：<code>curl -L -o raw/anime/manami/anilist-minified.json \\ 'https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anilist-minified.json'</code>\n（约 2MB，够用；全量库 59MB / zst 6MB 按需下；<code>raw/</code> 不进仓库）</li>\n<li>用法：从每条记录的 <code>sources</code> 里取 <code>anilist.co/anime/{id}</code>，按 <code>anilistId</code> 对齐本站\n<code>items/{id}.json</code>（老条目在 <code>legacy.anilistId</code>），从 <code>synonyms</code> 里挑纯中文名（含汉字、\n不含假名/韩文/西里尔），只改 <code>title</code> 不改 id/year/ratings，跑 <code>prettierWrite</code> +\n<code>npm run anime:build</code>，命中数与改名清单记进 CHANGELOG</li>\n<li><strong>限制</strong>：这个库没有简介字段，中文简介仍要另找来源</li>\n</ul>\n</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li>0.4.5 提交里混进 172 张已删条目的孤儿封面（删条目在前、转码在后导致清单漏掉），\n已全部清除，封面与条目现在严格一一对应（各 1826）</li>\n</ul>\n"
+          },
+          {
+            "label": "备注",
+            "html": "<ul>\n<li>本环境实测：<code>api.github.com</code> 可读 README / releases 元数据但很快触发 403 限流，\n<code>raw.githubusercontent.com</code> 与 release download 均超时不通（后者 302 跳到 API）。\n本次只通过 API 读到 README，确认字段结构与中文别名样例（Death Note → 「死亡笔记」）；\n下载链路通了以后按上面流程批量跑即可。</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 4,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -551,7 +615,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 5,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",
