@@ -1,6 +1,6 @@
 {
   "id": "oda-nobuna-no-yabou",
-  "title": "Oda Nobuna no Yabou",
+  "title": "織田信奈の野望",
   "originalTitle": "織田信奈の野望",
   "aliases": ["The Ambition of Oda Nobuna"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年首播的历史喜剧电视动画，改编自春日弘的轻小说《织田信奈的野望》。十七岁的高中生相良良晴某天穿越到战国时代——在这里，所有大名都是可爱的少女！良晴遇见了织田信长的女性版本「织田信奈」，开始代替已死的木下藤吉郎为她效力。作品把战国群雄全部性转，把本能寺与天下布武的史诗织进后宫喜剧里，是战国题材里人气较高的一部。",
   "studio": "MADHOUSE",
   "tags": ["动作", "喜剧", "剧情", "恋爱", "历史", "异世界"],
-  "note": ""
+  "note": "",
+  "anilistId": 11933
 }

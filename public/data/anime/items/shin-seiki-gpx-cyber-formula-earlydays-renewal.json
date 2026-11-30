@@ -1,6 +1,6 @@
 {
   "id": "shin-seiki-gpx-cyber-formula-earlydays-renewal",
-  "title": "Shin Seiki GPX Cyber Formula: EARLYDAYS RENEWAL",
+  "title": "新世紀GPXサイバーフォーミュラ EARLYDAYS RENEWAL",
   "originalTitle": "新世紀GPXサイバーフォーミュラ EARLYDAYS RENEWAL",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "Sunrise",
   "tags": ["剧情", "科幻", "运动"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 1396
 }

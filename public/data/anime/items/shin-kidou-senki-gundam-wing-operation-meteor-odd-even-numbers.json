@@ -1,6 +1,6 @@
 {
   "id": "shin-kidou-senki-gundam-wing-operation-meteor-odd-even-numbers",
-  "title": "Shin Kidou Senki Gundam Wing: Operation Meteor - ODD＆EVEN NUMBERS",
+  "title": "新機動戦記ガンダムＷ オペレーション・メテオ ODD＆EVEN NUMBERS",
   "originalTitle": "新機動戦記ガンダムＷ オペレーション・メテオ ODD＆EVEN NUMBERS",
   "aliases": ["Mobile Suit Gundam Wing: Operation Meteor"],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "1996 年发售的《新机动战记高达 W 》总集篇影像两卷，回顾 TV 系列的关键事件。每卷包含「奇数」与「偶数」两集：奇数集以希洛、托洛瓦与张五飞为主线，偶数集则聚焦迪奥与卡特鲁。两卷还收录了 TV 版最终话之后角色的简短新镜头，作为正篇的补充影像，是系列粉丝向的总集篇资料。",
   "studio": "Sunrise",
   "tags": ["动作", "冒险", "剧情", "机甲", "科幻"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 3626
 }

@@ -1,6 +1,6 @@
 {
   "id": "dokkan-robotendon",
-  "title": "Dokkan! Robotendon",
+  "title": "ドッカン! ロボ天どん",
   "originalTitle": "ドッカン! ロボ天どん",
   "aliases": [],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "Tatsunoko Production",
   "tags": ["冒险", "日常"],
-  "note": ""
+  "note": "",
+  "anilistId": 182145
 }

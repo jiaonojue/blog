@@ -1,6 +1,6 @@
 {
   "id": "dantalian-no-shoka-ibarahime",
-  "title": "Dantalian no Shoka: Ibarahime",
+  "title": "ダンタリアンの書架 荊姫",
   "originalTitle": "ダンタリアンの書架 荊姫",
   "aliases": ["The Mystic Archives of Dantalian: Ibarahime"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年发售的《丹特丽安的书架》OVA，随阿倍野茶子的漫画版第五卷限定版附赠，收录全新原创一话「荆姬」。幻书与藏书家族的世界里，一段关于荆棘与公主的短篇故事展开。OVA 是 TV 版完结后的粉丝向补充。",
   "studio": "GAINAX",
   "tags": ["动作", "悬疑", "历史"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 12879
 }

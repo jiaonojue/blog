@@ -1,6 +1,6 @@
 {
   "id": "corpse-party-missing-footage",
-  "title": "Corpse Party: Missing Footage",
+  "title": "コープスパーティー Missing Footage",
   "originalTitle": "コープスパーティー Missing Footage",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年发售的 OVA 短篇，随衍生游戏《尸体派对 -The Anthology- 幸子的恋爱游戏 Hysteric Birthday 2U 》限定版捆绑。内容为原作世界的「缺失片段」：学生们在恐怖事件降临前的日常与不祥预兆。作为恐怖 IP 的补充影像，氛围与正篇一脉相承。",
   "studio": "Asread",
   "tags": ["恐怖", "血腥", "校园", "幽灵"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 13807
 }

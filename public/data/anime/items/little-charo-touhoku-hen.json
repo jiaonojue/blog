@@ -1,6 +1,6 @@
 {
   "id": "little-charo-touhoku-hen",
-  "title": "Little Charo: Touhoku-hen",
+  "title": "リトル・チャロ東北編",
   "originalTitle": "リトル・チャロ東北編",
   "aliases": ["Little Charo: Magical Journey in Tohoku"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年首播的英语教育短篇电视动画，《 Little Charo 》的东北篇。小狗夏罗在日本东北地区的岩手县远野四处冒险，试图找到「八角星笔记」以阻止当地传说中的长脚怪再现。作品是 NHK 的语言学习企划，把冒险故事与英语教学结合。",
   "studio": "Spooky graphic",
   "tags": ["日常", "超自然"],
-  "note": ""
+  "note": "",
+  "anilistId": 13465
 }

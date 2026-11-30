@@ -1,6 +1,6 @@
 {
   "id": "haou-taikei-ryuu-knight-adeu-legend-final",
-  "title": "Haou Taikei Ryuu Knight: Adeu Legend Final",
+  "title": "覇王大系リューナイト アデュー・レジェンド・ファイナル 温泉ダンジョンの決闘",
   "originalTitle": "覇王大系リューナイト アデュー・レジェンド・ファイナル 温泉ダンジョンの決闘",
   "aliases": ["Lord of Lords Ryu Knight: Adeu's Legend Final"],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "Sunrise",
   "tags": ["冒险", "奇幻", "机甲"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 1851
 }

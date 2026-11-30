@@ -1,6 +1,6 @@
 {
   "id": "jikuu-bouken-nuumamonjaa",
-  "title": "Jikuu Bouken Nuumamonjaa",
+  "title": "時空冒険ヌウマモンジャー",
   "originalTitle": "時空冒険ヌウマモンジャー",
   "aliases": ["Chrono Trigger"],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "1995 年发售的 OVA 短篇，与经典 RPG《时空之轮》联动，讲述游戏中隐藏角色们的番外故事。整部作品像一场狂欢节：游戏开场的那座嘉年华在片中被大幅展开，由不同的角色分别体验，其中以机器人搭档的戏份最重。作品延续游戏的音乐气质与彩蛋式幽默，是游戏玩家向的联动加映，篇幅短小，风格轻松。",
   "studio": "",
   "tags": ["动作", "喜剧", "奇幻", "机器人"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 1751
 }

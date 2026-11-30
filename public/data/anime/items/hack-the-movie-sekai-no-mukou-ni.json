@@ -1,6 +1,6 @@
 {
   "id": "hack-the-movie-sekai-no-mukou-ni",
-  "title": ".hack//The Movie: Sekai no Mukou ni",
+  "title": ".hack//The Movie セカイの向こうに",
   "originalTitle": ".hack//The Movie セカイの向こうに",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年上映的 CG 剧场动画，改编自 CyberConnect2 的网游题材 IP 《 .hack// 》。2024 年，计算机网络渗透进日常生活的每个角落。十四岁的少女某天受邀进入网游「 The World 」——游戏里的一场事故之后，现实世界开始扭曲变形。剧场版把系列一贯的「游戏与现实互噬」主题做成了 90 分钟的 3D 长片，是 .hack 世界观影像化的集大成之作。",
   "studio": "",
   "tags": ["动作", "冒险", "奇幻", "悬疑", "虚拟世界", "游戏改编"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 11375
 }

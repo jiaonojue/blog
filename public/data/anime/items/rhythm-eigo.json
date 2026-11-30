@@ -1,6 +1,6 @@
 {
   "id": "rhythm-eigo",
-  "title": "Rhythm Eigo",
+  "title": "リズムえいご",
   "originalTitle": "リズムえいご",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "",
   "tags": ["音乐"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 213432
 }

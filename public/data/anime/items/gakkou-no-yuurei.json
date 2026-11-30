@@ -1,6 +1,6 @@
 {
   "id": "gakkou-no-yuurei",
-  "title": "Gakkou no Yuurei",
+  "title": "学校の幽霊",
   "originalTitle": "学校の幽霊",
   "aliases": [],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "1996 年发售的 OVA 短篇集，主题是「学校里的怪谈」。影片由数个校园怪谈小故事连缀而成，采用真人实拍与动画混搭的形式呈现——实拍部分营造纪实氛围，动画部分负责还原怪谈的画面感。这种混合形式在九十年代的校园怪谈影像化里相当罕见，如今看也是一部形式先于内容的实验作品。",
   "studio": "Aubeck",
   "tags": ["恐怖", "幽灵", "校园"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 20353
 }

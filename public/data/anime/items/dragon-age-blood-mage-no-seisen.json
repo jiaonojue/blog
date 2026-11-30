@@ -1,6 +1,6 @@
 {
   "id": "dragon-age-blood-mage-no-seisen",
-  "title": "Dragon Age: Blood Mage no Seisen",
+  "title": "ドラゴンエイジ ブラッドメイジの聖戦",
   "originalTitle": "ドラゴンエイジ ブラッドメイジの聖戦",
   "aliases": ["Dragon Age: Dawn of the Seeker"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年发售的 CG 剧场动画，改编自 BioWare 的 RPG 《龙腾世纪》。黑暗与野蛮的年代，「圣辉会」崛起——一个试图为被邪恶魔法腐蚀的世界带来秩序的宗教组织。在教皇领导下，圣殿骑士无情地约束法师及其魔法结社。当圣殿骑士无力回天时，圣辉会最精锐的组织出手了——「寻求者」。作品把游戏世界观浓缩成一部正剧短片，是游戏改编 CG 动画的早期尝试。",
   "studio": "",
   "tags": ["动作", "奇幻"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 11705
 }

@@ -28,6 +28,7 @@ query ($page: Int, $season: MediaSeason, $year: Int) {
       id
       idMal
       format
+      countryOfOrigin
       title { romaji english native }
       startDate { year month day }
       endDate { year }

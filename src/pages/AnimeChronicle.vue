@@ -760,17 +760,14 @@ const yearNow = new Date().getFullYear()
   white-space: nowrap;
 }
 
+/* 简介不设行数上限：站主要的是完整复制来的原文，不是被截断的摘要 */
 .chron-summary {
   margin-top: 7px;
   font-size: 12.5px;
   line-height: 1.65;
   color: var(--ink-soft);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  min-height: 62px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .chron-tags {
@@ -845,7 +842,7 @@ const yearNow = new Date().getFullYear()
   }
 
   .chron-summary {
-    display: none;
+    display: block;
   }
 }
 </style>

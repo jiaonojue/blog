@@ -1,6 +1,6 @@
 {
   "id": "backstage-idol-story",
-  "title": "Backstage Idol Story",
+  "title": "バックステージ・アイドル・ストーリー",
   "originalTitle": "バックステージ・アイドル・ストーリー",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "",
   "tags": ["喜剧", "偶像"],
-  "note": ""
+  "note": "",
+  "anilistId": 15787
 }

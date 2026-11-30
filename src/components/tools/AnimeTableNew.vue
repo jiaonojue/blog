@@ -63,6 +63,7 @@ import AnimeTimeline from '@/components/tools/AnimeTimeline.vue'
 import AnimeDetail from '@/components/tools/AnimeDetail.vue'
 import AnimeShards from '@/components/tools/AnimeShards.vue'
 import AnimePoster from '@/components/tools/AnimePoster.vue'
+import AnimePeek from '@/components/tools/AnimePeek.vue'
 
 /* ── 数据 ─────────────────────────────────────────────────── */
 
@@ -387,6 +388,9 @@ function contextFavorite(): void {
 
 function onGlobalClick(): void {
   contextMenu.value = null
+  disarmPeek()
+  // 钉住的窗：点到卡片外面就关掉（卡片自己的 @click.stop 拦住这里）
+  if (peekPinned.value) closePeek()
 }
 
 /* ── 筛选 / 排序 / 视图 ──────────────────────────────────── */
@@ -533,6 +537,52 @@ const viewRatio = computed(() => {
 /* ── 详情弹窗 ────────────────────────────────────────────── */
 
 const detailRow = ref<AnimeRow | null>(null)
+
+/* ── 行速览悬浮窗 ────────────────────────────────────────── */
+const peekRow = ref<AnimeRow | null>(null)
+const peekPos = ref({ x: 0, y: 0 })
+const peekPinned = ref(false)
+let peekTimer = 0
+const PEEK_DELAY = 1400
+
+function placePeek(target: HTMLElement): void {
+  const r = target.getBoundingClientRect()
+  const w = 300
+  const h = 340
+  const x = Math.min(Math.max(12, r.left + 40), window.innerWidth - w - 12)
+  const y = Math.min(Math.max(12, r.top - 40), window.innerHeight - h - 12)
+  peekPos.value = { x, y }
+}
+
+function armPeek(row: AnimeRow, target: HTMLElement): void {
+  if (peekPinned.value || window.matchMedia('(hover: none)').matches) return
+  window.clearTimeout(peekTimer)
+  const current = row
+  peekTimer = window.setTimeout(() => {
+    if (peekPinned.value) return
+    placePeek(target)
+    peekRow.value = current
+    peekPinned.value = false
+  }, PEEK_DELAY)
+}
+
+function disarmPeek(): void {
+  window.clearTimeout(peekTimer)
+  if (!peekPinned.value) peekRow.value = null
+}
+
+function pinPeek(row: AnimeRow, target: HTMLElement): void {
+  window.clearTimeout(peekTimer)
+  placePeek(target)
+  peekRow.value = row
+  peekPinned.value = true
+}
+
+function closePeek(): void {
+  window.clearTimeout(peekTimer)
+  peekRow.value = null
+  peekPinned.value = false
+}
 
 /* ── 列表视图的行级指针交互 ──────────────────────────────── */
 
@@ -780,6 +830,7 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onTableScroll)
   window.removeEventListener('resize', onTableScroll)
   window.removeEventListener('click', onGlobalClick)
+  window.clearTimeout(peekTimer)
   rowObserver?.disconnect()
   window.clearTimeout(inkTimer)
   window.clearTimeout(refreshTimer)
@@ -1151,6 +1202,8 @@ function exportJson(): void {
         :data-row-name="row.name"
         data-fx="row"
         :style="{ '--i': Math.min(i, 24) }"
+        @pointerenter="armPeek(row, $event.currentTarget as HTMLElement)"
+        @pointerleave="disarmPeek"
         @dblclick="startEdit(row, 'score')"
         @contextmenu="openContext($event, row)"
       >
@@ -1158,7 +1211,15 @@ function exportJson(): void {
           {{ rankOf.get(row.name) ?? i + 1 }}
         </span>
 
-        <span class="anime-cover" :class="{ 'is-loading': lookingUp.has(row.name) }">
+        <span
+          class="anime-cover"
+          :class="{ 'is-loading': lookingUp.has(row.name) }"
+          role="button"
+          tabindex="0"
+          title="点封面速览这部番"
+          @click.stop="pinPeek(row, $event.currentTarget as HTMLElement)"
+          @keydown.enter.stop="pinPeek(row, $event.currentTarget as HTMLElement)"
+        >
           <img
             v-if="row.cover && !brokenCovers.has(row.name)"
             :src="withBase(row.cover)"
@@ -1311,6 +1372,16 @@ function exportJson(): void {
       :all-rows="rows"
       :broken-covers="brokenCovers"
       @close="detailRow = null"
+    />
+
+    <AnimePeek
+      :row="peekRow"
+      :all-rows="rows"
+      :broken-covers="brokenCovers"
+      :x="peekPos.x"
+      :y="peekPos.y"
+      :pinned="peekPinned"
+      @close="closePeek"
     />
 
     <!-- ── 导出 ───────────────────────────────────────── -->

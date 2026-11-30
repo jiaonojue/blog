@@ -1,6 +1,6 @@
 {
   "id": "doraemon-nobita-to-kiseki-no-shima-animal-adventure",
-  "title": "Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+  "title": "ドラえもん のび太と奇跡の島 ～アニマル アドベンチャー～",
   "originalTitle": "ドラえもん のび太と奇跡の島 ～アニマル アドベンチャー～",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "Shin-Ei Animation",
   "tags": ["冒险", "喜剧", "奇幻"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 11053
 }

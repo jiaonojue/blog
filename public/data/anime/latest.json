@@ -1,7 +1,7 @@
 [
   {
     "id": "atri-my-dear-moments",
-    "title": "ATRI -My Dear Moments- -",
+    "title": "ATRI -My Dear Moments-",
     "originalTitle": "ATRI -My Dear Moments-",
     "year": 2024,
     "status": "finished",
@@ -131,7 +131,7 @@
   },
   {
     "id": "slow-loop",
-    "title": "Slow Loop",
+    "title": "スローループ",
     "originalTitle": "スローループ",
     "year": 2022,
     "status": "finished",
@@ -352,12 +352,12 @@
   },
   {
     "id": "22-7",
-    "title": "22/7",
+    "title": "22/7 (ナナブンノニジュウニ)",
     "originalTitle": "22/7 (ナナブンノニジュウニ)",
     "year": 2020,
     "status": "finished",
     "cover": "/images/anime/22-7.webp",
-    "summary": "从「墙」后面走出来的虚拟偶像组合。偶像企划与悬疑设定的混合，把「命令与自我」的矛盾写成了一条完整的主线。",
+    "summary": "",
     "tags": ["剧情", "音乐", "偶像", "动漫"],
     "studio": "A-1 Pictures",
     "hasRatings": true,
@@ -456,7 +456,7 @@
   },
   {
     "id": "endro",
-    "title": "ENDRO~!",
+    "title": "えんどろ〜！",
     "originalTitle": "えんどろ〜！",
     "year": 2019,
     "status": "finished",

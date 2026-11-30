@@ -1,6 +1,6 @@
 {
   "id": "meitantei-conan-excalibur-no-kiseki",
-  "title": "Meitantei Conan: Excalibur no Kiseki",
+  "title": "名探偵コナン　えくすかりばあの奇跡",
   "originalTitle": "名探偵コナン　えくすかりばあの奇跡",
   "aliases": ["Case Closed: The Miracle of Excalibur"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年发售的《名侦探柯南》系列第 12 部 OVA「 Excalibur 的奇迹」。剧情改编自青山刚昌的短篇《 Excalibur 》：一把传说中的足球、一场少年球赛的奇迹，柯南的推理秀在绿茵场边展开。",
   "studio": "",
   "tags": ["悬疑", "日常", "运动", "少年向"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 13839
 }

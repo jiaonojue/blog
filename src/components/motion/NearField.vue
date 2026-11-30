@@ -18,7 +18,7 @@
  */
 import { onMounted, onUnmounted, watch } from 'vue'
 import { motionEnabled } from '@/composables/useSettings'
-import { damp, hasFinePointer } from '@/composables/useMotion'
+import { damp, hasFinePointer, subscribeFrame } from '@/composables/useMotion'
 
 const props = withDefaults(
   defineProps<{
@@ -43,9 +43,7 @@ let mo: MutationObserver | null = null
 
 let px = -9999
 let py = -9999
-let moved = false
-let raf = 0
-let last = 0
+let frame: ReturnType<typeof subscribeFrame> | null = null
 
 /** 重新量所有带 data-near 的元素 */
 function collect(): void {
@@ -57,10 +55,7 @@ function collect(): void {
   }))
 }
 
-function tick(now: number) {
-  const dt = last ? now - last : 16
-  last = now
-
+function tick(_now: number, dt: number): boolean {
   let alive = false
   for (const p of probes) {
     // 到矩形的距离（在矩形内部时为 0）
@@ -77,29 +72,20 @@ function tick(now: number) {
     if (Math.abs(next - target) > 0.002) alive = true
   }
 
-  // 全部静止且光标没动就停帧，不在鼠标不动时空转
-  raf = alive || moved ? requestAnimationFrame(tick) : 0
-  moved = false
+  // 全部静止就停帧，不在鼠标不动时空转
+  return alive
 }
 
 function onMove(e: PointerEvent): void {
   if (!motionEnabled.value) return
   px = e.clientX
   py = e.clientY
-  moved = true
-  if (!raf) {
-    last = 0
-    raf = requestAnimationFrame(tick)
-  }
+  frame?.wake()
 }
 
 function onLeave(): void {
   px = py = -9999
-  moved = true
-  if (!raf) {
-    last = 0
-    raf = requestAnimationFrame(tick)
-  }
+  frame?.wake()
 }
 
 function onScroll(): void {
@@ -113,6 +99,7 @@ function bind(): void {
   if (!hostEl) return
   collect()
 
+  frame = subscribeFrame(tick)
   hostEl.addEventListener('pointermove', onMove, { passive: true })
   hostEl.addEventListener('pointerleave', onLeave, { passive: true })
   window.addEventListener('scroll', onScroll, { passive: true })
@@ -136,8 +123,8 @@ function unbind(): void {
   ro = null
   mo?.disconnect()
   mo = null
-  if (raf) cancelAnimationFrame(raf)
-  raf = 0
+  frame?.stop()
+  frame = null
   // 把所有元素复位，别留下一个"卡在亮着"的状态
   for (const p of probes) {
     p.el.style.setProperty('--near', '0')

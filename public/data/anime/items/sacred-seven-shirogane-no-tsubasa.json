@@ -1,6 +1,6 @@
 {
   "id": "sacred-seven-shirogane-no-tsubasa",
-  "title": "Sacred Seven: Shirogane no Tsubasa",
+  "title": "セイクリッドセブン　銀月の翼",
   "originalTitle": "セイクリッドセブン　銀月の翼",
   "aliases": ["Sacred Seven: Wings of the Silver Moon"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年发售的《 sacred Seven 银月的翅膀》总集篇，收录亚尔玛与奈特的战斗名场面，并以全新作画补写了奈特的过去。是 TV 版完结后的补充篇章。",
   "studio": "",
   "tags": ["动作", "科幻", "校园", "超能力"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 11635
 }

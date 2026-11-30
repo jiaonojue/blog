@@ -38,3 +38,75 @@ export function hasFinePointer(): boolean {
     typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
   )
 }
+
+/* ── 共享动画帧调度器 ────────────────────────────────────────
+ *
+ * 【为什么需要它】
+ *   光标光斑、自定义光标、临近感应各自开一条 requestAnimationFrame，
+ *   就算鼠标完全不动，三条循环也在每帧醒来、算阻尼、写 style。
+ *   掉帧时这些写操作会挤在同一帧，表现为"整站动画一顿"。
+ *
+ * 【怎么解决】
+ *   全站共用一条 rAF，每个订阅者返回"是否还需要下一帧"：
+ *   都返回 false 就立刻停帧，下一次指针事件再唤醒。
+ *   动画表现不变（同一条曲线、同一套阻尼），只是不再空转。
+ */
+type FrameTask = (now: number, dt: number) => boolean
+
+interface FrameSlot {
+  task: FrameTask
+  wantsFrame: boolean
+}
+
+const slots = new Set<FrameSlot>()
+let frameId = 0
+let lastFrame = 0
+
+function frame(now: number): void {
+  const dt = lastFrame ? Math.min(MAX_FRAME_MS, now - lastFrame) : 16
+  lastFrame = now
+  let alive = false
+  for (const slot of slots) {
+    // 本帧没人叫醒，且上一帧已经收敛的订阅者直接跳过
+    if (!slot.wantsFrame) continue
+    slot.wantsFrame = false
+    if (slot.task(now, dt)) {
+      slot.wantsFrame = true
+      alive = true
+    }
+  }
+  frameId = alive ? requestAnimationFrame(frame) : 0
+  if (!alive) lastFrame = 0
+}
+
+/** 唤醒某个订阅者（指针事件到来时调用），下一帧会执行它的 task */
+export function wakeFrame(wake: () => void): void {
+  wake()
+  if (!frameId) {
+    lastFrame = 0
+    frameId = requestAnimationFrame(frame)
+  }
+}
+
+/** 订阅共享帧；task 返回 true 表示还需要下一帧。返回值里的 wake() 用来唤醒 */
+export function subscribeFrame(task: FrameTask): { wake: () => void; stop: () => void } {
+  const slot: FrameSlot = { task, wantsFrame: false }
+  slots.add(slot)
+  return {
+    wake: () => {
+      slot.wantsFrame = true
+      if (!frameId) {
+        lastFrame = 0
+        frameId = requestAnimationFrame(frame)
+      }
+    },
+    stop: () => {
+      slots.delete(slot)
+      if (!slots.size && frameId) {
+        cancelAnimationFrame(frameId)
+        frameId = 0
+        lastFrame = 0
+      }
+    },
+  }
+}

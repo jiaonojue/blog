@@ -37,6 +37,25 @@ const groups = computed<YearGroup[]>(() => {
     }))
 })
 
+/**
+ * 年份跨度大时按段折行，而不是把所有年份硬塞进一条无限长的横轴——
+ * 每段最多 8 年，段内仍保留原来的横向刻度，整表宽度不超出屏幕，
+ * 不用再来回左右拖。
+ */
+const CHUNK_YEARS = 8
+const chunks = computed(() => {
+  const out: YearGroup[][] = []
+  for (const g of groups.value) {
+    const last = out[out.length - 1]
+    if (!last || last.length >= CHUNK_YEARS || g.year - last[last.length - 1]!.year > 1) {
+      out.push([g])
+    } else {
+      last.push(g)
+    }
+  }
+  return out
+})
+
 /** 每部作品的媒介主色：取第一个媒介；没有媒介时退回主色 */
 function primaryMedium(row: AnimeRow): Medium | '' {
   return mediaOf(row.status)[0] ?? ''
@@ -62,10 +81,10 @@ const COLLAPSE_AT = 6
     <p class="timeline-hint">按上映年份排开，色块颜色 = 媒介，高度 = 喜好分。点一格看详情。</p>
 
     <div class="timeline-scroll">
-      <div class="timeline-track">
+      <div v-for="(chunk, ci) in chunks" :key="ci" class="timeline-track">
         <div class="axis-line" aria-hidden="true" />
 
-        <section v-for="g in groups" :key="g.year" class="year-col">
+        <section v-for="g in chunk" :key="g.year" class="year-col">
           <div class="year-mark">
             <span class="year-dot" aria-hidden="true" />
             <strong class="year-num">{{ g.year }}</strong>
@@ -112,9 +131,10 @@ const COLLAPSE_AT = 6
 }
 
 .timeline-scroll {
-  overflow-x: auto;
+  display: grid;
+  gap: 22px;
   padding: 8px 2px 24px;
-  scrollbar-color: var(--line) transparent;
+  overflow-x: hidden;
 }
 
 .timeline-track {
@@ -122,7 +142,8 @@ const COLLAPSE_AT = 6
   display: flex;
   align-items: stretch;
   gap: 0;
-  min-width: max-content;
+  width: 100%;
+  min-width: 0;
   padding-top: 20px;
 }
 
@@ -140,8 +161,8 @@ const COLLAPSE_AT = 6
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 92px;
-  flex: 0 0 92px;
+  flex: 1 1 0;
+  min-width: 0;
   padding: 0 8px;
   border-left: 1px dashed var(--line);
 }

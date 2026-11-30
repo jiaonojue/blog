@@ -1,6 +1,6 @@
 {
   "id": "armitage-iii-poly-matrix",
-  "title": "Armitage III: POLY-MATRIX",
+  "title": "アミテージ・ザ・サード POLY-MATRIX",
   "originalTitle": "アミテージ・ザ・サード POLY-MATRIX",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "《精灵使》系列之外的另一部九十年代赛博朋克剧场版，1997 年上映，是 OVA《Armitage III》的再剪辑国际版。2046 年，人类对机器人的信任日益下滑，移居火星的警探刚下航班就卷入一桩离奇命案——同机的一位乡村歌手遇害，而她竟是被政府列为违禁品的第三世代仿生人。随着连环杀人案的深入，专杀「Third」的凶手逐渐浮出水面，与他搭档办案的美女警官也藏着一个足以让她被火星政府灭口的秘密：她自己就是 Third。",
   "studio": "Pioneer LDC",
   "tags": ["动作", "冒险", "机甲", "恋爱", "科幻", "赛博朋克"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 493
 }

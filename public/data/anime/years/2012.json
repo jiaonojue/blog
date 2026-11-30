@@ -123,14 +123,14 @@
     "year": 2012,
     "status": "finished",
     "cover": "/images/anime/009-re-cyborg.webp",
-    "summary": "2012 年上映的剧场动画，是石森章太郎经典作品《人造人 009》的 3D 重启作。",
+    "summary": "",
     "tags": ["动作", "冒险", "机甲", "科幻", "机器人", "少年向"],
     "studio": "Production I.G",
     "hasRatings": false
   },
   {
     "id": "a-channel-a-channel-smile",
-    "title": "A-Channel: A-Channel+smile",
+    "title": "Aチャンネル +smile",
     "originalTitle": "Aチャンネル +smile",
     "year": 2012,
     "status": "finished",
@@ -142,31 +142,31 @@
   },
   {
     "id": "accel-world",
-    "title": "Accel World",
+    "title": "アクセル・ワールド",
     "originalTitle": "アクセル・ワールド",
     "year": 2012,
     "status": "finished",
     "cover": "/images/anime/accel-world.webp",
-    "summary": "2012 年首播的科幻校园电视动画，改编自川原砾的轻小说。2046 年，身材矮胖的少年在学校社交链的最底层，只能靠虚拟游戏逃避现实。",
+    "summary": "",
     "tags": ["动作", "恋爱", "科幻", "虚拟世界", "游戏改编", "三角关系"],
     "studio": "Sunrise",
     "hasRatings": false
   },
   {
     "id": "accel-world-ex",
-    "title": "Accel World EX",
+    "title": "アクセル・ワールド EX",
     "originalTitle": "アクセル・ワールド EX",
     "year": 2012,
     "status": "finished",
     "cover": "/images/anime/accel-world-ex.webp",
-    "summary": "2012—2013 年发售的《加速世界》OVA 两话，随同名游戏的 PS3/PSP 限定版捆绑发售。",
+    "summary": "",
     "tags": ["动作", "恋爱", "科幻", "虚拟世界"],
     "studio": "Sunrise",
     "hasRatings": false
   },
   {
     "id": "acchi-kocchi-place-princess",
-    "title": "Acchi Kocchi: PLACE=PRINCESS",
+    "title": "あっちこっち 第13話(未放送)「PLACE=PRINCESS」",
     "originalTitle": "あっちこっち 第13話(未放送)「PLACE=PRINCESS」",
     "year": 2012,
     "status": "finished",
@@ -178,7 +178,7 @@
   },
   {
     "id": "ai-mai-moe-can-change",
-    "title": "Ai Mai! Moe Can Change!",
+    "title": "あいまい! 萌えCanちぇんじ!",
     "originalTitle": "あいまい! 萌えCanちぇんじ!",
     "year": 2012,
     "status": "finished",
@@ -190,7 +190,7 @@
   },
   {
     "id": "ai-no-kusabi-2012",
-    "title": "Ai no Kusabi (2012)",
+    "title": "間の楔",
     "originalTitle": "間の楔",
     "year": 2012,
     "status": "finished",
@@ -202,7 +202,7 @@
   },
   {
     "id": "ai-wa-kat-tun",
-    "title": "Ai wa KAT-TUN",
+    "title": "愛はKAT-TUN",
     "originalTitle": "愛はKAT-TUN",
     "year": 2012,
     "status": "finished",
@@ -214,12 +214,12 @@
   },
   {
     "id": "aikatsu",
-    "title": "Aikatsu!",
+    "title": "アイカツ!",
     "originalTitle": "アイカツ!",
     "year": 2012,
     "status": "finished",
     "cover": "/images/anime/aikatsu.webp",
-    "summary": "2012 年首播的偶像题材电视动画，万代「 Aikatsu Cards 」实体卡片游戏的配套企划。",
+    "summary": "",
     "tags": ["音乐", "偶像", "校园"],
     "studio": "Sunrise",
     "hasRatings": false
@@ -238,7 +238,7 @@
   },
   {
     "id": "amagami-ss-plus",
-    "title": "Amagami SS+ plus",
+    "title": "アマガミSS+ plus",
     "originalTitle": "アマガミSS+ plus",
     "year": 2012,
     "status": "finished",
@@ -249,20 +249,8 @@
     "hasRatings": false
   },
   {
-    "id": "annyeong-jaduya-season-2",
-    "title": "Annyeong Jaduya Season 2",
-    "originalTitle": "안녕 자두야 시즌2",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/annyeong-jaduya-season-2.webp",
-    "summary": "",
-    "tags": ["喜剧", "日常"],
-    "studio": "Atoonz",
-    "hasRatings": false
-  },
-  {
     "id": "ano-natsu-de-matteru",
-    "title": "Ano Natsu de Matteru",
+    "title": "あの夏で待ってる",
     "originalTitle": "あの夏で待ってる",
     "year": 2012,
     "status": "finished",
@@ -274,7 +262,7 @@
   },
   {
     "id": "another",
-    "title": "Another",
+    "title": "アナザー",
     "originalTitle": "アナザー",
     "year": 2012,
     "status": "finished",
@@ -286,7 +274,7 @@
   },
   {
     "id": "another-the-other-inga",
-    "title": "Another: The Other - Inga",
+    "title": "アナザー The Other -因果-",
     "originalTitle": "アナザー The Other -因果-",
     "year": 2012,
     "status": "finished",
@@ -298,7 +286,7 @@
   },
   {
     "id": "ao-no-exorcist-movie",
-    "title": "Ao no Exorcist Movie",
+    "title": "青の祓魔師 -劇場版-",
     "originalTitle": "青の祓魔師 -劇場版-",
     "year": 2012,
     "status": "finished",
@@ -310,7 +298,7 @@
   },
   {
     "id": "aquarion-evol",
-    "title": "Aquarion EVOL",
+    "title": "アクエリオンEVOL",
     "originalTitle": "アクエリオンEVOL",
     "year": 2012,
     "status": "finished",
@@ -322,7 +310,7 @@
   },
   {
     "id": "arashi-no-yoru-ni-himitsu-no-tomodachi",
-    "title": "Arashi no Yoru ni: Himitsu no Tomodachi",
+    "title": "あらしのよるに ひみつのともだち",
     "originalTitle": "あらしのよるに ひみつのともだち",
     "year": 2012,
     "status": "finished",
@@ -334,7 +322,7 @@
   },
   {
     "id": "arata-naru-sekai-mirai-hen",
-    "title": "Arata naru Sekai: Mirai-hen",
+    "title": "アラタなるセカイ 未来編",
     "originalTitle": "アラタなるセカイ 未来編",
     "year": 2012,
     "status": "finished",
@@ -346,7 +334,7 @@
   },
   {
     "id": "arcana-famiglia-la-storia-della-arcana-famiglia",
-    "title": "Arcana Famiglia: La storia della Arcana Famiglia",
+    "title": "アルカナ・ファミリア －La storia della Arcana Famiglia－",
     "originalTitle": "アルカナ・ファミリア －La storia della Arcana Famiglia－",
     "year": 2012,
     "status": "finished",
@@ -358,7 +346,7 @@
   },
   {
     "id": "area-no-kishi",
-    "title": "Area no Kishi",
+    "title": "エリアの騎士",
     "originalTitle": "エリアの騎士",
     "year": 2012,
     "status": "finished",
@@ -370,7 +358,7 @@
   },
   {
     "id": "asa-made-jugyou-chu",
-    "title": "Asa Made Jugyou Chu!",
+    "title": "朝まで授業Chu!",
     "originalTitle": "朝まで授業Chu!",
     "year": 2012,
     "status": "finished",
@@ -382,7 +370,7 @@
   },
   {
     "id": "asura",
-    "title": "Asura",
+    "title": "アシュラ",
     "originalTitle": "アシュラ",
     "year": 2012,
     "status": "finished",
@@ -394,7 +382,7 @@
   },
   {
     "id": "backstage-idol-story",
-    "title": "Backstage Idol Story",
+    "title": "バックステージ・アイドル・ストーリー",
     "originalTitle": "バックステージ・アイドル・ストーリー",
     "year": 2012,
     "status": "finished",
@@ -406,7 +394,7 @@
   },
   {
     "id": "baku-tech-bakugan",
-    "title": "Baku TECH! Bakugan",
+    "title": "爆TECH！爆丸",
     "originalTitle": "爆TECH！爆丸",
     "year": 2012,
     "status": "finished",
@@ -418,7 +406,7 @@
   },
   {
     "id": "bakuman-3",
-    "title": "Bakuman. 3",
+    "title": "バクマン。3",
     "originalTitle": "バクマン。3",
     "year": 2012,
     "status": "finished",
@@ -429,32 +417,8 @@
     "hasRatings": false
   },
   {
-    "id": "baobei-n-er-hao-mama-chi-jiyi-de-da-xueqiu",
-    "title": "Baobei Nüer Hao Mama: Chi Jiyi de Da Xueqiu",
-    "originalTitle": "宝贝女儿好妈妈之吃记忆的大雪球",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/baobei-n-er-hao-mama-chi-jiyi-de-da-xueqiu.webp",
-    "summary": "",
-    "tags": ["喜剧"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
-    "id": "baobei-n-er-hao-mama-kuaile-de-jiating",
-    "title": "Baobei Nüer Hao Mama: Kuaile de Jiating",
-    "originalTitle": "宝贝女儿好妈妈之快乐的家庭",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/baobei-n-er-hao-mama-kuaile-de-jiating.webp",
-    "summary": "",
-    "tags": ["喜剧"],
-    "studio": "Creative Power Entertaining",
-    "hasRatings": false
-  },
-  {
     "id": "battle-spirits-sword-eyes",
-    "title": "Battle Spirits: Sword Eyes",
+    "title": "バトルスピリッツ ソードアイズ",
     "originalTitle": "バトルスピリッツ ソードアイズ",
     "year": 2012,
     "status": "finished",
@@ -465,20 +429,8 @@
     "hasRatings": false
   },
   {
-    "id": "bborongbborong-bbororo-4",
-    "title": "Bborongbborong Bbororo 4",
-    "originalTitle": "뽀롱뽀롱 뽀로로 4",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/bborongbborong-bbororo-4.webp",
-    "summary": "2012 年首播的韩国儿童 3D 动画，《小企鹅 Pororo 》系列第四季，直接接续前季剧情：一辆拟人化的小汽车与家人失散，流落到 Pororo 的村庄住了…",
-    "tags": [],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "berserk-ougon-jidai-hen-i-haou-no-tamago",
-    "title": "Berserk: Ougon Jidai-hen I - Haou no Tamago",
+    "title": "ベルセルク 黄金時代篇Ⅰ 覇王の卵",
     "originalTitle": "ベルセルク 黄金時代篇Ⅰ 覇王の卵",
     "year": 2012,
     "status": "finished",
@@ -490,7 +442,7 @@
   },
   {
     "id": "berserk-ougon-jidai-hen-ii-doldrey-kouryaku",
-    "title": "Berserk: Ougon Jidai-hen II - Doldrey Kouryaku",
+    "title": "ベルセルク 黄金時代篇Ⅱ ドルドレイ攻略",
     "originalTitle": "ベルセルク 黄金時代篇Ⅱ ドルドレイ攻略",
     "year": 2012,
     "status": "finished",
@@ -502,7 +454,7 @@
   },
   {
     "id": "beywheelz",
-    "title": "BeyWheelz",
+    "title": "ベイウィールズ",
     "originalTitle": "ベイウィールズ",
     "year": 2012,
     "status": "finished",
@@ -514,7 +466,7 @@
   },
   {
     "id": "binbougami-ga",
-    "title": "Binbougami ga!",
+    "title": "貧乏神が!",
     "originalTitle": "貧乏神が!",
     "year": 2012,
     "status": "finished",
@@ -526,7 +478,7 @@
   },
   {
     "id": "biohazard-damnation",
-    "title": "Biohazard: Damnation",
+    "title": "バイオハザード ダムネーション",
     "originalTitle": "バイオハザード ダムネーション",
     "year": 2012,
     "status": "finished",
@@ -538,7 +490,7 @@
   },
   {
     "id": "black-rock-shooter-tv",
-    "title": "Black★Rock Shooter (TV)",
+    "title": "ブラック★ロックシューター (TV)",
     "originalTitle": "ブラック★ロックシューター (TV)",
     "year": 2012,
     "status": "finished",
@@ -550,7 +502,7 @@
   },
   {
     "id": "blood-c-none-none-gekijou",
-    "title": "Blood-C: None-None Gekijou",
+    "title": "のねのね劇場",
     "originalTitle": "のねのね劇場",
     "year": 2012,
     "status": "finished",
@@ -562,7 +514,7 @@
   },
   {
     "id": "blood-c-the-last-dark",
-    "title": "BLOOD-C: The Last Dark",
+    "title": "劇場版 BLOOD-C The Last Dark",
     "originalTitle": "劇場版 BLOOD-C The Last Dark",
     "year": 2012,
     "status": "finished",
@@ -574,7 +526,7 @@
   },
   {
     "id": "boku-no-imouto-wa-osaka-okan",
-    "title": "Boku no Imouto wa \"Osaka Okan\"",
+    "title": "僕の妹は「大阪おかん」",
     "originalTitle": "僕の妹は「大阪おかん」",
     "year": 2012,
     "status": "finished",
@@ -586,7 +538,7 @@
   },
   {
     "id": "boku-no-imouto-wa-osaka-okan-haishin-gentei-osaka-okan",
-    "title": "Boku no Imouto wa \"Osaka Okan\": Haishin Gentei Osaka Okan.",
+    "title": "僕の妹は「大阪おかん」第1.5話「配信限定大阪おかん。」",
     "originalTitle": "僕の妹は「大阪おかん」第1.5話「配信限定大阪おかん。」",
     "year": 2012,
     "status": "finished",
@@ -610,7 +562,7 @@
   },
   {
     "id": "brave-10",
-    "title": "Brave 10",
+    "title": "ブレイブ・テン",
     "originalTitle": "ブレイブ・テン",
     "year": 2012,
     "status": "finished",
@@ -622,7 +574,7 @@
   },
   {
     "id": "btooom",
-    "title": "BTOOOM!",
+    "title": "BTOOOM！",
     "originalTitle": "BTOOOM！",
     "year": 2012,
     "status": "finished",
@@ -634,7 +586,7 @@
   },
   {
     "id": "busou-shinki",
-    "title": "Busou Shinki",
+    "title": "武装神姫",
     "originalTitle": "武装神姫",
     "year": 2012,
     "status": "finished",
@@ -694,7 +646,7 @@
   },
   {
     "id": "campione-matsurowanu-kamigami-to-kamigoroshi-no-maou",
-    "title": "Campione!: Matsurowanu Kamigami to Kamigoroshi no Maou",
+    "title": "カンピオーネ！ ～まつろわぬ神々と神殺しの魔王～",
     "originalTitle": "カンピオーネ！ ～まつろわぬ神々と神殺しの魔王～",
     "year": 2012,
     "status": "finished",
@@ -706,7 +658,7 @@
   },
   {
     "id": "cardfight-vanguard-asia-circuit-hen",
-    "title": "Cardfight!! Vanguard: Asia Circuit-hen",
+    "title": "カードファイト!! ヴァンガード アジアサーキット編",
     "originalTitle": "カードファイト!! ヴァンガード アジアサーキット編",
     "year": 2012,
     "status": "finished",
@@ -717,20 +669,8 @@
     "hasRatings": false
   },
   {
-    "id": "chao-wa-zhanshi-weiwu-jiaoguan",
-    "title": "Chao Wa Zhanshi: Weiwu Jiaoguan",
-    "originalTitle": "超蛙战 威武教官",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/chao-wa-zhanshi-weiwu-jiaoguan.webp",
-    "summary": "",
-    "tags": ["动作", "机甲", "科幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "chiisana-oji-san",
-    "title": "Chiisana Oji-san",
+    "title": "ちいさなおじさん",
     "originalTitle": "ちいさなおじさん",
     "year": 2012,
     "status": "finished",
@@ -742,7 +682,7 @@
   },
   {
     "id": "chitose-get-you",
-    "title": "Chitose Get You!!",
+    "title": "ちとせげっちゅ!!",
     "originalTitle": "ちとせげっちゅ!!",
     "year": 2012,
     "status": "finished",
@@ -754,7 +694,7 @@
   },
   {
     "id": "chousoku-henkei-gyrozetter",
-    "title": "Chousoku Henkei Gyrozetter",
+    "title": "超速変形ジャイロゼッター",
     "originalTitle": "超速変形ジャイロゼッター",
     "year": 2012,
     "status": "finished",
@@ -766,7 +706,7 @@
   },
   {
     "id": "chouyaku-hyakuninisshu-uta-koi",
-    "title": "Chouyaku Hyakuninisshu: Uta Koi.",
+    "title": "超訳百人一首 うた恋い。",
     "originalTitle": "超訳百人一首 うた恋い。",
     "year": 2012,
     "status": "finished",
@@ -778,7 +718,7 @@
   },
   {
     "id": "chuunibyou-demo-koi-ga-shitai-lite",
-    "title": "Chuunibyou demo Koi ga Shitai! Lite",
+    "title": "中二病でも恋がしたい！Lite",
     "originalTitle": "中二病でも恋がしたい！Lite",
     "year": 2012,
     "status": "finished",
@@ -790,7 +730,7 @@
   },
   {
     "id": "cinnamon-no-parade",
-    "title": "Cinnamon no Parade",
+    "title": "シナモンのパレード",
     "originalTitle": "シナモンのパレード",
     "year": 2012,
     "status": "finished",
@@ -802,7 +742,7 @@
   },
   {
     "id": "code-geass-boukoku-no-akito-1-yokuryuu-wa-maiorita",
-    "title": "Code Geass: Boukoku no Akito 1 - Yokuryuu wa Maiorita",
+    "title": "コードギアス 亡国のアキト 第1章 翼竜は舞い降りた",
     "originalTitle": "コードギアス 亡国のアキト 第1章 翼竜は舞い降りた",
     "year": 2012,
     "status": "finished",
@@ -814,7 +754,7 @@
   },
   {
     "id": "code-geass-nunnally-in-wonderland",
-    "title": "Code Geass: Nunnally in Wonderland",
+    "title": "コードギアス｜ナナリーinワンダーランド",
     "originalTitle": "コードギアス｜ナナリーinワンダーランド",
     "year": 2012,
     "status": "finished",
@@ -826,7 +766,7 @@
   },
   {
     "id": "corpse-party-missing-footage",
-    "title": "Corpse Party: Missing Footage",
+    "title": "コープスパーティー Missing Footage",
     "originalTitle": "コープスパーティー Missing Footage",
     "year": 2012,
     "status": "finished",
@@ -838,7 +778,7 @@
   },
   {
     "id": "crayon-shin-chan-arashi-wo-yobu-ora-to-uchuu-no-princess",
-    "title": "Crayon Shin-chan: Arashi wo Yobu! Ora to Uchuu no Princess",
+    "title": "映画 クレヨンしんちゃん 嵐を呼ぶ!オラと宇宙のプリンセス",
     "originalTitle": "映画 クレヨンしんちゃん 嵐を呼ぶ!オラと宇宙のプリンセス",
     "year": 2012,
     "status": "finished",
@@ -850,7 +790,7 @@
   },
   {
     "id": "cross-fight-b-daman-es",
-    "title": "Cross Fight B-Daman eS",
+    "title": "クロスファイト ビーダマン eS",
     "originalTitle": "クロスファイト ビーダマン eS",
     "year": 2012,
     "status": "finished",
@@ -862,7 +802,7 @@
   },
   {
     "id": "dakara-boku-wa-h-ga-dekinai",
-    "title": "Dakara Boku wa, H ga Dekinai.",
+    "title": "だから僕は、Hができない。",
     "originalTitle": "だから僕は、Hができない。",
     "year": 2012,
     "status": "finished",
@@ -874,7 +814,7 @@
   },
   {
     "id": "danball-senki-w",
-    "title": "Danball Senki W",
+    "title": "ダンボール戦機 Ｗ",
     "originalTitle": "ダンボール戦機 Ｗ",
     "year": 2012,
     "status": "finished",
@@ -886,7 +826,7 @@
   },
   {
     "id": "dangerous-jiisan-ja-tv",
-    "title": "Dangerous Jiisan Ja (TV)",
+    "title": "でんぢゃらすじーさん邪",
     "originalTitle": "でんぢゃらすじーさん邪",
     "year": 2012,
     "status": "finished",
@@ -898,7 +838,7 @@
   },
   {
     "id": "dantalian-no-shoka-ibarahime",
-    "title": "Dantalian no Shoka: Ibarahime",
+    "title": "ダンタリアンの書架 荊姫",
     "originalTitle": "ダンタリアンの書架 荊姫",
     "year": 2012,
     "status": "finished",
@@ -910,7 +850,7 @@
   },
   {
     "id": "denpa-onna-to-seishun-otoko-mayonaka-no-taiyou",
-    "title": "Denpa Onna to Seishun Otoko: Mayonaka no Taiyou",
+    "title": "電波女と青春男 真夜中の太陽",
     "originalTitle": "電波女と青春男 真夜中の太陽",
     "year": 2012,
     "status": "finished",
@@ -922,7 +862,7 @@
   },
   {
     "id": "dog-days",
-    "title": "Dog Days'",
+    "title": "ドッグデイズ'",
     "originalTitle": "ドッグデイズ'",
     "year": 2012,
     "status": "finished",
@@ -934,7 +874,7 @@
   },
   {
     "id": "dogra-magra",
-    "title": "Dogra Magra",
+    "title": "ドグラ・マグラ",
     "originalTitle": "ドグラ・マグラ",
     "year": 2012,
     "status": "finished",
@@ -946,7 +886,7 @@
   },
   {
     "id": "doraemon-nobita-to-kiseki-no-shima-animal-adventure",
-    "title": "Doraemon: Nobita to Kiseki no Shima - Animal Adventure",
+    "title": "ドラえもん のび太と奇跡の島 ～アニマル アドベンチャー～",
     "originalTitle": "ドラえもん のび太と奇跡の島 ～アニマル アドベンチャー～",
     "year": 2012,
     "status": "finished",
@@ -958,7 +898,7 @@
   },
   {
     "id": "dragon-age-blood-mage-no-seisen",
-    "title": "Dragon Age: Blood Mage no Seisen",
+    "title": "ドラゴンエイジ ブラッドメイジの聖戦",
     "originalTitle": "ドラゴンエイジ ブラッドメイジの聖戦",
     "year": 2012,
     "status": "finished",
@@ -970,7 +910,7 @@
   },
   {
     "id": "drifters-ova",
-    "title": "Drifters (OVA)",
+    "title": "ドリフターズ",
     "originalTitle": "ドリフターズ",
     "year": 2012,
     "status": "finished",
@@ -982,7 +922,7 @@
   },
   {
     "id": "duel-masters-victory-v",
-    "title": "Duel Masters Victory V",
+    "title": "デュエル・マスターズ ビクトリーV",
     "originalTitle": "デュエル・マスターズ ビクトリーV",
     "year": 2012,
     "status": "finished",
@@ -993,20 +933,8 @@
     "hasRatings": false
   },
   {
-    "id": "duo-bao-xing-yun-xing-da-dian-ying-jin-gu-bang-chuan-qi",
-    "title": "Duo Bao Xing Yun Xing Da Dian Ying: Jin Gu Bang Chuan Qi",
-    "originalTitle": "夺宝幸运星大电影之金箍棒传奇",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/duo-bao-xing-yun-xing-da-dian-ying-jin-gu-bang-chuan-qi.webp",
-    "summary": "",
-    "tags": ["冒险", "喜剧", "奇幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "ebiten-kouritsu-ebisugawa-koukou-tenmonbu",
-    "title": "Ebiten: Kouritsu Ebisugawa Koukou Tenmonbu",
+    "title": "えびてん 公立海老栖川高校天悶部",
     "originalTitle": "えびてん 公立海老栖川高校天悶部",
     "year": 2012,
     "status": "finished",
@@ -1018,7 +946,7 @@
   },
   {
     "id": "eureka-seven-ao",
-    "title": "Eureka Seven AO",
+    "title": "エウレカセブンAO",
     "originalTitle": "エウレカセブンAO",
     "year": 2012,
     "status": "finished",
@@ -1030,7 +958,7 @@
   },
   {
     "id": "eureka-seven-ao-aratanari-fukaki-ao",
-    "title": "Eureka Seven AO: Aratanari Fukaki Ao",
+    "title": "エウレカセブンAO 新たなり深き青",
     "originalTitle": "エウレカセブンAO 新たなり深き青",
     "year": 2012,
     "status": "finished",
@@ -1042,7 +970,7 @@
   },
   {
     "id": "eureka-seven-ao-jungfrau-no-hanabana-tachi",
-    "title": "Eureka Seven AO: Jungfrau no Hanabana-tachi",
+    "title": "エウレカセブンAO -ユングフラウの花々たち-",
     "originalTitle": "エウレカセブンAO -ユングフラウの花々たち-",
     "year": 2012,
     "status": "finished",
@@ -1054,7 +982,7 @@
   },
   {
     "id": "evangelion-shin-movie-kyuu",
-    "title": "Evangelion Shin Movie: Kyuu",
+    "title": "ヱヴァンゲリヲン新劇場版:Q",
     "originalTitle": "ヱヴァンゲリヲン新劇場版:Q",
     "year": 2012,
     "status": "finished",
@@ -1066,7 +994,7 @@
   },
   {
     "id": "fairy-tail-houou-no-miko",
-    "title": "FAIRY TAIL: Houou no Miko",
+    "title": "劇場版 FAIRY TAIL 鳳凰の巫女",
     "originalTitle": "劇場版 FAIRY TAIL 鳳凰の巫女",
     "year": 2012,
     "status": "finished",
@@ -1078,7 +1006,7 @@
   },
   {
     "id": "fate-zero-2nd-season",
-    "title": "Fate/Zero 2nd Season",
+    "title": "Fate/Zero 2ndシーズン",
     "originalTitle": "Fate/Zero 2ndシーズン",
     "year": 2012,
     "status": "finished",
@@ -1089,20 +1017,8 @@
     "hasRatings": false
   },
   {
-    "id": "feng-shu-zhan-jing-2",
-    "title": "Feng Shu Zhan Jing 2",
-    "originalTitle": "锋速战警2",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/feng-shu-zhan-jing-2.webp",
-    "summary": "2012 年首播的中国产机甲动画，《锋速战警》的第二季。少年车手与他的智能赛车在赛道与阴谋之间继续竞速，是中国早期 TV 机战动画里少有的连续两季企划。",
-    "tags": ["动作", "冒险", "机甲", "科幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "finder-no-hyouteki",
-    "title": "Finder no Hyouteki",
+    "title": "ファインダーの標的",
     "originalTitle": "ファインダーの標的",
     "year": 2012,
     "status": "finished",
@@ -1113,20 +1029,8 @@
     "hasRatings": false
   },
   {
-    "id": "fu-wu-shu-zhanguo-fengyun",
-    "title": "Fu Wu Shu: Zhanguo Fengyun",
-    "originalTitle": "福五鼠之战国风云",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/fu-wu-shu-zhanguo-fengyun.webp",
-    "summary": "",
-    "tags": ["动作", "冒险"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "fukashigi-no-kazoekata",
-    "title": "Fukashigi no Kazoekata",
+    "title": "フカシギの数え方",
     "originalTitle": "フカシギの数え方",
     "year": 2012,
     "status": "finished",
@@ -1138,7 +1042,7 @@
   },
   {
     "id": "furusato-saisei-nippon-no-mukashi-banashi",
-    "title": "Furusato Saisei: Nippon no Mukashi Banashi",
+    "title": "ふるさと再生 日本の昔ばなし",
     "originalTitle": "ふるさと再生 日本の昔ばなし",
     "year": 2012,
     "status": "finished",
@@ -1150,7 +1054,7 @@
   },
   {
     "id": "fuse-teppou-musume-no-torimonochou",
-    "title": "Fuse Teppou Musume no Torimonochou",
+    "title": "伏 鉄砲娘の捕物帳",
     "originalTitle": "伏 鉄砲娘の捕物帳",
     "year": 2012,
     "status": "finished",
@@ -1162,7 +1066,7 @@
   },
   {
     "id": "gakkatsu",
-    "title": "Gakkatsu!",
+    "title": "ガッ活!",
     "originalTitle": "ガッ活!",
     "year": 2012,
     "status": "finished",
@@ -1174,7 +1078,7 @@
   },
   {
     "id": "ginga-e-kickoff",
-    "title": "Ginga e Kickoff!!",
+    "title": "銀河へキックオフ!!",
     "originalTitle": "銀河へキックオフ!!",
     "year": 2012,
     "status": "finished",
@@ -1186,7 +1090,7 @@
   },
   {
     "id": "gintama-enchousen",
-    "title": "Gintama': Enchousen",
+    "title": "銀魂’延長戦",
     "originalTitle": "銀魂’延長戦",
     "year": 2012,
     "status": "finished",
@@ -1198,7 +1102,7 @@
   },
   {
     "id": "gintama-yorinuki-gintama-san-on-theater-2d",
-    "title": "Gintama: Yorinuki Gintama-san on Theater 2D",
+    "title": "銀魂 よりぬき銀魂さんオンシアター2D",
     "originalTitle": "銀魂 よりぬき銀魂さんオンシアター2D",
     "year": 2012,
     "status": "finished",
@@ -1210,7 +1114,7 @@
   },
   {
     "id": "girls-und-panzer",
-    "title": "Girls und Panzer",
+    "title": "少女与战车",
     "originalTitle": "ガールズ&パンツァー",
     "year": 2012,
     "status": "finished",
@@ -1222,7 +1126,7 @@
   },
   {
     "id": "gokicha-cockroach-girl",
-    "title": "Gokicha!! Cockroach Girl",
+    "title": "ごきチャ!! Cockroach Girls",
     "originalTitle": "ごきチャ!! Cockroach Girls",
     "year": 2012,
     "status": "finished",
@@ -1234,7 +1138,7 @@
   },
   {
     "id": "gokujo",
-    "title": "Gokujo.",
+    "title": "ゴクジョッ。",
     "originalTitle": "ゴクジョッ。",
     "year": 2012,
     "status": "finished",
@@ -1246,7 +1150,7 @@
   },
   {
     "id": "gon",
-    "title": "Gon",
+    "title": "ゴン",
     "originalTitle": "ゴン",
     "year": 2012,
     "status": "finished",
@@ -1258,7 +1162,7 @@
   },
   {
     "id": "gothicmade-hana-no-utame",
-    "title": "Gothicmade: Hana no Utame",
+    "title": "ゴティックメード 花の詩女（うため）",
     "originalTitle": "ゴティックメード 花の詩女（うため）",
     "year": 2012,
     "status": "finished",
@@ -1269,20 +1173,8 @@
     "hasRatings": false
   },
   {
-    "id": "guobao-te-gong-2",
-    "title": "Guobao Te Gong 2",
-    "originalTitle": "果宝特攻2",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/guobao-te-gong-2.webp",
-    "summary": "",
-    "tags": ["喜剧"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "guskou-budori-no-denki-2012",
-    "title": "Guskou Budori no Denki (2012)",
+    "title": "グスコーブドリの伝記",
     "originalTitle": "グスコーブドリの伝記",
     "year": 2012,
     "status": "finished",
@@ -1294,7 +1186,7 @@
   },
   {
     "id": "gyo",
-    "title": "Gyo",
+    "title": "ギョ",
     "originalTitle": "ギョ",
     "year": 2012,
     "status": "finished",
@@ -1306,7 +1198,7 @@
   },
   {
     "id": "hack-the-movie-sekai-no-mukou-ni",
-    "title": ".hack//The Movie: Sekai no Mukou ni",
+    "title": ".hack//The Movie セカイの向こうに",
     "originalTitle": ".hack//The Movie セカイの向こうに",
     "year": 2012,
     "status": "finished",
@@ -1318,7 +1210,7 @@
   },
   {
     "id": "hagure-yuusha-no-estetica",
-    "title": "Hagure Yuusha no Estetica",
+    "title": "はぐれ勇者の鬼畜美学 (エステティカ)",
     "originalTitle": "はぐれ勇者の鬼畜美学 (エステティカ)",
     "year": 2012,
     "status": "finished",
@@ -1330,7 +1222,7 @@
   },
   {
     "id": "haitai-nanafa",
-    "title": "Haitai Nanafa",
+    "title": "はいたい七葉",
     "originalTitle": "はいたい七葉",
     "year": 2012,
     "status": "finished",
@@ -1342,7 +1234,7 @@
   },
   {
     "id": "haiyore-nyaruko-san",
-    "title": "Haiyore! Nyaruko-san",
+    "title": "這いよれ！ニャル子さん",
     "originalTitle": "這いよれ！ニャル子さん",
     "year": 2012,
     "status": "finished",
@@ -1354,7 +1246,7 @@
   },
   {
     "id": "haiyore-nyaruko-san-yasashii-teki-no-shitome-kata",
-    "title": "Haiyore! Nyaruko-san: Yasashii Teki no Shitome-kata",
+    "title": "這いよれ！ニャル子さん　やさしい敵の仕留め方",
     "originalTitle": "這いよれ！ニャル子さん　やさしい敵の仕留め方",
     "year": 2012,
     "status": "finished",
@@ -1366,7 +1258,7 @@
   },
   {
     "id": "hakuouki-reimeiroku",
-    "title": "Hakuouki: Reimeiroku",
+    "title": "薄桜鬼 3",
     "originalTitle": "薄桜鬼: 黎明録",
     "year": 2012,
     "status": "finished",
@@ -1378,7 +1270,7 @@
   },
   {
     "id": "hanayaka-nari-waga-ichizoku-kinetograph",
-    "title": "Hanayaka Nari, Waga Ichizoku: Kinetograph",
+    "title": "華ヤカ哉, 我ガ一族 キネトグラフ",
     "originalTitle": "華ヤカ哉, 我ガ一族 キネトグラフ",
     "year": 2012,
     "status": "finished",
@@ -1390,7 +1282,7 @@
   },
   {
     "id": "happening-star",
-    "title": "Happening Star ☆",
+    "title": "Happening Star ☆ (ハプニングスター☆)",
     "originalTitle": "Happening Star ☆ (ハプニングスター☆)",
     "year": 2012,
     "status": "finished",
@@ -1402,7 +1294,7 @@
   },
   {
     "id": "haru-wa-kuru",
-    "title": "Haru wa Kuru",
+    "title": "春は来る",
     "originalTitle": "春は来る",
     "year": 2012,
     "status": "finished",
@@ -1414,7 +1306,7 @@
   },
   {
     "id": "hashi-no-mukou",
-    "title": "Hashi no Mukou",
+    "title": "端ノ向フ",
     "originalTitle": "端ノ向フ",
     "year": 2012,
     "status": "finished",
@@ -1426,7 +1318,7 @@
   },
   {
     "id": "hayate-no-gotoku-cant-take-my-eyes-off-you",
-    "title": "Hayate no Gotoku!: CAN'T TAKE MY EYES OFF YOU",
+    "title": "ハヤテのごとく! CAN'T TAKE MY EYES OFF YOU",
     "originalTitle": "ハヤテのごとく! CAN'T TAKE MY EYES OFF YOU",
     "year": 2012,
     "status": "finished",
@@ -1438,7 +1330,7 @@
   },
   {
     "id": "hi-no-tori-kizuna-hen",
-    "title": "Hi no Tori: Kizuna-hen",
+    "title": "火の鳥 絆編",
     "originalTitle": "火の鳥 絆編",
     "year": 2012,
     "status": "finished",
@@ -1450,7 +1342,7 @@
   },
   {
     "id": "hidamari-sketch-honeycomb",
-    "title": "Hidamari Sketch × Honeycomb",
+    "title": "ひだまりスケッチ×ハニカム",
     "originalTitle": "ひだまりスケッチ×ハニカム",
     "year": 2012,
     "status": "finished",
@@ -1462,7 +1354,7 @@
   },
   {
     "id": "high-school-dxd",
-    "title": "High School DxD",
+    "title": "ハイスクールDxD",
     "originalTitle": "ハイスクールDxD",
     "year": 2012,
     "status": "finished",
@@ -1474,7 +1366,7 @@
   },
   {
     "id": "high-school-dxd-ova",
-    "title": "High School DxD OVA",
+    "title": "ハイスクールDxD OVA",
     "originalTitle": "ハイスクールDxD OVA",
     "year": 2012,
     "status": "finished",
@@ -1486,7 +1378,7 @@
   },
   {
     "id": "hiiro-no-kakera",
-    "title": "Hiiro no Kakera",
+    "title": "緋色の欠片",
     "originalTitle": "緋色の欠片",
     "year": 2012,
     "status": "finished",
@@ -1498,7 +1390,7 @@
   },
   {
     "id": "hiiro-no-kakera-dai-ni-shou",
-    "title": "Hiiro no Kakera Dai Ni Shou",
+    "title": "緋色の欠片 第二章",
     "originalTitle": "緋色の欠片 第二章",
     "year": 2012,
     "status": "finished",
@@ -1510,7 +1402,7 @@
   },
   {
     "id": "himeyuri",
-    "title": "Himeyuri",
+    "title": "ひめゆり",
     "originalTitle": "ひめゆり",
     "year": 2012,
     "status": "finished",
@@ -1522,7 +1414,7 @@
   },
   {
     "id": "himitsukessha-taka-no-tsume-gaiden-mukashi-no-yoshida-kun",
-    "title": "Himitsukessha Taka no Tsume Gaiden: Mukashi no Yoshida-kun",
+    "title": "むかしの吉田くん－秘密結社鷹の爪外伝－",
     "originalTitle": "むかしの吉田くん－秘密結社鷹の爪外伝－",
     "year": 2012,
     "status": "finished",
@@ -1534,7 +1426,7 @@
   },
   {
     "id": "himitsukessha-taka-no-tsume-neo",
-    "title": "Himitsukessha Taka no Tsume NEO",
+    "title": "秘密結社鷹の爪 NEO",
     "originalTitle": "秘密結社鷹の爪 NEO",
     "year": 2012,
     "status": "finished",
@@ -1546,7 +1438,7 @@
   },
   {
     "id": "himitsukesshatakanotsume-jp",
-    "title": "himitsukesshatakanotsume.jp",
+    "title": "秘密結社鷹の爪.jp",
     "originalTitle": "秘密結社鷹の爪.jp",
     "year": 2012,
     "status": "finished",
@@ -1558,7 +1450,7 @@
   },
   {
     "id": "holy-knight",
-    "title": "Holy Knight",
+    "title": "Holy Knight (ホーリーナイト)",
     "originalTitle": "Holy Knight (ホーリーナイト)",
     "year": 2012,
     "status": "finished",
@@ -1570,7 +1462,7 @@
   },
   {
     "id": "hori-san-to-miyamura-kun",
-    "title": "Hori-san to Miyamura-kun",
+    "title": "堀さんと宮村くん",
     "originalTitle": "堀さんと宮村くん",
     "year": 2012,
     "status": "finished",
@@ -1582,7 +1474,7 @@
   },
   {
     "id": "houkago-midnighters",
-    "title": "Houkago Midnighters",
+    "title": "放課後ミッドナイターズ",
     "originalTitle": "放課後ミッドナイターズ",
     "year": 2012,
     "status": "finished",
@@ -1593,20 +1485,8 @@
     "hasRatings": false
   },
   {
-    "id": "huainanzi-chuanqi",
-    "title": "Huainanzi Chuanqi",
-    "originalTitle": "淮南子传奇",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/huainanzi-chuanqi.webp",
-    "summary": "2012 年首播的中国产奇幻电视动画。西汉年间，一连串由方术引发的灾祸席卷天下：神秘竹简《淮南子》被撕裂、散落并穿越时空，散落到不同的历史节点，化作各种器物等…",
-    "tags": ["冒险", "奇幻"],
-    "studio": "One & All Animation Studio",
-    "hasRatings": false
-  },
-  {
     "id": "hyouka-motsubeki-mono-wa",
-    "title": "Hyouka: Motsubeki Mono wa",
+    "title": "氷菓 持つべきものは",
     "originalTitle": "氷菓 持つべきものは",
     "year": 2012,
     "status": "finished",
@@ -1618,7 +1498,7 @@
   },
   {
     "id": "ijime",
-    "title": "Ijime",
+    "title": "いじめ",
     "originalTitle": "いじめ",
     "year": 2012,
     "status": "finished",
@@ -1630,7 +1510,7 @@
   },
   {
     "id": "ikeike-momon-chan",
-    "title": "Ikeike! Momon-chan",
+    "title": "いけいけ！ももんちゃん",
     "originalTitle": "いけいけ！ももんちゃん",
     "year": 2012,
     "status": "finished",
@@ -1642,7 +1522,7 @@
   },
   {
     "id": "inazuma-eleven-go-chrono-stone",
-    "title": "Inazuma Eleven GO: Chrono Stone",
+    "title": "イナズマイレブンGO クロノ・ストーン",
     "originalTitle": "イナズマイレブンGO クロノ・ストーン",
     "year": 2012,
     "status": "finished",
@@ -1654,7 +1534,7 @@
   },
   {
     "id": "inazuma-eleven-go-vs-danball-senki-w",
-    "title": "Inazuma Eleven GO vs Danball Senki W",
+    "title": "劇場版 イナズマイレブンGO vs ダンボール戦機W",
     "originalTitle": "劇場版 イナズマイレブンGO vs ダンボール戦機W",
     "year": 2012,
     "status": "finished",
@@ -1666,7 +1546,7 @@
   },
   {
     "id": "inferno-cop",
-    "title": "Inferno Cop",
+    "title": "インフェルノコップ",
     "originalTitle": "インフェルノコップ",
     "year": 2012,
     "status": "finished",
@@ -1678,7 +1558,7 @@
   },
   {
     "id": "inferno-cop-fact-files",
-    "title": "Inferno Cop: Fact Files",
+    "title": "インフェルノコップ ファクトファイル",
     "originalTitle": "インフェルノコップ ファクトファイル",
     "year": 2012,
     "status": "finished",
@@ -1690,7 +1570,7 @@
   },
   {
     "id": "initial-d-fifth-stage",
-    "title": "Initial D Fifth Stage",
+    "title": "頭文字[イニシャル]D Fifth Stage",
     "originalTitle": "頭文字[イニシャル]D Fifth Stage",
     "year": 2012,
     "status": "finished",
@@ -1702,7 +1582,7 @@
   },
   {
     "id": "inu-boku-ss",
-    "title": "Inu × Boku SS",
+    "title": "妖狐×僕SS",
     "originalTitle": "妖狐×僕SS",
     "year": 2012,
     "status": "finished",
@@ -1714,7 +1594,7 @@
   },
   {
     "id": "ippatsu-hicchuu-devander",
-    "title": "Ippatsu Hicchuu!! Devander",
+    "title": "一発必中!! デバンダー",
     "originalTitle": "一発必中!! デバンダー",
     "year": 2012,
     "status": "finished",
@@ -1726,7 +1606,7 @@
   },
   {
     "id": "ixion-saga-dt",
-    "title": "Ixion Saga DT",
+    "title": "イクシオン サーガ DT",
     "originalTitle": "イクシオン サーガ DT",
     "year": 2012,
     "status": "finished",
@@ -1737,20 +1617,8 @@
     "hasRatings": false
   },
   {
-    "id": "jeombagi-hanbandoui-gongnyong-3d",
-    "title": "Jeombagi: Hanbandoui Gongnyong 3D",
-    "originalTitle": "점박이: 한반도의 공룡 3D",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/jeombagi-hanbandoui-gongnyong-3d.webp",
-    "summary": "2012 年上映的韩国 3D 剧场动画，是《点点斑斑：朝鲜半岛的恐龙》系列的一部分。",
-    "tags": ["冒险", "剧情"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "jewelpet-kira-deco",
-    "title": "Jewelpet Kira☆Deco!",
+    "title": "ジュエルペットきら☆デコッ!",
     "originalTitle": "ジュエルペットきら☆デコッ!",
     "year": 2012,
     "status": "finished",
@@ -1762,7 +1630,7 @@
   },
   {
     "id": "jewelpet-movie-sweets-dance-princess",
-    "title": "Jewelpet Movie: Sweets Dance Princess",
+    "title": "映画ジュエルペット スウィーツダンスプリンセス",
     "originalTitle": "映画ジュエルペット スウィーツダンスプリンセス",
     "year": 2012,
     "status": "finished",
@@ -1774,7 +1642,7 @@
   },
   {
     "id": "jinrui-wa-suitai-shimashita",
-    "title": "Jinrui wa Suitai Shimashita",
+    "title": "人類は衰退しました",
     "originalTitle": "人類は衰退しました",
     "year": 2012,
     "status": "finished",
@@ -1786,7 +1654,7 @@
   },
   {
     "id": "jojo-no-kimyou-na-bouken-tv",
-    "title": "JoJo no Kimyou na Bouken (TV)",
+    "title": "ジョジョの奇妙な冒険 (TV)",
     "originalTitle": "ジョジョの奇妙な冒険 (TV)",
     "year": 2012,
     "status": "finished",
@@ -1798,7 +1666,7 @@
   },
   {
     "id": "jormungand",
-    "title": "Jormungand",
+    "title": "ヨルムンガンド",
     "originalTitle": "ヨルムンガンド",
     "year": 2012,
     "status": "finished",
@@ -1810,7 +1678,7 @@
   },
   {
     "id": "jormungand-perfect-order",
-    "title": "Jormungand: PERFECT ORDER",
+    "title": "ヨルムンガンド PERFECT ORDER",
     "originalTitle": "ヨルムンガンド PERFECT ORDER",
     "year": 2012,
     "status": "finished",
@@ -1822,7 +1690,7 @@
   },
   {
     "id": "joshiraku",
-    "title": "Joshiraku",
+    "title": "じょしらく",
     "originalTitle": "じょしらく",
     "year": 2012,
     "status": "finished",
@@ -1834,7 +1702,7 @@
   },
   {
     "id": "junjou-romantica-ova",
-    "title": "Junjou Romantica (OVA)",
+    "title": "純情ロマンチカ",
     "originalTitle": "純情ロマンチカ",
     "year": 2012,
     "status": "finished",
@@ -1846,7 +1714,7 @@
   },
   {
     "id": "juusen-battle-monsuno",
-    "title": "Juusen Battle Monsuno",
+    "title": "獣旋バトル モンスーノ",
     "originalTitle": "獣旋バトル モンスーノ",
     "year": 2012,
     "status": "finished",
@@ -1870,7 +1738,7 @@
   },
   {
     "id": "kaiketsu-zorori-da-da-da-daibouken",
-    "title": "Kaiketsu Zorori Da-Da-Da-Daibouken!",
+    "title": "かいけつゾロリだ・だ・だ・だいぼうけん!",
     "originalTitle": "かいけつゾロリだ・だ・だ・だいぼうけん!",
     "year": 2012,
     "status": "finished",
@@ -1882,7 +1750,7 @@
   },
   {
     "id": "kami-nomi-zo-shiru-sekai-tenri-hen",
-    "title": "Kami nomi zo Shiru Sekai: Tenri-hen",
+    "title": "神のみぞ知るセカイ 天理篇",
     "originalTitle": "神のみぞ知るセカイ 天理篇",
     "year": 2012,
     "status": "finished",
@@ -1894,7 +1762,7 @@
   },
   {
     "id": "kamisama-hajimemashita",
-    "title": "Kamisama Hajimemashita",
+    "title": "神様はじめました",
     "originalTitle": "神様はじめました",
     "year": 2012,
     "status": "finished",
@@ -1906,7 +1774,7 @@
   },
   {
     "id": "kamiusagi-rope-tsuka-natsuyasumi-rasuichi-tte-maji-ssuka",
-    "title": "Kamiusagi Rope tsuka, Natsuyasumi Rasuichi tte Maji ssuka!?",
+    "title": "紙兎ロペ　つか、夏休みラスイチってマジっすか！？",
     "originalTitle": "紙兎ロペ　つか、夏休みラスイチってマジっすか！？",
     "year": 2012,
     "status": "finished",
@@ -1918,7 +1786,7 @@
   },
   {
     "id": "karneval",
-    "title": "Karneval",
+    "title": "カーニヴァル",
     "originalTitle": "カーニヴァル",
     "year": 2012,
     "status": "finished",
@@ -1930,7 +1798,7 @@
   },
   {
     "id": "katayoku-no-khronos-gear",
-    "title": "Katayoku no Khronos Gear",
+    "title": "片翼のクロノスギア",
     "originalTitle": "片翼のクロノスギア",
     "year": 2012,
     "status": "finished",
@@ -1942,7 +1810,7 @@
   },
   {
     "id": "kill-me-baby",
-    "title": "Kill Me Baby",
+    "title": "キルミーベイベー",
     "originalTitle": "キルミーベイベー",
     "year": 2012,
     "status": "finished",
@@ -1954,7 +1822,7 @@
   },
   {
     "id": "kimi-no-iru-machi-tasogare-kousaten",
-    "title": "Kimi no Iru Machi: Tasogare Kousaten",
+    "title": "君のいる町 黄昏交差点",
     "originalTitle": "君のいる町 黄昏交差点",
     "year": 2012,
     "status": "finished",
@@ -1966,7 +1834,7 @@
   },
   {
     "id": "kimi-to-boku-2",
-    "title": "Kimi to Boku. 2",
+    "title": "君と僕。2",
     "originalTitle": "君と僕。2",
     "year": 2012,
     "status": "finished",
@@ -1978,7 +1846,7 @@
   },
   {
     "id": "kindaichi-shounen-no-jikenbo-kuromajutsu-satsujin-jiken-hen",
-    "title": "Kindaichi Shounen no Jikenbo: Kuromajutsu Satsujin Jiken-hen",
+    "title": "金田一少年の事件簿 黒魔術殺人事件編",
     "originalTitle": "金田一少年の事件簿 黒魔術殺人事件編",
     "year": 2012,
     "status": "finished",
@@ -1990,7 +1858,7 @@
   },
   {
     "id": "kingdom",
-    "title": "Kingdom",
+    "title": "キングダム",
     "originalTitle": "キングダム",
     "year": 2012,
     "status": "finished",
@@ -2002,7 +1870,7 @@
   },
   {
     "id": "koi-ken-watashitachi-anime-ni-nacchatta",
-    "title": "Koi-ken! Watashitachi Anime ni Nacchatta!",
+    "title": "こいけん！～私たちアニメになっちゃった！～",
     "originalTitle": "こいけん！～私たちアニメになっちゃった！～",
     "year": 2012,
     "status": "finished",
@@ -2014,7 +1882,7 @@
   },
   {
     "id": "koi-to-senkyo-to-chocolate",
-    "title": "Koi to Senkyo to Chocolate",
+    "title": "恋と選挙とチョコレート",
     "originalTitle": "恋と選挙とチョコレート",
     "year": 2012,
     "status": "finished",
@@ -2026,7 +1894,7 @@
   },
   {
     "id": "kokoro-connect",
-    "title": "Kokoro Connect",
+    "title": "ココロコネクト",
     "originalTitle": "ココロコネクト",
     "year": 2012,
     "status": "finished",
@@ -2038,7 +1906,7 @@
   },
   {
     "id": "kokoro-connect-michi-random",
-    "title": "Kokoro Connect: Michi Random",
+    "title": "ココロコネクト ミチランダム",
     "originalTitle": "ココロコネクト ミチランダム",
     "year": 2012,
     "status": "finished",
@@ -2050,7 +1918,7 @@
   },
   {
     "id": "komachi-to-dangorou-lagoon-stone-wo-sagase",
-    "title": "Komachi to Dangorou: Lagoon Stone wo Sagase!",
+    "title": "古町と団五郎 〜ラグーンストーンを探せ！〜",
     "originalTitle": "古町と団五郎 〜ラグーンストーンを探せ！〜",
     "year": 2012,
     "status": "finished",
@@ -2062,7 +1930,7 @@
   },
   {
     "id": "kono-danshi-ningyo-hiroimashita",
-    "title": "Kono Danshi, Ningyo Hiroimashita.",
+    "title": "この男子、人魚ひろいました。",
     "originalTitle": "この男子、人魚ひろいました。",
     "year": 2012,
     "status": "finished",
@@ -2074,7 +1942,7 @@
   },
   {
     "id": "kono-naka-ni-hitori-imouto-ga-iru",
-    "title": "Kono Naka ni Hitori, Imouto ga Iru!",
+    "title": "この中に1人, 妹がいる！",
     "originalTitle": "この中に1人, 妹がいる！",
     "year": 2012,
     "status": "finished",
@@ -2086,7 +1954,7 @@
   },
   {
     "id": "kore-wa-zombie-desu-ka-of-the-dead",
-    "title": "Kore wa Zombie desu ka? of the Dead",
+    "title": "これはゾンビですか？オブ・ザ・デッド",
     "originalTitle": "これはゾンビですか？オブ・ザ・デッド",
     "year": 2012,
     "status": "finished",
@@ -2098,7 +1966,7 @@
   },
   {
     "id": "kore-wa-zombie-desu-ka-of-the-dead-hai-minotake-ni-attemasu",
-    "title": "Kore wa Zombie Desu ka? of the Dead: Hai, Minotake ni Attemasu",
+    "title": "これはゾンビですか？オブ・ザ・デッ ド はい、身の丈に合ってます",
     "originalTitle": "これはゾンビですか？オブ・ザ・デッ ド はい、身の丈に合ってます",
     "year": 2012,
     "status": "finished",
@@ -2110,7 +1978,7 @@
   },
   {
     "id": "kotoura-san-haruka-no-heya",
-    "title": "Kotoura-san: Haruka no Heya",
+    "title": "琴浦さん 春香の部屋",
     "originalTitle": "琴浦さん 春香の部屋",
     "year": 2012,
     "status": "finished",
@@ -2122,7 +1990,7 @@
   },
   {
     "id": "kremlin",
-    "title": "Kremlin",
+    "title": "クレムリン",
     "originalTitle": "クレムリン",
     "year": 2012,
     "status": "finished",
@@ -2134,7 +2002,7 @@
   },
   {
     "id": "kuroko-no-basket",
-    "title": "Kuroko no Basket",
+    "title": "黒子のバスケ",
     "originalTitle": "黒子のバスケ",
     "year": 2012,
     "status": "finished",
@@ -2146,7 +2014,7 @@
   },
   {
     "id": "kuromajo-san-ga-tooru",
-    "title": "Kuromajo-san ga Tooru!!",
+    "title": "黒魔女さんが通る!!",
     "originalTitle": "黒魔女さんが通る!!",
     "year": 2012,
     "status": "finished",
@@ -2158,7 +2026,7 @@
   },
   {
     "id": "kyou-no-asuka-show",
-    "title": "Kyou no Asuka Show",
+    "title": "今日のあすかショー",
     "originalTitle": "今日のあすかショー",
     "year": 2012,
     "status": "finished",
@@ -2170,7 +2038,7 @@
   },
   {
     "id": "kyoukaisenjou-no-horizon-ii",
-    "title": "Kyoukaisenjou no Horizon II",
+    "title": "境界線上のホライゾンII",
     "originalTitle": "境界線上のホライゾンII",
     "year": 2012,
     "status": "finished",
@@ -2182,7 +2050,7 @@
   },
   {
     "id": "kyousougiga-2012",
-    "title": "Kyousougiga (2012)",
+    "title": "第二弾",
     "originalTitle": "京騒戯画 (2012)",
     "year": 2012,
     "status": "finished",
@@ -2194,7 +2062,7 @@
   },
   {
     "id": "little-busters",
-    "title": "Little Busters!",
+    "title": "リトルバスターズ!",
     "originalTitle": "リトルバスターズ!",
     "year": 2012,
     "status": "finished",
@@ -2206,7 +2074,7 @@
   },
   {
     "id": "little-charo-touhoku-hen",
-    "title": "Little Charo: Touhoku-hen",
+    "title": "リトル・チャロ東北編",
     "originalTitle": "リトル・チャロ東北編",
     "year": 2012,
     "status": "finished",
@@ -2218,7 +2086,7 @@
   },
   {
     "id": "lupin-shanshei",
-    "title": "Lupin Shanshei",
+    "title": "ルパンしゃんしぇい",
     "originalTitle": "ルパンしゃんしぇい",
     "year": 2012,
     "status": "finished",
@@ -2230,7 +2098,7 @@
   },
   {
     "id": "lupin-the-third-mine-fujiko-to-iu-onna",
-    "title": "LUPIN the Third: Mine Fujiko to Iu Onna",
+    "title": "LUPIN the Third ～峰不二子という女～",
     "originalTitle": "LUPIN the Third ～峰不二子という女～",
     "year": 2012,
     "status": "finished",
@@ -2242,7 +2110,7 @@
   },
   {
     "id": "lychee-de-hikari-club",
-    "title": "Lychee DE Hikari Club",
+    "title": "ライチ DE 光クラブ",
     "originalTitle": "ライチ DE 光クラブ",
     "year": 2012,
     "status": "finished",
@@ -2254,7 +2122,7 @@
   },
   {
     "id": "macross-fb7-ginga-rukon-ore-no-uta-wo-kike",
-    "title": "Macross FB7: Ginga Rukon - Ore no Uta wo Kike!",
+    "title": "マクロスFB7 銀河流魂 オレノウタヲキケ!",
     "originalTitle": "マクロスFB7 銀河流魂 オレノウタヲキケ!",
     "year": 2012,
     "status": "finished",
@@ -2266,7 +2134,7 @@
   },
   {
     "id": "magi-the-labyrinth-of-magic",
-    "title": "Magi: The labyrinth of magic",
+    "title": "マギ The labyrinth of magic",
     "originalTitle": "マギ The labyrinth of magic",
     "year": 2012,
     "status": "finished",
@@ -2278,7 +2146,7 @@
   },
   {
     "id": "magic-tree-house",
-    "title": "Magic Tree House",
+    "title": "マジック・ツリーハウス",
     "originalTitle": "マジック・ツリーハウス",
     "year": 2012,
     "status": "finished",
@@ -2290,7 +2158,7 @@
   },
   {
     "id": "mahou-shoujo-lyrical-nanoha-the-movie-2nd-as",
-    "title": "Mahou Shoujo Lyrical Nanoha: The MOVIE 2nd A's",
+    "title": "魔法少女リリカルなのは The MOVIE 2nd A's",
     "originalTitle": "魔法少女リリカルなのは The MOVIE 2nd A's",
     "year": 2012,
     "status": "finished",
@@ -2302,7 +2170,7 @@
   },
   {
     "id": "mahou-shoujo-madoka-magica-eien-no-monogatari",
-    "title": "Mahou Shoujo Madoka☆Magica: Eien no Monogatari",
+    "title": "劇場版 魔法少女まどか☆マギカ 永遠の物語",
     "originalTitle": "劇場版 魔法少女まどか☆マギカ 永遠の物語",
     "year": 2012,
     "status": "finished",
@@ -2314,7 +2182,7 @@
   },
   {
     "id": "mahou-shoujo-madoka-magica-hajimari-no-monogatari",
-    "title": "Mahou Shoujo Madoka☆Magica: Hajimari no Monogatari",
+    "title": "劇場版 魔法少女まどか☆マギカ 始まりの物語",
     "originalTitle": "劇場版 魔法少女まどか☆マギカ 始まりの物語",
     "year": 2012,
     "status": "finished",
@@ -2326,7 +2194,7 @@
   },
   {
     "id": "mahou-tsukai-nara-miso-wo-kue",
-    "title": "Mahou Tsukai Nara Miso wo Kue!",
+    "title": "魔法使いなら味噌を喰え！",
     "originalTitle": "魔法使いなら味噌を喰え！",
     "year": 2012,
     "status": "finished",
@@ -2337,20 +2205,8 @@
     "hasRatings": false
   },
   {
-    "id": "mai-zhu",
-    "title": "Mai Zhu",
-    "originalTitle": "卖猪",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/mai-zhu.webp",
-    "summary": "2012 年上映的中国动画短片，灵感来自贾平凹 1989 年为纪念父亲所作的散文。",
-    "tags": ["喜剧"],
-    "studio": "Feng Donghua Culture",
-    "hasRatings": false
-  },
-  {
     "id": "maji-de-otaku-na-english-ribbon-chan-eigo-de-tatakau-mahou-shouj",
-    "title": "Maji de Otaku na English! Ribbon-chan: Eigo de Tatakau Mahou Shoujo",
+    "title": "マジでオタクなイングリッシュ! りぼんちゃん ~英語で戦う魔法少女~",
     "originalTitle": "マジでオタクなイングリッシュ! りぼんちゃん ~英語で戦う魔法少女~",
     "year": 2012,
     "status": "finished",
@@ -2362,7 +2218,7 @@
   },
   {
     "id": "maken-ki-ova",
-    "title": "Maken-Ki! OVA",
+    "title": "マケン姫っ！ OVA",
     "originalTitle": "マケン姫っ！ OVA",
     "year": 2012,
     "status": "finished",
@@ -2374,7 +2230,7 @@
   },
   {
     "id": "mardock-scramble-the-third-exhaust",
-    "title": "Mardock Scramble: The Third Exhaust",
+    "title": "マルドゥック・スクランブル 排気",
     "originalTitle": "マルドゥック・スクランブル 排気",
     "year": 2012,
     "status": "finished",
@@ -2386,7 +2242,7 @@
   },
   {
     "id": "marimo-no-hana-saikyou-butouha-shougakusei-densetsu",
-    "title": "Marimo no Hana: Saikyou Butouha Shougakusei Densetsu",
+    "title": "まりもの花～最強武闘派小学生伝説～",
     "originalTitle": "まりもの花～最強武闘派小学生伝説～",
     "year": 2012,
     "status": "finished",
@@ -2398,7 +2254,7 @@
   },
   {
     "id": "mass-effect-paragon-lost",
-    "title": "Mass Effect: Paragon Lost",
+    "title": "マスエフェクト～失われたパラゴン",
     "originalTitle": "マスエフェクト～失われたパラゴン",
     "year": 2012,
     "status": "finished",
@@ -2410,7 +2266,7 @@
   },
   {
     "id": "medaka-box",
-    "title": "Medaka Box",
+    "title": "めだかボックス",
     "originalTitle": "めだかボックス",
     "year": 2012,
     "status": "finished",
@@ -2422,7 +2278,7 @@
   },
   {
     "id": "medaka-box-abnormal",
-    "title": "Medaka Box Abnormal",
+    "title": "めだかボックス アブノーマル",
     "originalTitle": "めだかボックス アブノーマル",
     "year": 2012,
     "status": "finished",
@@ -2434,7 +2290,7 @@
   },
   {
     "id": "meitantei-conan-bonus-file-fantasista-no-hana",
-    "title": "Meitantei Conan BONUS FILE: Fantasista no Hana",
+    "title": "名探偵コナン BONUS FILE ファンタジスタの花",
     "originalTitle": "名探偵コナン BONUS FILE ファンタジスタの花",
     "year": 2012,
     "status": "finished",
@@ -2446,7 +2302,7 @@
   },
   {
     "id": "meitantei-conan-excalibur-no-kiseki",
-    "title": "Meitantei Conan: Excalibur no Kiseki",
+    "title": "名探偵コナン　えくすかりばあの奇跡",
     "originalTitle": "名探偵コナン　えくすかりばあの奇跡",
     "year": 2012,
     "status": "finished",
@@ -2458,7 +2314,7 @@
   },
   {
     "id": "meitantei-conan-juuichininme-no-striker",
-    "title": "Meitantei Conan: Juuichininme no Striker",
+    "title": "名探偵コナン 11人目のストライカー",
     "originalTitle": "名探偵コナン 11人目のストライカー",
     "year": 2012,
     "status": "finished",
@@ -2470,7 +2326,7 @@
   },
   {
     "id": "metal-fight-beyblade-zero-g",
-    "title": "Metal Fight Beyblade ZERO G",
+    "title": "メタルファイト ベイブレード ZEROG",
     "originalTitle": "メタルファイト ベイブレード ZEROG",
     "year": 2012,
     "status": "finished",
@@ -2482,7 +2338,7 @@
   },
   {
     "id": "minami-ke-omatase",
-    "title": "Minami-ke: Omatase",
+    "title": "みなみけ おまたせ",
     "originalTitle": "みなみけ おまたせ",
     "year": 2012,
     "status": "finished",
@@ -2494,7 +2350,7 @@
   },
   {
     "id": "minori-scramble",
-    "title": "Minori Scramble!",
+    "title": "みのりスクランブル!",
     "originalTitle": "みのりスクランブル!",
     "year": 2012,
     "status": "finished",
@@ -2505,20 +2361,8 @@
     "hasRatings": false
   },
   {
-    "id": "moer-zhuangyuan-2-haiyao-baozang",
-    "title": "Moer Zhuangyuan 2: Haiyao Baozang",
-    "originalTitle": "摩尔庄园2：海妖宝藏",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/moer-zhuangyuan-2-haiyao-baozang.webp",
-    "summary": "",
-    "tags": ["冒险", "奇幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "mouretsu-pirates",
-    "title": "Mouretsu Pirates",
+    "title": "モーレツ宇宙海賊",
     "originalTitle": "モーレツ宇宙海賊",
     "year": 2012,
     "status": "finished",
@@ -2530,7 +2374,7 @@
   },
   {
     "id": "moyashimon-returns",
-    "title": "Moyashimon Returns",
+    "title": "もやしもん リターンズ",
     "originalTitle": "もやしもん リターンズ",
     "year": 2012,
     "status": "finished",
@@ -2542,7 +2386,7 @@
   },
   {
     "id": "muv-luv-alternative-total-eclipse",
-    "title": "Muv-Luv Alternative: Total Eclipse",
+    "title": "マブラヴ オルタネイティヴ トータル・イクリプス",
     "originalTitle": "マブラヴ オルタネイティヴ トータル・イクリプス",
     "year": 2012,
     "status": "finished",
@@ -2566,7 +2410,7 @@
   },
   {
     "id": "nagareboshi-lens",
-    "title": "Nagareboshi Lens",
+    "title": "流れ星レンズ",
     "originalTitle": "流れ星レンズ",
     "year": 2012,
     "status": "finished",
@@ -2578,7 +2422,7 @@
   },
   {
     "id": "nantokashite-alguard",
-    "title": "Nantokashite Alguard",
+    "title": "なんとかして アルガード",
     "originalTitle": "なんとかして アルガード",
     "year": 2012,
     "status": "finished",
@@ -2590,7 +2434,7 @@
   },
   {
     "id": "naruto-sd-rock-lee-no-seishun-full-power-ninden",
-    "title": "NARUTO SD Rock Lee no Seishun Full-Power Ninden",
+    "title": "NARUTOナルトSD ロック・リーの青春フルパワー忍伝",
     "originalTitle": "NARUTOナルトSD ロック・リーの青春フルパワー忍伝",
     "year": 2012,
     "status": "finished",
@@ -2602,7 +2446,7 @@
   },
   {
     "id": "natsuiro-kiseki",
-    "title": "Natsuiro Kiseki",
+    "title": "夏色キセキ",
     "originalTitle": "夏色キセキ",
     "year": 2012,
     "status": "finished",
@@ -2614,7 +2458,7 @@
   },
   {
     "id": "natsuiro-kiseki-15-kaime-no-natsuyasumi",
-    "title": "Natsuiro Kiseki: 15-kaime no Natsuyasumi",
+    "title": "夏色キセキ ～15回目のナツヤスミ～",
     "originalTitle": "夏色キセキ ～15回目のナツヤスミ～",
     "year": 2012,
     "status": "finished",
@@ -2626,7 +2470,7 @@
   },
   {
     "id": "natsume-yuujinchou-shi",
-    "title": "Natsume Yuujinchou Shi",
+    "title": "夏目友人帳 肆",
     "originalTitle": "夏目友人帳 肆",
     "year": 2012,
     "status": "finished",
@@ -2638,7 +2482,7 @@
   },
   {
     "id": "natsuyuki-rendezvous",
-    "title": "Natsuyuki Rendezvous",
+    "title": "夏雪ランデブー",
     "originalTitle": "夏雪ランデブー",
     "year": 2012,
     "status": "finished",
@@ -2650,7 +2494,7 @@
   },
   {
     "id": "nazo-no-kanojo-x",
-    "title": "Nazo no Kanojo X",
+    "title": "謎の彼女X",
     "originalTitle": "謎の彼女X",
     "year": 2012,
     "status": "finished",
@@ -2662,7 +2506,7 @@
   },
   {
     "id": "nazo-no-kanojo-x-nazo-no-natsu-matsuri",
-    "title": "Nazo no Kanojo X: Nazo no Natsu Matsuri",
+    "title": "謎の彼女X 謎の夏祭り",
     "originalTitle": "謎の彼女X 謎の夏祭り",
     "year": 2012,
     "status": "finished",
@@ -2674,7 +2518,7 @@
   },
   {
     "id": "nazotoki-hime-wa-meitantei",
-    "title": "Nazotoki-hime wa Meitantei♥",
+    "title": "ナゾトキ姫は名探偵♥",
     "originalTitle": "ナゾトキ姫は名探偵♥",
     "year": 2012,
     "status": "finished",
@@ -2686,7 +2530,7 @@
   },
   {
     "id": "nekogami-yaoyorozu-ohanami-ghostbusters",
-    "title": "Nekogami Yaoyorozu: Ohanami Ghostbusters",
+    "title": "猫神やおよろず お花見ゴーストバスターズ",
     "originalTitle": "猫神やおよろず お花見ゴーストバスターズ",
     "year": 2012,
     "status": "finished",
@@ -2698,7 +2542,7 @@
   },
   {
     "id": "nekomonogatari-kuro",
-    "title": "Nekomonogatari (Kuro)",
+    "title": "猫物語（黒）",
     "originalTitle": "猫物語（黒）",
     "year": 2012,
     "status": "finished",
@@ -2710,7 +2554,7 @@
   },
   {
     "id": "nerawareta-gakuen",
-    "title": "Nerawareta Gakuen",
+    "title": "ねらわれた学園",
     "originalTitle": "ねらわれた学園",
     "year": 2012,
     "status": "finished",
@@ -2734,7 +2578,7 @@
   },
   {
     "id": "nijiiro-hotaru-eien-no-natsuyasumi",
-    "title": "Nijiiro Hotaru: Eien no Natsuyasumi",
+    "title": "虹色ほたる~永遠の夏休み~",
     "originalTitle": "虹色ほたる~永遠の夏休み~",
     "year": 2012,
     "status": "finished",
@@ -2746,7 +2590,7 @@
   },
   {
     "id": "ninja-hattori-kun-2012",
-    "title": "Ninja Hattori-kun (2012)",
+    "title": "忍者ハットリくん （2012年版）",
     "originalTitle": "忍者ハットリくん （2012年版）",
     "year": 2012,
     "status": "finished",
@@ -2758,7 +2602,7 @@
   },
   {
     "id": "nisemonogatari",
-    "title": "Nisemonogatari",
+    "title": "偽物語",
     "originalTitle": "偽物語",
     "year": 2012,
     "status": "finished",
@@ -2782,7 +2626,7 @@
   },
   {
     "id": "nogizaka-haruka-no-himitsu-finale",
-    "title": "Nogizaka Haruka no Himitsu: Finale♪",
+    "title": "乃木坂春香の秘密 ふぃな～れ♪",
     "originalTitle": "乃木坂春香の秘密 ふぃな～れ♪",
     "year": 2012,
     "status": "finished",
@@ -2794,7 +2638,7 @@
   },
   {
     "id": "nulu-chan-to-boku",
-    "title": "Nulu-chan to Boku",
+    "title": "ヌルちゃんとぼく",
     "originalTitle": "ヌルちゃんとぼく",
     "year": 2012,
     "status": "finished",
@@ -2806,7 +2650,7 @@
   },
   {
     "id": "nurarihyon-no-mago-ova",
-    "title": "Nurarihyon no Mago OVA",
+    "title": "ぬらりひょんの孫",
     "originalTitle": "ぬらりひょんの孫",
     "year": 2012,
     "status": "finished",
@@ -2818,7 +2662,7 @@
   },
   {
     "id": "oda-nobuna-no-yabou",
-    "title": "Oda Nobuna no Yabou",
+    "title": "織田信奈の野望",
     "originalTitle": "織田信奈の野望",
     "year": 2012,
     "status": "finished",
@@ -2830,7 +2674,7 @@
   },
   {
     "id": "one-off",
-    "title": "one off",
+    "title": "わんおふ -one off-",
     "originalTitle": "わんおふ -one off-",
     "year": 2012,
     "status": "finished",
@@ -2842,7 +2686,7 @@
   },
   {
     "id": "one-piece-film-z",
-    "title": "ONE PIECE FILM: Z",
+    "title": "海贼王剧场版Z",
     "originalTitle": "ONE PIECE FILM Z",
     "year": 2012,
     "status": "finished",
@@ -2854,7 +2698,7 @@
   },
   {
     "id": "onegai-my-melody-yuu-ai",
-    "title": "Onegai My Melody: Yuu & Ai",
+    "title": "おねがいマイメロディ 友 & 愛",
     "originalTitle": "おねがいマイメロディ 友 & 愛",
     "year": 2012,
     "status": "finished",
@@ -2866,7 +2710,7 @@
   },
   {
     "id": "onii-chan-dakedo-ai-sae-areba-kankeinai-yo-ne",
-    "title": "Onii-chan Dakedo Ai Sae Areba Kankeinai yo ne!",
+    "title": "お兄ちゃんだけど愛さえあれば関係ないよねっ",
     "originalTitle": "お兄ちゃんだけど愛さえあれば関係ないよねっ",
     "year": 2012,
     "status": "finished",
@@ -2878,7 +2722,7 @@
   },
   {
     "id": "ookami-kodomo-no-ame-to-yuki",
-    "title": "Ookami Kodomo no Ame to Yuki",
+    "title": "おおかみこどもの雨と雪",
     "originalTitle": "おおかみこどもの雨と雪",
     "year": 2012,
     "status": "finished",
@@ -2890,7 +2734,7 @@
   },
   {
     "id": "oshiri-kajiri-mushi-1",
-    "title": "Oshiri Kajiri Mushi 1",
+    "title": "おしりかじり虫",
     "originalTitle": "おしりかじり虫",
     "year": 2012,
     "status": "finished",
@@ -2902,7 +2746,7 @@
   },
   {
     "id": "otome-nadeshiko-koi-techou",
-    "title": "Otome Nadeshiko Koi Techou",
+    "title": "乙女なでしこ恋手帖",
     "originalTitle": "乙女なでしこ恋手帖",
     "year": 2012,
     "status": "finished",
@@ -2914,7 +2758,7 @@
   },
   {
     "id": "otome-wa-boku-ni-koishiteru-futari-no-elder",
-    "title": "Otome wa Boku ni Koishiteru: Futari no Elder",
+    "title": "処女はお姉さまに恋してる ～2人のエルダー～",
     "originalTitle": "処女はお姉さまに恋してる ～2人のエルダー～",
     "year": 2012,
     "status": "finished",
@@ -2926,7 +2770,7 @@
   },
   {
     "id": "ozma",
-    "title": "Ozma",
+    "title": "オズマ",
     "originalTitle": "オズマ",
     "year": 2012,
     "status": "finished",
@@ -2938,7 +2782,7 @@
   },
   {
     "id": "paboo-mojies",
-    "title": "Paboo & Mojies",
+    "title": "パブー＆モジーズ",
     "originalTitle": "パブー＆モジーズ",
     "year": 2012,
     "status": "finished",
@@ -2949,20 +2793,8 @@
     "hasRatings": false
   },
   {
-    "id": "padak-padak",
-    "title": "Padak Padak",
-    "originalTitle": "파닥파닥",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/padak-padak.webp",
-    "summary": "2012 年上映的韩国剧场动画。一条来自大海的鲭鱼试图从餐厅里逃出去！鲭鱼帕达克被渔网捕捞、倒进了餐厅的水箱。",
-    "tags": ["剧情", "悲剧"],
-    "studio": "E-DEHI Animation Studio",
-    "hasRatings": false
-  },
-  {
     "id": "panda-no-taputapu",
-    "title": "Panda no Taputapu",
+    "title": "パンダのたぷたぷ",
     "originalTitle": "パンダのたぷたぷ",
     "year": 2012,
     "status": "finished",
@@ -2970,18 +2802,6 @@
     "summary": "2012 年首播的短篇动画，以十二生肖动物为角色、主角是名叫「塔普塔普」的熊猫。",
     "tags": [],
     "studio": "Kachidoki Studio",
-    "hasRatings": false
-  },
-  {
-    "id": "pao-fu-xiaojie-season-3",
-    "title": "Pao Fu Xiaojie Season 3",
-    "originalTitle": "泡芙小姐 第三季",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/pao-fu-xiaojie-season-3.webp",
-    "summary": "2012 年首播的中国动画短片系列《泡芙小姐》第三季，延续都市女性视角的情感小品：独立、恋爱与自我成长，每一话都是一则城市寓言。",
-    "tags": ["日常"],
-    "studio": "",
     "hasRatings": false
   },
   {
@@ -2998,7 +2818,7 @@
   },
   {
     "id": "peeping-life-the-perfect-explosion",
-    "title": "Peeping Life: The Perfect Explosion",
+    "title": "Peeping Life -The Perfect Explosion-",
     "originalTitle": "Peeping Life -The Perfect Explosion-",
     "year": 2012,
     "status": "finished",
@@ -3010,7 +2830,7 @@
   },
   {
     "id": "peeping-life-world-history",
-    "title": "Peeping Life: World History",
+    "title": "Peeping Life -World History-",
     "originalTitle": "Peeping Life -World History-",
     "year": 2012,
     "status": "finished",
@@ -3022,7 +2842,7 @@
   },
   {
     "id": "persona-4-the-animation-the-factor-of-hope",
-    "title": "Persona 4 the Animation: the Factor of Hope",
+    "title": "ペルソナ4 the Animation -the Factor of Hope-",
     "originalTitle": "ペルソナ4 the Animation -the Factor of Hope-",
     "year": 2012,
     "status": "finished",
@@ -3046,7 +2866,7 @@
   },
   {
     "id": "phi-brain-kami-no-puzzle-2nd-season",
-    "title": "Phi Brain: Kami no Puzzle 2nd Season",
+    "title": "ファイ・ブレイン 〜神のパズル 第2シリーズ",
     "originalTitle": "ファイ・ブレイン 〜神のパズル 第2シリーズ",
     "year": 2012,
     "status": "finished",
@@ -3058,7 +2878,7 @@
   },
   {
     "id": "picchipichi-shizuku-chan",
-    "title": "Picchipichi♪Shizuku-chan",
+    "title": "ぴっちぴち♪しずくちゃん",
     "originalTitle": "ぴっちぴち♪しずくちゃん",
     "year": 2012,
     "status": "finished",
@@ -3070,7 +2890,7 @@
   },
   {
     "id": "pinky",
-    "title": "PINKY",
+    "title": "PINKY（ピンキー）",
     "originalTitle": "PINKY（ピンキー）",
     "year": 2012,
     "status": "finished",
@@ -3082,7 +2902,7 @@
   },
   {
     "id": "piststar",
-    "title": "PistStar☆",
+    "title": "ぴすとっ☆",
     "originalTitle": "ぴすとっ☆",
     "year": 2012,
     "status": "finished",
@@ -3094,7 +2914,7 @@
   },
   {
     "id": "planetarium-uchuu-kyoudai-itten-no-hikari",
-    "title": "Planetarium Uchuu Kyoudai: Itten no Hikari",
+    "title": "プラネタリウム 宇宙兄弟 ～一点のひかり～",
     "originalTitle": "プラネタリウム 宇宙兄弟 ～一点のひかり～",
     "year": 2012,
     "status": "finished",
@@ -3106,7 +2926,7 @@
   },
   {
     "id": "pocket-monsters-best-wishes-kyurem-vs-seikenshi",
-    "title": "Pocket Monsters Best Wishes: Kyurem VS Seikenshi",
+    "title": "劇場版 ポケットモンスター ベストウイッシュ キュレムVS聖剣士",
     "originalTitle": "劇場版 ポケットモンスター ベストウイッシュ キュレムVS聖剣士",
     "year": 2012,
     "status": "finished",
@@ -3118,7 +2938,7 @@
   },
   {
     "id": "pocket-monsters-best-wishes-season-2",
-    "title": "Pocket Monsters Best Wishes! Season 2",
+    "title": "ポケットモンスター ベストウイッシュ シーズン2",
     "originalTitle": "ポケットモンスター ベストウイッシュ シーズン2",
     "year": 2012,
     "status": "finished",
@@ -3130,7 +2950,7 @@
   },
   {
     "id": "pocket-monsters-black-2-white-2-introduction-special-movie",
-    "title": "Pocket Monsters Black 2 White 2: Introduction Special Movie",
+    "title": "『ポケットモンスターブラック２・ホワイト２』紹介SPムービー",
     "originalTitle": "『ポケットモンスターブラック２・ホワイト２』紹介SPムービー",
     "year": 2012,
     "status": "finished",
@@ -3142,7 +2962,7 @@
   },
   {
     "id": "ponta-to-ensoku",
-    "title": "Ponta to Ensoku",
+    "title": "ポンタと遠足",
     "originalTitle": "ポンタと遠足",
     "year": 2012,
     "status": "finished",
@@ -3154,7 +2974,7 @@
   },
   {
     "id": "poyopoyo-kansatsu-nikki",
-    "title": "Poyopoyo Kansatsu Nikki",
+    "title": "ポヨポヨ観察日記",
     "originalTitle": "ポヨポヨ観察日記",
     "year": 2012,
     "status": "finished",
@@ -3166,7 +2986,7 @@
   },
   {
     "id": "precure-all-stars-new-stage-mirai-no-tomodachi",
-    "title": "Precure All Stars New Stage: Mirai no Tomodachi",
+    "title": "プリキュアオールスターズNew Stage みらいのともだち",
     "originalTitle": "プリキュアオールスターズNew Stage みらいのともだち",
     "year": 2012,
     "status": "finished",
@@ -3178,7 +2998,7 @@
   },
   {
     "id": "pretty-rhythm-dear-my-future",
-    "title": "Pretty Rhythm: Dear My Future",
+    "title": "プリティーリズム・ディアマイフューチャー",
     "originalTitle": "プリティーリズム・ディアマイフューチャー",
     "year": 2012,
     "status": "finished",
@@ -3190,7 +3010,7 @@
   },
   {
     "id": "psycho-pass",
-    "title": "PSYCHO-PASS",
+    "title": "PSYCHO-PASS サイコパス",
     "originalTitle": "PSYCHO-PASS サイコパス",
     "year": 2012,
     "status": "finished",
@@ -3202,7 +3022,7 @@
   },
   {
     "id": "puchimas-petit-idolm-ster-dai-0-wa",
-    "title": "Puchimas!: Petit iDOLM@STER - Dai 0 Wa",
+    "title": "ぷちます！だい0わ",
     "originalTitle": "ぷちます！だい0わ",
     "year": 2012,
     "status": "finished",
@@ -3214,7 +3034,7 @@
   },
   {
     "id": "puka-puka-juju",
-    "title": "Puka Puka Juju",
+    "title": "ぷかぷかジュジュ",
     "originalTitle": "ぷかぷかジュジュ",
     "year": 2012,
     "status": "finished",
@@ -3225,20 +3045,8 @@
     "hasRatings": false
   },
   {
-    "id": "qin-shi-mingyue-wanli-changcheng",
-    "title": "Qin Shi Mingyue: Wanli Changcheng",
-    "originalTitle": "秦时明月之万里长城",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/qin-shi-mingyue-wanli-changcheng.webp",
-    "summary": "2012 年首播的中国 3D 动画，《秦时明月》系列第四部「万里长城」。承接第三部剧情：天明与少羽在墨家机关城陷落之后的逃亡继续展开，诸子百家的博弈与帝国的追…",
-    "tags": ["动作", "冒险", "奇幻"],
-    "studio": "Sparkly Key Animation",
-    "hasRatings": false
-  },
-  {
     "id": "queens-blade-rebellion",
-    "title": "Queen's Blade: Rebellion",
+    "title": "クイーンズブレイド リベリオン",
     "originalTitle": "クイーンズブレイド リベリオン",
     "year": 2012,
     "status": "finished",
@@ -3250,7 +3058,7 @@
   },
   {
     "id": "recorder-to-randoseru-do",
-    "title": "Recorder to Randoseru Do♪",
+    "title": "リコーダーとランドセル　ド♪",
     "originalTitle": "リコーダーとランドセル　ド♪",
     "year": 2012,
     "status": "finished",
@@ -3262,7 +3070,7 @@
   },
   {
     "id": "recorder-to-randoseru-re",
-    "title": "Recorder to Randoseru Re♪",
+    "title": "リコーダーとランドセル レ♪",
     "originalTitle": "リコーダーとランドセル レ♪",
     "year": 2012,
     "status": "finished",
@@ -3274,7 +3082,7 @@
   },
   {
     "id": "rhythm-eigo",
-    "title": "Rhythm Eigo",
+    "title": "リズムえいご",
     "originalTitle": "リズムえいご",
     "year": 2012,
     "status": "finished",
@@ -3286,7 +3094,7 @@
   },
   {
     "id": "ribbon-chan",
-    "title": "Ribbon-chan",
+    "title": "リボンちゃん",
     "originalTitle": "リボンちゃん",
     "year": 2012,
     "status": "finished",
@@ -3298,7 +3106,7 @@
   },
   {
     "id": "rinne-no-lagrange",
-    "title": "Rinne no Lagrange",
+    "title": "輪廻のラグランジェ",
     "originalTitle": "輪廻のラグランジェ",
     "year": 2012,
     "status": "finished",
@@ -3310,7 +3118,7 @@
   },
   {
     "id": "rinne-no-lagrange-kamogawa-days",
-    "title": "Rinne no Lagrange: Kamogawa Days",
+    "title": "輪廻のラグランジェ 鴨川デイズ",
     "originalTitle": "輪廻のラグランジェ 鴨川デイズ",
     "year": 2012,
     "status": "finished",
@@ -3322,7 +3130,7 @@
   },
   {
     "id": "road-to-ninja-naruto-the-movie",
-    "title": "ROAD TO NINJA: NARUTO THE MOVIE",
+    "title": "ROAD TO NINJA -NARUTO THE MOVIE-",
     "originalTitle": "ROAD TO NINJA -NARUTO THE MOVIE-",
     "year": 2012,
     "status": "finished",
@@ -3334,7 +3142,7 @@
   },
   {
     "id": "robin-kun-to-100-nin-no-otomodachi-season-2",
-    "title": "Robin-kun to 100 nin no Otomodachi Season 2",
+    "title": "ロビンくんと100人のお友達シーズン2",
     "originalTitle": "ロビンくんと100人のお友達シーズン2",
     "year": 2012,
     "status": "finished",
@@ -3358,7 +3166,7 @@
   },
   {
     "id": "rui-no-masaiban",
-    "title": "Rui no Masaiban",
+    "title": "ルイの魔裁判",
     "originalTitle": "ルイの魔裁判",
     "year": 2012,
     "status": "finished",
@@ -3370,7 +3178,7 @@
   },
   {
     "id": "sacred-seven-shirogane-no-tsubasa",
-    "title": "Sacred Seven: Shirogane no Tsubasa",
+    "title": "セイクリッドセブン　銀月の翼",
     "originalTitle": "セイクリッドセブン　銀月の翼",
     "year": 2012,
     "status": "finished",
@@ -3381,32 +3189,8 @@
     "hasRatings": false
   },
   {
-    "id": "sai-er-hao",
-    "title": "Sai Er Hao",
-    "originalTitle": "赛尔号",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/sai-er-hao.webp",
-    "summary": "",
-    "tags": ["冒险", "奇幻", "科幻"],
-    "studio": "Taomee",
-    "hasRatings": false
-  },
-  {
-    "id": "sai-er-hao-da-dianying-2-leiyi-yu-maiersi",
-    "title": "Sai Er Hao Da Dianying 2: Leiyi Yu Maiersi",
-    "originalTitle": "赛尔号大电影2：雷伊与迈尔斯",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/sai-er-hao-da-dianying-2-leiyi-yu-maiersi.webp",
-    "summary": "",
-    "tags": ["冒险", "奇幻"],
-    "studio": "Taomee",
-    "hasRatings": false
-  },
-  {
     "id": "saint-onii-san",
-    "title": "Saint☆Onii-san",
+    "title": "聖☆おにいさん",
     "originalTitle": "聖☆おにいさん",
     "year": 2012,
     "status": "finished",
@@ -3418,7 +3202,7 @@
   },
   {
     "id": "saint-seiya",
-    "title": "Saint Seiya Ω",
+    "title": "聖闘士星矢Ω",
     "originalTitle": "聖闘士星矢Ω",
     "year": 2012,
     "status": "finished",
@@ -3430,7 +3214,7 @@
   },
   {
     "id": "sakamichi-no-apollon",
-    "title": "Sakamichi no Apollon",
+    "title": "坂道のアポロン",
     "originalTitle": "坂道のアポロン",
     "year": 2012,
     "status": "finished",
@@ -3442,7 +3226,7 @@
   },
   {
     "id": "saki-achiga-hen-episode-of-side-a",
-    "title": "Saki: Achiga-hen - episode of side-A",
+    "title": "咲-Saki-阿知賀編 episode of side-A",
     "originalTitle": "咲-Saki-阿知賀編 episode of side-A",
     "year": 2012,
     "status": "finished",
@@ -3454,7 +3238,7 @@
   },
   {
     "id": "sakura-taisen-kanadegumi",
-    "title": "Sakura Taisen: Kanadegumi",
+    "title": "サクラ大戦 奏組",
     "originalTitle": "サクラ大戦 奏組",
     "year": 2012,
     "status": "finished",
@@ -3466,7 +3250,7 @@
   },
   {
     "id": "salad-land",
-    "title": "Salad Land",
+    "title": "サラダランド",
     "originalTitle": "サラダランド",
     "year": 2012,
     "status": "finished",
@@ -3478,7 +3262,7 @@
   },
   {
     "id": "sankarea",
-    "title": "Sankarea",
+    "title": "さんかれあ",
     "originalTitle": "さんかれあ",
     "year": 2012,
     "status": "finished",
@@ -3490,7 +3274,7 @@
   },
   {
     "id": "sankarea-ova",
-    "title": "Sankarea (OVA)",
+    "title": "さんかれあ (OVA)",
     "originalTitle": "さんかれあ (OVA)",
     "year": 2012,
     "status": "finished",
@@ -3502,7 +3286,7 @@
   },
   {
     "id": "sayonara-zetsubou-sensei-nyankin-no-kirisuto",
-    "title": "Sayonara Zetsubou Sensei: Nyankin no Kirisuto",
+    "title": "さよなら絶望先生  \tニャン京の基督",
     "originalTitle": "さよなら絶望先生  \tニャン京の基督",
     "year": 2012,
     "status": "finished",
@@ -3514,7 +3298,7 @@
   },
   {
     "id": "scryed-alteration-ii-quan",
-    "title": "Scryed Alteration II: Quan",
+    "title": "スクライド オルタレイション 後編 ＱＵＡＮ",
     "originalTitle": "スクライド オルタレイション 後編 ＱＵＡＮ",
     "year": 2012,
     "status": "finished",
@@ -3526,7 +3310,7 @@
   },
   {
     "id": "seitokai-no-ichizon-lv-2",
-    "title": "Seitokai no Ichizon Lv.2",
+    "title": "生徒会の一存 Lv.2",
     "originalTitle": "生徒会の一存 Lv.2",
     "year": 2012,
     "status": "finished",
@@ -3538,7 +3322,7 @@
   },
   {
     "id": "sekiei-ayakashi-mangatan",
-    "title": "Sekiei Ayakashi Mangatan",
+    "title": "石影妖漫画譚",
     "originalTitle": "石影妖漫画譚",
     "year": 2012,
     "status": "finished",
@@ -3550,7 +3334,7 @@
   },
   {
     "id": "sengoku-collection",
-    "title": "Sengoku Collection",
+    "title": "戦国コレクション",
     "originalTitle": "戦国コレクション",
     "year": 2012,
     "status": "finished",
@@ -3562,7 +3346,7 @@
   },
   {
     "id": "senki-zesshou-symphogear",
-    "title": "Senki Zesshou Symphogear",
+    "title": "戦姫絶唱シンフォギア",
     "originalTitle": "戦姫絶唱シンフォギア",
     "year": 2012,
     "status": "finished",
@@ -3574,7 +3358,7 @@
   },
   {
     "id": "shake-chan",
-    "title": "Shake-chan",
+    "title": "シャケちゃん",
     "originalTitle": "シャケちゃん",
     "year": 2012,
     "status": "finished",
@@ -3586,7 +3370,7 @@
   },
   {
     "id": "shiba-inuko-san",
-    "title": "Shiba Inuko-san",
+    "title": "しばいぬ子さん",
     "originalTitle": "しばいぬ子さん",
     "year": 2012,
     "status": "finished",
@@ -3598,7 +3382,7 @@
   },
   {
     "id": "shijou-saikyou-no-deshi-kenichi-ova",
-    "title": "Shijou Saikyou no Deshi Kenichi OVA",
+    "title": "史上最強の弟子 ケンイチ OVA",
     "originalTitle": "史上最強の弟子 ケンイチ OVA",
     "year": 2012,
     "status": "finished",
@@ -3610,7 +3394,7 @@
   },
   {
     "id": "shimajirou-no-wow",
-    "title": "Shimajirou no Wow!",
+    "title": "しまじろうのわお!",
     "originalTitle": "しまじろうのわお!",
     "year": 2012,
     "status": "finished",
@@ -3622,7 +3406,7 @@
   },
   {
     "id": "shin-hikari-shinwa-palutena-no-kagami",
-    "title": "Shin Hikari Shinwa: Palutena no Kagami",
+    "title": "新・光神話 パルテナの鏡",
     "originalTitle": "新・光神話 パルテナの鏡",
     "year": 2012,
     "status": "finished",
@@ -3634,7 +3418,7 @@
   },
   {
     "id": "shin-tennis-no-ouji-sama",
-    "title": "Shin Tennis no Ouji-sama",
+    "title": "新テニスの王子様",
     "originalTitle": "新テニスの王子様",
     "year": 2012,
     "status": "finished",
@@ -3646,7 +3430,7 @@
   },
   {
     "id": "shining-hearts-shiawase-no-pan",
-    "title": "Shining Hearts: Shiawase no Pan",
+    "title": "シャイニング・ハーツ 〜幸せのパン〜",
     "originalTitle": "シャイニング・ハーツ 〜幸せのパン〜",
     "year": 2012,
     "status": "finished",
@@ -3658,7 +3442,7 @@
   },
   {
     "id": "shinken-seminar-koukou-kouza",
-    "title": "Shinken Seminar Koukou Kouza",
+    "title": "進研ゼミ高校講座",
     "originalTitle": "進研ゼミ高校講座",
     "year": 2012,
     "status": "finished",
@@ -3670,7 +3454,7 @@
   },
   {
     "id": "shinryaku-ika-musume-ova",
-    "title": "Shinryaku!! Ika Musume OVA",
+    "title": "侵略!!イカ娘 OVA",
     "originalTitle": "侵略!!イカ娘 OVA",
     "year": 2012,
     "status": "finished",
@@ -3682,7 +3466,7 @@
   },
   {
     "id": "shinsekai-yori",
-    "title": "Shinsekai yori",
+    "title": "新世界より",
     "originalTitle": "新世界より",
     "year": 2012,
     "status": "finished",
@@ -3694,7 +3478,7 @@
   },
   {
     "id": "shiranpuri",
-    "title": "Shiranpuri",
+    "title": "しらんぷり",
     "originalTitle": "しらんぷり",
     "year": 2012,
     "status": "finished",
@@ -3706,7 +3490,7 @@
   },
   {
     "id": "shirokuma-cafe",
-    "title": "Shirokuma Cafe",
+    "title": "しろくまカフェ",
     "originalTitle": "しろくまカフェ",
     "year": 2012,
     "status": "finished",
@@ -3729,32 +3513,8 @@
     "hasRatings": false
   },
   {
-    "id": "shiwan-ge-leng-xiaohua",
-    "title": "Shiwan Ge Leng Xiaohua",
-    "originalTitle": "十万个冷笑话",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/shiwan-ge-leng-xiaohua.webp",
-    "summary": "2012 年首播的中国网络动画《十万个冷笑话》，改编自人气网络漫画。主要由多个恶搞故事构成：经典中国故事、著名动漫作品、西方童话都被解构重演，另有一些原创迷你…",
-    "tags": ["喜剧"],
-    "studio": "L² Studio",
-    "hasRatings": false
-  },
-  {
-    "id": "shui-man-jinshan",
-    "title": "Shui Man Jinshan",
-    "originalTitle": "水漫金山",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/shui-man-jinshan.webp",
-    "summary": "",
-    "tags": ["奇幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "smile-precure",
-    "title": "Smile Precure!",
+    "title": "スマイルプリキュア",
     "originalTitle": "スマイルプリキュア",
     "year": 2012,
     "status": "finished",
@@ -3766,7 +3526,7 @@
   },
   {
     "id": "smile-precure-ehon-no-naka-wa-minna-chiguhagu",
-    "title": "Smile Precure! Ehon no Naka wa Minna Chiguhagu!",
+    "title": "スマイルプリキュア! 絵本の中はみんなチグハグ!",
     "originalTitle": "スマイルプリキュア! 絵本の中はみんなチグハグ!",
     "year": 2012,
     "status": "finished",
@@ -3778,7 +3538,7 @@
   },
   {
     "id": "sono-hanabira-ni-kuchizuke-wo-risa-x-miya-gekijou",
-    "title": "Sono Hanabira ni Kuchizuke wo: Risa x Miya Gekijou",
+    "title": "その花びらにくちづけを りさみや劇場",
     "originalTitle": "その花びらにくちづけを りさみや劇場",
     "year": 2012,
     "status": "finished",
@@ -3790,7 +3550,7 @@
   },
   {
     "id": "sore-ike-anpanman-rhythm-de-teasobi-anpanman-to-fushigi-na-paras",
-    "title": "Sore Ike! Anpanman: Rhythm de Teasobi - Anpanman to Fushigi na Parasol",
+    "title": "それいけ!アンパンマン リズムでてあそび アンパンマンとふしぎなパラソル",
     "originalTitle": "それいけ!アンパンマン リズムでてあそび アンパンマンとふしぎなパラソル",
     "year": 2012,
     "status": "finished",
@@ -3802,7 +3562,7 @@
   },
   {
     "id": "sore-ike-anpanman-yomigaere-bananajima",
-    "title": "Sore Ike! Anpanman: Yomigaere Bananajima",
+    "title": "それいけ！アンパンマン よみがえれ バナナ島",
     "originalTitle": "それいけ！アンパンマン よみがえれ バナナ島",
     "year": 2012,
     "status": "finished",
@@ -3814,7 +3574,7 @@
   },
   {
     "id": "spy-penguin",
-    "title": "Spy Penguin",
+    "title": "スパイペンギン",
     "originalTitle": "スパイペンギン",
     "year": 2012,
     "status": "finished",
@@ -3826,7 +3586,7 @@
   },
   {
     "id": "starship-troopers-invasion",
-    "title": "Starship Troopers: Invasion",
+    "title": "スターシップ・トゥルーパーズ インベイジョン",
     "originalTitle": "スターシップ・トゥルーパーズ インベイジョン",
     "year": 2012,
     "status": "finished",
@@ -3838,7 +3598,7 @@
   },
   {
     "id": "steins-gate-oukoubakko-no-poriomania",
-    "title": "Steins;Gate: Oukoubakko no Poriomania",
+    "title": "シュタインズ・ゲート 横行跋扈のポリオマニア",
     "originalTitle": "シュタインズ・ゲート 横行跋扈のポリオマニア",
     "year": 2012,
     "status": "finished",
@@ -3850,7 +3610,7 @@
   },
   {
     "id": "strike-witches-movie",
-    "title": "Strike Witches Movie",
+    "title": "强袭魔女 剧场版",
     "originalTitle": "ストライクウィッチーズ 劇場版",
     "year": 2012,
     "status": "finished",
@@ -3862,7 +3622,7 @@
   },
   {
     "id": "sukitte-ii-na-yo",
-    "title": "Sukitte Ii na yo.",
+    "title": "好きっていいなよ。",
     "originalTitle": "好きっていいなよ。",
     "year": 2012,
     "status": "finished",
@@ -3874,7 +3634,7 @@
   },
   {
     "id": "tabisuru-nuigurumi-traveling-daru",
-    "title": "Tabisuru Nuigurumi: Traveling Daru",
+    "title": "旅するぬいぐるみ ~Traveling Daru~",
     "originalTitle": "旅するぬいぐるみ ~Traveling Daru~",
     "year": 2012,
     "status": "finished",
@@ -3886,7 +3646,7 @@
   },
   {
     "id": "tamagotchi-yume-kira-dream",
-    "title": "Tamagotchi! Yume Kira Dream",
+    "title": "たまごっち! ゆめキラドリーム",
     "originalTitle": "たまごっち! ゆめキラドリーム",
     "year": 2012,
     "status": "finished",
@@ -3898,7 +3658,7 @@
   },
   {
     "id": "tanken-driland",
-    "title": "Tanken Driland",
+    "title": "探検ドリランド",
     "originalTitle": "探検ドリランド",
     "year": 2012,
     "status": "finished",
@@ -3910,7 +3670,7 @@
   },
   {
     "id": "tantei-opera-milky-holmes-dai-2-maku",
-    "title": "Tantei Opera Milky Holmes Dai 2 Maku",
+    "title": "探偵オペラ ミルキィホームズ 第2幕",
     "originalTitle": "探偵オペラ ミルキィホームズ 第2幕",
     "year": 2012,
     "status": "finished",
@@ -3934,7 +3694,7 @@
   },
   {
     "id": "tasogare-otome-amnesia",
-    "title": "Tasogare Otome × Amnesia",
+    "title": "黄昏乙女×アムネジア",
     "originalTitle": "黄昏乙女×アムネジア",
     "year": 2012,
     "status": "finished",
@@ -3946,7 +3706,7 @@
   },
   {
     "id": "tasogare-otome-amnesia-taima-otome",
-    "title": "Tasogare Otome × Amnesia: Taima Otome",
+    "title": "黄昏乙女×アムネジア 退魔乙女",
     "originalTitle": "黄昏乙女×アムネジア 退魔乙女",
     "year": 2012,
     "status": "finished",
@@ -3958,7 +3718,7 @@
   },
   {
     "id": "teekyuu",
-    "title": "Teekyuu",
+    "title": "てーきゅう",
     "originalTitle": "てーきゅう",
     "year": 2012,
     "status": "finished",
@@ -3982,7 +3742,7 @@
   },
   {
     "id": "the-idolm-ster-shiny-festa",
-    "title": "The Idolm@ster: Shiny Festa",
+    "title": "アイドルマスター シャイニーフェスタ",
     "originalTitle": "アイドルマスター シャイニーフェスタ",
     "year": 2012,
     "status": "finished",
@@ -3994,7 +3754,7 @@
   },
   {
     "id": "thermae-romae",
-    "title": "Thermae Romae",
+    "title": "テルマエ・ロマエ",
     "originalTitle": "テルマエ・ロマエ",
     "year": 2012,
     "status": "finished",
@@ -4005,32 +3765,8 @@
     "hasRatings": false
   },
   {
-    "id": "tiandi-fengyun-lu-juezhan-shike",
-    "title": "Tiandi Fengyun Lu: Juezhan Shike",
-    "originalTitle": "天地風雲錄之決戰時刻",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/tiandi-fengyun-lu-juezhan-shike.webp",
-    "summary": "",
-    "tags": ["动作", "奇幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
-    "id": "tianxin-gege-2",
-    "title": "Tianxin Gege 2",
-    "originalTitle": "甜心格格 第2季",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/tianxin-gege-2.webp",
-    "summary": "2012 年首播的中国动画《甜心格格》第二季。古灵精怪的格格与她的伙伴们继续在宫廷里闹出各种笑料，是面向低龄观众的国产宫廷喜剧。",
-    "tags": ["喜剧"],
-    "studio": "Puzzle Animation",
-    "hasRatings": false
-  },
-  {
     "id": "tiger-bunny-the-beginning",
-    "title": "TIGER & BUNNY: The Beginning",
+    "title": "劇場版 TIGER & BUNNY -The Beginning-",
     "originalTitle": "劇場版 TIGER & BUNNY -The Beginning-",
     "year": 2012,
     "status": "finished",
@@ -4042,7 +3778,7 @@
   },
   {
     "id": "tight-rope",
-    "title": "Tight-rope",
+    "title": "タイトロープ",
     "originalTitle": "タイトロープ",
     "year": 2012,
     "status": "finished",
@@ -4054,7 +3790,7 @@
   },
   {
     "id": "to-love-ru-darkness",
-    "title": "To LOVE-Ru Darkness",
+    "title": "To LOVEる -とらぶる- ダークネス",
     "originalTitle": "To LOVEる -とらぶる- ダークネス",
     "year": 2012,
     "status": "finished",
@@ -4066,7 +3802,7 @@
   },
   {
     "id": "toheart2-dungeon-travelers",
-    "title": "ToHeart2: Dungeon Travelers",
+    "title": "ToHeart2 ダンジョントラベラーズ",
     "originalTitle": "ToHeart2 ダンジョントラベラーズ",
     "year": 2012,
     "status": "finished",
@@ -4078,7 +3814,7 @@
   },
   {
     "id": "toshokan-sensou-kakumei-no-tsubasa",
-    "title": "Toshokan Sensou: Kakumei no Tsubasa",
+    "title": "図書館戦争 革命のつばさ",
     "originalTitle": "図書館戦争 革命のつばさ",
     "year": 2012,
     "status": "finished",
@@ -4090,7 +3826,7 @@
   },
   {
     "id": "tsuritama",
-    "title": "Tsuritama",
+    "title": "つり球",
     "originalTitle": "つり球",
     "year": 2012,
     "status": "finished",
@@ -4102,7 +3838,7 @@
   },
   {
     "id": "uchuu-kyoudai",
-    "title": "Uchuu Kyoudai",
+    "title": "宇宙兄弟",
     "originalTitle": "宇宙兄弟",
     "year": 2012,
     "status": "finished",
@@ -4114,7 +3850,7 @@
   },
   {
     "id": "uchuu-kyoudai-apos-dream",
-    "title": "Uchuu Kyoudai: Apo's Dream",
+    "title": "宇宙兄弟 Apo's Dream",
     "originalTitle": "宇宙兄弟 Apo's Dream",
     "year": 2012,
     "status": "finished",
@@ -4126,7 +3862,7 @@
   },
   {
     "id": "uchuu-senkan-yamato-2199",
-    "title": "Uchuu Senkan Yamato 2199",
+    "title": "宇宙戦艦ヤマト2199",
     "originalTitle": "宇宙戦艦ヤマト2199",
     "year": 2012,
     "status": "finished",
@@ -4138,7 +3874,7 @@
   },
   {
     "id": "upotte",
-    "title": "Upotte!!",
+    "title": "うぽって!!",
     "originalTitle": "うぽって!!",
     "year": 2012,
     "status": "finished",
@@ -4150,7 +3886,7 @@
   },
   {
     "id": "upotte-ova",
-    "title": "Upotte!! OVA",
+    "title": "うぽって!! OVA",
     "originalTitle": "うぽって!! OVA",
     "year": 2012,
     "status": "finished",
@@ -4162,7 +3898,7 @@
   },
   {
     "id": "usavich-v",
-    "title": "Usavich V",
+    "title": "ウサビッチ V",
     "originalTitle": "ウサビッチ V",
     "year": 2012,
     "status": "finished",
@@ -4174,7 +3910,7 @@
   },
   {
     "id": "usogui",
-    "title": "Usogui",
+    "title": "嘘喰い",
     "originalTitle": "嘘喰い",
     "year": 2012,
     "status": "finished",
@@ -4186,7 +3922,7 @@
   },
   {
     "id": "utae-meloetta-rinka-no-mi-wo-sagase",
-    "title": "Utae Meloetta: Rinka no Mi wo Sagase!",
+    "title": "うたえメロエッタ リンカのみをさがせ",
     "originalTitle": "うたえメロエッタ リンカのみをさがせ",
     "year": 2012,
     "status": "finished",
@@ -4197,20 +3933,8 @@
     "hasRatings": false
   },
   {
-    "id": "vary-peri",
-    "title": "Vary Peri",
-    "originalTitle": "幻变精灵之蛋糕甜心",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/vary-peri.webp",
-    "summary": "2012 年首播的中国 3D 动画《幻变精灵之蛋糕甜心》。甜心王国是一个充满各类甜点糕饼的魔法世界，居民是擅长烘焙、精通各种甜点的动物人。",
-    "tags": ["冒险"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "wasurenagumo",
-    "title": "Wasurenagumo",
+    "title": "わすれなぐも",
     "originalTitle": "わすれなぐも",
     "year": 2012,
     "status": "finished",
@@ -4222,7 +3946,7 @@
   },
   {
     "id": "wooser-no-sono-higurashi",
-    "title": "Wooser no Sono Higurashi",
+    "title": "うーさーのその日暮らし",
     "originalTitle": "うーさーのその日暮らし",
     "year": 2012,
     "status": "finished",
@@ -4233,80 +3957,8 @@
     "hasRatings": false
   },
   {
-    "id": "xi-yangyang-yu-hui-tailang-jingji-da-lianmeng",
-    "title": "Xi Yangyang Yu Hui Tailang: Jingji Da Lianmeng",
-    "originalTitle": "喜羊羊与灰太狼之竞技大联盟",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/xi-yangyang-yu-hui-tailang-jingji-da-lianmeng.webp",
-    "summary": "2012 年首播的中国动画《喜羊羊与灰太狼》第六季「竞技大联盟」。青青草原的羊狼们以各种体育竞技为主题展开新一轮的搞笑对抗，是国民级幼教 IP 的又一季。",
-    "tags": ["冒险", "喜剧"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
-    "id": "xi-yangyang-yu-hui-tailang-kaixin-chuang-longnian",
-    "title": "Xi Yangyang Yu Hui Tailang: Kaixin Chuang Longnian",
-    "originalTitle": "喜羊羊与灰太狼之开心闯龙年",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/xi-yangyang-yu-hui-tailang-kaixin-chuang-longnian.webp",
-    "summary": "2012 年上映的《喜羊羊与灰太狼》龙年剧场版「开心闯龙年」。传说有一件千年宝物必须在落入坏人手里之前被找到——而「龙笛」只有龙的真正传人才能打开宝库之门。",
-    "tags": ["冒险", "喜剧", "龙"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
-    "id": "xia-lan",
-    "title": "Xia Lan",
-    "originalTitle": "侠岚",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/xia-lan.webp",
-    "summary": "2012 年首播的中国 3D 动画《侠岚》。年轮还是幼童时，姐姐在他眼前被人掳走，年幼的他只能眼睁睁看着——这件事折磨了他十年。",
-    "tags": ["动作", "冒险", "剧情", "奇幻"],
-    "studio": "Rocen",
-    "hasRatings": false
-  },
-  {
-    "id": "xiong-chumo",
-    "title": "Xiong Chumo",
-    "originalTitle": "熊出沒",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/xiong-chumo.webp",
-    "summary": "2012 年首播的中国动画《熊出没》。故事设定在一片未受破坏的森林：两位勇敢威武的熊兄弟试图保护家园，抵抗一个狡猾而执着的伐木工的破坏。",
-    "tags": ["喜剧"],
-    "studio": "Fantawild Animation",
-    "hasRatings": false
-  },
-  {
-    "id": "xiong-chumo-huanqiu-da-maoxian",
-    "title": "Xiong Chumo: Huanqiu Da Maoxian",
-    "originalTitle": "熊出没之环球大冒险",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/xiong-chumo-huanqiu-da-maoxian.webp",
-    "summary": "2012 年首播的中国动画《熊出没》的环球冒险篇。熊大熊二的故事翻开全新篇章：这次他们与光头强的斗争变成了环球追逐！",
-    "tags": ["喜剧"],
-    "studio": "Fantawild Animation",
-    "hasRatings": false
-  },
-  {
-    "id": "yoligongju-loopy",
-    "title": "Yoligongju Loopy",
-    "originalTitle": "요리공주 루피",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/yoligongju-loopy.webp",
-    "summary": "2012 年首播的韩国儿童 3D 短篇动画，《小企鹅 Pororo 》的美食衍生系列「料理公主露比」。",
-    "tags": [],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "yowai-mushi",
-    "title": "Yowai Mushi",
+    "title": "弱い虫",
     "originalTitle": "弱い虫",
     "year": 2012,
     "status": "finished",
@@ -4318,7 +3970,7 @@
   },
   {
     "id": "yu-gi-oh-zexal-ii",
-    "title": "Yu☆Gi☆Oh! ZEXAL II",
+    "title": "遊☆戯☆王ZEXALⅡ（セカンド）",
     "originalTitle": "遊☆戯☆王ZEXALⅡ（セカンド）",
     "year": 2012,
     "status": "finished",
@@ -4330,7 +3982,7 @@
   },
   {
     "id": "yuke-shouei-kun",
-    "title": "Yuke! Shouei-kun",
+    "title": "ゆけ！小英くん",
     "originalTitle": "ゆけ！小英くん",
     "year": 2012,
     "status": "finished",
@@ -4342,7 +3994,7 @@
   },
   {
     "id": "yumekuri",
-    "title": "Yumekuri",
+    "title": "ゆめくり",
     "originalTitle": "ゆめくり",
     "year": 2012,
     "status": "finished",
@@ -4354,7 +4006,7 @@
   },
   {
     "id": "yuri-seijin-naoko-san-2012",
-    "title": "Yuri Seijin Naoko-san (2012)",
+    "title": "百合星人ナオコサン",
     "originalTitle": "百合星人ナオコサン",
     "year": 2012,
     "status": "finished",
@@ -4366,7 +4018,7 @@
   },
   {
     "id": "yurumates-2012",
-    "title": "Yurumates (2012)",
+    "title": "ゆるめいつ (2012)",
     "originalTitle": "ゆるめいつ (2012)",
     "year": 2012,
     "status": "finished",
@@ -4378,7 +4030,7 @@
   },
   {
     "id": "yurumates-3d",
-    "title": "Yurumates 3D",
+    "title": "ゆるめいつ 3でぃ",
     "originalTitle": "ゆるめいつ 3でぃ",
     "year": 2012,
     "status": "finished",
@@ -4390,7 +4042,7 @@
   },
   {
     "id": "yurumates-3d-plus",
-    "title": "Yurumates 3D PLUS",
+    "title": "ゆるめいつ3でぃPLUS",
     "originalTitle": "ゆるめいつ3でぃPLUS",
     "year": 2012,
     "status": "finished",
@@ -4402,7 +4054,7 @@
   },
   {
     "id": "zero-no-tsukaima-f",
-    "title": "Zero no Tsukaima F",
+    "title": "ゼロの使い魔F",
     "originalTitle": "ゼロの使い魔F",
     "year": 2012,
     "status": "finished",
@@ -4414,7 +4066,7 @@
   },
   {
     "id": "zetman",
-    "title": "Zetman",
+    "title": "ゼットマン",
     "originalTitle": "ゼットマン",
     "year": 2012,
     "status": "finished",
@@ -4426,7 +4078,7 @@
   },
   {
     "id": "zetsuen-no-tempest",
-    "title": "Zetsuen no Tempest",
+    "title": "絶園のテンペスト",
     "originalTitle": "絶園のテンペスト",
     "year": 2012,
     "status": "finished",
@@ -4438,7 +4090,7 @@
   },
   {
     "id": "zettai-junpaku-mahou-shoujo",
-    "title": "Zettai Junpaku♡Mahou Shoujo",
+    "title": "絶対純白♡魔法少女",
     "originalTitle": "絶対純白♡魔法少女",
     "year": 2012,
     "status": "finished",
@@ -4449,32 +4101,8 @@
     "hasRatings": false
   },
   {
-    "id": "zhandou-wang-jufeng-zhan-hun",
-    "title": "Zhandou Wang: Jufeng Zhan Hun",
-    "originalTitle": "战斗王之飓风战魂",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/zhandou-wang-jufeng-zhan-hun.webp",
-    "summary": "2012 年首播的中国动画《战斗王之飓风战魂》。黎明与阿特斯发现一位沉睡的神秘少年潘多拉——他醒来后患有失忆症。",
-    "tags": ["动作"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
-    "id": "zhuzhu-xia-jiong-jiong-wei-ji",
-    "title": "Zhuzhu Xia: Jiong Jiong Wei Ji",
-    "originalTitle": "猪猪侠 囧囧危机",
-    "year": 2012,
-    "status": "finished",
-    "cover": "/images/anime/zhuzhu-xia-jiong-jiong-wei-ji.webp",
-    "summary": "2012 年上映的《猪猪侠》首部剧场版「囧囧危机」。猪猪侠和朋友们必须用环保拯救童话星球——他们的星球其实是一颗蛋，污染产生的温室气体正让它孵化。",
-    "tags": ["科幻"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "zumomo-to-nupepe",
-    "title": "Zumomo to Nupepe",
+    "title": "ズモモとヌペペ",
     "originalTitle": "ズモモとヌペペ",
     "year": 2012,
     "status": "finished",

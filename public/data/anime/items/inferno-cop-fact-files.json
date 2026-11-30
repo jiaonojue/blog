@@ -1,6 +1,6 @@
 {
   "id": "inferno-cop-fact-files",
-  "title": "Inferno Cop: Fact Files",
+  "title": "インフェルノコップ ファクトファイル",
   "originalTitle": "インフェルノコップ ファクトファイル",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年在网络上放送的短篇系列，《地狱警察》的配套「事实档案」：共 12 篇，每集正篇播出后随即上线，以档案形式扩写该话登场的角色。是 Trigger 低成本网络动画的衍生小品。",
   "studio": "",
   "tags": ["动作", "喜剧"],
-  "note": ""
+  "note": "",
+  "anilistId": 17843
 }

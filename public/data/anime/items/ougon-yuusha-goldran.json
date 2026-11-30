@@ -1,6 +1,6 @@
 {
   "id": "ougon-yuusha-goldran",
-  "title": "Ougon Yuusha Goldran",
+  "title": "黄金勇者ゴルドラン",
   "originalTitle": "黄金勇者ゴルドラン",
   "aliases": ["The Brave of Gold Goldran"],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "1995 年首播的「勇者系列」电视动画，是九十年代 Takara 与日升合作的机器人 IP 之一。三位少年受命寻找以水晶形态沉睡的外星机器战士「勇者」，要把他们一一唤醒。主要对手是一位花哨而彻底无能的反派头目，其手下同样滑稽，战斗常常在笑料中收场。作品延续勇者系列的合体变身与玩具联动传统，把少年冒险与机器人喜剧结合，是该系列在九十年代中期的重要一环。",
   "studio": "Sunrise",
   "tags": ["动作", "冒险", "奇幻", "机甲", "科幻", "旅行"],
-  "note": ""
+  "note": "",
+  "anilistId": 5440
 }

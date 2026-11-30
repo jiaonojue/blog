@@ -1,6 +1,6 @@
 {
   "id": "kidou-senshi-gundam-dai-08-ms-shoutai",
-  "title": "Kidou Senshi Gundam: Dai 08 MS Shoutai",
+  "title": "機動戦士ガンダム 第08MS小隊",
   "originalTitle": "機動戦士ガンダム 第08MS小隊",
   "aliases": ["Mobile Suit Gundam: The 08th MS Team"],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "1996 年首播的 OVA 电视动画，属《机动战士高达》系列。一年战争期间，敖德萨作战胜利后，地球联邦军把越来越多的兵力投入地面战场，清剿吉恩公国军残部。新任小队队长天田士官奉命带领第 08 MS 小队驾驶陆战型高达执行任务：牵制敌军，并寻找吉恩军神秘的新型兵器。然而偏偏在这时，他与一位吉恩军女飞行员相遇相恋——军令与私情，成了这个小队最难解的敌人。作品以写实化的地面战争视角切入高达世界观，被誉为系列最有人情味的篇章之一。",
   "studio": "Sunrise",
   "tags": ["冒险", "剧情", "机甲", "恋爱", "科幻", "军事"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 81
 }

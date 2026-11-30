@@ -1,6 +1,6 @@
 {
   "id": "alice-in-cyberland",
-  "title": "Alice in Cyberland",
+  "title": "ありす in Cyberland",
   "originalTitle": "ありす in Cyberland",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "1995 年的多媒体企划动画，舞台设定在 21 世纪庞大的计算机网络空间「赛博之境」。当网络无政府主义罪犯开始在这个虚拟世界作乱，四位少女被神秘人物召集，组成少女战士小队与之对抗。企划原本横跨游戏、广播等多媒体，但制作公司倒闭让系列戛然而止——第二话虽在电视台播出，却始终未发售影碟，后续企划也随之终止，成为九十年代中期多媒体泡沫的典型样本，如今被视为一部中途夭折的赛博少女动画。",
   "studio": "Vega Entertainment",
   "tags": ["动作", "科幻", "虚拟世界", "异世界"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 5330
 }

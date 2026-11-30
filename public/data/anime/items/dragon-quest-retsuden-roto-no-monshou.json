@@ -1,6 +1,6 @@
 {
   "id": "dragon-quest-retsuden-roto-no-monshou",
-  "title": "Dragon Quest Retsuden: Roto no Monshou",
+  "title": "ドラゴンクエスト列伝 ロトの紋章",
   "originalTitle": "ドラゴンクエスト列伝 ロトの紋章",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "1996 年发售的 OVA，改编自国民 RPG《勇者斗恶龙》的正统衍生漫画《罗德的纹章》。故事讲述勇者罗德血脉继承人阿尔斯少年时代的冒险——身负英雄纹章的少年在成年反派势力的围猎中辗转求生，一边磨练力量一边收集先祖遗下的证明。OVA 只将漫画的部分章节动画化，作为游戏世界观扩写的影像化尝试，后来漫画反而成了该系列的经典。",
   "studio": "Nippon Animation",
   "tags": ["动作", "冒险", "奇幻"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 7491
 }

@@ -1,6 +1,6 @@
 {
   "id": "holy-knight",
-  "title": "Holy Knight",
+  "title": "Holy Knight (ホーリーナイト)",
   "originalTitle": "Holy Knight (ホーリーナイト)",
   "aliases": [],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年发售的 OVA，改编自宫崎摩耶的插画小说。故事围绕一位胆怯的孤儿展开：他在东京的教会学校上学，看似平凡的生活在一位罗马尼亚混血美少女突然转学而来后彻底改变。少年发现自己的真实身份是吸血鬼猎人——罗慕尔德血脉的继承人。作品以吸血鬼猎人与吸血鬼少女的宿命羁绊为主题，OVA 分上下两卷。",
   "studio": "Lilix",
   "tags": ["福利", "超自然", "吸血鬼", "剑戟", "校园", "枪战"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 11005
 }

@@ -528,10 +528,30 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-29 23:11:39",
+    "updated": "2026-11-30 10:42:00",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.4.5",
+        "date": "2026-11-30 10:42:00",
+        "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>2013—2015 年入库</strong>：12 个季度 1557 条原始条目，IP 聚合后新建 1210 条；\n封面 1245 张转码为 300×450 WebP（≤80KB）</li>\n<li><strong>全库只收日本动画</strong>：用 AniList 官方 <code>countryOfOrigin</code> 字段逐条核对 1998 条，\n剔除 172 条中国 / 韩国 / 台湾作品（含对应封面），全库 1826 条全部为日本动画；\n抓取与聚合脚本内置过滤，后续批次自动挡掉非日本条目</li>\n<li><strong>标题去罗马音</strong>：1663 条罗马音标题改为作品官方名（日文汉字/假名或中文译名），\n其中 153 条采用 AniList 中文 synonym；<code>build-items.mjs</code> 现在会把 <code>anilistId</code> 写进新条目</li>\n<li><strong>评分表列表速览</strong>：鼠标悬浮某部番超过 1.4 秒或点击封面，弹出小窗展示封面、评分、\n七维条、简介与收藏状态；触屏自动禁用</li>\n<li><strong>时间轴不再超屏</strong>：年份轴按连续年份分段铺排，宽度自适应容器，不用再左右拖动</li>\n<li><strong>年表简介不截断</strong>：卡片简介取消行数上限与省略号，移动端也恢复显示</li>\n<li><strong>右下角菜单直达更新日志</strong>：常规扇叶新增「更新」，连点解锁的里模式扇叶重算位置避免重叠</li>\n<li><strong>FAB 萝莉头像重裁</strong>：15 张徽章按脸部重新校准裁切坐标，覆盖生成 80/160px 两套 PNG</li>\n</ul>\n"
+          },
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>动效共享帧循环</strong>：光标光斑、自定义光标、指针临近感应原先各开一条 <code>requestAnimationFrame</code>，\n鼠标静止时也在空转；现在合并为一条共享调度，收敛即停帧，动画曲线与阻尼参数不变</li>\n<li>年表卡片简介数据层仍沿用既有文案，前端不再做字数截断</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li>AniList 抓取查询补上 <code>countryOfOrigin</code> 字段，旧缓存由一次性补查脚本回填</li>\n<li>修正「幸运星」条目 legacy <code>anilistId</code> 错配导致的误判（封面 ID 1887 才是正版）</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",
@@ -539,274 +559,6 @@
           {
             "label": "新增",
             "html": "<ul>\n<li>年份 / 全部模式下工具行多出「显示 N 条」下拉：<strong>40 / 100 / 200 / 全部</strong>，切换即时重铺</li>\n<li>底部出现「再显示 N 条」与「一次铺开剩余 X 条」按钮，不用反复点年份切换</li>\n<li>年份轴「全部」按钮带上全库总数，状态行显示「最近 N 条 · 全库 X 部」</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 2,
-        "version": "0.4.3",
-        "date": "2026-11-29 22:21:06",
-        "lead": "<p>2012 年整年入库：年表从 424 条扩到 788 条。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>2012 年入库 364 条</strong>（全库 424 → 788）：AniList 四个季度 466 条原始条目，\nIP 聚合为 376 个 IP、新建 364 条 + 封面 364 张（300×450 WebP ≤80KB）；\n2012 年轴 373 条，351 条有简介</li>\n<li><strong>342 条简介翻译补齐</strong>：AniList 英文 description 翻译成中文，13 个批次 100% 覆盖；\nsummary（40—80 字）由 introduction 切句自动生成</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li>翻译导出与文案合并脚本参数化（<code>tmp/export-translate-source.mjs</code>、<code>tmp/merge-copy.mjs</code>\n接收年份参数），后续批次复用同一套工具</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 3,
-        "version": "0.4.2",
-        "date": "2026-11-29 21:35:21",
-        "lead": "<p>1995—1996 试入库完成：年表从 174 条扩到 424 条，文案管道跑通「直接复制」新流程。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>1995—1996 年份入库 250 条</strong>（全库 174 → 424）：AniList 8 个季度 281 条原始条目，\nIP 聚合为 252 个 IP、新建 250 条 + 封面 250 张（300×450 WebP ≤80KB）；\n1995 年轴 120 条 / 1996 年轴 131 条</li>\n<li><strong>237 条简介全量补齐</strong>（1995—114/120、1996—124/131 有简介）：站主指示「直接复制」后，\n萌娘百科 API 匿名调用被封（<code>Unauthorized API call</code>）、Bangumi/维基在本环境不可达，\n改用 AniList 官方英文简介翻译成中文——角色名按站点红线泛化、剧透收尾，\nsummary（40—80 字）由 introduction 自动切句生成，全部 10 个批次 100% 覆盖</li>\n<li><strong>文案合并改为按字段深合并</strong>：原先 <code>Object.assign</code> 按「文件→整个条目」浅覆盖，\n「只有 introduction 的批次」会把「带 summary 的批次」整个顶掉（本次 0.4.2 实踩：\n250 条 introduction 全写入了、summary 全为空）；现在字符串形态整体替换、对象形态\n按 <code>{ ...旧, ...新 }</code> 深合并，批次文件之间的字段不再互相覆盖</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>文案流程定稿</strong>（<code>docs/anime-pipeline.md</code> 第 6 步改写）：优先直接复制 Bangumi /\n萌娘百科简介，只静默清理编辑提示/剧透并裁到字数范围，不再逐条人工概括；\n0.4.0 已审定的 174 条不回炉</li>\n<li>13 条源简介本身缺失的条目 summary/introduction 留空（详情页优雅降级），待人工补</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 4,
-        "version": "0.4.1",
-        "date": "2026-11-29 20:20:11",
-        "lead": "<p>年表归位为隐藏栏目，交接手册补上踩坑经验。</p>\n",
-        "groups": [
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>年表隐藏化</strong>：从 <code>navItems</code> 移除「动漫年表」——顶栏、页脚、设置面板不再出现，\n唯一入口回到首页摸鱼分区第四页的入口卡（站主明确要求&quot;只可以从摸鱼分区进入&quot;）。\n<code>/anime</code> 路由与 174 个详情页的 SSG 预渲染保留，详情页「回年表」按钮不变</li>\n<li><strong>交接手册</strong>（<code>docs/anime-pipeline.md</code>）新增两节：「栏目定位」（年表是隐藏栏目、\n入口唯一、别加回导航）与「经验教训」11 条——数据源可达性实测、限速器死锁与\nexit 13、useSeo 不能异步调用、prettierWrite 出口、文案三铁律、seasonYear 跨年\n语义、Page 分页上限、同 IP 多版本评分处理、验证顺序</li>\n<li><strong>简介流程：站主同日改为「直接复制」</strong>：优先直接复制 Bangumi / 萌娘百科简介，\n只静默清理编辑提示/剧透并裁到字数范围，不再逐条人工概括；0.4.0 已审定的\n174 条不回炉，流程适用于后续批次（含 1995—1996 试入库）</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 5,
-        "version": "0.4.0",
-        "date": "2026-11-29 19:54:16",
-        "lead": "<p>「十佳」谢幕，全站动漫 IP 资料库「动漫年表」登场。评分表的 174 条数据全部迁移进\n新的主数据系统——评分、别名、猜番提示、封面零丢失，此后评分表 / 抽签 / 猜番 /\n年表 / 文章引用共用同一份主数据，改一处全部同步。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>动漫年表页 <code>/anime</code></strong>（<code>AnimeChronicle.vue</code>）：年份轴 1995—2027、卡片网格、\n搜索 / 类型筛选、加载更多（每次追加 2 个年份）、「全部」分批铺开渲染\n（每 60ms 放 30 条，DOM 与图片请求不瞬间爆炸）；已加载年份在页面内存中缓存</li>\n<li><strong>作品详情页 <code>/anime/:id</code></strong>（<code>AnimeItem.vue</code>）：封面 / 别名 / 状态徽章 / 简介 /\n长介绍 / 备注栏；站主评过的作品带六维评分雷达（复用评分表手写 SVG）。\n构建期扫描 items 把每个 id 预渲染成静态页（<code>vite.config.ts</code> 新增\n<code>includeAnimeItemRoutes</code>）</li>\n<li><strong>数据分片加载</strong>（<code>useAnimeChronicle.ts</code>）：首屏只拉 <code>index.json</code> + <code>latest.json</code>\n（40 条）；点年份拉 <code>years/{y}.json</code>；搜索和「显示全部」才拉全库摘要\n<code>browse.json</code>；模块级 Promise 缓存防重复请求</li>\n<li><strong>数据管道</strong>（<code>scripts/anime/</code>）：<code>anime:fetch</code>（AniList 按年季抓取，限速 85/min、\n429 退避、断点续传）→ <code>anime:zh</code>（萌娘百科 API 中文资料）→ <code>anime:items</code>\n（IP 聚合 / 续作剥离 / slug 生成 / merge 式写入）→ <code>anime:covers</code>\n（PIL 转 WebP 300×450 ≤80KB）→ <code>anime:copy</code>（文案合并）→ <code>anime:build</code>（派生）。\n「添加 xxxx 年到 xxxx 年的所有番剧」= 按 <code>docs/anime-pipeline.md</code> 六步跑</li>\n<li><strong>收录规则成文</strong>（<code>docs/anime-data-rules.md</code>）：IP 边界 / 续作 / 重制 / 剧场版 /\n未播五条规则 + status 枚举 + 字段规范；交接手册见 <code>docs/anime-pipeline.md</code></li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>主数据单一来源</strong>：<code>public/data/anime/items/{id}.json</code> 成为唯一手写源，\n<code>anime.json</code> / <code>anime-hints.json</code> / <code>anime-aliases.json</code> 变为派生文件（挂进\n<code>content:index</code> 自动生成）——评分表、抽签、猜番的加载代码零改动</li>\n<li><strong>「十佳」栏目换为「年表」</strong>：摸鱼分区第四页换成入口卡\n（<code>AnimeChronicleCard.vue</code>，随机橱窗 + 跳转），顶栏附录栏目、FAB 里模式扇叶\n（Trophy → CalendarDays）同步；<code>AnimeTop.vue</code> 移除</li>\n<li><strong>十佳榜单转文章保留</strong>：<code>content/posts/2026/top-ten-farewell.md</code> 记录 0.4 迁移\n时的分数快照（前十名与口径备注），不再随表更新</li>\n<li><strong>评分表导出改主数据补丁</strong>：底表已是派生文件不能整份覆盖，导出内容变为\n本地新增 + 改过分条目的补丁（<code>anime-patch.json</code>），配套合并命令\n<code>npm run anime:patch</code>；底表行新增 <code>id</code> 字段用于映射</li>\n<li><strong>封面迁移</strong>：174 张封面从 <code>/art/anime/{BangumiID}.webp</code> 改名复制到\n<code>/images/anime/{稳定ID}.webp</code>，旧目录删除，<code>CREDITS.md</code> 登记更新；\n评分表「本地新增查封面」不再探测本地目录</li>\n<li><strong>导航新增</strong>：<code>navItems</code> 加「动漫年表」（visible，排在文章之后）</li>\n<li>文案补齐：174 条全部有 40—80 字 summary 与 150—300 字 introduction，\n不写具名角色、不剧透；4 条 AniList 搜索失败条目人工补建</li>\n</ul>\n"
-          },
-          {
-            "label": "素材",
-            "html": "<ul>\n<li><code>public/images/anime/</code> 174 张封面（全部复用原评分表图片，≤80KB），\n0.4.0 起年表与评分表共用，AniList 条目对应关系记录在 items 的\n<code>legacy.anilistId</code> 字段</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 6,
-        "version": "0.3.6",
-        "date": "2026-11-29 15:36:50",
-        "lead": "<p>右下角多了位常驻的小萝莉圆钮：点她展开径向快捷菜单，连点五下解锁&quot;里模式&quot;。\n十五张头像全部经二次筛选（非 NSFW、无具名角色、幼态可爱），素材登记在\n<code>public/art/CREDITS.md</code>。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>FAB 径向菜单</strong>（<code>FabMenu.vue</code>）：右下角 76px 圆钮，头像在 15 张圆形徽章素材里\n随机轮换——进站随机一位，每点一次换一位，不与当前重复</li>\n<li><strong>常规扇叶四片</strong>：设置（打开设置抽屉）｜主题（日间/霓虹一键切换）｜动效（减少动效\n开关）｜首页（回首页/回顶部），扇形分布在左上方，逐片错峰弹出</li>\n<li><strong>里模式彩蛋</strong>：菜单开着时 1.8 秒内连点头像五次，解锁摸鱼分区跳转扇叶\n（读本/抽签/猜番/十佳/便条），解锁提示浮现 2.6 秒，状态写入\n<code>localStorage('fab:secret:v1')</code> 永久生效</li>\n<li><strong>移动端长按</strong>：长按头像 0.45 秒直接展开菜单，<code>contextmenu</code> 已拦截</li>\n<li><strong>设置开关</strong>：设置面板「内容」组新增&quot;角落小萝莉菜单&quot;，可整体关闭 FAB</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>交互观测挪位</strong>：观测开关从右下角移到左下角（右下角让给 FAB），窄屏同步</li>\n<li>设置面板版本号同步 0.3.6</li>\n</ul>\n"
-          },
-          {
-            "label": "素材",
-            "html": "<ul>\n<li><code>public/art/girls/</code> 新增 15 张圆形徽章头像（<code>girl-*.png</code> + <code>@2x</code>，共 30 个文件，\n约 1.8MB）：脸部居中裁圆、圆外透明，无需抠图即可融入任意主题底色</li>\n<li>全部登记进 <code>CREDITS.md</code>（C 级：个人非商业展示）</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 7,
-        "version": "0.3.5",
-        "date": "2026-11-29 11:56:31",
-        "lead": "<p>番剧评分表从&quot;一张纯文本表&quot;变成&quot;个人藏品展厅&quot;：四种视图、统计看板、图表联动、\n行内编辑、右键标记、详情弹窗、碎片彩蛋和本地生成海报。全程零运行时第三方依赖，\n底表 <code>anime.json</code> 一个字没动——所有新标记都走本地叠加层。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>四种视图一键切换</strong>（<code>AnimeTableNew.vue</code>）：列表 / 卡片画廊 / 横向时间轴 / 碎片彩蛋，\n状态与筛选条件全局同步。视图、排序、筛选、面板开合都写进 <code>localStorage</code>，刷新自动恢复</li>\n<li><strong>卡片画廊</strong>（<code>AnimeGallery.vue</code>）：每部番是一张带封面、年份、媒介彩色 badge 的卡片，\n内嵌六维微型雷达；hover 抬起 4px、雷达轻缩、浮出完整七项数值。≥9 分的高分藏品带一圈\n微弱呼吸光</li>\n<li><strong>横向时间轴</strong>（<code>AnimeTimeline.vue</code>）：按上映年份横向排开，色块颜色 = 媒介、高度 = 喜好分，\n一眼看懂历年看番轨迹；点色块进详情</li>\n<li><strong>统计看板</strong>（<code>AnimeStats.vue</code>）：总条目数 / 每年数量柱状图 / 媒介分布饼图 / 喜好分直方图，\n全部手写 SVG，不请求外部接口。点柱子、扇区、直方图柱子直接触发筛选，再点一次取消</li>\n<li><strong>六维雷达图组件</strong>（<code>AnimeRadar.vue</code>）：只画画面 / 音效 / 角色 / 逻辑 / 情节 / 主旨，\n把&quot;私心&quot;留作单独标记，高分作品不再被私心撑圆。mini 内嵌卡片、full 用于详情弹窗</li>\n<li><strong>详情弹窗</strong>（<code>AnimeDetail.vue</code>）：完整雷达 + 七项分数条 + 收藏 / 未看 / 未完 / 忘了 / 云\n快速标记 + 备注编辑；Teleport 到 body，不会被卡层裁掉，ESC 关闭</li>\n<li><strong>碎片模式彩蛋</strong>（<code>AnimeShards.vue</code>）：收藏变成一屏浮动封面碎片，鼠标靠近被推开，\n按住拖拽整个散开，粒子用命令式 style 写入、不走响应式。只作彩蛋，不是默认 UI</li>\n<li><strong>行内快速编辑</strong>：列表里双击分数或七项明细格直接改，回车/失焦保存、ESC 取消。\n底表条目把改动写进本地叠加层，导出 <code>anime.json</code> 时才合并；本地新增条目直接更新自己</li>\n<li><strong>右键标记</strong>：任意行右键弹出菜单，一键标「未看 / 未完 / 忘了 / 收藏」，点空白处收起</li>\n<li><strong>canvas 番评长图海报</strong>（<code>AnimePoster.vue</code>）：本地画一张 Top 10 长图 PNG 下载，\n含统计、媒介 badge、六维小条，等 webfont 加载完再画，不经过服务器、不引 html2canvas</li>\n<li><strong>侧边筛选面板</strong>：媒介彩色 badge、观看状态色块开关、年份双滑块、喜好区间滑块，\n多条件叠加、实时「共匹配 XX / 174 部」计数</li>\n<li><strong>工具箱首页卡片化 + 最近使用</strong>（<code>Tools.vue</code>）：本地工具和外部站点共用一个最近使用列表\n（存 localStorage）置顶显示；四个本地工具有了统一外壳头部（工具名 + 本地运行承诺 + 返回首页）</li>\n<li><strong>顶栏滚动轻微收缩</strong>（<code>NavDock.vue</code>）：下滚 90px 后胶囊从 56px 收成 46px、内边距略紧；\n侧栏停靠、飞行转场、摸鱼分区切栏目三套玩具全部保留，收缩只作用在居中横胶囊上</li>\n</ul>\n"
-          },
-          {
-            "label": "改动",
-            "html": "<ul>\n<li>新建 <code>useAnimeLibrary.ts</code>：统一七项权重、媒介 / 观看状态解析、本地标记与偏好存储、\n最近使用记录。首页抽签 / 猜番 / 十佳仍用各自的 <code>useAnimeList.ts</code>，互不干扰</li>\n<li>底表 <code>status</code> 字段把媒介（动漫 / 小说）和观看状态（未看 / 忘了）混在一起，\n新逻辑用 <code>mediaOf()</code> / <code>watchOf()</code> 拆开解析，不改原始数据</li>\n<li>媒介饼图下加一行「最多 / 最少」小结，直接标出藏得最多和最少的一类\n（当前全表：动漫 136 · 游戏 5），颜色沿用对应媒介色</li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>双击七项明细格却打开了总分编辑</strong>：<code>&lt;li class=&quot;anime-row&quot;&gt;</code> 上有兜底的\n<code>@dblclick=&quot;startEdit(row, 'score')&quot;</code>，明细格的双击事件冒泡到行上，把它覆盖成编辑总分\n——双击「画面 10」弹出的却是 17220。明细格改用 <code>@dblclick.stop</code>，现在双击哪格就编辑哪格</li>\n</ul>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 8,
-        "version": "0.3.4",
-        "date": "2026-11-29 11:04:04",
-        "lead": "<p>番剧评分表、页面/顶栏转场、阅读器配色的一轮修复：评分列不再卡、右下角「现在看到」\n真的跟着滚动和筛选走、顶栏从中间整体飞到侧边而不是淡入淡出、阅读器默认深色。\n更新日志的时间也记到了时分秒，不再只写日期。</p>\n",
-        "groups": [
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>评分列卡顿</strong>：鼠标从名字区移进七项评分时，原先会把 <code>TransitionGroup</code> 整表重渲染\n（174 行 × 7 列 = 1218 个格子），实测单帧中位数 113ms。现在列高亮和格子描边都改成\n直接操作 DOM class，不经过响应式；而且只点亮视口附近的十几行，不给屏幕外的 160 多行\n白做样式计算。同一操作实测降到 4.9ms</li>\n<li><strong>行高亮不跟随</strong>：驱动高亮的 <code>requestAnimationFrame</code> 在部分浏览器环境里整段不触发，\n换成和跟随提示同一套 <code>setTimeout</code> 调度，掉帧和后台标签页下也能继续跟手</li>\n<li><strong>滚动水印数字不对</strong>：分母原来固定显示全表部数，筛选后仍是 174；现在跟着筛选结果走\n（比如搜「少女」只剩 6 部就显示 <code>#1 / 6 部</code>）。筛选/滚动后的重新测量也不再依赖\n<code>requestAnimationFrame</code>，关掉动效时水印照样更新</li>\n<li><strong>筛选期间位置显示旧名次</strong>：换了一批行之后旧的行位置还在参与计算，会出现 <code>#68 / 174</code>\n这类 stale 值。现在筛选时清掉旧测量，等离场动画结束再按新行重算</li>\n<li><strong>切板块卡一下、转场动画消失</strong>：页面转场的回调里用 <code>requestAnimationFrame</code> 等两帧刷新，\n但浏览器在 View Transition 的快照阶段暂停渲染帧，rAF 永远不触发——导航只能靠 900ms\n超时兜底放行，而且 <code>busy</code> 一直不释放，之后每次跳转都直接跳过动画。换成不受快照影响的\n<code>setTimeout</code> 后，实测转场链路完整（快照 → 回调 → DOM 替换 → 动画结束），连续切两次\n都有动画</li>\n<li><strong>顶栏飞向两侧时糊成一团、瞬间跳位</strong>：顶栏的 FLIP 动画原本和页面转场同时进行，\n而转场会把整页（包括顶栏）拍成静态位图，真实 DOM 的动画跑在快照下面根本看不见，\n新快照里顶栏已经贴在侧边了。现在顶栏作为独立快照层交给浏览器原生补间，\n并把横胶囊→竖侧栏的缩放比压到 0.7~1.4，起手不再被抻成一条怪异的长条</li>\n<li><strong>顶栏飞行慢一拍、转场不丝滑</strong>：上一版让顶栏等页面转场结束再飞，动画虽然看得见，\n但点下去要等半秒才开始。现在把停靠位的变更登记进转场回调：拍旧快照时顶栏还在居中，\n回调里才切到侧栏，浏览器把两张快照补间成一段飞行——点击和动画同一帧开始，零延迟。\n快照层挂在真正会移动的胶囊本身（不是它那层 <code>left:0/right:0</code> 的整行容器），\ngroup 才有位移可插值。同时把页面新旧快照、共享元素、顶栏四段时长统一到 420ms，\n换用同一条收敛曲线，一起起步一起收尾</li>\n<li><strong>顶栏是淡入淡出、不是整体飞过去</strong>：<code>::view-transition-old/new(dock)</code> 保留了浏览器\n默认的交叉淡入——看到的是旧胶囊在原地糊掉、新胶囊在侧边亮起，不是同一个胶囊飞过去。\n现在把这两层快照直接隐藏（old 透明、new 全程可见），只留 group 的几何补间，\n视觉上就是完整的一枚胶囊从中间平滑位移、收拢成侧栏。实测转场期间只剩一条\n460ms 的 group 动画在跑，首尾关键帧分别是居中 <code>(x=464,w=498)</code> 与侧栏 <code>(x=18,w=76)</code></li>\n<li><strong>阅读器默认白色、跟深色分区不搭</strong>：小说阅读器（<code>NovelReader.vue</code>）原本硬编码\n<code>night = ref(false)</code>，默认纸色，嵌在深色的摸鱼分区里就是一块突兀的白纸，而且\n切到夜间后刷新会丢。现在默认夜间深色，切换按钮照旧能换回纸色，并把选择写进\n<code>site:novel:night</code> 记住——刷新后保持上次的配色</li>\n</ul>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 9,
-        "version": "0.3.3",
-        "date": "2026-11-29 02:12:02",
-        "lead": "<p>全站交互的一轮翻新：把&quot;点得到&quot;变成&quot;看得出会发生什么&quot;。所有动效都能在设置里关掉，\n也同时尊重系统的「减少动态效果」。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>语义化光标</strong>（<code>CursorDot.vue</code> / <code>useCursorSemantics.ts</code>）：光标外环不再&quot;可点就放大&quot;，\n改成读元素上的 <code>data-cursor</code>——复制按钮给复制图标、相册给放大镜、代码块给 I 型、\n外链给&quot;跳出去&quot;的箭头、本地工具给&quot;在浏览器里打开&quot;。没标记的元素退回原来的通用判断</li>\n<li><strong>跟随提示</strong>（<code>FollowTip.vue</code>）：贴在光标旁的纸片，停留 350ms 才淡入，快速扫过不会乱弹；\n右边/下边放不下自动翻到左侧/上方，任何一边都不溢出；边框是一圈 SVG 路径，\n出现时沿路径描出来。内容同样来自 <code>data-tip</code>，构建期渲染的正文和代码块也能用</li>\n<li><strong>源绑定页面转场</strong>（<code>useViewTransition.ts</code>）：点文章卡片时，卡片标题飞到详情页标题的位置，\n返回时飞回去。用浏览器原生 View Transition，不支持的浏览器直接普通跳转</li>\n<li><strong>滚动视差</strong>（<code>useScrollDamp.ts</code> / <code>PageBackdrop.vue</code>）：滚动进度经统一阻尼后写进\n<code>--scroll-p</code>，背景图按这个值做几十像素的慢移。不劫持滚动本身，滚轮手感一点没变</li>\n<li><strong>按钮微交互</strong>（<code>directives/fx.ts</code> / <code>InkFrame.vue</code>）：<code>v-ink</code> 点击时沿边框描一圈，\n<code>v-magnetic</code> 让按钮朝光标偏最多 5px，<code>v-ripple</code> 从点击坐标扩散波纹。\n已落到番剧表、MD 阅读器、图片压缩、Word 转 PDF 和代码块复制按钮上</li>\n<li><strong>工具卡片临近感应</strong>（<code>NearField.vue</code>）：光标还在卡片 56px 外，描边和光晕就开始亮，\n<code>--near</code> 是连续值，靠近的过程是渐进的。本地工具用青色、外部站点用主色，一眼分得开</li>\n<li><strong>番剧表长列表交互</strong>（<code>AnimeTable.vue</code>）：鼠标所在行上下 2 行渐次亮起；分数格按分值\n画一圈描边；悬停某列时其它列压暗做参照；筛选变化时行做交错入场；右侧一枚随滚动\n更新的水印（<code>#89 / 174</code>），滚动快时一次性进入超过 8 行就跳过动画</li>\n<li><strong>交互观测开关</strong>（<code>InteractionObserver.vue</code>）：角落一个小按钮，打开后指针拖出一串\n会衰减的轨迹点，触发某个交互时在旁边浮出它的小字术语（<code>Row-Highlight</code>、\n<code>Source-View-Transition</code>…）。默认关闭、不持久化，纯粹给人看&quot;这地方做了什么&quot;</li>\n<li><strong>统一弹簧参数</strong>（<code>useMotion.ts</code>）：全站的跟随、磁吸、阻尼都走同一个\n<code>k = 1 - BASE^(dt/1000)</code>，掉帧时不会突然跳一下。<code>CursorGlow</code> 也换成了这一套</li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>跟随提示停在左上角</strong>（<code>FollowTip.vue</code>）：rAF 在后台标签页、省电模式和部分应用内\nWebView 里会整段暂停，实测回调一次都不触发，提示就永远贴在 <code>(0,0)</code>。\n改成 <code>setTimeout</code> 驱动、位置直接写 <code>transform</code>，并去掉会互相覆盖的 <code>:style</code> 绑定；\n已贴住目标就停表，光标一动再拉起</li>\n</ul>\n"
-          },
-          {
-            "label": "调整",
-            "html": "<ul>\n<li>文章卡片、相册格子、灯箱的关闭/翻页按钮都补上了 <code>data-cursor</code> / <code>data-tip</code>，\n整站的光标语义和提示口径统一</li>\n<li>动效统一支持两条降级：<code>@media (prefers-reduced-motion: reduce)</code> 和设置里的\n<code>[data-motion='off']</code>，关掉之后不残留任何位移或描边动画</li>\n</ul>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 10,
-        "version": "0.3.2",
-        "date": "2026-11-28 21:56:36",
-        "lead": "<p>三个 bug 的修复，外加更新日志独立成页。</p>\n",
-        "groups": [
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>猜番页的闪烁竖线</strong>（<code>AnimeQuiz.vue</code> / <code>MoyuZone.vue</code>）：困难模式的输入框在附录的五页里\n是常驻 DOM 的，切到别的栏目后焦点还留在那个被平移出屏幕的输入框上，插入光标就在那里\n一直闪，像&quot;上面有根线在闪&quot;。现在离开猜番页（或切回简单模式）就主动 <code>blur()</code>，\n回到猜番页再聚焦；聚焦前也先确认这一页正显示着，避免浏览器为了聚焦把整节横向滚走</li>\n<li><strong>摸鱼分区左侧被裁</strong>：<code>.moyu</code> 里的装饰光晕是负偏移的，<code>overflow: hidden</code> 让这一节\n变成可滚动容器，一个 <code>scrollIntoView</code> 就能把它横向滚走几十像素，标题只剩半个字。\n改用 <code>overflow: clip</code>——一样裁切，但不建立滚动容器（旧浏览器仍用 <code>hidden</code> 兜底）</li>\n<li><strong>便条删了又回来</strong>（<code>useNotes.ts</code> / <code>NoteBoard.vue</code>）：ntfy 的 DELETE 是留墓碑，\n原消息仍在历史里。<code>fetchNotes()</code> 现在先收集所有 <code>message_delete</code> 的 <code>sequence_id</code>，\n再把被点名的消息剔除；删完不再立刻 refresh（避开拉取与墓碑写入的竞态），\n由本地剔除 + 定时刷新处理</li>\n<li><strong>发图报 ISO-8859-1 错误</strong>（<code>useNotes.ts</code>）：中文文件名/说明原来塞进 <code>Filename</code> /\n<code>X-Message</code> 请求头，浏览器按 Latin-1 编码直接抛错。改成 query 参数，\n<code>URLSearchParams</code> 自动百分号编码，中文文件名和说明都能正常发出</li>\n</ul>\n"
-          },
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>更新日志独立成页</strong>（<code>/changelog</code>）：<code>CHANGELOG.md</code> 由构建期渲染进 <code>content.json</code>，\n和 now / about 同一条管线（Shiki 高亮、标题 id 都有）。设置抽屉里的入口改成默认折叠的\n<code>&lt;details&gt;</code>，展开是一条能点进独立页的链接，不再放写死的占位文案。sitemap 同步收录</li>\n<li>日志页做成同人志目次：每話一个版本，带話号、引导点、版本胶带、日期，\n修复 / 新增等分类做成和纸小标签；标题逐字点亮，跟文章目次是同一副骨架，\n不再是一长条后台文档</li>\n<li>全站页脚加「更新日志」直达链接：原来只能从设置抽屉里翻进去，\n现在每页滑到底就能点进去，设置里的折叠入口仍保留</li>\n</ul>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 11,
-        "version": "0.3.1",
-        "date": "2026-11-28 14:36:27",
-        "lead": "<p>两轮反馈的改动合在一起：上一轮是&quot;便条真的能跨网络 / 阅读器能粘贴 / .doc 也能转&quot;，\n这一轮是&quot;猜番要有终点和夸夸 / 便条板别限条数&quot;。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<ul>\n<li><strong>便条板可换中转服务器</strong>（<code>useNotes.ts</code> / <code>NoteBoard.vue</code>）：默认 <a href=\"http://ntfy.sh\" target=\"_blank\" rel=\"noopener noreferrer\">ntfy.sh</a> 连不通时，\n在锁屏上点「连不通？换一台中转」填任意 ntfy 兼容实例；密钥、主题名、消息格式不变，\n地址只存本机 localStorage。连不上时的报错也换成人话</li>\n<li><strong>MD 阅读器支持粘贴</strong>（<code>MarkdownReader.vue</code>）：拖文件之外，可以直接把 Markdown 文本\n粘进文本框渲染；还有「读剪贴板」按钮</li>\n<li><strong><code>.doc</code> 也能转 PDF</strong>（<code>DocxToPdf.vue</code>）：老式 Word 二进制格式在浏览器里没有可靠的\n排版解析库，改为提取正文文字，用稿纸排版打印成 PDF（文字完整，字体/表格/图片会丢，\n界面上写清楚了）</li>\n<li><strong>空白页的 3D 翻页 + 萤火</strong>（<code>QuietPages.vue</code>）：「你翻到这儿了」到「比如这一页」\n之间的五页，每句印在一张随滚动立起再翻回的纸上，纸边飘一撮一明一灭的萤火；\n滚动快时萤火被风带着横移。动效关闭时退回安静的文字</li>\n<li><strong>猜番的一轮制</strong>（<code>AnimeQuiz.vue</code>）：一轮固定 N 题，题量可选 10 / 20 / 30 / 50，\n默认 20；答对的<strong>百分比</strong>走到 5 / 10 / 20 / 40 / 60 / 80 / 100 七道坎时，\n盖一枚章、弹一下、出一句夸夸（三秒后横幅退场）</li>\n<li>题面与题面之间多了一条「这一轮的账」：出了几题 / 共几题、答对几题、当前百分比、\n一根带七道坎刻度的进度条、七枚集章（拿到的盖实、没拿到的留虚线空位）</li>\n<li>一轮出满后是收尾页：对了几题、百分比、一句总评、这一轮拿到的章、「再来一轮」</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>便条板取消条数上限</strong>：原来是三格、贴第四条自动顶掉最旧的（等于丢东西），\n现在写多少留多少；格子按行往下排，放不下时便条区自己滚动，输入框留在上面不动</li>\n<li>空格子只在板上完全为空时出现（三张虚线），有便条之后不再暗示&quot;只有三格&quot;</li>\n<li>单次拉取上限 <code>FETCH_LIMIT = 50</code>（不是能贴多少，是一次最多取回多少——\n用了很久的主题不至于一次拉回几百条）</li>\n<li><strong>移除两处角落插画</strong>：摸鱼分区右下角、空白页右下角的少女插画（位置突兀），\n对应的图片文件与 CREDITS 登记一并清理；少女插画只留在首页「插画页」中挿\n和便条板密钥门旁两个自然位置</li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li>猜番的里程碑不会重复庆祝：新增 <code>bestSeen</code> 记录&quot;已庆祝到哪一档&quot;，\n避免横幅退场后随便再答对一题又把同一档演一遍</li>\n</ul>\n"
-          },
-          {
-            "label": "文档",
-            "html": "<ul>\n<li><a href=\"http://EDITING.md\" target=\"_blank\" rel=\"noopener noreferrer\">EDITING.md</a> 新增 14.5「猜番的一轮与七枚章」；15.2 去掉三条限制的说法，\n新增 15.3「连不上怎么办（换一台中转）」，原 15.3 顺延为 15.4</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 12,
-        "version": "0.3.0",
-        "date": "2026-11-28 04:08:03",
-        "lead": "<p>一轮大改造：首页后面多出一整叠「附录」、能在线读书、多一件留言的玩具，\n外加按第四轮反馈修的三处观感。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<p><strong>奥付卡片（<code>OkuzukeCard.vue</code>）</strong></p>\n<ul>\n<li>文章页右栏顶部的小卡片：发行 / 页码 / 字数 / 小节 / 开本 / 版次</li>\n<li>六行数字全部构建期算好（<code>build-content-index.mjs</code> 新增 <code>chars</code> / <code>sections</code> 字段），\n预渲染 HTML 里就有，不依赖运行时</li>\n<li>悬停展开一行按数据挑的小字；右栏 sticky 重构，目录在它下面独立滚动</li>\n</ul>\n<p><strong>摸鱼分区（<code>MoyuZone.vue</code>）</strong></p>\n<ul>\n<li>首页滑到底自动进入的暗场附录：<code>html[data-zone='moyu']</code> 第三层变量层，\n与主题切换互不干扰</li>\n<li>五个栏目横向翻页：读本 / 抽签 / 猜番 / 十佳 / 便条，页签同时是导航</li>\n<li><strong>在线小说</strong>（<code>NovelReader.vue</code>）：EPUB/TXT 构建管线（<code>npm run novel</code>），\nCSS 多列真分页、字号三档、纸色/夜间两档、桌面竖排、进度按书存档、\n书架切换（books.json）；TXT 按「第X章/番外」分节、GBK 自动转 UTF-8</li>\n<li><strong>抽签</strong>（<code>AnimeGacha.vue</code>）与<strong>十佳</strong>（<code>AnimeTop.vue</code>）：共用 174 条评分数据</li>\n<li><strong>猜番</strong>（<code>AnimeQuiz.vue</code>）：高斯模糊封面 + 一句话提示 + 简单/困难双模式；\n困难模式手打番名，别名简称都算对（<code>normalizeTitle</code> 三层判定），UI 随模式变脸</li>\n</ul>\n<p><strong>便条板（<code>NoteBoard.vue</code> + <code>useNotes.ts</code>）</strong></p>\n<ul>\n<li>手机发一条字或图 → 电脑打开同站复制走；<a href=\"http://ntfy.sh\" target=\"_blank\" rel=\"noopener noreferrer\">ntfy.sh</a> 做公共中转，零后端</li>\n<li>主题名从密钥派生（SHA-256 前 40 位），密钥不进任何 URL</li>\n<li>板上最多三条，贴新的自动顶掉最旧的；<code>#notes</code> 直达</li>\n</ul>\n<p><strong>空白页彩蛋（<code>QuietPages.vue</code>）</strong></p>\n<ul>\n<li>正文结束到附录之间的一叠&quot;空白页&quot;：五句一行一屏的短话 + 一枚淡「完」，\n整站唯一的彩蛋，不承载任何信息</li>\n</ul>\n<p><strong>看板娘插画</strong></p>\n<ul>\n<li><code>public/art/girls/</code> 四张：摸鱼分区角落探身的、空白页比心的、\n便条板门边等钥匙的（<a href=\"http://CREDITS.md\" target=\"_blank\" rel=\"noopener noreferrer\">CREDITS.md</a> 已登记）</li>\n</ul>\n<p><strong>顶栏玩具（<code>useDockSide.ts</code>）</strong></p>\n<ul>\n<li>点靠左的栏目（首页/文章）顶栏飞到屏幕左边竖成侧栏，靠右的飞右边，\n中间的回正中；FLIP + 空翻动画，仅 ≥1366px</li>\n</ul>\n<p><strong>首页中部的三处&quot;技术力&quot;</strong></p>\n<ul>\n<li>目次悬浮预览卡：扫过一行浮出封面/摘要/页码的小卡，缓动追光标、速度换倾斜</li>\n<li>相册胶带随滚动变速：滑得越快跑得越快，停手回匀速</li>\n<li>「最近在写」卡组滚动景深：整块平面从后仰到立正</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>主题切换 / 进出摸鱼分区有过渡了</strong>：<code>@property</code> 把配色变量登记成\n<code>&lt;color&gt;</code> 类型 + <code>html</code> 上一条 520ms 的变量过渡，全站一起淡过去\n（不支持 <code>@property</code> 的浏览器自动退回瞬间切换，不会坏）</li>\n<li><strong>深色模式背景图不再是黑一片</strong>：夜里换一层开孔更大的薄纱（两层纱用\nopacity 交叉淡化），插画从 brightness(0.72) 提到 0.92，首屏 0.55 → 0.78</li>\n<li><strong>阅读器纸色不再是纯白</strong>：暖米 <code>#f7f1e4</code> + 左上光源渐变；夜间用带紫的深灰\n和附录底色同族，纸/夜切换整块纸淡过去（460ms）</li>\n<li>猜番封面模糊 14px（简单）/ 30px（困难），开图后瞬间清晰</li>\n<li><code>package.json</code> / 设置面板版本号 → 0.3.0</li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li>猜番答错时 streak 清零时机不对；输入法组合中的回车不再误触发判定</li>\n<li>便条板复制按钮的 TS 空值报错</li>\n<li><code>subset-font.py</code> 头注释里&quot;dev/build 会自动跑&quot;是错的——它从来都只手动跑</li>\n</ul>\n"
-          },
-          {
-            "label": "文档",
-            "html": "<ul>\n<li><a href=\"http://EDITING.md\" target=\"_blank\" rel=\"noopener noreferrer\">EDITING.md</a>：新增 4.5 奥付、14 摸鱼分区与在线小说（换书/上线/版权）、\n15 便条板；原「出错了怎么办」顺延为 16</li>\n<li><a href=\"http://ARCHITECTURE.md\" target=\"_blank\" rel=\"noopener noreferrer\">ARCHITECTURE.md</a>：新增 @property 过渡、小说管线、便条板、顶栏玩具</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 13,
-        "version": "0.2.1",
-        "date": "2026-11-27 12:54:53",
-        "lead": "<p>按第三轮反馈收掉的几处&quot;突兀&quot;的地方，外加验收时发现的一个真实 bug。</p>\n",
-        "groups": [
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><strong>搜索面板</strong>：删掉「直接打字就行。」那一行，只留 <code>/</code> 或 <code>Ctrl + K</code> 的快捷键提示。\n那句话读起来像在教人用搜索框，很多余</li>\n<li><strong>文章列表的标签栏默认收起</strong>：18 个标签一直铺在页面上太占地方，\n改成一颗「标签 ⌄」按钮，点开才铺开。收起状态下如果正在按标签筛选，\n按钮上会显示 <code>#当前标签</code>，不会出现&quot;筛了但看不出来筛的是什么&quot;</li>\n<li><strong>标签补上边框</strong>：原来只有文字，看不出哪里能点，像一段普通文字。\n现在每个标签都有 1px 描边 + 底色，悬停变主色，选中的填主色底</li>\n</ul>\n"
-          },
-          {
-            "label": "移除",
-            "html": "<ul>\n<li><strong>每篇文章进入时的「开卷」浮层</strong>（<code>OpenBook.vue</code>）。\n屏幕中央浮出书名页、点任意处进入——每篇都来一次，太打断阅读。\n组件、引用、<code>sessionStorage</code> 里的 <code>site:opened:v1</code> 键一并删除</li>\n<li><strong>文章右上角的两枚书签页签</strong>（<code>PageTabs.vue</code>）。\n鼠标移上去会从一枚小签展开成长条标题，浮在正文右侧。\n文章底部本来就有「上一篇 / 下一篇」导航，这层重复了，\n而且它 <code>position: sticky</code> 浮在正文外面，读起来一直有个东西在旁边动。\n组件和引用一并删除；底部那组导航保留</li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>夜间模式下代码块几乎看不见字</strong>：Shiki 把颜色写成行内样式\n<code>&lt;span style=&quot;color:#24292E;--shiki-dark:#DBD7CAEE&quot;&gt;</code>，行内样式优先级高于样式表，\n所以 <code>prose.css</code> 里 <code>[data-theme='neon'] .prose .shiki span { color: var(--shiki-dark) }</code>\n这条普通声明根本盖不住它。实测夜间主题下最内层 span 仍是亮色主题的\n<code>rgb(36,41,46)</code>（深灰），而代码块底色是 <code>rgb(23,20,38)</code>——深灰压深紫，等于看不见。\n修法是给夜间规则加 <code>!important</code>。\n注意亮色规则<strong>不能</strong>跟着写 <code>color: var(--shiki-light)</code>：Shiki 只输出了 <code>--shiki-dark</code>，\n<code>--shiki-light</code> 在 DOM 里是空的，加上会让白天代码块掉回继承色</li>\n<li><strong>目录底部有一条多余的横向滚动条</strong>：<code>.toc a</code> 用 <code>margin-left: -17px</code>\n让左边框贴住目录的竖线，悬停时又 <code>translateX(2px)</code> 往右推——\n这两点都算进滚动溢出，于是在目录底部冒出一条横条。\n给 <code>.toc</code> 加 <code>overflow-x: hidden</code> 兜住（纵向滚动不受影响）</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 14,
-        "version": "0.2.0",
-        "date": "2026-11-27 10:22:24",
-        "lead": "<p>按用户第二轮反馈做的一轮集中改造：删掉多余文案、给全站加背景插画、\n重做转场、补足动效、把工具箱做成四个真正能用的本地工具。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<p><strong>背景系统</strong></p>\n<ul>\n<li><code>useBackground.ts</code>：按「字符串哈希 → 取模」给每篇文章、每个栏目、每个标签\n分配一张固定的背景插画。同一篇文章刷新多少次都是同一张（不是 <code>Math.random()</code>）</li>\n<li>24 张背景插画，转 WebP 存 <code>public/art/bg/</code>，逐张登记进 <code>CREDITS.md</code></li>\n<li><code>PageBackdrop.vue</code>：低透明度 + 由底色到透明的渐变遮罩，正文压在上面依然清楚</li>\n</ul>\n<p><strong>动效</strong></p>\n<ul>\n<li>正文链接：静态樱粉下划线 + 悬停时墨色线从左向右画出（<code>scaleX</code>，不用 <code>text-decoration</code>）</li>\n<li>标题锚点：<code>h2</code> / <code>h3</code> 悬停时左侧浮出 <code>#</code>，窄屏隐藏</li>\n<li>表格行悬停底色、图片悬停轻微放大、引用块左侧渐变竖条</li>\n<li>代码块右上角「复制」按钮（<code>CodeCopy.vue</code>），两层剪贴板兜底</li>\n<li>导航胶囊悬停短横线、目录项悬停右移 2px、页脚链接画线</li>\n<li>番剧评分表：<code>TransitionGroup</code> FLIP 自动排序让位 + 新行樱粉闪烁</li>\n</ul>\n<p><strong>本地工具</strong>（工具箱页，全部在浏览器里跑，不上传文件）</p>\n<ul>\n<li>番剧评分表：加条目（番名 + 七项分数）→ 自动算总分 → 按分数插入并播放让位动画\n→ 后台查 AniList 补封面和年份 → 存 localStorage；支持重查封面、删除、导出 JSON</li>\n<li>Markdown 在线阅读器</li>\n<li>Word 本地转 PDF（<code>docx-preview</code>）</li>\n<li>图片压缩（任意图片 → WebP，按预设裁切尺寸）</li>\n</ul>\n<p><strong>内容</strong></p>\n<ul>\n<li><code>content/posts/2026/how-to-add-post.md</code>：怎么在特定版块发文章</li>\n<li><code>content/posts/2026/ipv6-disabledcomponents.md</code>：IPv6 的 DisabledComponents 注册表项</li>\n<li><code>public/data/anime-aliases.json</code>：100+ 条中译名 → 罗马音对照表，\n解决 AniList 不认简体中文番名、查不到封面/年份的问题</li>\n</ul>\n<p><strong>文档</strong></p>\n<ul>\n<li><code>docs/EDITING.md</code> 新增第 11 节「加一部番剧到评分表」，含总分公式、导出流程、\n<code>anime.json</code> 字段表、<code>anime-aliases.json</code> 用法</li>\n<li><code>docs/EDITING.md</code> 补 <code>closing</code> / <code>notes</code> 两个 frontmatter 字段说明</li>\n<li><code>docs/EDITING.md</code> 补四个本地工具的用途表</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li>番剧评分表<strong>不再支持导入 xlsx</strong>。评分表是手工逐条维护的，\n重新导入整表会覆盖掉手工修正，改成「加条目」模式</li>\n<li>转场去掉漫画分格，改为平滑的横向漂移 + 淡入，保留与上一页的视觉延续</li>\n<li>删除 RSS（页脚链接、构建产物、文档引用一并清掉）</li>\n<li>去掉页脚和关于页的 <code>@jiaonojue</code> 标识</li>\n<li>删除关于页那句气泡文案、精简搜索栏教程文案</li>\n<li><code>eslint.config.js</code> 忽略 <code>tmp/</code>、<code>raw/</code>、<code>验收截图/</code>（一次性脚本不参与质量门）</li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>切到夜间模式后整站像蒙了一层雾，完全看不清</strong>（最严重的一个）：\n<code>PageBackdrop.vue</code> 里写成 <code>:global([data-theme='neon']) .page-bg-img</code>。\nVue 的 scoped 编译只保留 <code>:global()</code> 括号里那一段，括号外的 <code>.page-bg-img</code> 被丢掉，\n产物塌缩成裸的 <code>[data-theme=neon] { filter: blur(3px) saturate(.9) brightness(.72) }</code>——\n这条规则直接命中 <code>&lt;html&gt;</code>，把整页连同文字一起模糊掉，还压暗了 28%。\n所以只有夜间模式会中招，白天主题看起来一切正常。\n改成把整条选择器放进 <code>:global()</code>：<code>:global([data-theme='neon'] .page-bg-img)</code>。\n这和 0.1.0 里 <code>ComicEpilogue</code> 那个 bug 是同一个成因，同一个写法错误犯了两次</li>\n<li><strong>自定义光标对链接和按钮不生效</strong>：<code>CursorDot.vue</code> 里同样写成了\n<code>:global(.has-custom-cursor) a</code>，产物塌缩成裸的 <code>.has-custom-cursor</code>，\n<code>a</code> / <code>button</code> / <code>input</code> / <code>textarea</code> 这些后缀全丢了。一并改成整条包进 <code>:global()</code></li>\n<li><strong>关于页的自我介绍正文一直没显示</strong>：<code>content/about.md</code> 里第二个 <code>---</code>\n之后的正文被构建脚本渲染进了 <code>about.html</code>，但 <code>About.vue</code> 的模板从头到尾没有引用它——\n文档里写着&quot;正文会显示在页面上&quot;，实际页面上只有插画、问答和时间线。\n现在正文排在插画右侧（窄屏时在下方），关于页上半部分不再是左图右空</li>\n<li><strong>关于页插画在平板宽度下撑成整行巨图</strong>：堆叠布局下 <code>.about-illustration</code>\n继承了 <code>width: 100%</code>，768px 屏幕上变成 690×690。加 <code>max-width: 440px</code> 封顶</li>\n<li><strong>番剧评分表 101 部没有封面</strong>：AniList 对简体中文名命中率约 50%。\n用 GraphQL aliases 批量查询（每批 18–20 条）+ 离线中译名对照表补齐，\n现在 <strong>173/173 全部有本地封面</strong>，共 2.1 MB</li>\n<li><strong><code>CodeCopy.vue</code> 在 SSG 预渲染时报 <code>document is not defined</code></strong>：\n<code>watch</code> 原本是 <code>immediate: true</code>，服务端渲染时就执行了 DOM 查询。\n改为 <code>onMounted</code> + <code>attach()</code> 内部 <code>typeof document === 'undefined'</code> 双重兜底</li>\n<li><strong>新加的行高亮不消失</strong>：<code>transition: background-color</code> 对新创建的元素无效\n（没有&quot;前一个颜色&quot;可过渡）。改用 <code>animation</code> + <code>@keyframes ... forwards</code></li>\n<li><strong><code>ImageCompressor.vue</code> 裁切分支算出的宽高没被用</strong>：变量赋值后立刻被画布尺寸覆盖，\n删掉无用计算</li>\n</ul>\n"
-          },
-          {
-            "label": "已知限制",
-            "html": "<ul>\n<li>新加的番剧条目只存在浏览器 localStorage 里，要让所有人看到需要点「导出 anime.json」\n并覆盖提交（文档里写了这一步，但容易忘）</li>\n<li>AniList 查封面有速率限制，连续加很多部时可能查不到，需要点「重查」</li>\n<li>示例内容 28 项仍为占位，需用户替换</li>\n</ul>\n<hr>\n"
-          }
-        ]
-      },
-      {
-        "chapter": 15,
-        "version": "0.1.0",
-        "date": "2026-11-26 04:29:51",
-        "lead": "<p>首个完整版本。从空目录到可以上线的静态博客。</p>\n",
-        "groups": [
-          {
-            "label": "新增",
-            "html": "<p><strong>页面</strong></p>\n<ul>\n<li>首页：主视觉 + 打字机标题 + 最新文章 + 卷末四格</li>\n<li>文章列表：卡片视图 / 目次视图双向切换，按年份分组，分类筛选</li>\n<li>文章详情：预渲染正文、侧边目录、上一篇/下一篇、封面</li>\n<li>收藏：番剧/游戏用卡片，书/音乐用列表，分类筛选</li>\n<li>相册：瀑布流 + 灯箱</li>\n<li>关于：问答列表 + 时间线（导航里默认隐藏）</li>\n<li>Now：当下在做什么</li>\n<li>工具箱：按用途分组（默认隐藏）</li>\n<li>素材来源：从 <code>CREDITS.md</code> 自动生成</li>\n<li>404：飘落星星，点五次有一句隐藏台词</li>\n<li>彩蛋页：Konami 秘技进入（默认不在导航里）</li>\n</ul>\n<p><strong>内容系统</strong></p>\n<ul>\n<li>Markdown + frontmatter，构建期渲染成 HTML</li>\n<li>代码块用 Shiki 高亮，高亮库不进客户端包</li>\n<li>内容索引拆成 <code>content.json</code>（元数据）+ <code>bodies.json</code>（正文），按需加载</li>\n<li><code>npm run new:post</code> 交互式建文</li>\n<li>草稿机制（<code>draft: true</code> 不上站）</li>\n<li>示例内容标记（<code>sample: true</code> 渲染成 SAMPLE 胶带标签)</li>\n</ul>\n<p><strong>视觉</strong></p>\n<ul>\n<li>双主题：Daylight（日系清新）/ Neon（赛博霓虹）</li>\n<li>设计令牌集中在 <code>tokens.css</code>，组件零硬编码颜色</li>\n<li>四件装饰母题：TapeLabel / StickerCard / SpeechBubble / WashiDivider</li>\n<li>印章式站点标记（<code>SiteMark</code>），不做人物</li>\n<li>噪点层营造纸感</li>\n<li>三套子集化字体自托管</li>\n</ul>\n<p><strong>动效</strong></p>\n<ul>\n<li>路由转场：横向滑动 / 漫画分格（可切换）</li>\n<li>滚动入场、首屏视差、桌面光斑、跟随光标</li>\n<li>打字机（仅首页 tagline 与 Now 标题）</li>\n<li>全部受 <code>prefers-reduced-motion</code> 与站内开关双重控制</li>\n</ul>\n<p><strong>&quot;同人志&quot;三件套</strong>（v3.0 的核心创新点）</p>\n<ul>\n<li><strong>页码系统</strong>：<code>useBook.ts</code> 计算前置页 + 文章位置，页眉显示「第 08 話 · P.14 / 14」</li>\n<li><strong>目次视图</strong>：文章列表可切换成同人志目录排版，引导点线把分类与页码推到右端</li>\n<li><strong>既読章</strong>：滚到文末「本页完」才盖朱色圆章，记录存本地，卡片/目次/文末三处显示</li>\n</ul>\n<p><strong>搜索</strong></p>\n<ul>\n<li>Pagefind 构建期建索引，<code>forceLanguage: 'zh-cn'</code> 启用中日韩分词</li>\n<li><code>data-pagefind-body</code> 限定索引范围，<code>data-pagefind-ignore</code> 排除目录与上下篇导航</li>\n<li>搜索面板：<code>/</code> 或 <code>Ctrl+K</code> 唤起，懒加载，URL 去重，180ms 防抖</li>\n</ul>\n<p><strong>SEO</strong></p>\n<ul>\n<li>vite-ssg 预渲染全部 18 个页面（含 8 篇文章的真实正文）</li>\n<li>每页独立 title / description / canonical</li>\n<li>JSON-LD 结构化数据（WebSite + BlogPosting）</li>\n<li>OG 分享卡片（默认 / 文章 / 收藏三套）</li>\n<li>构建时生成 sitemap、robots.txt</li>\n</ul>\n<p><strong>安全</strong></p>\n<ul>\n<li><code>scripts/check-secrets.mjs</code>：零依赖扫描器，20+ 种密钥格式 + 危险文件名</li>\n<li><code>.githooks/pre-commit</code>：提交前拦截</li>\n<li><code>.gitignore</code> 收紧：<code>.env</code> 全系列、私钥、凭据、云 CLI 配置</li>\n<li><code>.env.example</code> 空模板</li>\n<li>CI 独立一步跑密钥扫描，日志顶部可见</li>\n<li><code>check:secrets</code> 接入 <code>npm run check</code></li>\n</ul>\n<p><strong>文档</strong>（全部中文）</p>\n<ul>\n<li><code>docs/EDITING.md</code>：按「我想做什么」组织的修改教程，13 节</li>\n<li><code>docs/DEPLOY.md</code>：浏览器点击级部署教程，含回滚三条命令</li>\n<li><code>docs/ARCHITECTURE.md</code>：Mermaid 流程图 + 技术决策说明</li>\n<li><code>docs/HANDOVER.md</code>：交接说明，红线与踩坑清单</li>\n<li><code>docs/ART-SOURCING.md</code>：素材获取与版权分级</li>\n<li><code>README.md</code></li>\n</ul>\n"
-          },
-          {
-            "label": "修复",
-            "html": "<ul>\n<li><strong>文章详情页完全没有预渲染</strong>：正文只在 <code>onMounted</code> 里加载，构建产物是空壳。\n改用 <code>onServerPrefetch</code>，8 篇文章现在都产出含真实正文的静态 HTML</li>\n<li><strong>8 篇文章的 URL 完全没被预渲染</strong>：vite-ssg 发现不了 <code>/posts/:year/:slug</code>。\n在 <code>vite.config.ts</code> 加 <code>includedRoutes</code> 从 <code>content.json</code> 读真实路径</li>\n<li><strong>构建崩溃 <code>mkdir dist/posts/:year</code></strong>：<code>includedRoutes</code> 里要把带 <code>:</code> 的模板路由过滤掉</li>\n<li><strong>404.html 是 index.html 的复制品</strong>：访问错误地址看到首页，且首页内容被重复收进搜索索引。\n改为渲染真正的 404 页；并且按&quot;读出 → 删掉 → 建索引 → 写回&quot;的顺序处理，避免 404 页进索引</li>\n<li><strong>中文搜不到</strong>：Pagefind 默认按英文空格切词，中文整段被当成一个单词。\n加 <code>forceLanguage: 'zh-cn'</code></li>\n<li><strong>搜索结果重复 + 混入导航文字</strong>：加 URL 去重，<code>data-pagefind-body</code> 限定到 <code>&lt;main&gt;</code>，\n目录与上下篇导航加 <code>data-pagefind-ignore</code></li>\n<li><strong><code>features.search: true</code> 但没有搜索界面</strong>：补齐完整的 <code>SearchPanel.vue</code></li>\n<li><strong>目录里 <code>&amp;quot;</code> 显示成字面文本</strong>：<code>buildToc</code> 没有解码 HTML 实体</li>\n<li><strong>首页 hero 底部有硬边</strong>：渐变遮罩没能融进背景</li>\n<li><strong>首页 tagline 在词中间断行</strong>：在标点后插入零宽空格</li>\n<li><strong>收藏卡没有封面时是一块空白</strong>：改为几何版式封面</li>\n<li><strong>目次行的印章贴到右边缘</strong>（375px）：缩小尺寸并调整间距</li>\n<li><strong><code>format:check</code> 因自动生成文件失败</strong>：<code>src/generated</code> 加入 <code>.prettierignore</code></li>\n<li><strong><code>tokens.css</code> 残留废弃变量</strong>：清掉 <code>--deep-*</code> 一组</li>\n<li><strong>滚动入场动画会让内容永久消失</strong>（最严重的一个）：<code>RevealOnScroll</code> 原本是\n&quot;CSS 默认 <code>opacity: 0</code>，JS 观察器回调后才显示&quot;。只要 IntersectionObserver 不回调\n（后台标签页被节流、部分内嵌 WebView、省电模式暂停渲染），或过渡动画的渲染循环被暂停，\n文章卡片就一直是透明的——内容消失，不是少一次动画。\n改成反向约定：<strong>CSS 默认可见</strong>，只有 JS 确认&quot;元素在视口外且观察器已挂上&quot;才临时加\n<code>is-armed</code> 藏起来；兜底计时器摘掉 <code>is-armed</code> 时不走过渡，立刻可见。\n<code>ComicEpilogue</code> 和 <code>PostDetail</code> 的既読检测也按同样思路加了兜底</li>\n<li><strong>关闭站内动效开关会破坏整页布局</strong>：<code>ComicEpilogue.vue</code> 里写成\n<code>:global([data-motion='off']) .comic</code>。Vue 的 scoped 编译只保留 <code>:global()</code> 里面那段，\n外面的 <code>.comic</code> 被丢掉，产物变成裸的 <code>[data-motion='off'] { height: auto; position: relative; padding-block: 56px }</code>——直接命中 <code>&lt;html&gt;</code>，整页被改成\n<code>position: relative</code> 并加上下 56px 内边距；下面那条四选择器的规则还会塌缩成一条，\n把 <code>opacity: 1; transform: none</code> 强加到全站每个元素上。\n改为把整条选择器放进 <code>:global()</code>，四格在关闭动效时正常退化成自动高度</li>\n<li><strong>页脚在建站当年显示「© 2026–2026」</strong>：<code>site.since</code> 与当前年份相同时只显示一个年份；\n顺便把年份改成&quot;预渲染用构建年、挂载后用真实年&quot;，避免跨年后停在旧年份</li>\n<li><strong>文章详情页的既読滚动监听会累积</strong>：切换文章时旧的 <code>scroll</code> 监听没被清掉。\n抽出 <code>clearEndWatchers()</code>，在 <code>watchEnd()</code> 和 <code>onUnmounted()</code> 里都调用</li>\n</ul>\n"
-          },
-          {
-            "label": "变更",
-            "html": "<ul>\n<li><code>package.json</code> 的 <code>check</code> 脚本前置 <code>check:secrets</code></li>\n<li><code>.zcode/</code>（AI 助手中间文件）加入 <code>.gitignore</code>，不进公开仓库</li>\n<li>文档规模：<code>docs/reference/</code> 保留原始需求（<code>requirements-v3.md</code>、<code>brainstorm-115q.md</code>）</li>\n</ul>\n"
-          },
-          {
-            "label": "已知限制",
-            "html": "<ul>\n<li>示例内容 26 项（文章 8 / 收藏 10 / 相册 8 / 工具 6 中标记 sample 的部分）均为占位，\n需用户替换</li>\n<li>插画全部为 C 级（版权归原方，个人非商业展示），需用户后续处理</li>\n<li>站名、昵称、网址为占位符</li>\n<li>既読记录只存本地，换设备会丢（设计选择，不是缺陷）</li>\n<li>生僻字需重跑 <code>npm run fonts</code> 才有字形</li>\n</ul>\n"
           }
         ]
       }

@@ -34,6 +34,7 @@ import {
   Gamepad2,
   CalendarDays,
   StickyNote,
+  ScrollText,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
 import { MOYU_TABS, setMoyuTab } from '@/composables/useMoyuZone'
@@ -181,6 +182,11 @@ function goHome(): void {
   }
 }
 
+function goChangelog(): void {
+  closeMenu()
+  void router.push('/changelog')
+}
+
 function openSettings(): void {
   closeMenu()
   emit('open-settings')
@@ -214,7 +220,7 @@ async function gotoMoyu(i: number): Promise<void> {
 }
 
 /* ── 扇叶几何：扇形分布在头像的左上方 ──
- * 数学角（0°=右，逆时针）：常规层 4 片，里模式层 5 片更外一圈。
+ * 数学角（0°=右，逆时针）：常规层 5 片，里模式层 5 片更外一圈。
  * 屏幕坐标 y 向下，所以 y = -sin。x/y 用椭圆半径：
  * 屏幕右边缘和底边都近，横向收一点，扇叶就不会探出视口。
  */
@@ -228,19 +234,20 @@ function leafPos(angleDeg: number, rx: number, ry: number): { tx: string; ty: st
 
 const COMMON_LEAVES = [
   { key: 'settings', label: '设置', angle: 178, icon: Settings, run: openSettings },
-  { key: 'theme', label: '主题', angle: 142, icon: Sun, run: toggleTheme },
-  { key: 'motion', label: '动效', angle: 106, icon: Sparkles, run: toggleMotion },
-  { key: 'home', label: '首页', angle: 70, icon: Home, run: goHome },
+  { key: 'theme', label: '主题', angle: 145, icon: Sun, run: toggleTheme },
+  { key: 'motion', label: '动效', angle: 112, icon: Sparkles, run: toggleMotion },
+  { key: 'changelog', label: '更新', angle: 79, icon: ScrollText, run: goChangelog },
+  { key: 'home', label: '首页', angle: 46, icon: Home, run: goHome },
 ] as const
 
-/* 里模式扇叶：角度插在内圈四片的缝隙里（内圈 178/142/106/70），
- * 80~162° + 椭圆半径（横向收窄防出右缘），几何上与内圈错开不重叠 */
+/* 里模式扇叶：角度插在内圈五片的缝隙里（内圈 178/145/112/79/46），
+ * 92~160° + 椭圆半径（横向收窄防出右缘），几何上与内圈错开不重叠 */
 const secretLeaves = computed(() =>
   secretUnlocked.value
     ? MOYU_TABS.map((tab, i) => ({
         key: tab.key,
         label: tab.label,
-        pos: leafPos(80 + i * 20.5, 140, 165),
+        pos: leafPos(94 + i * 16, 148, 173),
       }))
     : [],
 )

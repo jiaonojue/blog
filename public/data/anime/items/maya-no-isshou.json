@@ -1,6 +1,6 @@
 {
   "id": "maya-no-isshou",
-  "title": "Maya no Isshou",
+  "title": "マヤの一生",
   "originalTitle": "マヤの一生",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "Mushi Production",
   "tags": ["剧情"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 117933
 }

@@ -1,6 +1,6 @@
 {
   "id": "ghost-in-the-shell-koukaku-kidoutai",
-  "title": "GHOST IN THE SHELL: Koukaku Kidoutai",
+  "title": "GHOST IN THE SHELL / 攻殻機動隊",
   "originalTitle": "GHOST IN THE SHELL / 攻殻機動隊",
   "aliases": ["Ghost in the Shell"],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "1995 年由押井守执导、Production I.G 制作的剧场动画，改编自士郎正宗的漫画。2029 年的新滨市是一座高度信息化的都市，义体技术让市民可以随意替换身体部件，网络将世界连接得比以往任何时候都紧密。公安九课负责应对这一时代背景下滋生的腐败、恐怖与新型威胁。意志坚定的素子队长领衔追查一名以「傀儡师」为名的神秘黑客——对方留下的受害者一个个被剥去了记忆。随着追查深入，公安六课等各方势力纷纷介入，案件的本质远比表面复杂；而素子在哲学层面的追问——她自己的生命意义是什么——最终把答案指向傀儡师本身。影片以极致的作画、配乐与哲学思辨成为影史级的科幻经典，深刻影响了此后二十年的赛博朋克题材。",
   "studio": "Production I.G",
   "tags": ["动作", "心理", "科幻", "赛博朋克", "哲学", "机器人"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 43
 }

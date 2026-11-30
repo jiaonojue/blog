@@ -102,13 +102,22 @@ ensureDir(IMAGES_DIR)
 /* ── 1. 读原始条目 ───────────────────────────────────────── */
 
 const all = []
+let skippedCountry = 0
 for (const f of readdirSync(anilistDir).filter((f) => f.endsWith('.json'))) {
   const [y] = f.split('-')
   if (Number(y) < from || Number(y) > to) continue
   const { items } = readJson(join(anilistDir, f))
-  all.push(...items)
+  for (const m of items) {
+    // 站主要日本动画；countryOfOrigin 是 AniList 的权威字段，
+    // 没有该字段的旧缓存由 tmp/anime-country.mjs 补齐后才进管道。
+    if (m.countryOfOrigin && m.countryOfOrigin !== 'JP') {
+      skippedCountry++
+      continue
+    }
+    all.push(m)
+  }
 }
-console.log(`原始条目：${all.length}（${from}—${to}）`)
+console.log(`原始条目：${all.length}（${from}—${to}，按日本动画过滤掉 ${skippedCountry} 条）`)
 
 /* ── 2/3. 过滤 + IP 归并 ─────────────────────────────────── */
 
@@ -232,6 +241,7 @@ for (const bucket of ips.values()) {
 
   const item = existing ?? {
     id,
+    anilistId: rep.id,
     title: zhTitle || rep.title.romaji || rep.title.native || '',
     originalTitle: rep.title.native || rep.title.romaji || '',
     aliases: [rep.title.romaji, rep.title.english].filter(
@@ -250,7 +260,7 @@ for (const bucket of ips.values()) {
   // merge 策略：已有文件只补缺失字段，绝不覆盖手写内容
   let changed = false
   if (existing) {
-    for (const k of ['originalTitle', 'studio', 'year', 'status', 'tags']) {
+    for (const k of ['anilistId', 'originalTitle', 'studio', 'year', 'status', 'tags']) {
       if ((existing[k] === undefined || existing[k] === '' || existing[k] === null) && item[k]) {
         existing[k] = item[k]
         changed = true

@@ -1,6 +1,6 @@
 {
   "id": "bishoujo-senshi-sailor-moon-supers",
-  "title": "Bishoujo Senshi Sailor Moon SuperS",
+  "title": "美少女戦士セーラームーン Super S",
   "originalTitle": "美少女戦士セーラームーン Super S",
   "aliases": ["Sailor Moon SuperS"],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "1995 年首播的美少女战士系列 TV 第四季，剧情重心放在小小兔与战士团队上。新的敌人「死亡月亮马戏团」登场，他们的目标是找到能统治世界的黄金梦之镜，为此不断袭击无辜市民、抽取人们的梦之镜来筛选能量。小小兔这一季也得到新的伙伴——独角兽天马的帮助，战士们则全员换上了新的变身力量。与前三季相比，本季基调更童话、更偏幻想，是初代动画里风格最柔软的一季。",
   "studio": "Toei Animation",
   "tags": ["动作", "冒险", "剧情", "奇幻", "魔法少女", "恋爱"],
-  "note": ""
+  "note": "",
+  "anilistId": 1239
 }

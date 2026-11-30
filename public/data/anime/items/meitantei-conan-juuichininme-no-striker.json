@@ -1,6 +1,6 @@
 {
   "id": "meitantei-conan-juuichininme-no-striker",
-  "title": "Meitantei Conan: Juuichininme no Striker",
+  "title": "名探偵コナン 11人目のストライカー",
   "originalTitle": "名探偵コナン 11人目のストライカー",
   "aliases": ["Detective Conan: The Eleventh Striker"],
   "year": 2012,
@@ -10,5 +10,6 @@
   "introduction": "2012 年上映的《名侦探柯南》剧场版第十六作。与 J 联赛职业球员互动之后，柯南一行观看东京精神队与大阪钢巴队的大战——却在体育场里发现了一枚被安放的炸弹！又是柯南出手的时间：阻止凶手的计划、揭露凶手的真面目。剧场版以体育场爆破倒计时与足球赛并行的高潮戏著称。",
   "studio": "TMS Entertainment",
   "tags": ["冒险", "喜剧", "悬疑", "少年向", "侦探"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 12117
 }

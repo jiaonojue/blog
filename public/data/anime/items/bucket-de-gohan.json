@@ -1,6 +1,6 @@
 {
   "id": "bucket-de-gohan",
-  "title": "Bucket de Gohan",
+  "title": "バケツでごはん",
   "originalTitle": "バケツでごはん",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "",
   "tags": ["喜剧", "日常"],
-  "note": ""
+  "note": "",
+  "anilistId": 9540
 }

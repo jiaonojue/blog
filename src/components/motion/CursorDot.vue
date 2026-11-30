@@ -15,7 +15,7 @@
  *   触屏 / 动效关闭时不挂载（由 App.vue 的 v-if 控制）。
  */
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { damp } from '@/composables/useMotion'
+import { damp, subscribeFrame } from '@/composables/useMotion'
 import { readCursorKind, CURSOR_GLYPH, type CursorKind } from '@/composables/useCursorSemantics'
 
 const dot = ref<HTMLDivElement | null>(null)
@@ -25,8 +25,7 @@ let rx = -100
 let ry = -100
 let tx = -100
 let ty = -100
-let last = 0
-let raf = 0
+let frame: ReturnType<typeof subscribeFrame> | null = null
 
 const kind = ref<CursorKind>('default')
 /** 有语义图标时外环收成一个徽章，不再"放大成一个圈" */
@@ -41,11 +40,11 @@ function onMove(e: PointerEvent) {
     dot.value.style.transform = `translate3d(${tx - 4}px, ${ty - 4}px, 0)`
   }
   kind.value = readCursorKind(e.target as Element | null)
+  frame?.wake()
 }
 
-function loop(now: number) {
-  const dt = last ? now - last : 16
-  last = now
+/** 追上目标就停帧，鼠标静止时不再每帧空转 */
+function tick(_now: number, dt: number): boolean {
   rx = damp(rx, tx, dt)
   ry = damp(ry, ty, dt)
   if (ring.value) {
@@ -55,7 +54,7 @@ function loop(now: number) {
     ring.value.style.transform = `translate3d(${rx - size / 2}px, ${ry - size / 2}px, 0) scale(${s})`
     ring.value.style.opacity = isBadge.value ? '0.95' : isHot.value ? '0.75' : '0.4'
   }
-  raf = requestAnimationFrame(loop)
+  return !(Math.abs(rx - tx) < 0.3 && Math.abs(ry - ty) < 0.3)
 }
 
 function onClick(e: PointerEvent) {
@@ -72,14 +71,14 @@ onMounted(() => {
   document.documentElement.classList.add('has-custom-cursor')
   window.addEventListener('pointermove', onMove, { passive: true })
   window.addEventListener('pointerdown', onClick, { passive: true })
-  raf = requestAnimationFrame(loop)
+  frame = subscribeFrame(tick)
 })
 
 onUnmounted(() => {
   document.documentElement.classList.remove('has-custom-cursor')
   window.removeEventListener('pointermove', onMove)
   window.removeEventListener('pointerdown', onClick)
-  cancelAnimationFrame(raf)
+  frame?.stop()
 })
 </script>
 

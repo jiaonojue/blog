@@ -1,19 +1,7 @@
 [
   {
-    "id": "agigongnyong-dooly-movie",
-    "title": "Agigongnyong Dooly (Movie)",
-    "originalTitle": "아기공룡 둘리 (Movie)",
-    "year": 1996,
-    "status": "classic",
-    "cover": "/images/anime/agigongnyong-dooly-movie.webp",
-    "summary": "韩国国民级动画角色的剧场版。冰封在冰山一角的小恐龙漂流千里，从南极一路漂到首尔汉江，被一对兄妹收留，从此展开一连串荒诞又热闹的都市冒险。",
-    "tags": [],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "ai-tenshi-densetsu-wedding-peach-dx",
-    "title": "Ai Tenshi Densetsu Wedding Peach DX",
+    "title": "愛天使伝説ウェディング・ピーチDX",
     "originalTitle": "愛天使伝説ウェディング・ピーチDX",
     "year": 1996,
     "status": "classic",
@@ -25,7 +13,7 @@
   },
   {
     "id": "aka-chan-to-boku",
-    "title": "Aka-chan to Boku",
+    "title": "赤ちゃんと僕",
     "originalTitle": "赤ちゃんと僕",
     "year": 1996,
     "status": "classic",
@@ -37,7 +25,7 @@
   },
   {
     "id": "alice-in-cyberland",
-    "title": "Alice in Cyberland",
+    "title": "ありす in Cyberland",
     "originalTitle": "ありす in Cyberland",
     "year": 1996,
     "status": "classic",
@@ -49,7 +37,7 @@
   },
   {
     "id": "alps-no-shoujo-heidi-alm-no-yama-hen",
-    "title": "Alps no Shoujo Heidi: Alm no Yama-hen",
+    "title": "アルプスの少女ハイジ アルムの山編",
     "originalTitle": "アルプスの少女ハイジ アルムの山編",
     "year": 1996,
     "status": "classic",
@@ -61,7 +49,7 @@
   },
   {
     "id": "alps-no-shoujo-heidi-heidi-to-clara-hen",
-    "title": "Alps no Shoujo Heidi: Heidi to Clara-hen",
+    "title": "アルプスの少女ハイジ ハイジとクララ編",
     "originalTitle": "アルプスの少女ハイジ ハイジとクララ編",
     "year": 1996,
     "status": "classic",
@@ -73,7 +61,7 @@
   },
   {
     "id": "angel-densetsu",
-    "title": "Angel Densetsu",
+    "title": "エンジェル伝説",
     "originalTitle": "エンジェル伝説",
     "year": 1996,
     "status": "classic",
@@ -85,7 +73,7 @@
   },
   {
     "id": "apo-apo-world-giant-baba-90-bun-1-hon-shoubu",
-    "title": "APO APO World: Giant Baba 90-bun 1-hon Shoubu",
+    "title": "APO APOワールド ジャイアント馬場 90分1本勝負",
     "originalTitle": "APO APOワールド ジャイアント馬場 90分1本勝負",
     "year": 1996,
     "status": "classic",
@@ -96,20 +84,8 @@
     "hasRatings": false
   },
   {
-    "id": "armageddon",
-    "title": "Armageddon",
-    "originalTitle": "아마게돈",
-    "year": 1996,
-    "status": "classic",
-    "cover": "/images/anime/armageddon.webp",
-    "summary": "韩国制作的科幻剧场动画。四十亿年前的仙女座星云里，一个古老外星种族启动了「奥米伽计划」：让超级计算机在宇宙中播撒可孕育智能生命的火种，人类正是这个计划的产物。",
-    "tags": ["科幻", "外星人", "太空", "超能力"],
-    "studio": "",
-    "hasRatings": false
-  },
-  {
     "id": "armitage-iii-poly-matrix",
-    "title": "Armitage III: POLY-MATRIX",
+    "title": "アミテージ・ザ・サード POLY-MATRIX",
     "originalTitle": "アミテージ・ザ・サード POLY-MATRIX",
     "year": 1996,
     "status": "classic",
@@ -121,7 +97,7 @@
   },
   {
     "id": "bad-badtz-maru-no-ore-no-pochi-wa-sekaiichi",
-    "title": "Bad Badtz-maru no Ore no Pochi wa Sekaiichi",
+    "title": "バッドばつ丸のオレのポチは世界一",
     "originalTitle": "バッドばつ丸のオレのポチは世界一",
     "year": 1996,
     "status": "classic",
@@ -133,7 +109,7 @@
   },
   {
     "id": "bakusou-kyoudai-lets-go",
-    "title": "Bakusou Kyoudai Let's & Go!!",
+    "title": "爆走兄弟レッツ＆ゴー!!",
     "originalTitle": "爆走兄弟レッツ＆ゴー!!",
     "year": 1996,
     "status": "classic",
@@ -145,7 +121,7 @@
   },
   {
     "id": "bishoujo-senshi-sailor-moon-sailor-stars",
-    "title": "Bishoujo Senshi Sailor Moon: Sailor Stars",
+    "title": "美少女戦士セーラームーン セーラースターズ",
     "originalTitle": "美少女戦士セーラームーン セーラースターズ",
     "year": 1996,
     "status": "classic",
@@ -157,7 +133,7 @@
   },
   {
     "id": "black-jack-movie",
-    "title": "Black Jack Movie",
+    "title": "ブラック・ジャック 劇場版",
     "originalTitle": "ブラック・ジャック 劇場版",
     "year": 1996,
     "status": "classic",
@@ -169,7 +145,7 @@
   },
   {
     "id": "blue-seed-1-5",
-    "title": "Blue Seed 1.5",
+    "title": "ブルーシード 1.5",
     "originalTitle": "ブルーシード 1.5",
     "year": 1996,
     "status": "classic",
@@ -193,7 +169,7 @@
   },
   {
     "id": "boku-no-marie",
-    "title": "Boku no Marie",
+    "title": "ぼくのマリー",
     "originalTitle": "ぼくのマリー",
     "year": 1996,
     "status": "classic",
@@ -205,7 +181,7 @@
   },
   {
     "id": "bronze-zetsuai-since-1989",
-    "title": "BRONZE: ZETSUAI since 1989",
+    "title": "BRONZE ZETSUAI since 1989",
     "originalTitle": "BRONZE ZETSUAI since 1989",
     "year": 1996,
     "status": "classic",
@@ -217,7 +193,7 @@
   },
   {
     "id": "bt-x",
-    "title": "B’T X",
+    "title": "B'T X",
     "originalTitle": "B'T X",
     "year": 1996,
     "status": "classic",
@@ -229,7 +205,7 @@
   },
   {
     "id": "bucket-de-gohan",
-    "title": "Bucket de Gohan",
+    "title": "バケツでごはん",
     "originalTitle": "バケツでごはん",
     "year": 1996,
     "status": "classic",
@@ -241,7 +217,7 @@
   },
   {
     "id": "burn-up-w",
-    "title": "BURN-UP W",
+    "title": "バーンナップW",
     "originalTitle": "バーンナップW",
     "year": 1996,
     "status": "classic",
@@ -253,7 +229,7 @@
   },
   {
     "id": "byston-well-monogatari-garzey-no-tsubasa",
-    "title": "Byston Well Monogatari: Garzey no Tsubasa",
+    "title": "バイストン・ウェル物語 ガーゼィの翼",
     "originalTitle": "バイストン・ウェル物語 ガーゼィの翼",
     "year": 1996,
     "status": "classic",
@@ -265,7 +241,7 @@
   },
   {
     "id": "chocchan-monogatari",
-    "title": "Chocchan Monogatari",
+    "title": "チョッちゃん物語",
     "originalTitle": "チョッちゃん物語",
     "year": 1996,
     "status": "classic",
@@ -277,7 +253,7 @@
   },
   {
     "id": "chouja-raideen",
-    "title": "Chouja Raideen",
+    "title": "超者ライディーン",
     "originalTitle": "超者ライディーン",
     "year": 1996,
     "status": "classic",
@@ -289,7 +265,7 @@
   },
   {
     "id": "choujin-gakuen-gowcaizer-the-voltage-fighters",
-    "title": "Choujin Gakuen Gowcaizer: THE VOLTAGE FIGHTERS",
+    "title": "超人学園ゴウカイザー THE VOLTAGE FIGHTERS",
     "originalTitle": "超人学園ゴウカイザー THE VOLTAGE FIGHTERS",
     "year": 1996,
     "status": "classic",
@@ -301,7 +277,7 @@
   },
   {
     "id": "cinderella-monogatari",
-    "title": "Cinderella Monogatari",
+    "title": "シンデレラ物語",
     "originalTitle": "シンデレラ物語",
     "year": 1996,
     "status": "classic",
@@ -313,7 +289,7 @@
   },
   {
     "id": "crayon-shin-chan-henderland-no-daibouken",
-    "title": "Crayon Shin-chan: Henderland no Daibouken",
+    "title": "クレヨンしんちゃん ヘンダーランドの大冒険",
     "originalTitle": "クレヨンしんちゃん ヘンダーランドの大冒険",
     "year": 1996,
     "status": "classic",
@@ -325,7 +301,7 @@
   },
   {
     "id": "doraemon-nobita-to-ginga-express",
-    "title": "Doraemon: Nobita to Ginga Express",
+    "title": "ドラえもん のび太と銀河超特急(エクスプレス)",
     "originalTitle": "ドラえもん のび太と銀河超特急(エクスプレス)",
     "year": 1996,
     "status": "classic",
@@ -337,7 +313,7 @@
   },
   {
     "id": "dorami-doraemon-robot-gakkou-nanafushigi",
-    "title": "Dorami & Doraemon: Robot Gakkou Nanafushigi?!",
+    "title": "ドラミ＆ドラえもんズ ロボット学校七不思議！？",
     "originalTitle": "ドラミ＆ドラえもんズ ロボット学校七不思議！？",
     "year": 1996,
     "status": "classic",
@@ -349,7 +325,7 @@
   },
   {
     "id": "dragon-ball-gt",
-    "title": "Dragon Ball GT",
+    "title": "ドラゴンボールGT",
     "originalTitle": "ドラゴンボールGT",
     "year": 1996,
     "status": "classic",
@@ -361,7 +337,7 @@
   },
   {
     "id": "dragon-ball-saikyou-e-no-michi",
-    "title": "Dragon Ball: Saikyou e no Michi",
+    "title": "ドラゴンボール 最強への道",
     "originalTitle": "ドラゴンボール 最強への道",
     "year": 1996,
     "status": "classic",
@@ -373,7 +349,7 @@
   },
   {
     "id": "dragon-quest-retsuden-roto-no-monshou",
-    "title": "Dragon Quest Retsuden: Roto no Monshou",
+    "title": "ドラゴンクエスト列伝 ロトの紋章",
     "originalTitle": "ドラゴンクエスト列伝 ロトの紋章",
     "year": 1996,
     "status": "classic",
@@ -385,7 +361,7 @@
   },
   {
     "id": "elf-wo-karu-mono-tachi",
-    "title": "Elf wo Karu Mono-tachi",
+    "title": "エルフを狩るモノたち",
     "originalTitle": "エルフを狩るモノたち",
     "year": 1996,
     "status": "classic",
@@ -397,7 +373,7 @@
   },
   {
     "id": "fire-emblem-monshou-no-nazo",
-    "title": "Fire Emblem: Monshou no Nazo",
+    "title": "ファイアーエムブレム 紋章の謎",
     "originalTitle": "ファイアーエムブレム 紋章の謎",
     "year": 1996,
     "status": "classic",
@@ -409,7 +385,7 @@
   },
   {
     "id": "gall-force-the-revolution",
-    "title": "Gall Force: THE REVOLUTION",
+    "title": "ガルフォース THE REVOLUTION",
     "originalTitle": "ガルフォース THE REVOLUTION",
     "year": 1996,
     "status": "classic",
@@ -421,7 +397,7 @@
   },
   {
     "id": "gambalist-shun",
-    "title": "Gambalist! Shun",
+    "title": "ガンバリスト! 駿",
     "originalTitle": "ガンバリスト! 駿",
     "year": 1996,
     "status": "classic",
@@ -433,7 +409,7 @@
   },
   {
     "id": "ganso-bakuretsu-hunters",
-    "title": "Ganso Bakuretsu Hunters",
+    "title": "元祖 爆れつハンター",
     "originalTitle": "元祖 爆れつハンター",
     "year": 1996,
     "status": "classic",
@@ -445,7 +421,7 @@
   },
   {
     "id": "gegege-no-kitarou-1996",
-    "title": "Gegege no Kitarou (1996)",
+    "title": "ゲゲゲの鬼太郎",
     "originalTitle": "ゲゲゲの鬼太郎",
     "year": 1996,
     "status": "classic",
@@ -457,7 +433,7 @@
   },
   {
     "id": "gegege-no-kitarou-daikaijuu",
-    "title": "Gegege no Kitarou: Daikaijuu",
+    "title": "ゲゲゲの鬼太郎 大海獣",
     "originalTitle": "ゲゲゲの鬼太郎 大海獣",
     "year": 1996,
     "status": "classic",
@@ -469,7 +445,7 @@
   },
   {
     "id": "ginga-ojousama-densetsu-yuna-shinen-no-fairy",
-    "title": "Ginga Ojousama Densetsu Yuna: Shin`en no Fairy",
+    "title": "銀河お嬢様伝説ユナ　～深闇のフェアリィ～",
     "originalTitle": "銀河お嬢様伝説ユナ　～深闇のフェアリィ～",
     "year": 1996,
     "status": "classic",
@@ -481,7 +457,7 @@
   },
   {
     "id": "gokinjo-monogatari-the-movie",
-    "title": "Gokinjo Monogatari the Movie",
+    "title": "ご近所物語 (1996)",
     "originalTitle": "ご近所物語 (1996)",
     "year": 1996,
     "status": "classic",
@@ -493,7 +469,7 @@
   },
   {
     "id": "hajime-ningen-gon",
-    "title": "Hajime Ningen Gon",
+    "title": "はじめ人間ゴン",
     "originalTitle": "はじめ人間ゴン",
     "year": 1996,
     "status": "classic",
@@ -505,7 +481,7 @@
   },
   {
     "id": "hamelin-no-violin-hiki",
-    "title": "Hamelin no Violin Hiki",
+    "title": "ハーメルンのバイオリン弾き",
     "originalTitle": "ハーメルンのバイオリン弾き",
     "year": 1996,
     "status": "classic",
@@ -517,7 +493,7 @@
   },
   {
     "id": "hamuko-mairu",
-    "title": "Hamuko Mairu!",
+    "title": "はむこ参る!",
     "originalTitle": "はむこ参る!",
     "year": 1996,
     "status": "classic",
@@ -529,7 +505,7 @@
   },
   {
     "id": "hana-yori-dango",
-    "title": "Hana Yori Dango",
+    "title": "花より男子",
     "originalTitle": "花より男子",
     "year": 1996,
     "status": "classic",
@@ -541,7 +517,7 @@
   },
   {
     "id": "haou-taikei-ryuu-knight-adeu-legend-final",
-    "title": "Haou Taikei Ryuu Knight: Adeu Legend Final",
+    "title": "覇王大系リューナイト アデュー・レジェンド・ファイナル 温泉ダンジョンの決闘",
     "originalTitle": "覇王大系リューナイト アデュー・レジェンド・ファイナル 温泉ダンジョンの決闘",
     "year": 1996,
     "status": "classic",
@@ -553,7 +529,7 @@
   },
   {
     "id": "harimogu-harry",
-    "title": "Harimogu Harry",
+    "title": "はりもぐハーリー",
     "originalTitle": "はりもぐハーリー",
     "year": 1996,
     "status": "classic",
@@ -565,7 +541,7 @@
   },
   {
     "id": "hello-kitty-no-minna-no-mori-wo-mamore",
-    "title": "Hello Kitty no Minna no Mori wo Mamore!",
+    "title": "ハローキティのみんなの森をまもれ!",
     "originalTitle": "ハローキティのみんなの森をまもれ!",
     "year": 1996,
     "status": "classic",
@@ -577,7 +553,7 @@
   },
   {
     "id": "houma-hunter-lime",
-    "title": "Houma Hunter Lime",
+    "title": "宝魔ハンターライム",
     "originalTitle": "宝魔ハンターライム",
     "year": 1996,
     "status": "classic",
@@ -589,7 +565,7 @@
   },
   {
     "id": "idol-fight-suchie-pai-2",
-    "title": "Idol Fight Suchie-Pai 2",
+    "title": "アイドルファイト　スーチーパイ２",
     "originalTitle": "アイドルファイト　スーチーパイ２",
     "year": 1996,
     "status": "classic",
@@ -601,7 +577,7 @@
   },
   {
     "id": "ie-naki-ko-remi",
-    "title": "Ie Naki Ko Remi",
+    "title": "家なき子レミ",
     "originalTitle": "家なき子レミ",
     "year": 1996,
     "status": "classic",
@@ -613,7 +589,7 @@
   },
   {
     "id": "ijiwaru-baa-san-1996",
-    "title": "Ijiwaru Baa-san (1996)",
+    "title": "いじわるばあさん",
     "originalTitle": "いじわるばあさん",
     "year": 1996,
     "status": "classic",
@@ -625,7 +601,7 @@
   },
   {
     "id": "itsuka-no-main-kaminari-shounen-tenta-sanjou",
-    "title": "Itsuka no Main: Kaminari Shounen - Tenta Sanjou!",
+    "title": "いつかのメイン 雷少年・天太参上!",
     "originalTitle": "いつかのメイン 雷少年・天太参上!",
     "year": 1996,
     "status": "classic",
@@ -637,7 +613,7 @@
   },
   {
     "id": "jam-the-housnail",
-    "title": "Jam the Housnail",
+    "title": "ジャム・ザ・ハウスネイル",
     "originalTitle": "ジャム・ザ・ハウスネイル",
     "year": 1996,
     "status": "classic",
@@ -649,7 +625,7 @@
   },
   {
     "id": "jigoku-sensei-nube",
-    "title": "Jigoku Sensei Nube",
+    "title": "地獄先生ぬ～べ～",
     "originalTitle": "地獄先生ぬ～べ～",
     "year": 1996,
     "status": "classic",
@@ -661,7 +637,7 @@
   },
   {
     "id": "jigokudou-reikai-tsuushin",
-    "title": "Jigokudou Reikai Tsuushin",
+    "title": "地獄堂霊界通信",
     "originalTitle": "地獄堂霊界通信",
     "year": 1996,
     "status": "classic",
@@ -673,7 +649,7 @@
   },
   {
     "id": "jikuu-bouken-nuumamonjaa",
-    "title": "Jikuu Bouken Nuumamonjaa",
+    "title": "時空冒険ヌウマモンジャー",
     "originalTitle": "時空冒険ヌウマモンジャー",
     "year": 1996,
     "status": "classic",
@@ -685,7 +661,7 @@
   },
   {
     "id": "kaiketsu-zorro",
-    "title": "Kaiketsu Zorro",
+    "title": "快傑ゾロ",
     "originalTitle": "快傑ゾロ",
     "year": 1996,
     "status": "classic",
@@ -697,7 +673,7 @@
   },
   {
     "id": "kakugo-no-susume",
-    "title": "Kakugo no Susume",
+    "title": "覚悟のススメ",
     "originalTitle": "覚悟のススメ",
     "year": 1996,
     "status": "classic",
@@ -709,7 +685,7 @@
   },
   {
     "id": "kenji-no-trunk",
-    "title": "Kenji no Trunk",
+    "title": "賢治のトランク",
     "originalTitle": "賢治のトランク",
     "year": 1996,
     "status": "classic",
@@ -721,7 +697,7 @@
   },
   {
     "id": "kero-kero-keroppi-no-bikkuri-obakeyashiki",
-    "title": "Kero Kero Keroppi no Bikkuri! Obakeyashiki",
+    "title": "けろけろけろっぴのびっくり! おばけやしき",
     "originalTitle": "けろけろけろっぴのびっくり! おばけやしき",
     "year": 1996,
     "status": "classic",
@@ -733,7 +709,7 @@
   },
   {
     "id": "kidou-senkan-nadesico",
-    "title": "Kidou Senkan Nadesico",
+    "title": "機動戦艦ナデシコ",
     "originalTitle": "機動戦艦ナデシコ",
     "year": 1996,
     "status": "classic",
@@ -745,7 +721,7 @@
   },
   {
     "id": "kidou-senshi-gundam-dai-08-ms-shoutai",
-    "title": "Kidou Senshi Gundam: Dai 08 MS Shoutai",
+    "title": "機動戦士ガンダム 第08MS小隊",
     "originalTitle": "機動戦士ガンダム 第08MS小隊",
     "year": 1996,
     "status": "classic",
@@ -757,7 +733,7 @@
   },
   {
     "id": "kidou-shin-seiki-gundam-x",
-    "title": "Kidou Shin Seiki Gundam X",
+    "title": "機動新世紀ガンダムX",
     "originalTitle": "機動新世紀ガンダムX",
     "year": 1996,
     "status": "classic",
@@ -769,7 +745,7 @@
   },
   {
     "id": "kiko-chan-smile",
-    "title": "Kiko-chan Smile",
+    "title": "きこちゃんすまいる",
     "originalTitle": "きこちゃんすまいる",
     "year": 1996,
     "status": "classic",
@@ -781,7 +757,7 @@
   },
   {
     "id": "kimera",
-    "title": "Kimera",
+    "title": "祈明羅",
     "originalTitle": "祈明羅",
     "year": 1996,
     "status": "classic",
@@ -793,7 +769,7 @@
   },
   {
     "id": "kindaichi-shounen-no-jikenbo",
-    "title": "Kindaichi Shounen no Jikenbo",
+    "title": "金田一少年の事件簿",
     "originalTitle": "金田一少年の事件簿",
     "year": 1996,
     "status": "classic",
@@ -805,7 +781,7 @@
   },
   {
     "id": "kochira-katsushikaku-kameari-kouenmae-hashutsujo-tv",
-    "title": "Kochira Katsushikaku Kameari Kouenmae Hashutsujo (TV)",
+    "title": "こちら葛飾区亀有公園前派出所 (1996)",
     "originalTitle": "こちら葛飾区亀有公園前派出所 (1996)",
     "year": 1996,
     "status": "classic",
@@ -817,7 +793,7 @@
   },
   {
     "id": "kodomo-no-omocha",
-    "title": "Kodomo no Omocha",
+    "title": "こどものおもちゃ",
     "originalTitle": "こどものおもちゃ",
     "year": 1996,
     "status": "classic",
@@ -829,7 +805,7 @@
   },
   {
     "id": "kotetsu-no-daibouken",
-    "title": "Kotetsu no Daibouken",
+    "title": "小鉄の大冒険",
     "originalTitle": "小鉄の大冒険",
     "year": 1996,
     "status": "classic",
@@ -841,7 +817,7 @@
   },
   {
     "id": "landlock",
-    "title": "Landlock",
+    "title": "ランドロック",
     "originalTitle": "ランドロック",
     "year": 1996,
     "status": "classic",
@@ -853,7 +829,7 @@
   },
   {
     "id": "legend-of-crystania",
-    "title": "Legend of Crystania",
+    "title": "レジェンド・オブ・クリスタニア",
     "originalTitle": "レジェンド・オブ・クリスタニア",
     "year": 1996,
     "status": "classic",
@@ -865,7 +841,7 @@
   },
   {
     "id": "lupin-iii-dead-or-alive",
-    "title": "Lupin III: DEAD OR ALIVE",
+    "title": "ルパン三世 DEAD OR ALIVE",
     "originalTitle": "ルパン三世 DEAD OR ALIVE",
     "year": 1996,
     "status": "classic",
@@ -877,7 +853,7 @@
   },
   {
     "id": "magical-maho",
-    "title": "Magical Maho",
+    "title": "まじかるマホ",
     "originalTitle": "まじかるマホ",
     "year": 1996,
     "status": "classic",
@@ -889,7 +865,7 @@
   },
   {
     "id": "mahou-shoujo-pretty-sammy-1996",
-    "title": "Mahou Shoujo Pretty Sammy (1996)",
+    "title": "魔法少女プリティサミー(1996)",
     "originalTitle": "魔法少女プリティサミー(1996)",
     "year": 1996,
     "status": "classic",
@@ -901,7 +877,7 @@
   },
   {
     "id": "mahou-tsukai-tai",
-    "title": "Mahou Tsukai Tai!",
+    "title": "魔法使いTai!",
     "originalTitle": "魔法使いTai!",
     "year": 1996,
     "status": "classic",
@@ -913,7 +889,7 @@
   },
   {
     "id": "mahoujin-guru-guru-movie",
-    "title": "Mahoujin Guru Guru Movie",
+    "title": "魔法陣グルグル",
     "originalTitle": "魔法陣グルグル",
     "year": 1996,
     "status": "classic",
@@ -925,7 +901,7 @@
   },
   {
     "id": "marriage-kekkon",
-    "title": "Marriage: Kekkon",
+    "title": "Marriage ～ 結婚",
     "originalTitle": "Marriage ～ 結婚",
     "year": 1996,
     "status": "classic",
@@ -937,7 +913,7 @@
   },
   {
     "id": "master-mosquiton",
-    "title": "Master Mosquiton",
+    "title": "マスターモスキートン",
     "originalTitle": "マスターモスキートン",
     "year": 1996,
     "status": "classic",
@@ -949,7 +925,7 @@
   },
   {
     "id": "maya-no-isshou",
-    "title": "Maya no Isshou",
+    "title": "マヤの一生",
     "originalTitle": "マヤの一生",
     "year": 1996,
     "status": "classic",
@@ -961,7 +937,7 @@
   },
   {
     "id": "maze-bakunetsu-jikuu",
-    "title": "MAZE☆Bakunetsu Jikuu",
+    "title": "MAZE☆爆熱時空",
     "originalTitle": "MAZE☆爆熱時空",
     "year": 1996,
     "status": "classic",
@@ -973,7 +949,7 @@
   },
   {
     "id": "meiken-lassie",
-    "title": "Meiken Lassie",
+    "title": "名犬ラッシー",
     "originalTitle": "名犬ラッシー",
     "year": 1996,
     "status": "classic",
@@ -985,7 +961,7 @@
   },
   {
     "id": "meitantei-conan",
-    "title": "Meitantei Conan",
+    "title": "名侦探柯南",
     "originalTitle": "名探偵コナン",
     "year": 1996,
     "status": "classic",
@@ -997,7 +973,7 @@
   },
   {
     "id": "midori-no-makibao",
-    "title": "Midori no Makibao",
+    "title": "みどりのマキバオー",
     "originalTitle": "みどりのマキバオー",
     "year": 1996,
     "status": "classic",
@@ -1009,7 +985,7 @@
   },
   {
     "id": "mizuiro-jidai",
-    "title": "Mizuiro Jidai",
+    "title": "水色時代",
     "originalTitle": "水色時代",
     "year": 1996,
     "status": "classic",
@@ -1021,7 +997,7 @@
   },
   {
     "id": "mutant-turtles-choujin-densetsu-hen",
-    "title": "Mutant Turtles: Choujin Densetsu-hen",
+    "title": "ミュータント タートルズ 超人伝説編",
     "originalTitle": "ミュータント タートルズ 超人伝説編",
     "year": 1996,
     "status": "classic",
@@ -1033,7 +1009,7 @@
   },
   {
     "id": "ninja-mono",
-    "title": "Ninja Mono",
+    "title": "Ninja者",
     "originalTitle": "Ninja者",
     "year": 1996,
     "status": "classic",
@@ -1045,7 +1021,7 @@
   },
   {
     "id": "nintama-rantarou-movie",
-    "title": "Nintama Rantarou Movie",
+    "title": "映画 忍たま乱太郎",
     "originalTitle": "映画 忍たま乱太郎",
     "year": 1996,
     "status": "classic",
@@ -1057,7 +1033,7 @@
   },
   {
     "id": "ojou-sama-sousamou",
-    "title": "Ojou-sama Sousamou",
+    "title": "お嬢様捜査網",
     "originalTitle": "お嬢様捜査網",
     "year": 1996,
     "status": "classic",
@@ -1069,7 +1045,7 @@
   },
   {
     "id": "panzer-dragoon",
-    "title": "Panzer Dragoon",
+    "title": "パンツァードラグーン",
     "originalTitle": "パンツァードラグーン",
     "year": 1996,
     "status": "classic",
@@ -1081,7 +1057,7 @@
   },
   {
     "id": "pipi-tobenai-hotaru",
-    "title": "Pipi Tobenai Hotaru",
+    "title": "Pipi とべないホタル",
     "originalTitle": "Pipi とべないホタル",
     "year": 1996,
     "status": "classic",
@@ -1093,7 +1069,7 @@
   },
   {
     "id": "power-dolls",
-    "title": "Power Dolls",
+    "title": "パワードール",
     "originalTitle": "パワードール",
     "year": 1996,
     "status": "classic",
@@ -1105,7 +1081,7 @@
   },
   {
     "id": "rurouni-kenshin-meiji-kenkaku-romantan",
-    "title": "Rurouni Kenshin: Meiji Kenkaku Romantan",
+    "title": "るろうに剣心 -明治剣客浪漫譚-",
     "originalTitle": "るろうに剣心 -明治剣客浪漫譚-",
     "year": 1996,
     "status": "classic",
@@ -1117,7 +1093,7 @@
   },
   {
     "id": "saber-marionette-j",
-    "title": "Saber Marionette J",
+    "title": "セイバーマリオネットJ",
     "originalTitle": "セイバーマリオネットJ",
     "year": 1996,
     "status": "classic",
@@ -1129,7 +1105,7 @@
   },
   {
     "id": "sanctuary",
-    "title": "Sanctuary",
+    "title": "サンクチュアリ",
     "originalTitle": "サンクチュアリ",
     "year": 1996,
     "status": "classic",
@@ -1141,7 +1117,7 @@
   },
   {
     "id": "seikimatsu-darling",
-    "title": "Seikimatsu★Darling",
+    "title": "世紀末★ダーリン",
     "originalTitle": "世紀末★ダーリン",
     "year": 1996,
     "status": "classic",
@@ -1153,7 +1129,7 @@
   },
   {
     "id": "shamanic-princess",
-    "title": "Shamanic Princess",
+    "title": "シャーマニックプリンセス",
     "originalTitle": "シャーマニックプリンセス",
     "year": 1996,
     "status": "classic",
@@ -1165,7 +1141,7 @@
   },
   {
     "id": "shin-hurricane-polymar",
-    "title": "Shin Hurricane Polymar",
+    "title": "新・破裏拳ポリマー",
     "originalTitle": "新・破裏拳ポリマー",
     "year": 1996,
     "status": "classic",
@@ -1177,7 +1153,7 @@
   },
   {
     "id": "shin-kidou-senki-gundam-wing-operation-meteor-odd-even-numbers",
-    "title": "Shin Kidou Senki Gundam Wing: Operation Meteor - ODD＆EVEN NUMBERS",
+    "title": "新機動戦記ガンダムＷ オペレーション・メテオ ODD＆EVEN NUMBERS",
     "originalTitle": "新機動戦記ガンダムＷ オペレーション・メテオ ODD＆EVEN NUMBERS",
     "year": 1996,
     "status": "classic",
@@ -1189,7 +1165,7 @@
   },
   {
     "id": "shin-kimagure-orange-road-soshite-ano-natsu-no-hajimari",
-    "title": "Shin Kimagure Orange☆Road: Soshite, Ano Natsu no Hajimari",
+    "title": "新きまぐれオレンジ☆ロード ～ そして、あの夏のはじまり",
     "originalTitle": "新きまぐれオレンジ☆ロード ～ そして、あの夏のはじまり",
     "year": 1996,
     "status": "classic",
@@ -1201,7 +1177,7 @@
   },
   {
     "id": "shin-seiki-gpx-cyber-formula-earlydays-renewal",
-    "title": "Shin Seiki GPX Cyber Formula: EARLYDAYS RENEWAL",
+    "title": "新世紀GPXサイバーフォーミュラ EARLYDAYS RENEWAL",
     "originalTitle": "新世紀GPXサイバーフォーミュラ EARLYDAYS RENEWAL",
     "year": 1996,
     "status": "classic",
@@ -1213,7 +1189,7 @@
   },
   {
     "id": "shin-seiki-gpx-cyber-formula-saga",
-    "title": "Shin Seiki GPX Cyber Formula SAGA",
+    "title": "新世紀ＧＰＸサイバーフォーミュラSAGA",
     "originalTitle": "新世紀ＧＰＸサイバーフォーミュラSAGA",
     "year": 1996,
     "status": "classic",
@@ -1225,7 +1201,7 @@
   },
   {
     "id": "shounen-santa-no-daibouken",
-    "title": "Shounen Santa no Daibouken",
+    "title": "少年サンタの大冒険！",
     "originalTitle": "少年サンタの大冒険！",
     "year": 1996,
     "status": "classic",
@@ -1237,7 +1213,7 @@
   },
   {
     "id": "slayers-next",
-    "title": "Slayers NEXT",
+    "title": "スレイヤーズ NEXT",
     "originalTitle": "スレイヤーズ NEXT",
     "year": 1996,
     "status": "classic",
@@ -1249,7 +1225,7 @@
   },
   {
     "id": "slayers-return",
-    "title": "Slayers RETURN",
+    "title": "スレイヤーズRETURN",
     "originalTitle": "スレイヤーズRETURN",
     "year": 1996,
     "status": "classic",
@@ -1261,7 +1237,7 @@
   },
   {
     "id": "slayers-special",
-    "title": "Slayers Special",
+    "title": "スレイヤーズすぺしゃる",
     "originalTitle": "スレイヤーズすぺしゃる",
     "year": 1996,
     "status": "classic",
@@ -1273,7 +1249,7 @@
   },
   {
     "id": "sonic-the-hedgehog",
-    "title": "Sonic★the★Hedgehog",
+    "title": "ソニック★ザ★ヘッジホッグ",
     "originalTitle": "ソニック★ザ★ヘッジホッグ",
     "year": 1996,
     "status": "classic",
@@ -1285,7 +1261,7 @@
   },
   {
     "id": "sore-ike-anpanman-baikinman-to-3-bai-punch",
-    "title": "Sore Ike! Anpanman: Baikinman to 3-bai Punch",
+    "title": "それいけ!アンパンマン ばいきんまんと3ばいパンチ",
     "originalTitle": "それいけ!アンパンマン ばいきんまんと3ばいパンチ",
     "year": 1996,
     "status": "classic",
@@ -1297,7 +1273,7 @@
   },
   {
     "id": "sore-ike-anpanman-sora-tobu-ehon-to-glass-no-kutsu",
-    "title": "Sore Ike! Anpanman: Sora Tobu Ehon to Glass no Kutsu",
+    "title": "それいけ!アンパンマン 空とぶ絵本とガラスの靴",
     "originalTitle": "それいけ!アンパンマン 空とぶ絵本とガラスの靴",
     "year": 1996,
     "status": "classic",
@@ -1309,7 +1285,7 @@
   },
   {
     "id": "soreyuke-uchuu-senkan-yamamoto-youko",
-    "title": "Soreyuke! Uchuu Senkan Yamamoto Youko",
+    "title": "それゆけ！宇宙戦艦ヤマモト・ヨーコ",
     "originalTitle": "それゆけ！宇宙戦艦ヤマモト・ヨーコ",
     "year": 1996,
     "status": "classic",
@@ -1321,7 +1297,7 @@
   },
   {
     "id": "soukihei-md-geist-2-death-force",
-    "title": "Soukihei MD Geist 2: DEATH FORCE",
+    "title": "装鬼兵MDガイスト2 DEATH FORCE",
     "originalTitle": "装鬼兵MDガイスト2 DEATH FORCE",
     "year": 1996,
     "status": "classic",
@@ -1333,7 +1309,7 @@
   },
   {
     "id": "taiho-shichauzo-tv",
-    "title": "Taiho Shichauzo (TV)",
+    "title": "逮捕令",
     "originalTitle": "逮捕しちゃうぞ (TV)",
     "year": 1996,
     "status": "classic",
@@ -1345,7 +1321,7 @@
   },
   {
     "id": "tattoon-master",
-    "title": "Tattoon Master",
+    "title": "タトゥーン・マスター",
     "originalTitle": "タトゥーン・マスター",
     "year": 1996,
     "status": "classic",
@@ -1357,7 +1333,7 @@
   },
   {
     "id": "tenchi-muyou-in-love",
-    "title": "Tenchi Muyou! in Love",
+    "title": "天地無用! in Love",
     "originalTitle": "天地無用! in Love",
     "year": 1996,
     "status": "classic",
@@ -1369,7 +1345,7 @@
   },
   {
     "id": "tenkuu-no-escaflowne",
-    "title": "Tenkuu no Escaflowne",
+    "title": "天空のエスカフローネ",
     "originalTitle": "天空のエスカフローネ",
     "year": 1996,
     "status": "classic",
@@ -1381,7 +1357,7 @@
   },
   {
     "id": "teppen",
-    "title": "Teppen",
+    "title": "てっぺん",
     "originalTitle": "てっぺん",
     "year": 1996,
     "status": "classic",
@@ -1393,7 +1369,7 @@
   },
   {
     "id": "tetsuwan-birdy",
-    "title": "Tetsuwan Birdy",
+    "title": "鉄腕バーディー",
     "originalTitle": "鉄腕バーディー",
     "year": 1996,
     "status": "classic",
@@ -1405,7 +1381,7 @@
   },
   {
     "id": "the-hard-bounty-hunter",
-    "title": "The Hard: BOUNTY HUNTER",
+    "title": "ザ・ハード BOUNTY HUNTER",
     "originalTitle": "ザ・ハード BOUNTY HUNTER",
     "year": 1996,
     "status": "classic",
@@ -1417,7 +1393,7 @@
   },
   {
     "id": "toilet-no-hanako-san",
-    "title": "Toilet no Hanako-san",
+    "title": "トイレの花子さん",
     "originalTitle": "トイレの花子さん",
     "year": 1996,
     "status": "classic",
@@ -1429,7 +1405,7 @@
   },
   {
     "id": "tokumu-sentai-shinesman",
-    "title": "Tokumu Sentai Shinesman",
+    "title": "務戦隊シャインズマン",
     "originalTitle": "務戦隊シャインズマン",
     "year": 1996,
     "status": "classic",
@@ -1441,7 +1417,7 @@
   },
   {
     "id": "toushinden",
-    "title": "Toushinden",
+    "title": "闘神伝",
     "originalTitle": "闘神伝",
     "year": 1996,
     "status": "classic",
@@ -1453,7 +1429,7 @@
   },
   {
     "id": "twin-signal-family-game",
-    "title": "TWIN SIGNAL: Family Game",
+    "title": "TWIN SIGNAL～ファミリーゲーム～",
     "originalTitle": "TWIN SIGNAL～ファミリーゲーム～",
     "year": 1996,
     "status": "classic",
@@ -1465,7 +1441,7 @@
   },
   {
     "id": "ultraman-chou-toushi-gekiden-suisei-senjin-tsuifon-toujou",
-    "title": "Ultraman: Chou Toushi Gekiden - Suisei Senjin Tsuifon Toujou",
+    "title": "ウルトラマン超闘士激伝 彗星戦神ツイフォン登場",
     "originalTitle": "ウルトラマン超闘士激伝 彗星戦神ツイフォン登場",
     "year": 1996,
     "status": "classic",
@@ -1477,7 +1453,7 @@
   },
   {
     "id": "ultraman-company",
-    "title": "Ultraman Company",
+    "title": "ウルトラマンカンパニー",
     "originalTitle": "ウルトラマンカンパニー",
     "year": 1996,
     "status": "classic",
@@ -1489,7 +1465,7 @@
   },
   {
     "id": "variable-geo",
-    "title": "Variable Geo",
+    "title": "ヴァリアブル・ジオ",
     "originalTitle": "ヴァリアブル・ジオ",
     "year": 1996,
     "status": "classic",
@@ -1501,7 +1477,7 @@
   },
   {
     "id": "vs-kishi-ramune-40-honoo",
-    "title": "VS Kishi Ramune & 40 Honoo",
+    "title": "VS騎士ラムネ&40炎",
     "originalTitle": "VS騎士ラムネ&40炎",
     "year": 1996,
     "status": "classic",
@@ -1513,7 +1489,7 @@
   },
   {
     "id": "wankorobee",
-    "title": "Wankorobee",
+    "title": "わんころべえ",
     "originalTitle": "わんころべえ",
     "year": 1996,
     "status": "classic",
@@ -1525,7 +1501,7 @@
   },
   {
     "id": "x",
-    "title": "X",
+    "title": "X -エックス-",
     "originalTitle": "X -エックス-",
     "year": 1996,
     "status": "classic",
@@ -1537,7 +1513,7 @@
   },
   {
     "id": "yat-anshin-uchuu-ryokou",
-    "title": "YAT Anshin! Uchuu Ryokou",
+    "title": "ＹＡＴ　安心！宇宙旅行",
     "originalTitle": "ＹＡＴ　安心！宇宙旅行",
     "year": 1996,
     "status": "classic",
@@ -1549,7 +1525,7 @@
   },
   {
     "id": "yuusha-shirei-dagwon",
-    "title": "Yuusha Shirei Dagwon",
+    "title": "勇者指令ダグオン",
     "originalTitle": "勇者指令ダグオン",
     "year": 1996,
     "status": "classic",
@@ -1561,7 +1537,7 @@
   },
   {
     "id": "zoku-zoku-mura-no-obake-tachi",
-    "title": "Zoku Zoku Mura no Obake-tachi",
+    "title": "ぞくぞく村のオバケたち",
     "originalTitle": "ぞくぞく村のオバケたち",
     "year": 1996,
     "status": "classic",

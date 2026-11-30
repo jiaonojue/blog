@@ -1,6 +1,6 @@
 {
   "id": "hello-kitty-no-minna-no-mori-wo-mamore",
-  "title": "Hello Kitty no Minna no Mori wo Mamore!",
+  "title": "ハローキティのみんなの森をまもれ!",
   "originalTitle": "ハローキティのみんなの森をまもれ!",
   "aliases": [],
   "year": 1996,
@@ -10,5 +10,6 @@
   "introduction": "三丽鸥「动画节」系列剧场短篇之一，以 Hello Kitty 为主角。故事围绕保护大家共同的森林展开， Kitty 与伙伴们一起为守护自然出力。作品面向低龄观众，是三丽鸥九十年代拼盘上映的环保主题短篇，篇幅短小、画风明快。",
   "studio": "",
   "tags": ["奇幻"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 168870
 }

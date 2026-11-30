@@ -2,45 +2,45 @@
 /**
  * 桌面鼠标光斑 —— 跟随鼠标的柔和径向渐变。
  * 只在有真实指针的设备上启用（触屏设备不加载）。
+ *
+ * 【性能】用全站共享的一条 rAF，静止后自动停帧，
+ * 不再和光标、临近感应各开一条循环互相抢帧。
  */
 import { ref, onMounted, onUnmounted } from 'vue'
-import { damp, hasFinePointer } from '@/composables/useMotion'
+import { damp, hasFinePointer, subscribeFrame } from '@/composables/useMotion'
 
 const el = ref<HTMLDivElement | null>(null)
 let x = -999
 let y = -999
-let raf = 0
-let last = 0
 let targetX = -999
 let targetY = -999
+let frame: ReturnType<typeof subscribeFrame> | null = null
 
 function onMove(e: PointerEvent) {
   targetX = e.clientX
   targetY = e.clientY
+  frame?.wake()
 }
 
-function loop(now: number) {
-  // 和光标、跟随提示、临近感应共用同一套阻尼：全站一种"手感"
-  const dt = last ? now - last : 16
-  last = now
+/** 每帧只做一次 transform 写入；追上目标就返回 false 让调度器停帧 */
+function tick(_now: number, dt: number): boolean {
   x = damp(x, targetX, dt)
   y = damp(y, targetY, dt)
   if (el.value) {
     el.value.style.transform = `translate3d(${x - 160}px, ${y - 160}px, 0)`
   }
-  raf = requestAnimationFrame(loop)
+  return !(Math.abs(x - targetX) < 0.3 && Math.abs(y - targetY) < 0.3)
 }
 
 onMounted(() => {
-  // 触屏设备不启用
   if (!hasFinePointer()) return
   window.addEventListener('pointermove', onMove, { passive: true })
-  raf = requestAnimationFrame(loop)
+  frame = subscribeFrame(tick)
 })
 
 onUnmounted(() => {
   window.removeEventListener('pointermove', onMove)
-  cancelAnimationFrame(raf)
+  frame?.stop()
 })
 </script>
 

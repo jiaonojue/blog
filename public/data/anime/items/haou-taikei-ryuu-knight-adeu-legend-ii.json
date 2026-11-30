@@ -1,6 +1,6 @@
 {
   "id": "haou-taikei-ryuu-knight-adeu-legend-ii",
-  "title": "Haou Taikei Ryuu Knight: Adeu Legend II",
+  "title": "覇王大系リューナイト アデュー・レジェンドⅡ",
   "originalTitle": "覇王大系リューナイト アデュー・レジェンドⅡ",
   "aliases": ["Lord of Lords Ryu Knight: Adeu's Legend II"],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "",
   "studio": "Sunrise",
   "tags": ["冒险", "奇幻", "机甲"],
-  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇",
+  "anilistId": 1850
 }

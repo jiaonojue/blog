@@ -1,6 +1,6 @@
 {
   "id": "yamiyo-no-jidaigeki",
-  "title": "Yamiyo no Jidaigeki",
+  "title": "闇夜の時代劇",
   "originalTitle": "闇夜の時代劇",
   "aliases": ["HISTORICAL DRAMA IN A MOONLESS NIGHT"],
   "year": 1995,
@@ -10,5 +10,6 @@
   "introduction": "1996 年发售的 OVA 短篇。天正十年（1582 年），战国乱世。明智光秀奉织田信长之命前往西国增援羽柴秀吉，途经大坂坂时，遇到了曾被自己祖先讨伐过的妖怪——酒吞童子的亡灵。作品以「历史人物 × 幽灵怪谈」的视角切入本能寺之变前夜，把时代剧与灵异题材缝合，是九十年代 OVA 市场里风格独特的一话式短篇。",
   "studio": "Sunrise",
   "tags": ["动作", "剧情", "历史"],
-  "note": "包含 2 个 AniList 条目（续作/OVA/剧场版归并）"
+  "note": "包含 2 个 AniList 条目（续作/OVA/剧场版归并）",
+  "anilistId": 140020
 }
