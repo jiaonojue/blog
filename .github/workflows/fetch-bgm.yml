@@ -61,11 +61,14 @@ jobs:
               failed=1
             fi
           done
-          if [ "$failed" -ne 0 ]; then echo "有条目抓取失败"; exit 1; fi
+          # 部分条目失败（下架/404/超时）不该让整批作废：已经抓到的照常上传。
+          if [ "$failed" -ne 0 ]; then echo "::warning::有条目抓取失败，已抓到的部分仍会产出"; fi
+        shell: bash
 
       - name: 上传结果
         uses: actions/upload-artifact@v4
         with:
           name: bgm-subjects
           path: bgm-out/*.json
+          if-no-files-found: warn
           retention-days: 7
