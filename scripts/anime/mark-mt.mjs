@@ -12,7 +12,7 @@
  */
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { RAW, ITEMS_DIR, readJson, writeJson, prettierWrite } from './lib.mjs'
+import { RAW, ITEMS_DIR, readJson, writeJson } from './lib.mjs'
 
 const file = process.argv[2]
 if (!file) {
