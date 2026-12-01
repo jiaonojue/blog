@@ -170,9 +170,7 @@ for (const [i, item] of targets.entries()) {
   }
 
   // 优先用中文名；中文名本身就是罗马音时再试原名
-  const terms = [item.title, item.originalTitle].filter(
-    (t) => t && !/^[a-z0-9\s\-.!:]+$/i.test(t),
-  )
+  const terms = [item.title, item.originalTitle].filter((t) => t && !/^[a-z0-9\s\-.!:]+$/i.test(t))
   let result = { id: item.id, year: item.year, term: '', pageTitle: '', summary: '' }
 
   for (const term of terms) {
