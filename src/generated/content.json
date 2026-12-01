@@ -532,6 +532,34 @@
     "entries": [
       {
         "chapter": 1,
+        "version": "0.5.3",
+        "date": "2026-12-01 21:07:40",
+        "lead": "",
+        "groups": [
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>年表首屏被 2027 预告霸榜</strong>：<code>latest.json</code> 按年份倒序排，补录 2027 后上百条\n未开播条目（大多没中文名没简介）全顶在第一屏。现在未开播（<code>upcoming</code>）跨年份\n整体垫底，首屏回到 2026 年已开播/连载中的中文标题作品</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
+        "version": "0.5.2",
+        "date": "2026-12-01 20:50:23",
+        "lead": "<p>针对&quot;首屏慢 / 年表入口出现慢&quot;的一轮性能优化，外加一批动效修复。</p>\n",
+        "groups": [
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>卡片摘要按 160 字截断</strong>：<code>browse.json</code>（全库摘要）随 9312 条条目膨胀到 5.6MB\n（gzip 1.8MB），只在&quot;显示全部/搜索/筛选&quot;时才拉。列表卡片本来就固定单行省略号\n（0.4.9 定的样式），详情页读的是 <code>items/{id}.json</code> 全文，派生卡片放全文纯属浪费。\n现在派生时截到 160 字，<code>browse.json</code> 降到 4.9MB（gzip 1.5MB），详情页不受影响</li>\n<li><strong>年表入口预热</strong>：摸鱼区一出现在视口附近，就趁浏览器空闲（<code>requestIdleCallback</code>）\n预取 <code>/anime</code> 页 chunk 和 <code>index.json</code> / <code>latest.json</code>（共几十 KB），翻到年表卡、\n点&quot;进入年表&quot;基本零等待，不再白屏一拍</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>顶栏停靠位切换卡顿</strong>：不再给顶栏分配独立 view-transition group——横胶囊↔竖侧栏\n形变时浏览器快照拉伸会造成糊影和掉帧。改为等页面转场快照放完后，用 WAAPI\nFLIP（位移 + 轻微缩放旋转）把胶囊&quot;飞&quot;到新停靠位，只有 transform/opacity 参与动画</li>\n<li><strong>慢导航冻结旧页面</strong>：路由 chunk 下载超过 120ms 就直接放行导航、跳过转场快照，\n旧页面不再被静态快照冻住几秒</li>\n<li><strong>FAB「更新」偶发不跳转</strong>：转场/并发状态下 <code>router.push</code> 可能被吞，现在加了一次\n220ms 后的位置兜底（还在原页就 <code>location.assign</code> 直跳 changelog）；菜单叶子点击\n加 <code>.stop</code> 防冒泡误触</li>\n<li><strong>FAB 头像/OG 图全量 WebP</strong>：<code>art/girls</code> 30 张 PNG 与 3 张 OG JPG 全部转 WebP 并\n删除旧文件，<code>FabMenu</code>/<code>make-og.py</code>/<code>check-assets.mjs</code>/CREDITS 同步更新引用</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 3,
         "version": "0.5.1",
         "date": "2026-12-01 17:54:26",
         "lead": "<p>系统性补全 <strong>2001–2011、2016–2027</strong> 年日本动画年表，<code>items</code> 从 2233 条增至 <strong>9312 条</strong>。\n规则沿用既定约束：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不自拟；Bangumi <code>summary</code> 含假名或汉字占比不达标的判为日文拒收留空。</p>\n",
@@ -551,7 +579,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 4,
         "version": "0.5.0",
         "date": "2026-11-30 23:45:33",
         "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
@@ -571,7 +599,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 5,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -583,7 +611,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 6,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -607,7 +635,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 7,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -627,7 +655,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 8,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -647,7 +675,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 9,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -667,7 +695,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 10,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",

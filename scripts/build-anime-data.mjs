@@ -126,9 +126,14 @@ for (let y = YEAR_MIN; y <= YEAR_MAX; y++) {
 const LATEST_COUNT = 40
 
 // 默认首屏：最新的年份优先，同年里站主评过的、分高的在前——
-// 进页第一眼看到的应该是"这个库最有分量的一角"
+// 进页第一眼看到的应该是"这个库最有分量的一角"。
+// 未开播（upcoming）整体垫底（跨年份比较）：2027 预告有上百条、大多没中文名
+// 没简介，按年份排会全顶在首屏，年表第一眼就变成"一排英文名"。
 const latest = [...items]
   .sort((a, b) => {
+    const au = a.status === 'upcoming' ? 1 : 0
+    const bu = b.status === 'upcoming' ? 1 : 0
+    if (au !== bu) return au - bu
     if (b.year !== a.year) return b.year - a.year
     const sa = a.ratings?.score ?? 0
     const sb = b.ratings?.score ?? 0
