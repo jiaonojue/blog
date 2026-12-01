@@ -231,7 +231,56 @@ export async function fetchNotes(topic: string): Promise<Note[]> {
 
   // 新的在前
   notes.sort((a, b) => b.time - a.time)
-  return notes.slice(0, FETCH_LIMIT)
+  const limited = notes.slice(0, FETCH_LIMIT)
+  saveNotesSnapshot(topic, limited)
+  return limited
+}
+
+/* ── 本地快照：让便签板"一打开就有内容" ─────────────────── */
+
+const SNAPSHOT_STORAGE = 'site:notes:snapshot:v1'
+/** 只缓存最近这么多条，别把 localStorage 撑爆 */
+const SNAPSHOT_MAX = 60
+
+interface Snapshot {
+  topic: string
+  at: number
+  notes: Note[]
+}
+
+/**
+ * 读上次拉到的便签快照。
+ *
+ * 【为什么需要】
+ *   便签板每次打开都要先算主题名（SHA-256）再去 ntfy 拉一遍，
+ *   网络一般时要等一两秒，屏幕上是空的或者一个密钥框——看起来像"没加载出来"。
+ *   有快照就能先把上次的内容画出来，网络回来再悄悄替换。
+ *
+ * 【为什么按 topic 校验】
+ *   主题名由密钥派生。换过密钥之后旧快照属于另一块板子，
+ *   直接拿来显示就是串台了，所以 topic 对不上就当没有。
+ */
+export function readNotesSnapshot(topic: string): Note[] {
+  if (typeof localStorage === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(SNAPSHOT_STORAGE)
+    if (!raw) return []
+    const snap = JSON.parse(raw) as Snapshot
+    if (snap.topic !== topic || !Array.isArray(snap.notes)) return []
+    return snap.notes
+  } catch {
+    return []
+  }
+}
+
+function saveNotesSnapshot(topic: string, notes: Note[]): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    const snap: Snapshot = { topic, at: Date.now(), notes: notes.slice(0, SNAPSHOT_MAX) }
+    localStorage.setItem(SNAPSHOT_STORAGE, JSON.stringify(snap))
+  } catch {
+    /* 隐私模式写不进去、或配额满了：快照只是锦上添花，失败不影响功能 */
+  }
 }
 
 /** 发一条文字。返回新消息的 id */

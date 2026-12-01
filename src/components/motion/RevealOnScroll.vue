@@ -17,13 +17,25 @@
  *   所以：CSS 默认 opacity: 1（预渲染出来的静态 HTML 也是可见的），
  *   JS 只有在"确认元素在视口外、并且成功挂上观察器"时，才加上 is-armed 把它藏起来。
  *   一旦观察器失效，兜底计时器直接摘掉 is-armed —— 不经过任何过渡，立刻可见。
+ *
+ * 【为什么观察器是全局共享的】
+ *   年表页"一次铺开全部"会挂上九千多个本组件。早先每个实例各建一个
+ *   IntersectionObserver、各挂一个 2.5 秒兜底定时器，等于一次性往主线程
+ *   塞进九千个观察器和九千个定时器——铺开的瞬间就开始掉帧，鼠标跟随
+ *   都跟不上。现在整页共用一个观察器 + 一个兜底定时器，条目再多也只有一份开销。
+ *
+ * 【为什么要有 disabled】
+ *   上千条的长列表里，逐条淡入没有意义（用户根本看不过来），
+ *   却要为每条付一次组件实例 + 观察登记。超过阈值时直接传 disabled，
+ *   组件退化成一层普通 div，只留布局。
  */
 import { ref, onMounted, onUnmounted } from 'vue'
 import { motionEnabled } from '@/composables/useSettings'
 
-const props = withDefaults(defineProps<{ delay?: number; as?: string }>(), {
+const props = withDefaults(defineProps<{ delay?: number; as?: string; disabled?: boolean }>(), {
   delay: 0,
   as: 'div',
+  disabled: false,
 })
 
 const el = ref<HTMLElement | null>(null)
@@ -32,38 +44,85 @@ const armed = ref(false)
 /** 是否已经在播放入场 */
 const shown = ref(false)
 
-let observer: IntersectionObserver | null = null
 let timer: number | null = null
 
+/* ── 全页共享的观察器 ────────────────────────────────────── */
+
+interface Record_ {
+  delay: number
+  reveal: () => void
+}
+
+/** 还没揭晓的元素（WeakMap 存不了遍历，另用 Set 记一份） */
+const pending = new Set<HTMLElement>()
+const records = new WeakMap<Element, Record_>()
+let observer: IntersectionObserver | null = null
+let safetyTimer: number | null = null
+
+function getObserver(): IntersectionObserver | null {
+  if (observer) return observer
+  if (typeof IntersectionObserver === 'undefined') return null
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const rec = records.get(entry.target)
+        observer?.unobserve(entry.target)
+        pending.delete(entry.target as HTMLElement)
+        records.delete(entry.target)
+        rec?.reveal()
+      }
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+  )
+  return observer
+}
+
+/**
+ * 兜底：观察器迟迟不回调时，把当前登记的元素一次性全部显示。
+ * 只保留一个定时器，而不是每个实例一个。
+ */
+function armSafety() {
+  if (safetyTimer !== null) return
+  safetyTimer = window.setTimeout(() => {
+    safetyTimer = null
+    for (const node of pending) {
+      const rec = records.get(node)
+      observer?.unobserve(node)
+      records.delete(node)
+      rec?.reveal()
+    }
+    pending.clear()
+  }, 2500)
+}
+
 function cleanup(): void {
-  observer?.disconnect()
-  observer = null
+  const node = el.value
+  if (node) {
+    observer?.unobserve(node)
+    pending.delete(node)
+    records.delete(node)
+  }
   if (timer !== null) {
     window.clearTimeout(timer)
     timer = null
   }
 }
 
-/** 正常入场：摘掉隐藏、进入过渡 */
+/** 正常入场：延迟结束后同一帧摘掉隐藏、加上过渡，浏览器才会真的播动画 */
 function play(delay: number): void {
-  cleanup()
-  timer = window.setTimeout(() => {
+  const run = () => {
     armed.value = false
     shown.value = true
     timer = null
-  }, delay)
-}
-
-/** 兜底：跳过动画，立刻可见（不经过过渡，不受渲染暂停影响） */
-function showInstantly(): void {
-  cleanup()
-  armed.value = false
-  shown.value = false
+  }
+  if (delay > 0) timer = window.setTimeout(run, delay)
+  else run()
 }
 
 onMounted(() => {
-  // 用户关了动效：什么都不做，默认就是可见的
-  if (!motionEnabled.value) return
+  // 用户关了动效、或调用方明确不要动画：什么都不做，默认就是可见的
+  if (props.disabled || !motionEnabled.value) return
 
   const node = el.value
   if (!node) return
@@ -72,24 +131,16 @@ onMounted(() => {
   const rect = node.getBoundingClientRect()
   if (rect.top < window.innerHeight && rect.bottom > 0) return
 
+  const ob = getObserver()
   // 浏览器没有 IntersectionObserver：不做动画，保持可见
-  if (typeof IntersectionObserver === 'undefined') return
+  if (!ob) return
 
   // 视口外：这时才值得藏起来等滚动
   armed.value = true
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) play(props.delay)
-      }
-    },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-  )
-  observer.observe(node)
-
-  // 兜底：观察器迟迟不回调，就直接显示内容
-  timer = window.setTimeout(showInstantly, 2500)
+  pending.add(node)
+  records.set(node, { delay: props.delay, reveal: () => play(props.delay) })
+  ob.observe(node)
+  armSafety()
 })
 
 onUnmounted(cleanup)

@@ -33,6 +33,7 @@ import {
   postImage,
   postNote,
   readKey,
+  readNotesSnapshot,
   saveKey,
   saveServer,
   shareUrl,
@@ -272,13 +273,29 @@ async function copy(note: Note) {
 
 /* ── 生命周期 ───────────────────────────────────────────── */
 
-onMounted(() => {
+onMounted(async () => {
   serverInput.value = currentServer()
   const saved = readKey()
-  if (saved) {
-    keyInput.value = saved
-    void unlock(saved)
+  if (!saved) return
+  keyInput.value = saved
+
+  /*
+   * 【先用快照铺一层，再去拉网络】
+   *   主题名要算 SHA-256，拉取要等 ntfy，两件事加起来一两秒起步。
+   *   这期间屏幕上是空的，用户以为"便签条没加载出来"。
+   *   有上次的快照就先画出来，unlock 拉回最新数据后原地替换——
+   *   观感从"等一秒才出现"变成"立刻出现"。
+   */
+  const t = await topicOf(saved)
+  const cached = readNotesSnapshot(t)
+  if (cached.length) {
+    topic.value = t
+    notes.value = cached
+    unlocked.value = true
+    startRefresh()
   }
+
+  void unlock(saved)
 })
 
 onUnmounted(() => {

@@ -229,6 +229,11 @@ async function copySource() {
   gap: 18px;
 }
 
+/* grid 子项一律允许收缩，否则长代码/宽表格会撑破页面 */
+.md-tool > * {
+  min-width: 0;
+}
+
 .md-error {
   padding: 10px 14px;
   border-radius: var(--r-input);
@@ -362,6 +367,15 @@ async function copySource() {
 /* ── 预览区 ─────────────────────────────────────────────── */
 .md-preview {
   max-width: var(--prose-max);
+  /*
+   * 【必须写 min-width: 0】
+   *   .md-tool 是 grid 容器，grid 子项默认 min-width: auto ——
+   *   意思是"不许比内容更窄"。预览里只要有一行很长的代码，
+   *   整列就被撑到那行代码的宽度，手机上整页跟着横向溢出，
+   *   只能左右拖动才能看全。写 0 之后列宽回到容器宽度，
+   *   长代码交给 <pre> 自己横向滚动。
+   */
+  min-width: 0;
   /* 正文和站内文章一样的水平规则，但这里是"正在读的稿子"，
      加一条左侧细线，和已发布的文章区分开 */
   padding-left: 22px;

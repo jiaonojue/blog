@@ -5,6 +5,13 @@
   font-size: 16px;
   line-height: 1.9;
   color: var(--ink);
+  /*
+   * 长链接 / 长英文单词在窄屏上会顶出容器，整页被迫横向滚动。
+   * break-word 只在"一个词比一行还长"时才断，正常中文和英文单词不受影响。
+   */
+  overflow-wrap: break-word;
+  /* 作为 grid/flex 子项时允许收缩（见 MarkdownReader 的注释） */
+  min-width: 0;
 }
 
 @media (max-width: 767px) {

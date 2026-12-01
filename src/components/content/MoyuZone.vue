@@ -84,6 +84,12 @@ function warmChronicle() {
     void import('@/pages/AnimeChronicle.vue')
     void loadAnimeIndex()
     void loadLatest()
+    /*
+     * 便签板也一起预热。
+     * 它排在第 5 页，用户翻过去时才挂载，挂载才开始下 chunk + 算主题名 + 拉 ntfy，
+     * 加起来就是"切过去先空一两秒"。趁空闲把 chunk 先取回来，切页时只剩网络那一段。
+     */
+    void import('@/components/content/NoteBoard.vue')
   })
 }
 

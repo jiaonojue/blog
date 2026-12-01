@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'no
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { site } from '../src/data/site.config.ts'
+import { backgroundName } from '../src/data/backgrounds.ts'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = join(ROOT, 'dist')
@@ -183,6 +184,30 @@ const placeholders = scanForPlaceholders(DIST)
 if (placeholders.length) {
   console.warn('[后处理] 发现疑似占位文案：')
   for (const h of placeholders) console.warn('  -', h)
+}
+
+/* ── 首页背景图预加载 ─────────────────────────────────────────── */
+
+/*
+ * 首页背景的种子固定是 route:/，构建期就能算出是哪张（现在是 bg-34.webp）。
+ *
+ * vite-ssg 已经把它写进 <body> 里 PageBackdrop 的 inline style，所以浏览器
+ * 解析 HTML 时就能发现这张图，不存在"等 JS 水合才知道要下哪张"的问题。
+ * 但 CSS 背景的取图优先级低于 <head> 里的 preload，加到 head 能让它更早开始下载，
+ * 减少"背景比文字晚一拍刷出来"的观感。
+ *
+ * 只给 index.html 加。文章页各有各的背景，预加载首页那张纯属浪费流量。
+ */
+const homeHtmlPath = join(DIST, 'index.html')
+if (existsSync(homeHtmlPath)) {
+  const html = readFileSync(homeHtmlPath, 'utf8')
+  const href = `${site.base}art/bg/${backgroundName('route:/')}`
+  const tag = `<link rel="preload" as="image" href="${href}" />`
+  // 重复跑 postbuild 时不要堆一串相同的 preload
+  if (!html.includes(tag)) {
+    writeFileSync(homeHtmlPath, html.replace('</head>', `  ${tag}\n  </head>`), 'utf8')
+    console.log(`[后处理] 首页背景已预加载：${href}`)
+  }
 }
 
 console.log('[后处理] 完成')

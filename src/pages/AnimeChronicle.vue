@@ -12,7 +12,7 @@
  *   结果会随"加载更多"变来变去，是骗人的。所以一激活筛选就切到
  *   browse 模式（全库摘要），已加载的年份缓存继续生效。
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ChevronDown, Search, X } from '@lucide/vue'
 import { loadAnimeIndex, loadBrowse, loadLatest, loadYear } from '@/composables/useAnimeChronicle'
 import { withBase } from '@/composables/useContent'
@@ -44,7 +44,15 @@ onMounted(async () => {
     error.value = true
   } finally {
     loading.value = false
+    // 年份轴渲染完之后才知道有没有溢出，这里补一次两端渐隐的判断
+    await nextTick()
+    syncAxisEdges()
+    window.addEventListener('resize', syncAxisEdges, { passive: true })
   }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', syncAxisEdges)
 })
 
 /* ── 视图模式 ────────────────────────────────────────────── */
@@ -106,6 +114,14 @@ const pageSize = ref<number | 'all'>(40)
  */
 const shown = ref<AnimeCard[]>([])
 const spreading = ref(false)
+
+/**
+ * 长列表模式：条目超过这个数就不再逐条播入场。
+ * 上千条时逐条淡入没人看得过来，却要为每条付一次组件实例和观察登记，
+ * 铺开的瞬间主线程就满了——鼠标跟随、滚动都会掉帧。
+ */
+const BULK_THRESHOLD = 120
+const bulkMode = computed(() => filtered.value.length > BULK_THRESHOLD)
 
 function resetShown() {
   spreading.value = false
@@ -229,6 +245,82 @@ function pickYear(y: number | null) {
 /** 年份缓存（loadYear 内部有 Promise 缓存，这里存结果方便同步取） */
 const yearCache: Record<number, AnimeCard[]> = {}
 
+/* ── 年份轴：横向拖动 / 滚轮横移 ─────────────────────────── */
+
+/*
+ * 【为什么要自己写拖动】
+ *   33 个年份一行放不下，滚动条又被藏起来了（胶囊里横一条灰杠很难看）。
+ *   结果是超出的年份"看不见也点不到"，用起来像年份不全。
+ *   这里补三件事：按住拖动、滚轮转横向、两端渐隐提示还有内容。
+ *
+ *   触摸屏不接管：浏览器原生的横向滑动比手写 pointer 更跟手，
+ *   所以只在 pointerType === 'mouse' 时启用。
+ */
+const axisEl = ref<HTMLElement | null>(null)
+const axisAtStart = ref(true)
+const axisAtEnd = ref(true)
+
+function syncAxisEdges() {
+  const el = axisEl.value
+  if (!el) return
+  const max = el.scrollWidth - el.clientWidth
+  axisAtStart.value = el.scrollLeft <= 1
+  axisAtEnd.value = max <= 1 || el.scrollLeft >= max - 1
+}
+
+let dragStartX = 0
+let dragStartLeft = 0
+let dragging = false
+let dragMoved = false
+
+function onAxisPointerDown(e: PointerEvent) {
+  if (e.pointerType !== 'mouse' || e.button !== 0) return
+  const el = axisEl.value
+  if (!el) return
+  dragging = true
+  dragMoved = false
+  dragStartX = e.clientX
+  dragStartLeft = el.scrollLeft
+  el.setPointerCapture(e.pointerId)
+}
+
+function onAxisPointerMove(e: PointerEvent) {
+  if (!dragging) return
+  const el = axisEl.value
+  if (!el) return
+  const dx = e.clientX - dragStartX
+  if (Math.abs(dx) > 4) dragMoved = true
+  el.scrollLeft = dragStartLeft - dx
+}
+
+function onAxisPointerUp(e: PointerEvent) {
+  if (!dragging) return
+  dragging = false
+  if (axisEl.value?.hasPointerCapture(e.pointerId)) {
+    axisEl.value.releasePointerCapture(e.pointerId)
+  }
+  syncAxisEdges()
+}
+
+/** 拖动结束时紧跟的那次 click 要吞掉，否则一拖就误选年份 */
+function onAxisClickCapture(e: MouseEvent) {
+  if (!dragMoved) return
+  dragMoved = false
+  e.preventDefault()
+  e.stopPropagation()
+}
+
+/** 滚轮竖着滚也能横移年份轴（桌面没有触控板时最顺手的办法） */
+function onAxisWheel(e: WheelEvent) {
+  const el = axisEl.value
+  if (!el || el.scrollWidth <= el.clientWidth) return
+  const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+  if (!delta) return
+  e.preventDefault()
+  el.scrollLeft += delta
+  syncAxisEdges()
+}
+
 async function showAll() {
   query.value = ''
   selectedTag.value = ''
@@ -293,7 +385,18 @@ const yearNow = new Date().getFullYear()
         >
           最新
         </button>
-        <span class="axis-track">
+        <span
+          ref="axisEl"
+          class="axis-track"
+          :class="{ 'is-fade-start': !axisAtStart, 'is-fade-end': !axisAtEnd }"
+          @scroll.passive="syncAxisEdges"
+          @pointerdown="onAxisPointerDown"
+          @pointermove="onAxisPointerMove"
+          @pointerup="onAxisPointerUp"
+          @pointercancel="onAxisPointerUp"
+          @wheel="onAxisWheel"
+          @click.capture="onAxisClickCapture"
+        >
           <button
             v-for="y in index?.years ?? []"
             :key="y.year"
@@ -379,7 +482,12 @@ const yearNow = new Date().getFullYear()
       />
 
       <div class="chron-grid">
-        <RevealOnScroll v-for="(card, i) in shown" :key="card.id" :delay="Math.min(i * 30, 180)">
+        <RevealOnScroll
+          v-for="(card, i) in shown"
+          :key="card.id"
+          :delay="Math.min(i * 30, 180)"
+          :disabled="bulkMode"
+        >
           <RouterLink :to="`/anime/${card.id}`" class="chron-card">
             <div class="chron-cover">
               <img
@@ -506,13 +614,54 @@ const yearNow = new Date().getFullYear()
 .axis-track {
   display: flex;
   flex: 1;
+  /*
+   * 【这一行是关键】flex 子项默认 min-width: auto，含义是"不许比内容更窄"。
+   * 33 个年份 nowrap 排下来约 1100px，缺了这行，整条年份轴会把胶囊
+   * 撑到 1100px 宽，超出的年份既看不见也点不到——看起来就像年份不全。
+   */
+  min-width: 0;
   gap: 1px;
   overflow-x: auto;
   scrollbar-width: none;
+  cursor: grab;
+  /* 拖动时别把年份文字一起选中 */
+  user-select: none;
+}
+
+.axis-track:active {
+  cursor: grabbing;
 }
 
 .axis-track::-webkit-scrollbar {
   display: none;
+}
+
+/* 两端渐隐：提示"这边还有年份"，滚到头就消失 */
+.axis-track.is-fade-start {
+  mask-image: linear-gradient(90deg, transparent 0, #000 20px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20px);
+}
+
+.axis-track.is-fade-end {
+  mask-image: linear-gradient(270deg, transparent 0, #000 20px);
+  -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 20px);
+}
+
+.axis-track.is-fade-start.is-fade-end {
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 20px,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 20px,
+    #000 calc(100% - 20px),
+    transparent 100%
+  );
 }
 
 .axis-btn {
@@ -520,6 +669,8 @@ const yearNow = new Date().getFullYear()
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  /* 不许被压缩：年份按钮窄到看不清就没法点了 */
+  flex: none;
   min-height: 30px;
   padding: 0 8px;
   border-radius: var(--r-pill);
@@ -673,6 +824,19 @@ const yearNow = new Date().getFullYear()
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 24px;
+}
+
+/*
+ * 【为什么给每张卡片加 content-visibility】
+ *   铺开全部时页面上有九千多张卡片，但它们绝大多数在视口外。
+ *   不加这一条，浏览器仍要为每张算布局、解码封面、合成图层，
+ *   滚动时一卡一卡、鼠标跟随也掉帧。
+ *   auto 让"不在视口的卡片"整块跳过渲染；contain-intrinsic-size
+ *   给它一个占位高度，滚动条不会因为跳过渲染而跳来跳去。
+ */
+.chron-grid > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 .chron-card {

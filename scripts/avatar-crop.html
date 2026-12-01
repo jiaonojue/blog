@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>头像裁切 · 回声记录</title>
+    <style>
+      :root {
+        --paper: #fff8f4;
+        --ink: #2c2a28;
+        --ink-soft: #7b736c;
+        --line: #e6dbd2;
+        --accent: #c2543a;
+        --surface: #ffffff;
+        --shadow: 0 10px 30px rgb(80 50 30 / 12%);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 28px 20px 60px;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          14px/1.7 'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      header,
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .lede {
+        margin: 0 0 22px;
+        color: var(--ink-soft);
+        font-size: 13px;
+      }
+      .drop {
+        display: grid;
+        place-items: center;
+        gap: 6px;
+        height: 150px;
+        border: 2px dashed var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        color: var(--ink-soft);
+        text-align: center;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .drop:hover,
+      .drop.over {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .drop strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .drop.over strong {
+        color: var(--accent);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+        gap: 28px;
+        margin-top: 24px;
+      }
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stage {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 14px;
+        background: repeating-conic-gradient(#f3ece7 0 25%, #fff 0 50%) 0 0 / 24px 24px;
+        overflow: hidden;
+        touch-action: none;
+        cursor: grab;
+      }
+      .stage.dragging {
+        cursor: grabbing;
+      }
+      .stage canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .stage .ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 0 9999px rgb(255 248 244 / 62%);
+        pointer-events: none;
+      }
+      .stage .thirds {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        display: none;
+      }
+      .stage.show-thirds .thirds {
+        display: block;
+      }
+      .thirds::before,
+      .thirds::after {
+        content: '';
+        position: absolute;
+        background: rgb(194 84 58 / 22%);
+      }
+      .thirds::before {
+        left: 33.33%;
+        right: 33.33%;
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid rgb(194 84 58 / 22%);
+        border-right: 1px solid rgb(194 84 58 / 22%);
+      }
+      .thirds::after {
+        top: 33.33%;
+        bottom: 33.33%;
+        left: 0;
+        right: 0;
+        border-top: 1px solid rgb(194 84 58 / 22%);
+        border-bottom: 1px solid rgb(194 84 58 / 22%);
+      }
+      .hint {
+        margin: 10px 0 0;
+        color: var(--ink-soft);
+        font-size: 12px;
+      }
+      .panel {
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+      .previews {
+        display: flex;
+        align-items: flex-end;
+        gap: 20px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+      }
+      .previews figure {
+        margin: 0;
+        text-align: center;
+      }
+      .previews canvas {
+        display: block;
+        border-radius: 50%;
+        box-shadow: var(--shadow);
+      }
+      .previews figcaption {
+        margin-top: 8px;
+        color: var(--ink-soft);
+        font-size: 11px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      label.field {
+        display: grid;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--ink-soft);
+      }
+      input[type='text'],
+      input[type='range'] {
+        font: inherit;
+      }
+      input[type='text'] {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+      button {
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      button:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button.primary {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #fff;
+      }
+      button.primary:hover {
+        background: #a8452f;
+        color: #fff;
+      }
+      .thumbs {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .thumb {
+        position: relative;
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 12px;
+        background: none;
+        cursor: pointer;
+        overflow: hidden;
+      }
+      .thumb.active {
+        border-color: var(--accent);
+      }
+      .thumb canvas {
+        display: block;
+        width: 100%;
+        border-radius: 50%;
+      }
+      .thumb span {
+        display: block;
+        padding: 4px 0 2px;
+        font-size: 10px;
+        color: var(--ink-soft);
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .empty {
+        padding: 14px;
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        color: var(--ink-soft);
+        font-size: 12px;
+        text-align: center;
+      }
+      .note {
+        margin-top: 26px;
+        padding: 14px 16px;
+        border-left: 3px solid var(--accent);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        line-height: 1.85;
+      }
+      .note code {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>头像裁切</h1>
+      <p class="lede">
+        给右下角那颗小头像用。拖入原图 → 拖动画面对准脸 → 导出 160 / 80 两档，覆盖
+        <code>public/art/girls/</code>
+        里的同名文件即可。
+      </p>
+    </header>
+
+    <main>
+      <label class="drop" id="drop">
+        <strong>把图片拖到这里</strong>
+        <span>也可以点一下选文件 · 支持多选 · 只在本地处理，不上传</span>
+        <input id="file" type="file" accept="image/*" multiple class="sr-only" />
+      </label>
+
+      <div class="layout" id="layout" hidden>
+        <section>
+          <div class="stage" id="stage">
+            <canvas id="main" width="720" height="720"></canvas>
+            <div class="ring"></div>
+            <div class="thirds"></div>
+          </div>
+          <p class="hint">
+            拖动画面移动位置 · 滚轮或滑杆缩放 · 按 R 重置。圆圈外会变暗，那就是最终会被切掉的部分。
+          </p>
+        </section>
+
+        <section class="panel">
+          <div class="previews">
+            <figure>
+              <canvas id="p76" width="76" height="76"></canvas>
+              <figcaption>桌面 76px</figcaption>
+            </figure>
+            <figure>
+              <canvas id="p62" width="62" height="62"></canvas>
+              <figcaption>手机 62px</figcaption>
+            </figure>
+            <figure>
+              <canvas id="p160" width="160" height="160"></canvas>
+              <figcaption>160px 原图</figcaption>
+            </figure>
+          </div>
+
+          <div class="row">
+            <label class="field" style="flex: 1 1 220px">
+              文件名（不含扩展名）
+              <input id="name" type="text" spellcheck="false" />
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="field" style="flex: 1 1 100%">
+              缩放
+              <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" />
+            </label>
+          </div>
+
+          <div class="row">
+            <button id="reset" type="button">重置</button>
+            <button id="thirds" type="button">三分线</button>
+            <button id="save160" class="primary" type="button">下载 160（@2x）</button>
+            <button id="save80" type="button">下载 80</button>
+            <button id="saveAll" type="button">全部下载</button>
+          </div>
+
+          <div class="thumbs" id="thumbs"></div>
+        </section>
+      </div>
+
+      <p class="note">
+        下载得到的是
+        <code>girl-xxx@2x.webp</code>
+        （160×160）和
+        <code>girl-xxx.webp</code>
+        （80×80）， 都是圆形透明底。放进
+        <code>public/art/girls/</code>
+        覆盖原文件，再跑一次
+        <code>npm run dev</code>
+        就能在右下角看到。
+        <br />
+        新加一张头像还要在
+        <code>src/components/fab/FabMenu.vue</code>
+        的
+        <code>GIRLS</code>
+        数组里补上它的 id，并在
+        <code>public/art/CREDITS.md</code>
+        登记来源。
+      </p>
+    </main>
+
+    <script>
+      const drop = document.getElementById('drop')
+      const fileInput = document.getElementById('file')
+      const layout = document.getElementById('layout')
+      const stage = document.getElementById('stage')
+      const mainCanvas = document.getElementById('main')
+      const ctx = mainCanvas.getContext('2d')
+      const nameInput = document.getElementById('name')
+      const zoomInput = document.getElementById('zoom')
+      const thumbs = document.getElementById('thumbs')
+
+      const previews = {
+        p76: document.getElementById('p76').getContext('2d'),
+        p62: document.getElementById('p62').getContext('2d'),
+        p160: document.getElementById('p160').getContext('2d'),
+      }
+
+      /** 每张图一条：原图 + 归一化的构图参数 */
+      const items = []
+      let active = -1
+
+      const MAIN = 720
+
+      function addFiles(files) {
+        const picked = [...files].filter((f) => f.type.startsWith('image/'))
+        if (!picked.length) return
+        let pending = picked.length
+        picked.forEach((file) => {
+          const img = new Image()
+          const url = URL.createObjectURL(file)
+          img.onload = () => {
+            const id = file.name
+              .replace(/\.[^.]+$/, '')
+              .replace(/^girl-/, '')
+              .replace(/@2x$/, '')
+            items.push({
+              id,
+              file,
+              url,
+              img,
+              zoom: 1,
+              fx: 0.5,
+              fy: 0.5,
+            })
+            if (--pending === 0) {
+              layout.hidden = false
+              renderThumbs()
+              select(items.length - picked.length)
+            }
+          }
+          img.onerror = () => {
+            if (--pending === 0) {
+              layout.hidden = false
+              renderThumbs()
+            }
+          }
+          img.src = url
+        })
+      }
+
+      function coverScale(item, size) {
+        return Math.max(size / item.img.width, size / item.img.height) * item.zoom
+      }
+
+      /** 把归一化参数画到任意尺寸的画布上 */
+      function paint(context, size, item) {
+        context.clearRect(0, 0, size, size)
+        const k = coverScale(item, size)
+        const w = item.img.width * k
+        const h = item.img.height * k
+        let x = size / 2 - item.fx * w
+        let y = size / 2 - item.fy * h
+
+        context.save()
+        context.beginPath()
+        context.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2)
+        context.clip()
+        context.imageSmoothingQuality = 'high'
+        context.drawImage(item.img, x, y, w, h)
+        context.restore()
+      }
+
+      function clamp(item) {
+        const k = coverScale(item, MAIN)
+        const w = item.img.width * k
+        const h = item.img.height * k
+        const minFx = MAIN / 2 / w
+        const maxFx = 1 - minFx
+        const minFy = MAIN / 2 / h
+        const maxFy = 1 - minFy
+        item.fx = Math.min(maxFx, Math.max(minFx, item.fx))
+        item.fy = Math.min(maxFy, Math.max(minFy, item.fy))
+      }
+
+      function draw() {
+        const item = items[active]
+        if (!item) return
+        clamp(item)
+        paint(ctx, MAIN, item)
+        paint(previews.p76, 76, item)
+        paint(previews.p62, 62, item)
+        paint(previews.p160, 160, item)
+        zoomInput.value = String(item.zoom)
+        nameInput.value = item.id
+      }
+
+      function renderThumbs() {
+        thumbs.textContent = ''
+        items.forEach((item, i) => {
+          const btn = document.createElement('button')
+          btn.type = 'button'
+          btn.className = 'thumb' + (i === active ? ' active' : '')
+          btn.title = item.file.name
+          const c = document.createElement('canvas')
+          c.width = c.height = 120
+          paint(c.getContext('2d'), 120, item)
+          const label = document.createElement('span')
+          label.textContent = item.id
+          btn.append(c, label)
+          btn.addEventListener('click', () => select(i))
+          thumbs.append(btn)
+        })
+      }
+
+      function select(i) {
+        if (i < 0 || i >= items.length) return
+        active = i
+        ;[...thumbs.children].forEach((el, n) => el.classList.toggle('active', n === i))
+        draw()
+      }
+
+      /* ── 拖动 ── */
+      let dragging = false
+      let lastX = 0
+      let lastY = 0
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (active < 0) return
+        dragging = true
+        stage.classList.add('dragging')
+        stage.setPointerCapture(e.pointerId)
+        lastX = e.clientX
+        lastY = e.clientY
+      })
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!dragging) return
+        const item = items[active]
+        const rect = stage.getBoundingClientRect()
+        const k = coverScale(item, MAIN)
+        const dx = ((e.clientX - lastX) / rect.width) * MAIN
+        const dy = ((e.clientY - lastY) / rect.height) * MAIN
+        item.fx -= dx / (item.img.width * k)
+        item.fy -= dy / (item.img.height * k)
+        lastX = e.clientX
+        lastY = e.clientY
+        draw()
+      })
+
+      function endDrag(e) {
+        if (!dragging) return
+        dragging = false
+        stage.classList.remove('dragging')
+        if (stage.hasPointerCapture?.(e.pointerId)) stage.releasePointerCapture(e.pointerId)
+        renderThumbs()
+      }
+      stage.addEventListener('pointerup', endDrag)
+      stage.addEventListener('pointercancel', endDrag)
+
+      stage.addEventListener(
+        'wheel',
+        (e) => {
+          if (active < 0) return
+          e.preventDefault()
+          const item = items[active]
+          item.zoom = Math.min(4, Math.max(1, item.zoom * (e.deltaY < 0 ? 1.08 : 0.926)))
+          draw()
+        },
+        { passive: false },
+      )
+
+      zoomInput.addEventListener('input', () => {
+        const item = items[active]
+        if (!item) return
+        item.zoom = Number(zoomInput.value)
+        draw()
+      })
+
+      nameInput.addEventListener('input', () => {
+        const item = items[active]
+        if (!item) return
+        item.id = nameInput.value.trim() || 'avatar'
+      })
+
+      document.getElementById('reset').addEventListener('click', () => {
+        const item = items[active]
+        if (!item) return
+        item.zoom = 1
+        item.fx = 0.5
+        item.fy = 0.5
+        draw()
+        renderThumbs()
+      })
+
+      document.getElementById('thirds').addEventListener('click', () => {
+        stage.classList.toggle('show-thirds')
+      })
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'r' || e.key === 'R') {
+          document.getElementById('reset').click()
+        }
+      })
+
+      /* ── 导出 ── */
+      function exportOne(item, size, suffix) {
+        return new Promise((resolve) => {
+          const c = document.createElement('canvas')
+          c.width = c.height = size
+          paint(c.getContext('2d'), size, item)
+          c.toBlob(
+            (blob) => {
+              const a = document.createElement('a')
+              a.href = URL.createObjectURL(blob)
+              a.download = `girl-${item.id}${suffix}.webp`
+              a.click()
+              setTimeout(() => URL.revokeObjectURL(a.href), 4000)
+              resolve()
+            },
+            'image/webp',
+            0.92,
+          )
+        })
+      }
+
+      document.getElementById('save160').addEventListener('click', () => {
+        const item = items[active]
+        if (item) void exportOne(item, 160, '@2x')
+      })
+
+      document.getElementById('save80').addEventListener('click', () => {
+        const item = items[active]
+        if (item) void exportOne(item, 80, '')
+      })
+
+      document.getElementById('saveAll').addEventListener('click', async () => {
+        for (const item of items) {
+          await exportOne(item, 160, '@2x')
+          await new Promise((r) => setTimeout(r, 220))
+          await exportOne(item, 80, '')
+          await new Promise((r) => setTimeout(r, 220))
+        }
+      })
+
+      /* ── 拖放 ── */
+      /* label 里包着 input，点一下就会开选文件框，不要再额外绑 click，否则会弹两次 */
+      fileInput.addEventListener('change', () => {
+        addFiles(fileInput.files)
+        fileInput.value = ''
+      })
+      ;['dragenter', 'dragover'].forEach((t) =>
+        drop.addEventListener(t, (e) => {
+          e.preventDefault()
+          drop.classList.add('over')
+        }),
+      )
+      ;['dragleave', 'drop'].forEach((t) =>
+        drop.addEventListener(t, (e) => {
+          e.preventDefault()
+          drop.classList.remove('over')
+        }),
+      )
+      drop.addEventListener('drop', (e) => {
+        if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files)
+      })
+    </script>
+  </body>
+</html>

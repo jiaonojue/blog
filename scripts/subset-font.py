@@ -50,12 +50,12 @@ FONTS = [
     (
         ROOT / "node_modules/@fontsource/zcool-kuaile/files/zcool-kuaile-chinese-simplified-400-normal.woff2",
         "zcool-kuaile-subset.woff2",
-        170,  # 站酷快乐体：标题用，字号大但字数少。0.3.1 加了猜番一轮的 UI 字，涨到 154
+        180,  # 站酷快乐体：标题用。0.5.4 把 CHANGELOG / CREDITS 纳入扫描，涨到 172
     ),
     (
         ROOT / "node_modules/@fontsource/lxgw-wenkai/files/lxgw-wenkai-latin-500-normal.woff2",
         "lxgw-wenkai-subset.woff2",
-        340,  # 霞鹜文楷：引文用。它的字形比站酷多，压不到更小
+        390,  # 霞鹜文楷：正文用。0.5.4 纳入 CHANGELOG / CREDITS 后涨到 370
     ),
     (
         ROOT / "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2",
@@ -82,7 +82,13 @@ BASE_CHARS.update(
 BASE_CHARS.update("✦✧★☆♪◇◆○●□■△▲▽▼→←↑↓✓✕")
 
 # 扫描范围
-SCAN_DIRS = ["content", "src", "index.html"]
+#
+# 【为什么 CHANGELOG.md 和 CREDITS.md 要单独列进来】
+#   这两个文件都在仓库根 / public 下，不在 content/ 或 src/ 里，
+#   但它们的正文会被渲染成 /changelog 和 /credits 两个真实页面。
+#   漏掉它们的话，只在这两页出现的字（比如「霸榜」「垫底」「茱迪」）
+#   不在子集里，浏览器会回退到系统字体——同一段文字里混两种字形，很显眼。
+SCAN_DIRS = ["content", "src", "index.html", "CHANGELOG.md", "public/art/CREDITS.md"]
 SCAN_SUFFIXES = {
     ".md",
     ".vue",

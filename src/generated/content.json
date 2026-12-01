@@ -528,10 +528,30 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-11-30 23:45:33",
+    "updated": "2026-12-01 22:18:03",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.5.4",
+        "date": "2026-12-01 22:18:03",
+        "lead": "<p>这一轮全部是&quot;用起来别扭&quot;的地方：年份点不到、长列表掉帧、便签板等半天、手机上要横着拖。</p>\n",
+        "groups": [
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>年表部分年份点不到</strong>：年份轴是 flex 子项，没写 <code>min-width: 0</code>，被 33 个年份按钮的\n<code>min-content</code> 撑到约 1100px，超出的年份被胶囊裁掉且滚动条是隐藏的——看起来像&quot;年份不全&quot;。\n现在限制在容器宽度内，并补了鼠标按住拖动、滚轮横移、两端渐隐提示</li>\n<li><strong>年表&quot;一次铺开全部&quot;掉帧</strong>：<code>RevealOnScroll</code> 原先每个实例各建一个 <code>IntersectionObserver</code>\n和 2.5 秒兜底定时器，铺开 9312 条就是 9312 个观察器 + 9312 个定时器。改成全页共用一个\n观察器和一个兜底定时器；超过 120 条时不再逐条播入场；卡片加 <code>content-visibility: auto</code>，\n视口外的卡片整块跳过渲染</li>\n<li><strong>便签板打开要等</strong>：主题名要算 SHA-256、内容要等 ntfy，加起来一两秒屏幕是空的。现在\n摸鱼区一进入视口就预取便签组件，并把上次拉到的内容存进 localStorage 快照，再打开时\n先画快照、网络回来原地替换</li>\n<li><strong>Markdown 阅读器手机横向溢出</strong>：<code>.md-preview</code> 是 grid 子项，默认 <code>min-width: auto</code>，\n一行长代码就把整列撑破页面。补 <code>min-width: 0</code>，长代码交给 <code>&lt;pre&gt;</code> 自己滚动</li>\n<li><strong>首页白屏与主视觉延迟</strong>：样式表到达前浏览器用默认白底，夜间主题会先闪一下白。\n两套主题的底色内联进 <code>index.html</code>；hero 图从 CSS 背景改成 <code>&lt;link rel=&quot;preload&quot;&gt;</code> 提前请求</li>\n<li><strong>FAB 头像构图偏移</strong>：15 张里 8 张是&quot;按图片正中&quot;裁的，脸被切在边上（p4/p5/l6/c01/d07/k04/k09/o04）。\n从 safebooru 拉回原图，按脸重新裁成 80/160 两档圆形透明 WebP</li>\n</ul>\n"
+          },
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong><code>scripts/avatar-crop.html</code></strong>：本地头像裁切工具。拖入图片 → 拖动/滚轮调整 → 实时预览\n76px / 62px / 160px → 导出两档 WebP，不用构建、不上传</li>\n<li><strong><code>scripts/fetch-avatar-src.py</code> / <code>scripts/recoat-avatars.py</code></strong>：按 post ID 拉原图、\n按参数重裁，参数与分辨率无关，换原图重跑即可</li>\n</ul>\n"
+          },
+          {
+            "label": "备注",
+            "html": "<ul>\n<li><code>girl-c06</code> 的 CREDITS 记录里没有 post ID，原图无法回查，构图仍偏右；要修得先找到出处</li>\n<li><code>public/art/CREDITS.md</code> 里 15 行头像的文件名一直是空的（<code>girls/.webp</code>），已补齐</li>\n<li>版本号三处对齐到 0.5.4（<code>package.json</code> / 设置面板 / 本文件），此前分别是 0.5.0、0.4.4、0.5.3</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.5.3",
         "date": "2026-12-01 21:07:40",
         "lead": "",
@@ -543,7 +563,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.5.2",
         "date": "2026-12-01 20:50:23",
         "lead": "<p>针对&quot;首屏慢 / 年表入口出现慢&quot;的一轮性能优化，外加一批动效修复。</p>\n",
@@ -559,7 +579,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.5.1",
         "date": "2026-12-01 17:54:26",
         "lead": "<p>系统性补全 <strong>2001–2011、2016–2027</strong> 年日本动画年表，<code>items</code> 从 2233 条增至 <strong>9312 条</strong>。\n规则沿用既定约束：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不自拟；Bangumi <code>summary</code> 含假名或汉字占比不达标的判为日文拒收留空。</p>\n",
@@ -579,7 +599,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.5.0",
         "date": "2026-11-30 23:45:33",
         "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
@@ -599,7 +619,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -611,7 +631,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 7,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -635,7 +655,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 8,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -655,7 +675,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 9,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -675,7 +695,7 @@
         ]
       },
       {
-        "chapter": 9,
+        "chapter": 10,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -695,7 +715,7 @@
         ]
       },
       {
-        "chapter": 10,
+        "chapter": 11,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",

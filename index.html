@@ -5,6 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/blog/art/favicon.svg" />
     <link rel="sitemap" type="application/xml" href="/blog/sitemap.xml" />
+
+    <!--
+      【首屏底色内联】
+      样式表要等 HTML 下载完才开始下，这中间浏览器用的是默认白底。
+      夜间主题的用户会先看到一瞬白屏再变黑，观感上就是"加载很慢"。
+      把两套主题的底色先写死在这里（值必须和 tokens.css 的 --bg 一致），
+      白屏就不存在了。样式表到了之后 var(--bg) 会接管，颜色完全一样。
+    -->
+    <style>
+      html {
+        background: #fff8f4;
+      }
+      html[data-theme='neon'] {
+        background: #0b0a12;
+      }
+    </style>
+
+    <!--
+      【主视觉预加载】
+      hero 图写在 CSS 的 background-image 里，浏览器必须先下完并解析样式表
+      才知道要请求它——等于白等一个 RTT。这里提前声明，HTML 一解析就开始下载。
+    -->
+    <link rel="preload" as="image" href="/blog/art/hero.webp" fetchpriority="high" />
     <title>回声记录</title>
     <meta name="description" content="一个写番剧感想、技术备忘与生活随笔的个人博客。" />
     <!-- 主题必须在首屏渲染前确定，否则会闪一下白底 -->

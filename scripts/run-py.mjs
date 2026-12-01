@@ -25,21 +25,38 @@ if (!args.length) {
   process.exit(1)
 }
 
+/*
+ * 【为什么 Windows 上要传 -3】
+ *   py 启动器会读脚本第一行的 shebang：`#!/usr/bin/env python3`。
+ *   那会去找 PATH 上的 python3，而不是 py 自己配置的默认解释器。
+ *   在这台机器上 PATH 里的 python3 是 WorkBuddy 自带的 3.13（没装 Pillow/fontTools），
+ *   于是 npm run fonts 明明装了依赖却报"No module named 'fontTools'"。
+ *   `py -3` 会覆盖 shebang，强制使用 py 的默认 3.x（装了依赖的那个）。
+ */
 const candidates =
-  process.platform === 'win32' ? ['py', 'python3', 'python'] : ['python3', 'python']
+  process.platform === 'win32'
+    ? [
+        { exe: 'py', prefix: ['-3'] },
+        { exe: 'python3', prefix: [] },
+        { exe: 'python', prefix: [] },
+      ]
+    : [
+        { exe: 'python3', prefix: [] },
+        { exe: 'python', prefix: [] },
+      ]
 
 let lastError = null
 
-for (const exe of candidates) {
+for (const { exe, prefix } of candidates) {
   // 先测一下这个解释器能不能跑
-  const probe = spawnSync(exe, ['-c', 'print(1)'], { encoding: 'utf8' })
+  const probe = spawnSync(exe, [...prefix, '-c', 'print(1)'], { encoding: 'utf8' })
   if (probe.status !== 0 || probe.stdout.trim() !== '1') {
     lastError = probe.error ?? new Error(`${exe} 不可用`)
     continue
   }
 
   // 真正运行目标脚本，工作目录固定为项目根，路径也转成绝对路径
-  const result = spawnSync(exe, [resolve(ROOT, args[0]), ...args.slice(1)], {
+  const result = spawnSync(exe, [...prefix, resolve(ROOT, args[0]), ...args.slice(1)], {
     stdio: 'inherit',
     cwd: ROOT,
   })
