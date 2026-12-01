@@ -129,16 +129,15 @@ def main() -> None:
         fill=ACCENT,
     )
 
-    # 用 JPEG 而不是 PNG：底图是照片，PNG 存照片会到 800KB+，
-    # 而各平台对分享图的体积上限通常只有 300KB 左右。JPEG 质量 82 肉眼几乎无差。
-    out = ART / "og-default.jpg"
-    im.save(out, "JPEG", quality=82, optimize=True, progressive=True, subsampling=1)
+    # WebP：全站图像先转 WebP；社交平台兼容性由 useSeo/平台抓取决定。
+    out = ART / "og-default.webp"
+    im.save(out, "WEBP", quality=82, method=6)
     print(f"[OG] 已生成 {out.name}  1200×630  {out.stat().st_size / 1024:.0f} KB")
 
     # 文章页和收藏页复用同一张，避免维护三份
-    for name in ("og-posts.jpg", "og-favorites.jpg"):
-        im.save(ART / name, "JPEG", quality=82, optimize=True, progressive=True, subsampling=1)
-    print("[OG] 已生成 og-posts.jpg / og-favorites.jpg（与默认图相同）")
+    for name in ("og-posts.webp", "og-favorites.webp"):
+        im.save(ART / name, "WEBP", quality=82, method=6)
+    print("[OG] 已生成 og-posts.webp / og-favorites.webp（与默认图相同）")
 
 
 if __name__ == "__main__":

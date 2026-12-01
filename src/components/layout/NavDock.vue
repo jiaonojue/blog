@@ -12,7 +12,7 @@ import {
 import SiteMark from '@/components/ui/SiteMark.vue'
 import SearchPanel from '@/components/layout/SearchPanel.vue'
 import { Ellipsis, Settings } from '@lucide/vue'
-import { withViewTransition } from '@/composables/useViewTransition'
+import { afterViewTransition } from '@/composables/useViewTransition'
 
 const emit = defineEmits<{ 'open-settings': [] }>()
 
@@ -41,52 +41,7 @@ function dockForIndex(i: number, n: number): DockSide {
   return 'center'
 }
 
-/** 从旧 rect 飞到新 rect，中途压缩 + 空翻一下 */
-async function flyTo(side: DockSide) {
-  const inner = innerEl.value
-  const canFly = !!inner && motionEnabled.value && window.innerWidth >= DOCK_SIDE_MIN_WIDTH
-  if (!canFly || !inner) {
-    // 玩不了的环境（窄屏 / 动效关）：布局直接换，不做动画
-    setDockSide(side)
-    return
-  }
-  if (dockSide.value === side) return
-
-  /*
-   * 无 VT 环境的降级：手写 FLIP。
-   * 有 VT 时走 moveDock → withViewTransition，由浏览器原生 group 动画负责位移。
-   */
-  const first = inner.getBoundingClientRect()
-  setDockSide(side)
-  await nextTick()
-  // 不用 rAF：View Transition 的快照阶段渲染帧是暂停的
-  await new Promise((r) => window.setTimeout(r, 16))
-  const last = inner.getBoundingClientRect()
-
-  // FLIP：让元素看起来"从旧位置出发"。位移按中心点算。
-  const dx = first.left + first.width / 2 - (last.left + last.width / 2)
-  const dy = first.top + first.height / 2 - (last.top + last.height / 2)
-  /*
-   * 缩放不用完整的宽高比：横胶囊（~500px）变竖侧栏（76px）时 sx 会到 6.5，
-   * 起手那一下会把胶囊横向抻成一条怪异的长条。压到 0.7~1.4 之间，
-   * "飞过去"的感觉主要交给位移和空翻，这点缩放只让尺寸变化有个交代。
-   */
-  const sx = Math.min(1.4, Math.max(0.7, first.width / last.width))
-  const sy = Math.min(1.4, Math.max(0.7, first.height / last.height))
-
-  inner.animate(
-    [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(0deg)` },
-      {
-        // 途中收拢一点、翻一个小角度：像纸片被拎起来翻了个面
-        transform: `translate(${dx * 0.28}px, ${dy * 0.26}px) scale(${((1 + sx) / 2) * 0.94}, ${((1 + sy) / 2) * 0.96}) rotate(-6deg)`,
-        offset: 0.55,
-      },
-      { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)' },
-    ],
-    { duration: 720, easing: 'cubic-bezier(0.34, 1.3, 0.48, 1)' },
-  )
-}
+/* flyTo 已并入 moveDock：无论是否有 VT，都在快照结束后再做 FLIP，避免被页面转场盖住。 */
 
 /**
  * 点了导航链接：按它在栏目里的位置决定飞往哪一侧。
@@ -108,23 +63,62 @@ function onBrandClick() {
 /**
  * 导航时怎么让顶栏动起来。
  *
- * 有 View Transition 时把停靠位变更登记进转场回调：
- *   · 拍旧快照时顶栏还在旧位置（居中胶囊）
- *   · 回调里改停靠位 → 拍新快照时已是侧栏
- *   · 浏览器原生补间，和页面内容同一时刻开跑，零延迟、同一节奏
- * 没有 VT 的环境退回手写 FLIP（flyTo）。
+ * View Transition 的快照会把页面（包括顶栏）拍成位图盖住，期间真实 DOM 动画看不见。
+ * 所以：先同步切换停靠位（让布局到位），再等页面转场快照结束后做轻量 WAAPI FLIP。
+ * 没有 VT 时退回 flyTo 的手写 FLIP。
  */
-function moveDock(side: DockSide) {
-  const canUseVT =
+async function moveDock(side: DockSide) {
+  if (dockSide.value === side) return
+  const canFly =
     motionEnabled.value &&
     window.innerWidth >= DOCK_SIDE_MIN_WIDTH &&
-    typeof document !== 'undefined' &&
-    typeof document.startViewTransition === 'function'
-  if (canUseVT) {
-    withViewTransition(() => setDockSide(side))
+    typeof document !== 'undefined'
+  if (!canFly) {
+    setDockSide(side)
     return
   }
-  void flyTo(side)
+
+  const inner = innerEl.value
+  if (!inner) {
+    setDockSide(side)
+    return
+  }
+
+  // 先记住旧位置；等页面转场快照结束后再切换停靠位并做 FLIP，
+  // 避免顶栏在转场快照下面偷跑或被快照拉伸。
+  const first = inner.getBoundingClientRect()
+  await afterViewTransition()
+  if (dockSide.value === side) return
+  if (!motionEnabled.value || window.innerWidth < DOCK_SIDE_MIN_WIDTH) {
+    setDockSide(side)
+    return
+  }
+
+  setDockSide(side)
+  await nextTick()
+  const last = inner.getBoundingClientRect()
+  const dx = first.left + first.width / 2 - (last.left + last.width / 2)
+  const dy = first.top + first.height / 2 - (last.top + last.height / 2)
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return
+  /*
+   * 缩放不用完整的宽高比：横胶囊变竖侧栏时宽高比会很夸张，
+   * 只保留一点点尺寸暗示，主要靠位移+轻微旋转表达“飞过去”。
+   */
+  const sx = Math.min(1.12, Math.max(0.9, first.width / last.width))
+  const sy = Math.min(1.12, Math.max(0.9, first.height / last.height))
+  inner.getAnimations().forEach((a) => a.cancel())
+  inner.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(0deg)`, opacity: 0.96 },
+      {
+        transform: `translate(${dx * 0.28}px, ${dy * 0.26}px) scale(${((1 + sx) / 2) * 0.985}, ${((1 + sy) / 2) * 0.985}) rotate(-4deg)`,
+        opacity: 1,
+        offset: 0.58,
+      },
+      { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)', opacity: 1 },
+    ],
+    { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+  )
 }
 
 /*
@@ -203,7 +197,7 @@ onUnmounted(() => {
     aria-label="主导航"
   >
     <!-- 桌面：悬浮胶囊 -->
-    <div ref="innerEl" class="dock-inner">
+    <div ref="innerEl" class="dock-inner" data-dock-vt>
       <RouterLink to="/" class="dock-brand" aria-label="回到首页" @click="onBrandClick">
         <SiteMark :size="26" />
       </RouterLink>
@@ -338,12 +332,6 @@ onUnmounted(() => {
  * 胶囊跟过去的时候底色也得跟着变，否则会像一块贴错地方的白纸。
  */
 .dock-inner {
-  /*
-   * 快照层挂在真正会移动的胶囊上。
-   * .nav-dock 是 left:0/right:0 的整行容器，横竖切换时它的外框没变，
-   * 挂在它上面 group 就没有位移可以补间，只剩交叉淡入。
-   */
-  view-transition-name: dock;
   pointer-events: auto;
   display: flex;
   align-items: center;

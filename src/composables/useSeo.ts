@@ -10,7 +10,7 @@ import { site } from '@/data/site.config'
 interface SeoOptions {
   title?: string
   description?: string
-  /** 分享卡片图，站内路径如 /art/og-default.jpg */
+  /** 分享卡片图，站内路径如 /art/og-default.webp */
   image?: string
   /** 不想被搜索引擎收录的页面传 true */
   noindex?: boolean
@@ -26,7 +26,7 @@ function absolute(path: string): string {
 export function useSeo(opts: SeoOptions = {}) {
   const title = opts.title ? `${opts.title} · ${site.title}` : site.title
   const description = opts.description ?? site.description
-  const image = absolute(opts.image ?? '/art/og-default.jpg')
+  const image = absolute(opts.image ?? '/art/og-default.webp')
 
   // 当前页的真实地址：og:url 必须是具体页面，不能每页都写首页
   const route = useRoute()

@@ -1019,7 +1019,7 @@ public/                   ← 图片、图标、数据（原样发布，不经�
 │   ├── hero.webp         ← 首页大图
 │   ├── about.webp        ← 关于页插画
 │   ├── favicon.svg       ← 浏览器标签页图标
-│   ├── og-default.jpg    ← 分享卡片
+│   ├── og-default.webp   ← 分享卡片
 │   ├── posts/            ← 文章封面
 │   ├── favorites/        ← 收藏封面
 │   ├── bg/               ← 背景插画（每篇文章 / 栏目 / 标签自动分配一张）

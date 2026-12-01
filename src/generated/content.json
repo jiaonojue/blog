@@ -532,6 +532,26 @@
     "entries": [
       {
         "chapter": 1,
+        "version": "0.5.1",
+        "date": "2026-12-01 17:54:26",
+        "lead": "<p>系统性补全 <strong>2001–2011、2016–2027</strong> 年日本动画年表，<code>items</code> 从 2233 条增至 <strong>9312 条</strong>。\n规则沿用既定约束：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不自拟；Bangumi <code>summary</code> 含假名或汉字占比不达标的判为日文拒收留空。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>2001–2011、2016–2027 按年入库</strong>：逐年执行 AniList 抓取 → IP 聚合建条 → 封面 WebP\n优化 → Bangumi ID 映射 → GitHub Actions 抓取 BGM subject → 中文标题/简介回写 → 重名消歧\n→ <code>anime:build</code> 派生。共新增 7079 条，封面全部转为 300×450 WebP</li>\n<li><strong>缺口可追踪</strong>：新增 <a href=\"docs/reports/anime-backfill-progress.md\">docs/reports/anime-backfill-progress.md</a>\n记录各年抓取/映射/回写/消歧统计与断点；重建\n<a href=\"docs/reports/anime-summary-missing.md\">docs/reports/anime-summary-missing.md</a> 与 CSV，\n当前 <strong>5937 / 9312</strong> 条缺简介（含 2025–2027 因 BGM 中文简介覆盖低被拒收的日文原文）</li>\n</ul>\n"
+          },
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>中文标题回写</strong>：各年份通过 BGM/AniList 映射补充中文标题；无可靠中文名的保留原名</li>\n<li><strong>重名消歧</strong>：跨年份/同名不同形态条目按年份、TV/OVA/剧场版/季数等后缀区分，避免\n<code>anime:build</code> 冲突</li>\n</ul>\n"
+          },
+          {
+            "label": "备注",
+            "html": "<ul>\n<li>2025–2027 BGM 中文简介覆盖率低，<code>summaryRejectedJp</code> 分别为 260/294/294，多数留空属数据源现状</li>\n<li>1995–2000、2012–2015 仍有空简介与少量非中文标题待后续清理，缺失清单见报告</li>\n<li><code>npm run check</code> 全绿（secrets/typecheck/lint/format/build/check:assets）</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.5.0",
         "date": "2026-11-30 23:45:33",
         "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
@@ -551,7 +571,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -563,7 +583,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -587,7 +607,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -607,7 +627,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -627,7 +647,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 7,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -647,7 +667,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 8,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",

@@ -69,6 +69,23 @@ for (const item of index.gallery) {
 }
 
 /* ─────────────────────────────────────────────────────────────
+ * 1.5 站点图像一律 WebP（规则：全站图片先转 WebP 再用）
+ *    允许例外：favicon.svg 等协议/平台必需格式。
+ * ───────────────────────────────────────────────────────────── */
+const WEBP_ALLOWLIST = new Set(['/art/favicon.svg'])
+const DISALLOWED_IMAGE_EXT = /\.(jpe?g|png|gif|bmp|avif)$/i
+function checkWebpPolicy(urlPath, label) {
+  if (!urlPath || /^https?:\/\//.test(urlPath)) return
+  if (WEBP_ALLOWLIST.has(urlPath)) return
+  if (DISALLOWED_IMAGE_EXT.test(urlPath)) {
+    errors.push(`${label}：${urlPath} 不是 WebP（全站图像请先转 WebP 再使用）`)
+  }
+}
+for (const post of index.posts) checkWebpPolicy(post.cover, `文章「${post.title}」`)
+for (const fav of index.favorites) checkWebpPolicy(fav.cover, `收藏「${fav.title}」`)
+for (const item of index.gallery) checkWebpPolicy(item.image, `相册「${item.title}」`)
+
+/* ─────────────────────────────────────────────────────────────
  * 2. 每张图是否在 CREDITS.md 里登记
  * ───────────────────────────────────────────────────────────── */
 const creditsPath = join(PUBLIC, 'art', 'CREDITS.md')
@@ -111,7 +128,13 @@ for (const item of index.gallery) {
   if (item.image) usedImages.add(item.image)
 }
 // 主视觉 / 关于页 / 分享图是写死在模板里的
-for (const fixed of ['/art/hero.webp', '/art/about.webp', '/art/og-default.jpg']) {
+for (const fixed of [
+  '/art/hero.webp',
+  '/art/about.webp',
+  '/art/og-default.webp',
+  '/art/og-posts.webp',
+  '/art/og-favorites.webp',
+]) {
   usedImages.add(fixed)
 }
 
@@ -124,7 +147,7 @@ for (const img of usedImages) {
 /* ─────────────────────────────────────────────────────────────
  * 3. 必需文件是否齐全
  * ───────────────────────────────────────────────────────────── */
-const required = ['art/favicon.svg', 'art/hero.webp', 'art/about.webp', 'art/og-default.jpg']
+const required = ['art/favicon.svg', 'art/hero.webp', 'art/about.webp', 'art/og-default.webp']
 for (const rel of required) {
   if (!existsSync(join(PUBLIC, rel))) {
     errors.push(`缺少必需文件 public/${rel}`)

@@ -70,7 +70,7 @@ const girlIdx = ref(0)
 const currentGirl = computed(() => GIRLS[girlIdx.value] ?? GIRLS[0]!)
 
 function avatarUrl(id: string, scale: '' | '@2x' = '') {
-  return `${site.base}art/girls/girl-${id}${scale}.png`
+  return `${site.base}art/girls/girl-${id}${scale}.webp`
 }
 
 function nextGirl(): void {
@@ -182,9 +182,24 @@ function goHome(): void {
   }
 }
 
-function goChangelog(): void {
+async function goChangelog(): Promise<void> {
   closeMenu()
-  void router.push('/changelog')
+  if (route.path === '/changelog') {
+    window.scrollTo({ top: 0, behavior: motionEnabled.value ? 'smooth' : 'auto' })
+    return
+  }
+  const target = '/changelog'
+  try {
+    await router.push(target)
+  } catch {
+    /* 导航失败时走兜底 */
+  }
+  // 有时在转场/并发状态下 push 会被吞，做一次轻量兜底
+  window.setTimeout(() => {
+    if (route.path !== '/changelog') {
+      window.location.assign(`${site.base}changelog`)
+    }
+  }, 220)
 }
 
 function openSettings(): void {
@@ -305,7 +320,7 @@ onUnmounted(() => {
         :style="{ '--tx': leaf.pos.tx, '--ty': leaf.pos.ty, '--stagger': `${leaf.stagger}ms` }"
         :data-tip="leaf.label"
         :tabindex="open ? 0 : -1"
-        @click="leaf.run()"
+        @click.stop="void leaf.run()"
       >
         <component
           :is="leaf.key === 'theme' ? themeIcon : leaf.icon"
@@ -329,7 +344,7 @@ onUnmounted(() => {
         }"
         :data-tip="`摸鱼 · ${leaf.label}`"
         :tabindex="open ? 0 : -1"
-        @click="gotoMoyu(i)"
+        @click.stop="void gotoMoyu(i)"
       >
         <component
           :is="moyuIcons[leaf.key as keyof typeof moyuIcons]"

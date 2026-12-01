@@ -20,6 +20,14 @@ import type { AnimeCard, AnimeIndex } from '@/types/anime'
 const index = ref<AnimeIndex | null>(null)
 const picks = ref<AnimeCard[]>([])
 const loading = ref(true)
+let chroniclePrefetched = false
+
+function prefetchChronicle() {
+  if (chroniclePrefetched || typeof window === 'undefined') return
+  chroniclePrefetched = true
+  void import('@/pages/AnimeChronicle.vue')
+  void loadLatest()
+}
 
 onMounted(async () => {
   try {
@@ -70,7 +78,12 @@ onMounted(async () => {
     </div>
     <p v-else class="chron-state">{{ loading ? '正在取橱窗……' : '橱窗暂时空着。' }}</p>
 
-    <RouterLink to="/anime" class="chron-enter">
+    <RouterLink
+      to="/anime"
+      class="chron-enter"
+      @mouseenter="prefetchChronicle"
+      @focus="prefetchChronicle"
+    >
       进入年表
       <ArrowRight :size="13" :stroke-width="2" aria-hidden="true" />
     </RouterLink>

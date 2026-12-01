@@ -35,8 +35,8 @@ import { motionEnabled } from '@/composables/useSettings'
 /** 共享元素的转场名。全站只允许一个，同名两个元素会让整段转场被跳过 */
 const VT_NAME = 'vt-src'
 
-/** 导航最多等这么久；超时就照常切换，绝不能让页面卡住 */
-const NAV_TIMEOUT = 900
+/** 路由 chunk 加载超过这个时间就不再冻结旧快照，直接放行导航（无转场） */
+const VT_FAST_NAV = 120
 
 /** 原生 API 是否存在。构建时没有 document，这里必须是安全的 */
 export const supportsViewTransition = (): boolean =>
@@ -44,6 +44,23 @@ export const supportsViewTransition = (): boolean =>
 
 /** 正在跑一段转场：期间新的导航直接放行，避免排队互相打断 */
 let busy = false
+
+/**
+ * 当前这段转场结束的 promise。
+ *
+ * 【给谁用】顶栏的 FLIP 动画。转场期间 DOM 被静态快照盖住，真实动画跑在下面
+ * 根本看不见；所以顶栏要等快照动画放完、真实页面露出来之后再飞。
+ */
+let currentVTDone: Promise<void> | null = null
+
+/**
+ * 等到当前这段页面转场结束再返回。
+ * 先让出一个宏任务，确保 RouterLink 触发的路由守卫已经跑起来、登记好转场。
+ */
+export async function afterViewTransition(): Promise<void> {
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 0))
+  if (currentVTDone) await currentVTDone
+}
 
 /**
  * 导航时登记的 DOM 变更，在 VT 拍"新快照"之前落地。
@@ -100,7 +117,7 @@ function moveNameToDestination() {
 /** 收尾：名字全部摘掉，否则下一次转场会因为重名被整段跳过 */
 function clearNames() {
   document
-    .querySelectorAll<HTMLElement>('[data-vt-dst]')
+    .querySelectorAll<HTMLElement>('[data-vt-dst], [data-dock-vt]')
     .forEach((el) => el.style.removeProperty('view-transition-name'))
   if (sourceEl) sourceEl.style.removeProperty('view-transition-name')
   sourceEl = null
@@ -126,6 +143,10 @@ export function installViewTransitions(router: Router): () => void {
     if (!motionEnabled.value || busy) return true
 
     busy = true
+    let signalDone: (() => void) | null = null
+    currentVTDone = new Promise<void>((resolve) => {
+      signalDone = resolve
+    })
     let released = false
     let resolveNav: (() => void) | null = null
     const navDone = new Promise<void>((resolve) => {
@@ -155,11 +176,22 @@ export function installViewTransitions(router: Router): () => void {
       try {
         vt = document.startViewTransition(async () => {
           release()
-          // 登记的动作（顶栏停靠位）必须在拍新快照前落地：
-          // 旧快照=点击前的居中胶囊，新快照=侧栏，浏览器补间才有位移可播。
+          // 登记的动作（顶栏停靠位）必须在拍新快照前落地
           flushMutations()
-          // 导航完成（含懒加载 chunk 下载）后再等 DOM 刷完
-          await Promise.race([navDone, new Promise<void>((r) => window.setTimeout(r, NAV_TIMEOUT))])
+          // 导航完成（含懒加载 chunk 下载）后再等 DOM 刷完。
+          // 但如果 chunk 加载太慢，不要冻结旧快照：快速结束回调，让页面正常切换。
+          let navFast = false
+          await Promise.race([
+            navDone.then(() => {
+              navFast = true
+            }),
+            new Promise<void>((r) => window.setTimeout(r, VT_FAST_NAV)),
+          ])
+          if (!navFast) {
+            // 慢导航：不冻结旧快照。让这次 VT 瞬间结束，新页面加载完后自然显示。
+            document.documentElement.dataset.vtSkip = '1'
+            return
+          }
           await nextTick()
           await settleDom()
           // 源元素通常已经被换掉了；还活着的话先把名字摘掉再给目标
@@ -173,6 +205,9 @@ export function installViewTransitions(router: Router): () => void {
         offAfter()
         offError()
         busy = false
+        currentVTDone = null
+        signalDone?.()
+        signalDone = null
         // 没跑成转场：把登记的动作补上，别让顶栏停在旧位置
         flushMutations()
         release()
@@ -189,6 +224,10 @@ export function installViewTransitions(router: Router): () => void {
           offError()
           busy = false
           clearNames()
+          currentVTDone = null
+          signalDone?.()
+          signalDone = null
+          delete document.documentElement.dataset.vtSkip
         })
     })
   })

@@ -32,8 +32,9 @@ import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import { MOYU_TABS, moyuActive, moyuTab, setMoyuTab, stepMoyu } from '@/composables/useMoyuZone'
 
 /*
- * 五块都异步加载。
- * 这样即使摸鱼分区被挂载，四个组件的代码也只在真正渲染时才下载。
+ * 五块都异步加载，并且只在“当前页/已访问页”真正挂载。
+ * 摸鱼区一进视口就把五块全 mount 会同时打出多路请求（小说、anime.json、
+ * chronicle index/latest、便条 ntfy），首屏和入口会被拖慢。
  */
 const NovelReader = defineAsyncComponent(() => import('@/components/content/NovelReader.vue'))
 const AnimeGacha = defineAsyncComponent(() => import('@/components/content/AnimeGacha.vue'))
@@ -44,8 +45,28 @@ const AnimeChronicleCard = defineAsyncComponent(
 const NoteBoard = defineAsyncComponent(() => import('@/components/content/NoteBoard.vue'))
 
 const root = ref<HTMLElement | null>(null)
-/** 滚到附近了吗。false 时五块都不存在，页面里只有这个空壳 */
+/** 滚到附近了吗。false 时整区不挂载内容 */
 const live = ref(false)
+/** 已访问过的页才挂载；默认挂当前页。年表页（index 3）是用户常用入口，也提前挂载。 */
+const mountedTabs = ref<number[]>([moyuTab.value])
+const CHRONICLE_TAB = 3
+
+function ensureTabMounted(i: number) {
+  if (i < 0 || i >= MOYU_TABS.length) return
+  if (!mountedTabs.value.includes(i)) mountedTabs.value = [...mountedTabs.value, i]
+}
+
+function shouldMountTab(i: number) {
+  return live.value && (i === CHRONICLE_TAB || mountedTabs.value.includes(i))
+}
+
+watch(
+  moyuTab,
+  (i) => {
+    ensureTabMounted(i)
+  },
+  { immediate: true },
+)
 
 const isFirst = computed(() => moyuTab.value === 0)
 const isLast = computed(() => moyuTab.value === MOYU_TABS.length - 1)
@@ -268,23 +289,23 @@ watch(moyuTab, () => {
         <div class="stage-clip">
           <div class="stage-track" :style="trackStyle">
             <div class="stage-page">
-              <div v-if="live" class="page-fill"><NovelReader /></div>
+              <div v-if="shouldMountTab(0)" class="page-fill"><NovelReader /></div>
               <span v-else class="moyu-skeleton" aria-hidden="true" />
             </div>
             <div class="stage-page">
-              <div v-if="live" class="page-fill"><AnimeGacha /></div>
+              <div v-if="shouldMountTab(1)" class="page-fill"><AnimeGacha /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
             <div class="stage-page">
-              <div v-if="live" class="page-fill"><AnimeQuiz /></div>
+              <div v-if="shouldMountTab(2)" class="page-fill"><AnimeQuiz /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
             <div class="stage-page">
-              <div v-if="live" class="page-fill"><AnimeChronicleCard /></div>
+              <div v-if="shouldMountTab(3)" class="page-fill"><AnimeChronicleCard /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
             <div class="stage-page">
-              <div v-if="live" class="page-fill"><NoteBoard /></div>
+              <div v-if="shouldMountTab(4)" class="page-fill"><NoteBoard /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
           </div>
