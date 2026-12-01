@@ -77,7 +77,7 @@ function cardOf(it) {
     year: it.year,
     status: it.status ?? 'finished',
     cover: it.cover,
-    summary: it.summary ?? '',
+    summary: clipCardSummary(it.summary ?? ''),
     tags: it.tags ?? [],
     studio: it.studio ?? '',
     hasRatings: Boolean(it.ratings),
@@ -87,6 +87,19 @@ function cardOf(it) {
     card.score10 = Math.round((it.ratings.score / 1800) * 10) / 10
   }
   return card
+}
+
+/**
+ * 卡片摘要截断：列表卡片只显示单行省略号（0.4.9 定的样式），
+ * 详情页读的是 items/{id}.json 全文，所以派生卡片里放全文纯属浪费——
+ * 全库摘要 browse.json 会随条目数线性膨胀（9300 条时已到 5.6MB），
+ * 只在"显示全部/搜索"时才拉，太重了。这里按字数截断，详情不受影响。
+ */
+const CARD_SUMMARY_MAX = 160
+
+function clipCardSummary(text) {
+  if (text.length <= CARD_SUMMARY_MAX) return text
+  return text.slice(0, CARD_SUMMARY_MAX)
 }
 
 /* ── 年份轴 / latest / years ─────────────────────────────── */

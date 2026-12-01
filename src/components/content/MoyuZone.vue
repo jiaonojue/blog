@@ -30,6 +30,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { ArrowLeft, ArrowRight } from '@lucide/vue'
 import { MOYU_TABS, moyuActive, moyuTab, setMoyuTab, stepMoyu } from '@/composables/useMoyuZone'
+import { loadAnimeIndex, loadLatest } from '@/composables/useAnimeChronicle'
 
 /*
  * 五块都异步加载，并且只在“当前页/已访问页”真正挂载。
@@ -59,6 +60,40 @@ function ensureTabMounted(i: number) {
 function shouldMountTab(i: number) {
   return live.value && (i === CHRONICLE_TAB || mountedTabs.value.includes(i))
 }
+
+/*
+ * 年表入口预热。
+ *
+ * 【为什么】年表卡点开"进入年表"后，/anime 页还要下 chunk + 拉
+ * index/latest 才出内容，网络一般时点进去会白屏一拍。这里在摸鱼区
+ * 一出现就趁浏览器空闲把 chunk 和两份小 JSON 预取好——都是几十 KB
+ * 级别，不跟首屏抢带宽，用户真翻到年表页时基本零等待。
+ */
+let chronicleWarmed = false
+function warmChronicle() {
+  if (chronicleWarmed || typeof window === 'undefined') return
+  chronicleWarmed = true
+  const idle = (cb: () => void) => {
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void
+    }
+    if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(cb, { timeout: 2500 })
+    else window.setTimeout(cb, 1200)
+  }
+  idle(() => {
+    void import('@/pages/AnimeChronicle.vue')
+    void loadAnimeIndex()
+    void loadLatest()
+  })
+}
+
+watch(
+  live,
+  (on) => {
+    if (on) warmChronicle()
+  },
+  { immediate: true },
+)
 
 watch(
   moyuTab,
