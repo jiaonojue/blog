@@ -161,8 +161,12 @@ let cached = 0
 for (const [i, item] of targets.entries()) {
   const cacheFile = join(CACHE, `${item.id}.json`)
   if (existsSync(cacheFile)) {
-    cached++
-    continue
+    const old = readJson(cacheFile)
+    // 上次因为网络/403 失败的条目要重试，不能因为写了缓存就永远跳过
+    if (!old.error) {
+      cached++
+      continue
+    }
   }
 
   // 优先用中文名；中文名本身就是罗马音时再试原名
