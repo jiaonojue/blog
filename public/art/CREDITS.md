@@ -86,7 +86,7 @@
 | `girls/girl-l6.webp`（含 @2x） | 水手服小萝莉 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=6849187 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像之三，白底，2026-12-01 按脸重裁 |
 | `girls/girl-k1.webp`（含 @2x） | 银发兽耳蓝裙 | karv | https://safebooru.org/index.php?page=post&s=view&id=6903234 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，同画师成套 |
 | `girls/girl-c01.webp`（含 @2x） | 白发蓝瞳睡衣 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7175355 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，透明底，2026-12-01 按脸重裁 |
-| `girls/girl-c06.webp`（含 @2x） | 棕发泳装挥手 | 未标注 | https://safebooru.org （safebooru 检索，post ID 未能回查） | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像；缺原图 ID，构图仍偏右，待补 |
+| `girls/girl-c06.webp`（含 @2x） | 粉发女仆 Q 版 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7294360 | 仅个人展示 | 2026-12-01 | C | FAB 菜单头像；旧图缺原图 ID 且构图偏右，2026-12-01 换成这张大眼 Q 版并重新裁切 |
 | `girls/girl-c07.webp`（含 @2x） | 蓝发泳圈敬礼 | 未标注 | https://safebooru.org （safebooru 检索，post ID 未能回查） | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像；缺原图 ID |
 | `girls/girl-d05.webp`（含 @2x） | 紫发闭眼害羞 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=3876791 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像 |
 | `girls/girl-d07.webp`（含 @2x） | 金发红裙笑脸 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=6654709 | 仅个人展示 | 2026-11-29 | C | FAB 菜单头像，2026-12-01 按脸重裁 |

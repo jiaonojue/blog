@@ -546,7 +546,7 @@
           },
           {
             "label": "备注",
-            "html": "<ul>\n<li><code>girl-c06</code> 的 CREDITS 记录里没有 post ID，原图无法回查，构图仍偏右；要修得先找到出处</li>\n<li><code>public/art/CREDITS.md</code> 里 15 行头像的文件名一直是空的（<code>girls/.webp</code>），已补齐</li>\n<li>版本号三处对齐到 0.5.4（<code>package.json</code> / 设置面板 / 本文件），此前分别是 0.5.0、0.4.4、0.5.3</li>\n</ul>\n<hr>\n"
+            "html": "<ul>\n<li><code>girl-c06</code> 原图缺 post ID、构图偏右的问题已解决：换成 safebooru #7294360 的粉发大眼 Q 版，按脸重裁并补齐来源登记</li>\n<li><code>public/art/CREDITS.md</code> 里 15 行头像的文件名一直是空的（<code>girls/.webp</code>），已补齐</li>\n<li>版本号三处对齐到 0.5.4（<code>package.json</code> / 设置面板 / 本文件），此前分别是 0.5.0、0.4.4、0.5.3</li>\n</ul>\n<hr>\n"
           }
         ]
       },
