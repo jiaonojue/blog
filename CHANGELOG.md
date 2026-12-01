@@ -10,6 +10,36 @@ updated: 2026-11-30 23:45:33
 
 ---
 
+## [0.5.1] — 2026-12-01 17:54:26
+
+系统性补全 **2001–2011、2016–2027** 年日本动画年表，`items` 从 2233 条增至 **9312 条**。
+规则沿用既定约束：只收日本动画（`countryOfOrigin=JP`），标题优先中文译名，简介复制 Bangumi
+现成中文原文、不截断不自拟；Bangumi `summary` 含假名或汉字占比不达标的判为日文拒收留空。
+
+### 新增
+
+- **2001–2011、2016–2027 按年入库**：逐年执行 AniList 抓取 → IP 聚合建条 → 封面 WebP
+  优化 → Bangumi ID 映射 → GitHub Actions 抓取 BGM subject → 中文标题/简介回写 → 重名消歧
+  → `anime:build` 派生。共新增 7079 条，封面全部转为 300×450 WebP
+- **缺口可追踪**：新增 [docs/reports/anime-backfill-progress.md](docs/reports/anime-backfill-progress.md)
+  记录各年抓取/映射/回写/消歧统计与断点；重建
+  [docs/reports/anime-summary-missing.md](docs/reports/anime-summary-missing.md) 与 CSV，
+  当前 **5937 / 9312** 条缺简介（含 2025–2027 因 BGM 中文简介覆盖低被拒收的日文原文）
+
+### 变更
+
+- **中文标题回写**：各年份通过 BGM/AniList 映射补充中文标题；无可靠中文名的保留原名
+- **重名消歧**：跨年份/同名不同形态条目按年份、TV/OVA/剧场版/季数等后缀区分，避免
+  `anime:build` 冲突
+
+### 备注
+
+- 2025–2027 BGM 中文简介覆盖率低，`summaryRejectedJp` 分别为 260/294/294，多数留空属数据源现状
+- 1995–2000、2012–2015 仍有空简介与少量非中文标题待后续清理，缺失清单见报告
+- `npm run check` 全绿（secrets/typecheck/lint/format/build/check:assets）
+
+---
+
 ## [0.5.0] — 2026-11-30 23:45:33
 
 动漫年表补录 **1997—1999** 年间的日本动画，全库从 1826 条增至 **2233 条**。

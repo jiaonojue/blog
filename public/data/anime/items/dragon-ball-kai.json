@@ -1,0 +1,15 @@
+{
+  "id": "dragon-ball-kai",
+  "anilistId": 6033,
+  "title": "龙珠改",
+  "originalTitle": "ドラゴンボール改",
+  "aliases": ["Dragon Ball Z Kai"],
+  "year": 2009,
+  "status": "classic",
+  "cover": "/images/anime/dragon-ball-kai.webp",
+  "summary": "",
+  "introduction": "",
+  "studio": "Toei Animation",
+  "tags": ["动作", "冒险", "喜剧", "少年向", "超能力", "外星人"],
+  "note": ""
+}

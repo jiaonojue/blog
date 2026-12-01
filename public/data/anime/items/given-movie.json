@@ -1,0 +1,15 @@
+{
+  "id": "given-movie",
+  "anilistId": 111734,
+  "title": "电影 GIVEN",
+  "originalTitle": "映画 ギヴン",
+  "aliases": ["Given The Movie"],
+  "year": 2020,
+  "status": "finished",
+  "cover": "/images/anime/given-movie.webp",
+  "summary": "",
+  "introduction": "",
+  "studio": "Lerche",
+  "tags": ["剧情", "音乐", "恋爱", "乐队", "三角关系"],
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+}

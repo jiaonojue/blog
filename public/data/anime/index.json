@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T15:51:41.456Z",
-  "total": 2233,
+  "generatedAt": "2026-12-01T09:45:48.333Z",
+  "total": 9312,
   "rated": 174,
   "years": [
     {
@@ -26,51 +26,51 @@
     },
     {
       "year": 2000,
-      "count": 0
+      "count": 129
     },
     {
       "year": 2001,
-      "count": 1
+      "count": 171
     },
     {
       "year": 2002,
-      "count": 0
+      "count": 179
     },
     {
       "year": 2003,
-      "count": 1
+      "count": 174
     },
     {
       "year": 2004,
-      "count": 0
+      "count": 215
     },
     {
       "year": 2005,
-      "count": 3
+      "count": 217
     },
     {
       "year": 2006,
-      "count": 7
+      "count": 277
     },
     {
       "year": 2007,
-      "count": 6
+      "count": 257
     },
     {
       "year": 2008,
-      "count": 4
+      "count": 248
     },
     {
       "year": 2009,
-      "count": 6
+      "count": 266
     },
     {
       "year": 2010,
-      "count": 10
+      "count": 272
     },
     {
       "year": 2011,
-      "count": 11
+      "count": 305
     },
     {
       "year": 2012,
@@ -90,51 +90,51 @@
     },
     {
       "year": 2016,
-      "count": 12
+      "count": 442
     },
     {
       "year": 2017,
-      "count": 15
+      "count": 432
     },
     {
       "year": 2018,
-      "count": 15
+      "count": 422
     },
     {
       "year": 2019,
-      "count": 11
+      "count": 371
     },
     {
       "year": 2020,
-      "count": 8
+      "count": 345
     },
     {
       "year": 2021,
-      "count": 4
+      "count": 418
     },
     {
       "year": 2022,
-      "count": 10
+      "count": 377
     },
     {
       "year": 2023,
-      "count": 5
+      "count": 415
     },
     {
       "year": 2024,
-      "count": 1
+      "count": 393
     },
     {
       "year": 2025,
-      "count": 0
+      "count": 396
     },
     {
       "year": 2026,
-      "count": 0
+      "count": 382
     },
     {
       "year": 2027,
-      "count": 0
+      "count": 106
     }
   ]
 }

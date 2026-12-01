@@ -1,0 +1,15 @@
+{
+  "id": "monster",
+  "anilistId": 19,
+  "title": "怪物",
+  "originalTitle": "MONSTER",
+  "aliases": ["Monster"],
+  "year": 2004,
+  "status": "classic",
+  "cover": "/images/anime/monster.webp",
+  "summary": "",
+  "introduction": "",
+  "studio": "MADHOUSE",
+  "tags": ["剧情", "恐怖", "悬疑", "心理", "惊悚", "青年向"],
+  "note": ""
+}

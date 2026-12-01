@@ -1,0 +1,15 @@
+{
+  "id": "hello-world",
+  "anilistId": 106240,
+  "title": "你好 世界",
+  "originalTitle": "HELLO WORLD",
+  "aliases": [],
+  "year": 2019,
+  "status": "finished",
+  "cover": "/images/anime/hello-world.webp",
+  "summary": "",
+  "introduction": "",
+  "studio": "Graphinica",
+  "tags": ["剧情", "心理", "恋爱", "科幻", "虚拟世界", "悲剧"],
+  "note": "本 IP 仅有剧场版/OVA，无 TV 本篇"
+}
