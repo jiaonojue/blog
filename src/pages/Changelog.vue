@@ -12,6 +12,8 @@
  *   构建脚本把 CHANGELOG.md 按版本拆好写进 content.json，
  *   和 now / about 同一条管线。改完 md 跑一次构建就更新。
  */
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { ChevronDown } from '@lucide/vue'
 import { changelog } from '@/composables/useContent'
 import { useSeo } from '@/composables/useSeo'
 import TapeLabel from '@/components/ui/TapeLabel.vue'
@@ -30,6 +32,77 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
   if (/新增|feat/i.test(label)) return 'accent'
   return 'neutral'
 }
+
+/* ── 分页：默认只铺最近 10 話，滚到底自动续 ──────────────── */
+
+/**
+ * 【为什么是 10】
+ *   13 个版本一次铺开时，这一页要滚很久才能到底。站主要的是"看得全"，
+ *   而不是"一开始就全摊开"——先给最近 10 条，剩下的滑到末尾再取。
+ */
+const PAGE_SIZE = 10
+
+const shownCount = ref(PAGE_SIZE)
+
+const entries = computed(() => changelog.entries)
+const visible = computed(() => entries.value.slice(0, shownCount.value))
+const hasMore = computed(() => shownCount.value < entries.value.length)
+const remaining = computed(() => entries.value.length - shownCount.value)
+
+/** 底部哨兵：滚进视口就续一页 */
+const sentinel = ref<HTMLElement | null>(null)
+let observer: IntersectionObserver | null = null
+
+function loadMore(): void {
+  if (!hasMore.value) return
+  shownCount.value = Math.min(shownCount.value + PAGE_SIZE, entries.value.length)
+}
+
+/**
+ * 哨兵重新进入视口后要能再次触发。
+ * IntersectionObserver 只在"状态变化"时回调，续完一页后哨兵若仍在视口内
+ * 就不会再回调——所以每次续完都重建一次观察器。
+ */
+function armSentinel(): void {
+  observer?.disconnect()
+  observer = null
+  const el = sentinel.value
+  if (!el || typeof IntersectionObserver === 'undefined') return
+
+  observer = new IntersectionObserver(
+    (list) => {
+      if (!list.some((e) => e.isIntersecting)) return
+      if (!hasMore.value) return
+      loadMore()
+      // 让 DOM 先更新，再重新观察新的哨兵位置
+      requestAnimationFrame(armSentinel)
+    },
+    { rootMargin: '0px 0px 240px 0px' },
+  )
+  observer.observe(el)
+}
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  observer = null
+})
+
+/**
+ * 哨兵是 v-if 里的元素，挂载时机跟着 entries 走，所以用 watch 而不是 onMounted。
+ * ssg 预渲染时 entries 是同步就绪的，这里一次就能观察到。
+ */
+watch(
+  sentinel,
+  (el) => {
+    if (!el) {
+      observer?.disconnect()
+      observer = null
+      return
+    }
+    void nextTick(armSentinel)
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
@@ -54,7 +127,7 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
     />
 
     <ol v-else class="cl-issues">
-      <li v-for="entry in changelog.entries" :key="entry.version" class="cl-issue">
+      <li v-for="entry in visible" :key="entry.version" class="cl-issue">
         <!-- 話号 + 引导点，跟文章目次是同一副骨架 -->
         <div class="cl-issue-head">
           <span class="cl-chapter">第 {{ String(entry.chapter).padStart(2, '0') }} 話</span>
@@ -81,6 +154,18 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
         </div>
       </li>
     </ol>
+
+    <!--
+      续载区：滚到底自动加载。
+      按钮是兜底——观察器不可用时（老 WebView、禁用 JS 的极端环境）还能点。
+    -->
+    <div v-if="changelog.entries.length" ref="sentinel" class="cl-more">
+      <button v-if="hasMore" type="button" class="cl-more-btn" @click="loadMore">
+        <ChevronDown :size="14" :stroke-width="2" aria-hidden="true" />
+        再翻 {{ Math.min(PAGE_SIZE, remaining) }} 話
+      </button>
+      <p v-else class="cl-more-end">已到卷末 · 共 {{ entries.length }} 話</p>
+    </div>
 
     <WashiDivider label="end of volume" />
 
@@ -256,5 +341,41 @@ function toneOf(label: string): 'accent' | 'neutral' | 'warn' {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ── 续载区 ──────────────────────────────────────────────── */
+.cl-more {
+  display: flex;
+  justify-content: center;
+  padding: 26px 0 8px;
+}
+
+.cl-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.cl-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 卷末标记：比按钮再退一步，像版权页最后那行小字 */
+.cl-more-end {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  opacity: 0.75;
 }
 </style>
