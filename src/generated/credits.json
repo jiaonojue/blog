@@ -220,8 +220,28 @@
     "note": "纯 SVG 手写，无外部素材"
   },
   {
-    "file": "og-default.webp` / `og-posts.webp` / `og-favorites.webp",
-    "title": "分享卡片底图",
+    "file": "og-default.webp",
+    "title": "分享卡片底图（默认）",
+    "author": "本站自制",
+    "source": "—",
+    "license": "本站所有",
+    "date": "2026-11-25",
+    "level": "A",
+    "note": "用 hero.webp 加工而成，WebP 版"
+  },
+  {
+    "file": "og-posts.webp",
+    "title": "分享卡片底图（文章）",
+    "author": "本站自制",
+    "source": "—",
+    "license": "本站所有",
+    "date": "2026-11-25",
+    "level": "A",
+    "note": "用 hero.webp 加工而成，WebP 版"
+  },
+  {
+    "file": "og-favorites.webp",
+    "title": "分享卡片底图（收藏）",
     "author": "本站自制",
     "source": "—",
     "license": "本站所有",

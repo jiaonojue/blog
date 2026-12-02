@@ -49,7 +49,9 @@
 | `../gallery/seaside-dusk.webp` | 海边黄昏 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=3635505 | 仅个人展示 | 2026-11-25 | C | 原创风景插画 |
 | `../gallery/window-afternoon.webp` | 走廊光影 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7250237 | 仅个人展示 | 2026-11-25 | C | 原创插画 |
 | `favicon.svg` | 印章图标 | 本站自制 | — | 本站所有 | 2026-11-25 | A | 纯 SVG 手写，无外部素材 |
-| `og-default.webp` / `og-posts.webp` / `og-favorites.webp` | 分享卡片底图 | 本站自制 | — | 本站所有 | 2026-11-25 | A | 用 hero.webp 加工而成，WebP 版 |
+| `og-default.webp` | 分享卡片底图（默认） | 本站自制 | — | 本站所有 | 2026-11-25 | A | 用 hero.webp 加工而成，WebP 版 |
+| `og-posts.webp` | 分享卡片底图（文章） | 本站自制 | — | 本站所有 | 2026-11-25 | A | 用 hero.webp 加工而成，WebP 版 |
+| `og-favorites.webp` | 分享卡片底图（收藏） | 本站自制 | — | 本站所有 | 2026-11-25 | A | 用 hero.webp 加工而成，WebP 版 |
 | `bg/bg-02.webp` | 草坡与云 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7338193 | 仅个人展示 | 2026-11-26 | C | 背景图，暖调草地 |
 | `bg/bg-03.webp` | 秋日小屋 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7320516 | 仅个人展示 | 2026-11-26 | C | 背景图，秋色 |
 | `bg/bg-04.webp` | 峡谷城堡 | 未标注 | https://safebooru.org/index.php?page=post&s=view&id=7318491 | 仅个人展示 | 2026-11-26 | C | 背景图，暖橙奇幻 |

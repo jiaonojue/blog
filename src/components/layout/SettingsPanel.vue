@@ -33,7 +33,7 @@ function toggleNav(key: string) {
     : [...hidden, key]
 }
 
-const version = '0.5.5'
+const version = '0.5.6'
 </script>
 
 <template>
