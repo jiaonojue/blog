@@ -528,10 +528,34 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-12-01 22:18:03",
+    "updated": "2026-12-02 20:13:24",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.5.5",
+        "date": "2026-12-02 20:13:24",
+        "lead": "<p>这一版是<strong>数据合规修复</strong>。0.5.4 之后有一批番剧简介的写入方式偏离了 0.4.8 定下的规矩，\n本次全部纠正，并把机翻管道推进到第 16 批。</p>\n",
+        "groups": [
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>309 条 Bangumi 中文原文被自撰评论覆盖</strong>：<code>9312473f</code> 把原本从 Bangumi 复制的\n现成简介换成了归纳性评论（如《孤独摇滚》原文被换成「现象级黑马」这类评价）。\n这违反 <code>docs/anime-data-rules.md</code> §7「简介直接复制现成原文，不自己概括」。\n已逐条从 <code>9312473f~1</code> 恢复 <code>summary</code> 与 <code>introduction</code></li>\n<li><strong>356 条自撰简介清空</strong>：其中 295 条是「XXXX 年首播的电视动画…」公式句——正是 0.4.8\n明令清空过的那类。剩余 59 条虽句式像百科，但<strong>在萌娘 / 百度百科 / Bangumi 三处缓存里\n均无法溯源</strong>（萌娘 280 个缓存中摘录为空、BGM 缓存仅剩 3 个测试文件），故一并清空，\n宁可留空也不放来源不明的文案</li>\n<li><strong>清理文案源文件</strong>：违规内容来自 <code>raw/anime/copywriting/batch-*.json</code>。若只改 items\n而不清源，下次 <code>anime:copy</code> 会把它们重新写回。已从源文件移除 977 个条目，\n<code>batch-2012-d.json</code>、<code>batch-2012-f.json</code> 清空后删除</li>\n<li><strong>删除 <code>scripts/anime/fetch-baike.mjs</code></strong>：该脚本此前只提交了代码、一次都没实跑\n（<code>raw/anime/baike/</code> 始终为空），留着容易被误认为「已有百度百科补录能力」。待真要补时重写</li>\n</ul>\n"
+          },
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>机翻第 16 批</strong>：50 条（2025 年 37 条 + 2024 年 13 条），源为 AniList 英文简介，\n经翻译润色后写入 <code>raw/anime/copywriting/mt-016.json</code>，并走 <code>mark-mt.mjs</code> 在\n<code>note</code> 打上「【简介由 AniList 英文简介机器翻译并润色】」标记，详情页可见。\n机翻累计 <strong>807 条</strong></li>\n</ul>\n"
+          },
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>缺失清单重新生成</strong>：<code>docs/reports/anime-summary-missing.{md,csv}</code> 从过期的 5937 条\n更新为当前真实值 <strong>5129 / 9312</strong>。此前那份是 0.5.1 时生成的，之后补录的\n简介从未反映进去</li>\n</ul>\n"
+          },
+          {
+            "label": "备注",
+            "html": "<ul>\n<li>简介现状：<strong>4183 条有简介（其中 807 条为机翻标注）、5129 条留空</strong>。\n留空的大多数是 Bangumi 只提供日文原文、按语言校验拒收的条目，属数据源现状</li>\n<li>机翻口径不变：只处理「原本为空 + 有 AniList 英文简介 + 未登记过」的条目，\n断点续跑靠 <code>mt-report.json</code> 去重，操作步骤见 <code>raw/anime/mt-progress.md</code></li>\n<li><code>npm run check</code> 全绿（secrets / typecheck / lint / format / build / assets）</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
         "version": "0.5.4",
         "date": "2026-12-01 22:18:03",
         "lead": "<p>这一轮全部是&quot;用起来别扭&quot;的地方：年份点不到、长列表掉帧、便签板等半天、手机上要横着拖。</p>\n",
@@ -551,7 +575,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 3,
         "version": "0.5.3",
         "date": "2026-12-01 21:07:40",
         "lead": "",
@@ -563,7 +587,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 4,
         "version": "0.5.2",
         "date": "2026-12-01 20:50:23",
         "lead": "<p>针对&quot;首屏慢 / 年表入口出现慢&quot;的一轮性能优化，外加一批动效修复。</p>\n",
@@ -579,7 +603,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 5,
         "version": "0.5.1",
         "date": "2026-12-01 17:54:26",
         "lead": "<p>系统性补全 <strong>2001–2011、2016–2027</strong> 年日本动画年表，<code>items</code> 从 2233 条增至 <strong>9312 条</strong>。\n规则沿用既定约束：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不自拟；Bangumi <code>summary</code> 含假名或汉字占比不达标的判为日文拒收留空。</p>\n",
@@ -599,7 +623,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 6,
         "version": "0.5.0",
         "date": "2026-11-30 23:45:33",
         "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
@@ -619,7 +643,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 7,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -631,7 +655,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 8,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -655,7 +679,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 9,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -675,7 +699,7 @@
         ]
       },
       {
-        "chapter": 9,
+        "chapter": 10,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -695,7 +719,7 @@
         ]
       },
       {
-        "chapter": 10,
+        "chapter": 11,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -715,7 +739,7 @@
         ]
       },
       {
-        "chapter": 11,
+        "chapter": 12,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",
