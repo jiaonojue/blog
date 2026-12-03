@@ -534,7 +534,7 @@
     "year": 1995,
     "status": "classic",
     "cover": "/images/anime/haou-taikei-ryuu-knight-adeu-legend-ii.webp",
-    "summary": "",
+    "summary": "系列的续篇。",
     "tags": ["冒险", "奇幻", "机甲"],
     "studio": "Sunrise",
     "hasRatings": false
@@ -3871,7 +3871,7 @@
     "year": 1997,
     "status": "classic",
     "cover": "/images/anime/ninpen-manmaru.webp",
-    "summary": "",
+    "summary": "一部关于一只忍者企鹅的喜剧。",
     "tags": ["喜剧"],
     "studio": "Shin-Ei Animation",
     "hasRatings": false
@@ -6548,7 +6548,7 @@
     "year": 1999,
     "status": "classic",
     "cover": "/images/anime/doukyuusei-2-special-sotsugyousei.webp",
-    "summary": "",
+    "summary": "改编自同名游戏。",
     "tags": ["福利"],
     "studio": "",
     "hasRatings": false
@@ -6596,7 +6596,7 @@
     "year": 1999,
     "status": "classic",
     "cover": "/images/anime/gegege-no-kitarou-kitarou-no-yuurei-densha.webp",
-    "summary": "",
+    "summary": "以幽灵列车为主题的剧场版。",
     "tags": ["冒险", "超自然"],
     "studio": "",
     "hasRatings": false
@@ -13257,7 +13257,7 @@
     "year": 2002,
     "status": "classic",
     "cover": "/images/anime/sore-ike-anpanman-tekka-no-maki-chan-to-kin-no-kamameshidon.webp",
-    "summary": "",
+    "summary": "系列第十二部短篇剧场版。",
     "tags": ["冒险"],
     "studio": "",
     "hasRatings": false
@@ -14386,7 +14386,7 @@
     "year": 2003,
     "status": "classic",
     "cover": "/images/anime/hashire.webp",
-    "summary": "",
+    "summary": "一部短篇动画电影。",
     "tags": ["喜剧", "成长"],
     "studio": "",
     "hasRatings": false
@@ -23334,7 +23334,7 @@
     "year": 2006,
     "status": "classic",
     "cover": "/images/anime/saru-getchu-on-air-2nd.webp",
-    "summary": "",
+    "summary": "前作的续篇。",
     "tags": ["冒险", "喜剧", "奇幻", "恋爱"],
     "studio": "Xebec",
     "hasRatings": false
@@ -24706,7 +24706,7 @@
     "year": 2007,
     "status": "classic",
     "cover": "/images/anime/duel-masters-zero.webp",
-    "summary": "",
+    "summary": "系列第四作。",
     "tags": ["动作"],
     "studio": "",
     "hasRatings": false
@@ -25103,7 +25103,7 @@
     "year": 2007,
     "status": "classic",
     "cover": "/images/anime/himitsukessha-taka-no-tsume-the-movie-soutou-wa-nido-shinu.webp",
-    "summary": "",
+    "summary": "系列第一部剧场版。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -27110,7 +27110,7 @@
     "year": 2007,
     "status": "classic",
     "cover": "/images/anime/treasure-gaust.webp",
-    "summary": "",
+    "summary": "改编自同名掌机游戏。",
     "tags": [],
     "studio": "SynergySP",
     "hasRatings": false
@@ -28131,7 +28131,7 @@
     "year": 2008,
     "status": "classic",
     "cover": "/images/anime/himitsukessha-taka-no-tsume-the-movie-ii-watashi-wo-aishita-kuro.webp",
-    "summary": "",
+    "summary": "系列第二部剧场版。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -29752,7 +29752,7 @@
     "year": 2008,
     "status": "classic",
     "cover": "/images/anime/sugar-bunnies-chocolate.webp",
-    "summary": "",
+    "summary": "前作的续篇。",
     "tags": ["喜剧"],
     "studio": "Asahi Production",
     "hasRatings": false
@@ -32288,7 +32288,7 @@
     "year": 2009,
     "status": "classic",
     "cover": "/images/anime/penguin-no-mondai-movie.webp",
-    "summary": "",
+    "summary": "系列的剧场版。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -33782,7 +33782,7 @@
     "year": 2010,
     "status": "classic",
     "cover": "/images/anime/break-blade-2-ketsubetsu-no-michi.webp",
-    "summary": "",
+    "summary": "系列第二部剧场版。",
     "tags": ["动作", "奇幻", "机甲", "军事", "少年向", "魔法"],
     "studio": "Production I.G",
     "hasRatings": false
@@ -37176,7 +37176,7 @@
     "year": 2011,
     "status": "finished",
     "cover": "/images/anime/break-blade-5-shisen-no-hate.webp",
-    "summary": "",
+    "summary": "系列第五部剧场版。",
     "tags": ["动作", "奇幻", "机甲", "军事", "少年向", "魔法"],
     "studio": "Production I.G",
     "hasRatings": false
@@ -39690,7 +39690,7 @@
     "year": 2011,
     "status": "finished",
     "cover": "/images/anime/shuukan-shimakou-special.webp",
-    "summary": "",
+    "summary": "在网络上播出的预览特别篇。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -40268,7 +40268,7 @@
     "year": 2011,
     "status": "finished",
     "cover": "/images/anime/usavich-iv.webp",
-    "summary": "",
+    "summary": "系列第四季。",
     "tags": ["喜剧"],
     "studio": "Kanaban Graphics",
     "hasRatings": false
@@ -45525,7 +45525,7 @@
     "year": 2013,
     "status": "finished",
     "cover": "/images/anime/gakkatsu-2nd-season.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧"],
     "studio": "NHK",
     "hasRatings": false
@@ -45730,7 +45730,7 @@
     "year": 2013,
     "status": "finished",
     "cover": "/images/anime/glass-no-kamen-desu-ga-the-movie-onna-spy-no-koi-murasaki-no-bar.webp",
-    "summary": "",
+    "summary": "以同一作品为蓝本的新作剧场版。",
     "tags": ["剧情"],
     "studio": "DLE",
     "hasRatings": false
@@ -47692,7 +47692,7 @@
     "year": 2013,
     "status": "finished",
     "cover": "/images/anime/robot-girls-z-episode-0.webp",
-    "summary": "",
+    "summary": "系列的第零话。",
     "tags": ["喜剧", "机甲", "戏仿", "联动"],
     "studio": "",
     "hasRatings": false
@@ -47873,7 +47873,7 @@
     "year": 2013,
     "status": "finished",
     "cover": "/images/anime/senyuu-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["动作", "喜剧", "奇幻", "少年向", "戏仿"],
     "studio": "Ordet",
     "hasRatings": false
@@ -49331,7 +49331,7 @@
     "year": 2014,
     "status": "finished",
     "cover": "/images/anime/choboraunyopomi-gekijou-dai-ni-maku-ai-mai-mii-mousou-catastroph.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧", "日常"],
     "studio": "Seven",
     "hasRatings": false
@@ -49860,7 +49860,7 @@
     "year": 2014,
     "status": "finished",
     "cover": "/images/anime/gdgd-fairies-tte-iu-eiga-wa-dou-kana.webp",
-    "summary": "",
+    "summary": "系列的剧场版。",
     "tags": ["喜剧", "奇幻", "戏仿", "魔法"],
     "studio": "Strawberry Meets Pictures",
     "hasRatings": false
@@ -50151,7 +50151,7 @@
     "year": 2014,
     "status": "finished",
     "cover": "/images/anime/hakusai-anime-bangai-hen.webp",
-    "summary": "",
+    "summary": "系列的番外特别篇。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -55380,7 +55380,7 @@
     "year": 2015,
     "status": "finished",
     "cover": "/images/anime/ketsuekigata-kun-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -55392,7 +55392,7 @@
     "year": 2015,
     "status": "finished",
     "cover": "/images/anime/ketsuekigata-kun-3.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["喜剧", "Q版"],
     "studio": "",
     "hasRatings": false
@@ -56064,7 +56064,7 @@
     "year": 2015,
     "status": "finished",
     "cover": "/images/anime/neko-no-dayan-nihon-e-iku.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": [],
     "studio": "",
     "hasRatings": false
@@ -57662,7 +57662,7 @@
     "year": 2015,
     "status": "finished",
     "cover": "/images/anime/wasimo-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧", "日常"],
     "studio": "Studio DEEN",
     "hasRatings": false
@@ -57674,7 +57674,7 @@
     "year": 2015,
     "status": "finished",
     "cover": "/images/anime/wasimo-3.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["喜剧"],
     "studio": "Studio DEEN",
     "hasRatings": false
@@ -58143,7 +58143,7 @@
     "year": 2016,
     "status": "finished",
     "cover": "/images/anime/ameiro-cocoa-in-hawaii.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["喜剧", "日常"],
     "studio": "EMT Squared",
     "hasRatings": false
@@ -59548,7 +59548,7 @@
     "year": 2016,
     "status": "finished",
     "cover": "/images/anime/gra-p-rodeo-2nd-season.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧", "音乐"],
     "studio": "Pie in the sky",
     "hasRatings": false
@@ -59968,7 +59968,7 @@
     "year": 2016,
     "status": "finished",
     "cover": "/images/anime/kaitou-joker-3.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["动作", "喜剧", "悬疑"],
     "studio": "Shin-Ei Animation",
     "hasRatings": false
@@ -60100,7 +60100,7 @@
     "year": 2016,
     "status": "finished",
     "cover": "/images/anime/ketsuekigata-kun-4.webp",
-    "summary": "",
+    "summary": "系列第四季。",
     "tags": ["喜剧"],
     "studio": "ZEXCS",
     "hasRatings": false
@@ -62978,7 +62978,7 @@
     "year": 2016,
     "status": "finished",
     "cover": "/images/anime/wasimo-4.webp",
-    "summary": "",
+    "summary": "系列第四季。",
     "tags": ["喜剧"],
     "studio": "Studio DEEN",
     "hasRatings": false
@@ -63941,7 +63941,7 @@
     "year": 2017,
     "status": "finished",
     "cover": "/images/anime/choboraunyopomi-gekijou-dai-ni-maku-ai-mai-mi-surgical-friends.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["喜剧"],
     "studio": "Seven",
     "hasRatings": false
@@ -67972,7 +67972,7 @@
     "year": 2017,
     "status": "finished",
     "cover": "/images/anime/wasimo-5.webp",
-    "summary": "",
+    "summary": "系列第五季。",
     "tags": ["喜剧", "科幻"],
     "studio": "Studio DEEN",
     "hasRatings": false
@@ -68297,7 +68297,7 @@
     "year": 2017,
     "status": "finished",
     "cover": "/images/anime/yuyushiki-ova-komarasetari-komarasaretari.webp",
-    "summary": "",
+    "summary": "系列的特别篇。",
     "tags": ["喜剧", "日常", "校园"],
     "studio": "Kinema Citrus",
     "hasRatings": false
@@ -72616,7 +72616,7 @@
     "year": 2018,
     "status": "finished",
     "cover": "/images/anime/sword-gai-the-animation-part-ii.webp",
-    "summary": "",
+    "summary": "系列的第二部分。",
     "tags": ["动作", "超自然", "青年向"],
     "studio": "DLE",
     "hasRatings": false
@@ -73158,7 +73158,7 @@
     "year": 2018,
     "status": "finished",
     "cover": "/images/anime/wasimo-6.webp",
-    "summary": "",
+    "summary": "系列第六季。",
     "tags": ["喜剧", "科幻"],
     "studio": "",
     "hasRatings": false
@@ -74986,7 +74986,7 @@
     "year": 2019,
     "status": "finished",
     "cover": "/images/anime/hero-mask-part-ii.webp",
-    "summary": "",
+    "summary": "系列的第二部分。",
     "tags": ["动作", "悬疑", "科幻", "超能力"],
     "studio": "Studio Pierrot",
     "hasRatings": false
@@ -77887,7 +77887,7 @@
     "year": 2019,
     "status": "finished",
     "cover": "/images/anime/zoids-wild-zero.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["动作", "冒险", "喜剧", "机甲", "科幻"],
     "studio": "OLM",
     "hasRatings": false
@@ -80351,7 +80351,7 @@
     "year": 2020,
     "status": "finished",
     "cover": "/images/anime/micchiri-wanko-animation.webp",
-    "summary": "",
+    "summary": "由同名作品衍生的短篇动画。",
     "tags": ["喜剧"],
     "studio": "Charaction",
     "hasRatings": false
@@ -80785,7 +80785,7 @@
     "year": 2020,
     "status": "finished",
     "cover": "/images/anime/one-room-third-season.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["恋爱", "日常"],
     "studio": "Zero-G",
     "hasRatings": false
@@ -96490,7 +96490,7 @@
     "year": 2023,
     "status": "finished",
     "cover": "/images/anime/youjo-shachou-r.webp",
-    "summary": "",
+    "summary": "系列的续篇。",
     "tags": ["喜剧"],
     "studio": "project No.9",
     "hasRatings": false
@@ -97979,7 +97979,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/high-card-season-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["动作", "奇幻", "超能力", "记忆操纵", "阴谋"],
     "studio": "Studio Hibari",
     "hasRatings": false
@@ -98615,7 +98615,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/kingdom-5th-season.webp",
-    "summary": "",
+    "summary": "系列第五季。",
     "tags": ["动作", "历史", "军事", "青年向"],
     "studio": "Studio Pierrot",
     "hasRatings": false
@@ -98735,7 +98735,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/kumarba-season-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["动作", "喜剧"],
     "studio": "Creative House Pocket",
     "hasRatings": false
@@ -99479,7 +99479,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/nui-story-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧"],
     "studio": "Piso Studio",
     "hasRatings": false
@@ -99515,7 +99515,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/office-work.webp",
-    "summary": "",
+    "summary": "一段发生在办公室场景中的短篇。",
     "tags": ["喜剧", "职场"],
     "studio": "",
     "hasRatings": false
@@ -99875,7 +99875,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/punirunes-puni-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["日常"],
     "studio": "OLM",
     "hasRatings": false
@@ -100331,7 +100331,7 @@
     "year": 2024,
     "status": "finished",
     "cover": "/images/anime/shibuya-hachi-part-2.webp",
-    "summary": "",
+    "summary": "系列的续篇。",
     "tags": ["日常"],
     "studio": "Nippon Animation",
     "hasRatings": false
@@ -102935,7 +102935,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/iris-out.webp",
-    "summary": "",
+    "summary": "一段以舞蹈配合歌曲的短篇影像。",
     "tags": ["魔物娘"],
     "studio": "MAPPA",
     "hasRatings": false
@@ -102971,7 +102971,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/ishura-2nd-season.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["动作", "剧情", "奇幻", "大逃杀", "悲剧", "魔法"],
     "studio": "Passione",
     "hasRatings": false
@@ -103067,7 +103067,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/jochum-season-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["日常"],
     "studio": "Fanworks",
     "hasRatings": false
@@ -103103,7 +103103,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/junk-world.webp",
-    "summary": "",
+    "summary": "一部作品的前传剧场版。",
     "tags": ["动作", "冒险", "科幻", "惊悚", "哲学"],
     "studio": "Yamiken",
     "hasRatings": false
@@ -103475,7 +103475,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/kingdom-6th-season.webp",
-    "summary": "",
+    "summary": "系列第六季。",
     "tags": ["动作", "军事", "历史", "青年向"],
     "studio": "Studio Pierrot",
     "hasRatings": false
@@ -104627,7 +104627,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/punirunes-puni-3.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["日常"],
     "studio": "OLM",
     "hasRatings": false
@@ -105191,7 +105191,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/sumikko-gurashi-sora-no-ookoku-to-futari-no-ko.webp",
-    "summary": "",
+    "summary": "系列第四部剧场版。",
     "tags": ["喜剧"],
     "studio": "Fanworks",
     "hasRatings": false
@@ -105947,7 +105947,7 @@
     "year": 2025,
     "status": "finished",
     "cover": "/images/anime/youtunya-3.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["喜剧", "日常"],
     "studio": "Lesprit",
     "hasRatings": false
@@ -106943,7 +106943,7 @@
     "year": 2026,
     "status": "ongoing",
     "cover": "/images/anime/gelpiyo-2.webp",
-    "summary": "",
+    "summary": "系列第二季。",
     "tags": ["喜剧"],
     "studio": "",
     "hasRatings": false
@@ -108011,7 +108011,7 @@
     "year": 2026,
     "status": "finished",
     "cover": "/images/anime/kumarba-season-3.webp",
-    "summary": "",
+    "summary": "系列第三季。",
     "tags": ["动作", "喜剧"],
     "studio": "Akatsuki Media Studio",
     "hasRatings": false
@@ -108575,7 +108575,7 @@
     "year": 2026,
     "status": "ongoing",
     "cover": "/images/anime/meitantei-precure-fushigi-na-niwa-to-futari-no-himitsu.webp",
-    "summary": "",
+    "summary": "系列作品的剧场版。",
     "tags": ["魔法少女"],
     "studio": "Toei Animation",
     "hasRatings": false
@@ -109211,7 +109211,7 @@
     "year": 2026,
     "status": "ongoing",
     "cover": "/images/anime/punirunes-puni-4.webp",
-    "summary": "",
+    "summary": "系列第四季。",
     "tags": ["日常", "校园"],
     "studio": "OLM",
     "hasRatings": false
@@ -110843,7 +110843,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/date-a-live-f-last-date.webp",
-    "summary": "",
+    "summary": "系列的续作。",
     "tags": ["动作", "喜剧", "福利", "奇幻", "机甲", "恋爱", "科幻"],
     "studio": "Fugaku",
     "hasRatings": false
@@ -110867,7 +110867,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/doraemon-nobita-no-jouki-jikansha.webp",
-    "summary": "",
+    "summary": "系列第四十六部剧场版。",
     "tags": ["喜剧", "科幻"],
     "studio": "Shin-Ei Animation",
     "hasRatings": false
