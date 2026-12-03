@@ -80,6 +80,13 @@ function safePath(base, relPath) {
   return abs
 }
 
+function contentPath(p) {
+  // 允许用户从仓库根写 content/...，统一收成相对 content/ 的路径
+  return String(p || '')
+    .replace(/^\/+/, '')
+    .replace(/^content\//, '')
+}
+
 function ensureDir(p) {
   mkdirSync(p, { recursive: true })
 }
@@ -181,14 +188,14 @@ async function apiPosts(req, res) {
 
 async function apiPostGet(req, res, url) {
   const rel = url.searchParams.get('path')
-  const abs = safePath(CONTENT, rel)
+  const abs = safePath(CONTENT, contentPath(rel))
   if (!existsSync(abs)) return fail(res, 404, '文章不存在')
   json(res, 200, { ok: true, path: rel, content: readFileSync(abs, 'utf8') })
 }
 
 async function apiPostSave(req, res) {
   const body = await readBody(req)
-  const abs = safePath(CONTENT, body.path)
+  const abs = safePath(CONTENT, contentPath(body.path))
   if (extname(abs) !== '.md') return fail(res, 400, '只允许保存 .md 文件')
   if (typeof body.content !== 'string' || !body.content.trim()) return fail(res, 400, '内容为空')
 
@@ -216,7 +223,7 @@ async function apiPostSave(req, res) {
 
 async function apiPostDelete(req, res) {
   const body = await readBody(req)
-  const abs = safePath(CONTENT, body.path)
+  const abs = safePath(CONTENT, contentPath(body.path))
   if (!existsSync(abs)) return fail(res, 404, '文章不存在')
   const bak = backup(abs)
   rmSync(abs)
@@ -238,14 +245,14 @@ async function apiPages(req, res) {
 
 async function apiPageGet(req, res, url) {
   const rel = url.searchParams.get('path')
-  const abs = safePath(CONTENT, rel)
+  const abs = safePath(CONTENT, contentPath(rel))
   if (!existsSync(abs)) return fail(res, 404, '页面不存在')
   json(res, 200, { ok: true, path: rel, content: readFileSync(abs, 'utf8') })
 }
 
 async function apiPageSave(req, res) {
   const body = await readBody(req)
-  const abs = safePath(CONTENT, body.path)
+  const abs = safePath(CONTENT, contentPath(body.path))
   if (extname(abs) !== '.md') return fail(res, 400, '只允许保存 .md 文件')
   if (typeof body.content !== 'string' || !body.content.trim()) return fail(res, 400, '内容为空')
   const bak = backup(abs)
