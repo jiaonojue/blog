@@ -72,11 +72,16 @@ const selectedTag = ref('')
 
 const filtering = computed(() => query.value.trim() !== '' || selectedTag.value !== '')
 
+/** 总目（browse.json）首次加载中：空网格时显示"正在翻总目"而不是"没找到" */
+const browseLoading = ref(false)
+
 watch(filtering, (on) => {
   if (on && browse.value === null) {
+    browseLoading.value = true
     loadBrowse()
       .then((all) => (browse.value = all))
       .catch(() => (browse.value = []))
+      .finally(() => (browseLoading.value = false))
   }
 })
 
@@ -96,7 +101,8 @@ const filtered = computed(() => {
   return baseList.value.filter((c) => {
     if (tag && !c.tags.includes(tag)) return false
     if (!q) return true
-    const haystack = `${c.title} ${c.originalTitle} ${c.summary}`.toLowerCase()
+    const aliases = c.aliases?.length ? c.aliases.join(' ') : ''
+    const haystack = `${c.title} ${c.originalTitle} ${aliases} ${c.summary}`.toLowerCase()
     return haystack.includes(q)
   })
 })
@@ -123,7 +129,14 @@ const spreading = ref(false)
 const BULK_THRESHOLD = 120
 const bulkMode = computed(() => filtered.value.length > BULK_THRESHOLD)
 
+/**
+ * 铺开器的代次。筛选条件在铺开途中改变时，旧的回调必须作废，
+ * 否则它会把上一份列表继续推进 shown，和新筛选结果混在一起。
+ */
+let spreadSeq = 0
+
 function resetShown() {
+  spreadSeq++
   spreading.value = false
   if (pageSize.value === 'all') {
     spreadAll()
@@ -146,11 +159,14 @@ watch(pageSize, () => resetShown())
 
 function spreadAll() {
   const all = filtered.value
+  const seq = ++spreadSeq
   spreadDone.value = false
   shown.value = []
   spreading.value = true
   let cursor = 0
   const step = () => {
+    // 期间筛选条件变了或又点了一次"全部"：这一轮直接作废
+    if (seq !== spreadSeq) return
     const next = all.slice(cursor, cursor + 30)
     cursor += next.length
     shown.value.push(...next)
@@ -342,13 +358,14 @@ function clearFilter() {
   if (mode.value === 'all') mode.value = 'latest'
 }
 
-/* 筛选条件变化且不在铺开状态时，重铺当前列表 */
+/* 筛选条件变化时重铺当前列表（铺开途中也重铺，旧的代次会自行作废） */
 watch(filtered, () => {
-  if (!spreading.value) resetShown()
+  resetShown()
 })
 
-/** 类型筛选的下拉选项：全库 tags 计数（browse 没加载时用 latest 里的） */
+/** 类型筛选的下拉选项：优先用 index.json 的全量计数，旧数据退回本地统计 */
 const tagOptions = computed(() => {
+  if (index.value?.tags?.length) return index.value.tags
   const source = browse.value ?? latest.value
   const count = new Map<string, number>()
   for (const c of source) for (const t of c.tags) count.set(t, (count.get(t) ?? 0) + 1)
@@ -429,7 +446,7 @@ const yearNow = new Date().getFullYear()
           <input
             v-model="query"
             type="search"
-            placeholder="搜标题 / 原名 / 简介…"
+            placeholder="搜标题 / 原名 / 别名 / 简介…"
             aria-label="搜索作品"
           />
           <button
@@ -477,8 +494,14 @@ const yearNow = new Date().getFullYear()
       <!-- ── 网格 ───────────────────────────────────────── -->
       <EmptyState
         v-if="!loading && !shown.length"
-        title="这里还没有作品"
-        :desc="filtering ? '换个词试试，或者清除筛选。' : '等下次入库。'"
+        :title="browseLoading ? '正在翻总目' : '这里还没有作品'"
+        :desc="
+          browseLoading
+            ? '第一次搜索要先把全库目录取下来，稍等一下。'
+            : filtering
+              ? '换个词试试，或者清除筛选。'
+              : '等下次入库。'
+        "
       />
 
       <div class="chron-grid">

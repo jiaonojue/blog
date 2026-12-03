@@ -14,6 +14,8 @@ export interface AnimeCard {
   id: string
   title: string
   originalTitle: string
+  /** 别名（日文名 / 英文名 / 各地译名），搜索会一起匹配 */
+  aliases: string[]
   year: number
   status: AnimeStatus
   cover: string
@@ -33,6 +35,8 @@ export interface AnimeIndex {
   total: number
   rated: number
   years: { year: number; count: number }[]
+  /** 全量类型计数（按数量降序），类型下拉用；旧数据可能没有 */
+  tags?: { tag: string; count: number }[]
 }
 
 /** items/{id}.json 的完整资料（详情页用） */

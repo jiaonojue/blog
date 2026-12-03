@@ -44,9 +44,32 @@ function escapeXml(s) {
 
 function buildSitemap() {
   // 不含 credits / secret / 404
-  const staticPaths = ['/', '/posts', '/favorites', '/gallery', '/about', '/changelog']
+  const staticPaths = [
+    '/',
+    '/posts',
+    '/favorites',
+    '/gallery',
+    '/anime',
+    '/tools',
+    '/now',
+    '/about',
+    '/changelog',
+  ]
   const postPaths = index.posts.map((p) => p.path)
-  const all = [...staticPaths, ...postPaths]
+
+  /*
+   * 番剧详情页也要进 sitemap。9312 个页面在补完简介与静态 meta 之后
+   * 已经是「一页一部作品」的独立内容页（见后面的 meta 重写），
+   * 不提交给搜索引擎等于白做。文件名就是路由：/anime/{id}。
+   */
+  const animeDir = join(ROOT, 'public', 'data', 'anime', 'items')
+  const animePaths = existsSync(animeDir)
+    ? readdirSync(animeDir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => `/anime/${f.slice(0, -5)}`)
+    : []
+
+  const all = [...staticPaths, ...postPaths, ...animePaths]
 
   const urls = all
     .map((p) => {
@@ -120,6 +143,78 @@ if (source) {
 } else {
   console.warn('[后处理] 没有找到 404 页面产物，检查 router 里的 catch-all 路由是否还在')
 }
+
+/* ─────────────────────────────────────────────────────────────
+ * 4.5 番剧详情页的静态 meta —— vite-ssg 只渲染骨架，标题/简介是水合后才有的
+ * ───────────────────────────────────────────────────────────── */
+/*
+ * 详情页的数据在 onMounted 里 fetch，预渲染时 item 还是 null，于是 9312 个
+ * 页面的 <title> 全是「动漫年表 · 回声记录」、description 全是同一句兜底文案，
+ * 连 <html lang> 都退回 unhead 默认的 en。搜索引擎会把它们当成重复页。
+ *
+ * 这里在构建后直接扫 items/{id}.json，把标题、简介、lang 写回每页的 HTML。
+ * 水合后 Vue 仍会用自己的数据覆盖正文，meta 只影响爬虫与分享卡片。
+ *
+ * 为什么不塞进正文：正文是客户端渲染的，强行注入会和 hydration 的
+ * loading 状态打架；meta 是静态的，改了没有副作用。
+ */
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function rewriteAnimeMeta() {
+  const itemsDir = join(ROOT, 'public', 'data', 'anime', 'items')
+  const animeDir = join(DIST, 'anime')
+  if (!existsSync(itemsDir) || !existsSync(animeDir)) return
+
+  let rewritten = 0
+  for (const entry of readdirSync(animeDir)) {
+    if (!entry.endsWith('.html')) continue
+    const id = entry.slice(0, -5)
+    const dataFile = join(itemsDir, `${id}.json`)
+    if (!existsSync(dataFile)) continue
+
+    const item = JSON.parse(readFileSync(dataFile, 'utf8'))
+    const title = item.title
+      ? `${item.title} · 动漫年表 · ${site.title}`
+      : `动漫年表 · ${site.title}`
+    const rawDesc =
+      (item.summary || '').trim() || '按年份浏览全站动漫 IP 资料库，附站主评分与简介。'
+    // meta description 太长会被截断显示，控制在 160 字以内
+    const desc = rawDesc.length > 160 ? rawDesc.slice(0, 160) : rawDesc
+    const t = escapeHtml(title)
+    const d = escapeHtml(desc)
+
+    let html = readFileSync(join(animeDir, entry), 'utf8')
+    const before = html
+    html = html
+      .replace(/<html lang="[^"]*"/, '<html lang="zh-CN"')
+      .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+      .replace(
+        /<meta name="description" content="[^"]*">/,
+        `<meta name="description" content="${d}">`,
+      )
+      .replace(
+        /<meta property="og:title" content="[^"]*">/,
+        `<meta property="og:title" content="${t}">`,
+      )
+      .replace(
+        /<meta property="og:description" content="[^"]*">/,
+        `<meta property="og:description" content="${d}">`,
+      )
+    if (html !== before) {
+      writeFileSync(join(animeDir, entry), html, 'utf8')
+      rewritten++
+    }
+  }
+  console.log(`[后处理] 番剧详情页 meta 已重写：${rewritten} 页`)
+}
+
+rewriteAnimeMeta()
 
 /* ─────────────────────────────────────────────────────────────
  * 5. .nojekyll —— 让 GitHub Pages 不做 Jekyll 处理
@@ -200,14 +295,24 @@ if (placeholders.length) {
  */
 const homeHtmlPath = join(DIST, 'index.html')
 if (existsSync(homeHtmlPath)) {
-  const html = readFileSync(homeHtmlPath, 'utf8')
+  let html = readFileSync(homeHtmlPath, 'utf8')
+
+  // 主视觉：模板里原本写了这条 preload，vite-ssg 会把它复制到全部 9000+ 页，
+  // 每页白下 300KB。现在只在首页补上（模板里已删掉）。
+  const heroHref = `${site.base}art/hero.webp`
+  const heroTag = `<link rel="preload" as="image" href="${heroHref}" fetchpriority="high" />`
+  if (!html.includes(heroTag)) {
+    html = html.replace('</head>', `  ${heroTag}\n  </head>`)
+  }
+
   const href = `${site.base}art/bg/${backgroundName('route:/')}`
   const tag = `<link rel="preload" as="image" href="${href}" />`
   // 重复跑 postbuild 时不要堆一串相同的 preload
   if (!html.includes(tag)) {
-    writeFileSync(homeHtmlPath, html.replace('</head>', `  ${tag}\n  </head>`), 'utf8')
+    html = html.replace('</head>', `  ${tag}\n  </head>`)
     console.log(`[后处理] 首页背景已预加载：${href}`)
   }
+  writeFileSync(homeHtmlPath, html, 'utf8')
 }
 
 console.log('[后处理] 完成')

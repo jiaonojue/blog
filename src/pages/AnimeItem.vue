@@ -36,11 +36,16 @@ const error = ref(false)
 const seoTitle = computed(() =>
   item.value ? `${item.value.title} · 动漫年表 · ${site.title}` : `动漫年表 · ${site.title}`,
 )
-const seoDesc = computed(
-  () => item.value?.summary || '按年份浏览全站动漫 IP 资料库，附站主评分与简介。',
-)
+const seoDesc = computed(() => {
+  const text = item.value?.summary || '按年份浏览全站动漫 IP 资料库，附站主评分与简介。'
+  // 与构建后写入的静态 meta 保持一致：description 控制在 160 字以内
+  return text.length > 160 ? text.slice(0, 160) : text
+})
 
 useHead({
+  // 详情页单独用 useHead，htmlAttrs 也要自己写：不写的话 unhead 默认输出 en，
+  // 9312 个详情页会被搜索引擎当成英文页（构建后的静态补写见 scripts/postbuild.mjs）
+  htmlAttrs: { lang: 'zh-CN' },
   title: () => seoTitle.value,
   meta: [
     { name: 'description', content: () => seoDesc.value },
