@@ -34,6 +34,7 @@ npm run build
 | 改站名、昵称、导航   | [docs/EDITING.md#1](docs/EDITING.md#1-改站名昵称网址)       |
 | 换主题色             | [docs/EDITING.md#2](docs/EDITING.md#2-换主题色)             |
 | 写一篇新文章         | [docs/EDITING.md#4](docs/EDITING.md#4-写一篇新文章)         |
+| 用可视化编辑器改内容 | [docs/studio.md](docs/studio.md)（`npm run studio`）        |
 | 加收藏 / 相册 / 工具 | [docs/EDITING.md](docs/EDITING.md) 第 5-7 节                |
 | 换图、处理图片       | [docs/EDITING.md#9](docs/EDITING.md#9-换首页大图)           |
 | 加一部番剧到评分表   | [docs/EDITING.md#11](docs/EDITING.md#11-加一部番剧到评分表) |

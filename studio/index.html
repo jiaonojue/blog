@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Studio · 本地编辑器</title>
+    <style>
+      :root {
+        --bg: #f6f3ee;
+        --panel: #fffdf9;
+        --ink: #241f1a;
+        --soft: #6f655c;
+        --line: #ddd3c6;
+        --accent: #b4543a;
+        --ok: #2f7d4f;
+        --warn: #a06a12;
+        --err: #a3302a;
+        --mono: 'Cascadia Code', Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.6 'Microsoft YaHei',
+          system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0;
+        letter-spacing: 0.05em;
+      }
+      header .hint {
+        color: var(--soft);
+        font-size: 12px;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+      }
+      nav button {
+        border: 1px solid transparent;
+        background: none;
+        color: var(--soft);
+        padding: 6px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        font: inherit;
+      }
+      nav button.on {
+        background: var(--ink);
+        color: var(--panel);
+      }
+      main {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 18px 20px 60px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 16px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .panel-head {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .panel-head h2 {
+        font-size: 13px;
+        margin: 0;
+        flex: 1;
+      }
+      .list {
+        max-height: 70vh;
+        overflow: auto;
+      }
+      .list button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-bottom: 1px solid #eee6da;
+        background: none;
+        padding: 10px 12px;
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+      }
+      .list button:hover {
+        background: #fbf6ee;
+      }
+      .list button.on {
+        background: #f1e6d4;
+      }
+      .list .t {
+        font-weight: 600;
+      }
+      .list .s {
+        color: var(--soft);
+        font-size: 12px;
+      }
+      .editor {
+        padding: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .row > label {
+        flex: 1;
+        min-width: 140px;
+        display: block;
+        font-size: 12px;
+        color: var(--soft);
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        padding: 7px 9px;
+        font: inherit;
+        color: inherit;
+      }
+      textarea {
+        resize: vertical;
+      }
+      textarea.code {
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.55;
+        min-height: 52vh;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        padding: 7px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font: inherit;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--ink);
+        color: var(--panel);
+        border-color: var(--ink);
+      }
+      .btn.danger {
+        color: var(--err);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: wait;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .preview {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 12px 16px;
+        background: #fff;
+        min-height: 52vh;
+        max-height: 70vh;
+        overflow: auto;
+      }
+      .preview pre {
+        background: #f4f1ea;
+        padding: 10px;
+        border-radius: 6px;
+        overflow: auto;
+      }
+      .preview img {
+        max-width: 100%;
+      }
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        max-width: 420px;
+        padding: 10px 14px;
+        background: var(--ink);
+        color: #fff;
+        border-radius: 8px;
+        font-size: 13px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.2s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: none;
+      }
+      .toast.err {
+        background: var(--err);
+      }
+      .toast.ok {
+        background: var(--ok);
+      }
+      .muted {
+        color: var(--soft);
+        font-size: 12px;
+      }
+      .chips {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: #f0e7d8;
+        border-radius: 999px;
+        padding: 1px 8px;
+        font-size: 11px;
+      }
+      .build-out {
+        background: #1d1a17;
+        color: #e8e1d6;
+        border-radius: 8px;
+        padding: 12px;
+        font-family: var(--mono);
+        font-size: 12px;
+        white-space: pre-wrap;
+        max-height: 60vh;
+        overflow: auto;
+      }
+      .danger-zone {
+        border: 1px dashed var(--err);
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 18px;
+      }
+      .drop {
+        border: 2px dashed var(--line);
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        color: var(--soft);
+      }
+      .drop.over {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      @media (max-width: 900px) {
+        .grid,
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .list {
+          max-height: 30vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Studio</h1>
+      <nav id="tabs">
+        <button data-tab="posts" class="on">文章</button>
+        <button data-tab="pages">页面 / 板块</button>
+        <button data-tab="anime">番剧</button>
+        <button data-tab="upload">图片</button>
+        <button data-tab="build">构建</button>
+      </nav>
+      <span class="hint">只监听 127.0.0.1 · 保存即写文件（自动备份）</span>
+    </header>
+
+    <main>
+      <!-- 文章 -->
+      <section id="tab-posts">
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>文章</h2>
+              <button class="btn" id="new-post">新建</button>
+            </div>
+            <div class="panel-head" style="border-top: 1px solid var(--line)">
+              <input id="post-filter" placeholder="筛选标题 / 路径…" />
+            </div>
+            <div class="list" id="post-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="post-title">选择一篇，或新建</h2>
+              <button class="btn" id="post-preview">预览</button>
+              <button class="btn primary" id="post-save">保存</button>
+            </div>
+            <div class="editor">
+              <div class="row">
+                <label>
+                  文件路径
+                  <input id="post-path" placeholder="posts/2026/xxx.md" />
+                </label>
+              </div>
+              <div class="split">
+                <textarea
+                  id="post-body"
+                  class="code"
+                  placeholder="Markdown 全文（含 frontmatter）"
+                ></textarea>
+                <div class="preview" id="post-render">
+                  <p class="muted">点「预览」查看渲染结果。</p>
+                </div>
+              </div>
+              <div class="actions">
+                <span class="muted" id="post-status"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 页面 -->
+      <section id="tab-pages" hidden>
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head"><h2>页面 / 板块</h2></div>
+            <div class="list" id="page-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="page-title">选择页面</h2>
+              <button class="btn" id="page-preview">预览</button>
+              <button class="btn primary" id="page-save">保存</button>
+            </div>
+            <div class="editor">
+              <div class="row">
+                <label>
+                  文件路径
+                  <input id="page-path" readonly />
+                </label>
+              </div>
+              <div class="split">
+                <textarea id="page-body" class="code" placeholder="Markdown 全文"></textarea>
+                <div class="preview" id="page-render">
+                  <p class="muted">点「预览」查看渲染结果。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 番剧 -->
+      <section id="tab-anime" hidden>
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head"><h2>番剧</h2></div>
+            <div class="panel-head" style="border-top: 1px solid var(--line)">
+              <input id="anime-q" placeholder="搜标题 / 原名 / 别名 / id…" />
+            </div>
+            <div class="list" id="anime-list"></div>
+            <div class="panel-head" style="border-top: 1px solid var(--line)">
+              <span class="muted" id="anime-count"></span>
+              <button class="btn" id="anime-more">更多</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2 id="anime-title">选择一部作品</h2>
+              <button class="btn" id="anime-raw-btn">JSON</button>
+              <button class="btn primary" id="anime-save">保存</button>
+            </div>
+            <div class="editor" id="anime-form">
+              <div class="row">
+                <label>
+                  id
+                  <input id="a-id" readonly />
+                </label>
+                <label>
+                  年份
+                  <input id="a-year" type="number" />
+                </label>
+                <label>
+                  状态
+                  <select id="a-status">
+                    <option value="classic">经典</option>
+                    <option value="finished">完结</option>
+                    <option value="ongoing">播出中</option>
+                    <option value="upcoming">待播</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <label>
+                  中文标题
+                  <input id="a-title" />
+                </label>
+                <label>
+                  原名
+                  <input id="a-original" />
+                </label>
+              </div>
+              <div class="row">
+                <label>
+                  标签（逗号分隔）
+                  <input id="a-tags" />
+                </label>
+                <label>
+                  封面路径
+                  <input id="a-cover" />
+                </label>
+              </div>
+              <label style="display: block; font-size: 12px; color: var(--soft)">
+                简介
+                <textarea id="a-summary" rows="4"></textarea>
+              </label>
+              <label style="display: block; font-size: 12px; color: var(--soft); margin-top: 10px">
+                详细介绍
+                <textarea id="a-introduction" rows="6"></textarea>
+              </label>
+              <label style="display: block; font-size: 12px; color: var(--soft); margin-top: 10px">
+                备注 note
+                <textarea id="a-note" rows="2"></textarea>
+              </label>
+              <p class="muted" id="anime-status"></p>
+            </div>
+            <div class="editor" id="anime-raw" hidden>
+              <textarea id="a-raw" class="code" style="min-height: 60vh"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 图片 -->
+      <section id="tab-upload" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>上传图片（自动转 WebP）</h2></div>
+          <div class="editor">
+            <div class="row">
+              <label>
+                用途
+                <select id="up-dir">
+                  <option value="posts">文章配图 → /art/posts/</option>
+                  <option value="anime">番剧封面 → /images/anime/</option>
+                </select>
+              </label>
+            </div>
+            <div class="drop" id="drop">
+              把图片拖到这里，或点击选择文件
+              <input id="file" type="file" accept="image/*" hidden />
+            </div>
+            <p class="muted" id="up-status"></p>
+            <div class="row">
+              <label>
+                返回的站内路径
+                <input id="up-path" readonly />
+              </label>
+            </div>
+            <div class="actions"><button class="btn" id="up-copy">复制路径</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 构建 -->
+      <section id="tab-build" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>重建 / 构建</h2></div>
+          <div class="editor">
+            <p class="muted">
+              改完文章要「重建内容索引」，改完番剧要「重建番剧数据」。完整构建会预渲染 9000+
+              页，通常 8—12 分钟。
+            </p>
+            <div class="actions">
+              <button class="btn" data-build="index">重建内容索引</button>
+              <button class="btn" data-build="anime">重建番剧数据</button>
+              <button class="btn primary" data-build="full">完整构建</button>
+            </div>
+            <pre class="build-out" id="build-out">等待操作…</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      let posts = []
+      let pages = []
+      let animeItems = []
+      let animeTotal = 0
+      let animeOffset = 0
+      let currentAnime = null
+      let animeRawMode = false
+
+      function toast(message, kind = '') {
+        const el = $('toast')
+        el.textContent = message
+        el.className = 'toast show ' + kind
+        clearTimeout(toast._t)
+        toast._t = setTimeout(() => (el.className = 'toast ' + kind), 3200)
+      }
+
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          headers: { 'Content-Type': 'application/json' },
+          ...options,
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`)
+        return data
+      }
+
+      /* ── 标签页 ─────────────────────────────────────── */
+      document.querySelectorAll('#tabs button').forEach((btn) => {
+        btn.onclick = () => {
+          document
+            .querySelectorAll('#tabs button')
+            .forEach((b) => b.classList.toggle('on', b === btn))
+          ;['posts', 'pages', 'anime', 'upload', 'build'].forEach((t) => {
+            $('tab-' + t).hidden = t !== btn.dataset.tab
+          })
+        }
+      })
+
+      /* ── 文章 ───────────────────────────────────────── */
+      async function loadPosts() {
+        const data = await api('/api/posts')
+        posts = data.posts
+        renderPosts()
+      }
+
+      function renderPosts() {
+        const q = $('post-filter').value.trim().toLowerCase()
+        const list = posts.filter((p) => !q || (p.title + ' ' + p.path).toLowerCase().includes(q))
+        $('post-list').innerHTML = list
+          .map(
+            (p) => `<button data-path="${p.path}">
+              <div class="t">${escapeHtml(p.title || '(无标题)')}</div>
+              <div class="s">${p.date || '无日期'} · ${p.category || '无分类'} · ${p.path}</div>
+              <div class="chips">${p.tags.map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join('')}</div>
+            </button>`,
+          )
+          .join('')
+        document.querySelectorAll('#post-list button').forEach((btn) => {
+          btn.onclick = () => openPost(btn.dataset.path)
+        })
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        )
+      }
+
+      async function openPost(path) {
+        const data = await api('/api/post?path=' + encodeURIComponent(path))
+        $('post-path').value = data.path
+        $('post-title').textContent = path.split('/').pop()
+        $('post-body').value = data.content
+        $('post-render').innerHTML = '<p class="muted">点「预览」查看渲染结果。</p>'
+        $('post-status').textContent = ''
+        document
+          .querySelectorAll('#post-list button')
+          .forEach((b) => b.classList.toggle('on', b.dataset.path === path))
+      }
+
+      $('post-filter').oninput = renderPosts
+
+      $('new-post').onclick = () => {
+        const today = new Date().toISOString().slice(0, 10)
+        const slug = prompt('文件名（英文/数字/短横线，例如 my-new-post）')
+        if (!slug) return
+        const clean = slug
+          .trim()
+          .replace(/[^a-zA-Z0-9-]/g, '-')
+          .replace(/-+/g, '-')
+        const path = `posts/${today.slice(0, 4)}/${clean}.md`
+        if (posts.some((p) => p.path === path)) return toast('同名文章已存在', 'err')
+        const content = `---\ntitle: 新文章\ndate: ${today}\ncategory: essay\ntags: []\nsummary: \n---\n\n正文从这里开始。\n`
+        $('post-path').value = path
+        $('post-body').value = content
+        $('post-title').textContent = clean + '.md'
+        $('post-status').textContent = '尚未保存'
+        toast('填好内容后点保存')
+      }
+
+      $('post-save').onclick = async () => {
+        const path = $('post-path').value.trim()
+        if (!path) return toast('先选择或新建一篇', 'err')
+        $('post-save').disabled = true
+        try {
+          const data = await api('/api/post', {
+            method: 'POST',
+            body: JSON.stringify({ path, content: $('post-body').value }),
+          })
+          $('post-status').textContent = '已保存' + (data.backup ? ' · 旧版已备份' : '')
+          toast(
+            data.warnings?.length ? '已保存，但有提醒：' + data.warnings.join('；') : '已保存',
+            data.warnings?.length ? '' : 'ok',
+          )
+          await loadPosts()
+        } catch (err) {
+          toast(err.message, 'err')
+        } finally {
+          $('post-save').disabled = false
+        }
+      }
+
+      $('post-preview').onclick = async () => {
+        try {
+          const html = await renderMarkdown($('post-body').value)
+          $('post-render').innerHTML = html
+        } catch (err) {
+          toast(err.message, 'err')
+        }
+      }
+
+      function stripFrontmatter(text) {
+        if (!text.startsWith('---')) return text
+        const end = text.indexOf('\n---', 3)
+        if (end === -1) return text
+        return text.slice(text.indexOf('\n', end + 1) + 1)
+      }
+
+      async function renderMarkdown(text) {
+        const data = await api('/api/preview', {
+          method: 'POST',
+          body: JSON.stringify({ markdown: stripFrontmatter(text) }),
+        })
+        return data.html
+      }
+
+      /* ── 页面 ───────────────────────────────────────── */
+      async function loadPages() {
+        const data = await api('/api/pages')
+        pages = data.pages
+        $('page-list').innerHTML = pages
+          .map(
+            (p) => `<button data-path="${p.path}">
+              <div class="t">${escapeHtml(p.title || p.path)}</div>
+              <div class="s">${p.path}</div>
+            </button>`,
+          )
+          .join('')
+        document.querySelectorAll('#page-list button').forEach((btn) => {
+          btn.onclick = async () => {
+            const d = await api('/api/page?path=' + encodeURIComponent(btn.dataset.path))
+            $('page-path').value = d.path
+            $('page-title').textContent = d.path
+            $('page-body').value = d.content
+            $('page-render').innerHTML = '<p class="muted">点「预览」查看渲染结果。</p>'
+          }
+        })
+      }
+
+      $('page-save').onclick = async () => {
+        const path = $('page-path').value.trim()
+        if (!path) return toast('先选择一个页面', 'err')
+        try {
+          const data = await api('/api/page', {
+            method: 'POST',
+            body: JSON.stringify({ path, content: $('page-body').value }),
+          })
+          toast(data.backup ? '已保存，旧版已备份' : '已保存', 'ok')
+        } catch (err) {
+          toast(err.message, 'err')
+        }
+      }
+
+      $('page-preview').onclick = async () => {
+        try {
+          $('page-render').innerHTML = await renderMarkdown($('page-body').value)
+        } catch (err) {
+          toast(err.message, 'err')
+        }
+      }
+
+      /* ── 番剧 ───────────────────────────────────────── */
+      async function loadAnime(reset = true) {
+        if (reset) {
+          animeOffset = 0
+          animeItems = []
+        }
+        const q = encodeURIComponent($('anime-q').value.trim())
+        const data = await api(`/api/anime?q=${q}&limit=60&offset=${animeOffset}`)
+        animeTotal = data.total
+        animeItems.push(...data.items)
+        animeOffset += data.items.length
+        renderAnimeList()
+      }
+
+      function renderAnimeList() {
+        $('anime-list').innerHTML = animeItems
+          .map(
+            (a) => `<button data-id="${a.id}">
+              <div class="t">${escapeHtml(a.title)}</div>
+              <div class="s">${a.year} · ${a.id}</div>
+              <div class="chips">${(a.tags || [])
+                .slice(0, 5)
+                .map((t) => `<span class="chip">${escapeHtml(t)}</span>`)
+                .join('')}</div>
+            </button>`,
+          )
+          .join('')
+        $('anime-count').textContent = `${animeItems.length} / ${animeTotal}`
+        $('anime-more').disabled = animeItems.length >= animeTotal
+        document.querySelectorAll('#anime-list button').forEach((btn) => {
+          btn.onclick = () => openAnime(btn.dataset.id)
+        })
+      }
+
+      let animeTimer = 0
+      $('anime-q').oninput = () => {
+        clearTimeout(animeTimer)
+        animeTimer = setTimeout(() => loadAnime(true).catch((e) => toast(e.message, 'err')), 250)
+      }
+      $('anime-more').onclick = () => loadAnime(false).catch((e) => toast(e.message, 'err'))
+
+      async function openAnime(id) {
+        const data = await api('/api/anime/' + id)
+        currentAnime = data.item
+        animeRawMode = false
+        $('anime-form').hidden = false
+        $('anime-raw').hidden = true
+        $('anime-raw-btn').textContent = 'JSON'
+        $('anime-title').textContent = currentAnime.title
+        $('a-id').value = currentAnime.id
+        $('a-year').value = currentAnime.year
+        $('a-status').value = currentAnime.status || 'finished'
+        $('a-title').value = currentAnime.title || ''
+        $('a-original').value = currentAnime.originalTitle || ''
+        $('a-tags').value = (currentAnime.tags || []).join(', ')
+        $('a-cover').value = currentAnime.cover || ''
+        $('a-summary').value = currentAnime.summary || ''
+        $('a-introduction').value = currentAnime.introduction || ''
+        $('a-note').value = currentAnime.note || ''
+        $('a-raw').value = JSON.stringify(currentAnime, null, 2)
+        $('anime-status').textContent = ''
+      }
+
+      $('anime-raw-btn').onclick = () => {
+        if (!currentAnime) return toast('先选择一部作品', 'err')
+        animeRawMode = !animeRawMode
+        if (animeRawMode) {
+          $('a-raw').value = JSON.stringify(currentAnime, null, 2)
+          $('anime-form').hidden = true
+          $('anime-raw').hidden = false
+          $('anime-raw-btn').textContent = '表单'
+        } else {
+          try {
+            currentAnime = JSON.parse($('a-raw').value)
+            openAnime(currentAnime.id)
+          } catch (err) {
+            toast('JSON 解析失败：' + err.message, 'err')
+          }
+        }
+      }
+
+      $('anime-save').onclick = async () => {
+        if (!currentAnime) return toast('先选择一部作品', 'err')
+        let item
+        if (animeRawMode) {
+          try {
+            item = JSON.parse($('a-raw').value)
+          } catch (err) {
+            return toast('JSON 解析失败：' + err.message, 'err')
+          }
+        } else {
+          item = {
+            ...currentAnime,
+            year: Number($('a-year').value),
+            status: $('a-status').value,
+            title: $('a-title').value.trim(),
+            originalTitle: $('a-original').value.trim(),
+            tags: $('a-tags')
+              .value.split(',')
+              .map((s) => s.trim())
+              .filter(Boolean),
+            cover: $('a-cover').value.trim(),
+            summary: $('a-summary').value,
+            introduction: $('a-introduction').value,
+            note: $('a-note').value,
+          }
+        }
+        $('anime-save').disabled = true
+        try {
+          const data = await api('/api/anime/' + item.id, {
+            method: 'POST',
+            body: JSON.stringify({ item }),
+          })
+          currentAnime = item
+          $('anime-status').textContent = '已保存' + (data.backup ? ' · 旧版已备份' : '')
+          toast(
+            data.warnings?.length ? '已保存，但注意：' + data.warnings.join('；') : '已保存',
+            data.warnings?.length ? '' : 'ok',
+          )
+          await loadAnime(true)
+        } catch (err) {
+          toast(err.message, 'err')
+        } finally {
+          $('anime-save').disabled = false
+        }
+      }
+
+      /* ── 图片 ───────────────────────────────────────── */
+      async function uploadFile(file) {
+        if (!file) return
+        $('up-status').textContent = '转换中…'
+        const reader = new FileReader()
+        reader.onload = async () => {
+          try {
+            const data = await api('/api/upload', {
+              method: 'POST',
+              body: JSON.stringify({
+                filename: file.name,
+                dir: $('up-dir').value,
+                data: reader.result,
+              }),
+            })
+            $('up-path').value = data.path
+            $('up-status').textContent =
+              `完成：${data.path}（${(data.size / 1024).toFixed(0)}KB，${data.info}）`
+            toast('已转换并保存', 'ok')
+          } catch (err) {
+            $('up-status').textContent = ''
+            toast(err.message, 'err')
+          }
+        }
+        reader.readAsDataURL(file)
+      }
+
+      $('drop').onclick = () => $('file').click()
+      $('file').onchange = () => uploadFile($('file').files[0])
+      ;['dragover', 'dragenter'].forEach((ev) =>
+        $('drop').addEventListener(ev, (e) => {
+          e.preventDefault()
+          $('drop').classList.add('over')
+        }),
+      )
+      ;['dragleave', 'drop'].forEach((ev) =>
+        $('drop').addEventListener(ev, (e) => {
+          e.preventDefault()
+          $('drop').classList.remove('over')
+        }),
+      )
+      $('drop').addEventListener('drop', (e) => uploadFile(e.dataTransfer.files[0]))
+      $('up-copy').onclick = async () => {
+        await navigator.clipboard.writeText($('up-path').value)
+        toast('已复制', 'ok')
+      }
+
+      /* ── 构建 ───────────────────────────────────────── */
+      document.querySelectorAll('[data-build]').forEach((btn) => {
+        btn.onclick = async () => {
+          const task = btn.dataset.build
+          document.querySelectorAll('[data-build]').forEach((b) => (b.disabled = true))
+          $('build-out').textContent = '正在运行…（完整构建可能需要 8—12 分钟）'
+          try {
+            const data = await api('/api/build', { method: 'POST', body: JSON.stringify({ task }) })
+            $('build-out').textContent = data.output
+            toast(data.ok ? '构建完成' : '构建失败，看输出', data.ok ? 'ok' : 'err')
+          } catch (err) {
+            $('build-out').textContent = err.message
+            toast(err.message, 'err')
+          } finally {
+            document.querySelectorAll('[data-build]').forEach((b) => (b.disabled = false))
+          }
+        }
+      })
+
+      /* ── 启动 ───────────────────────────────────────── */
+      ;(async () => {
+        try {
+          await Promise.all([loadPosts(), loadPages(), loadAnime(true)])
+        } catch (err) {
+          toast('加载失败：' + err.message, 'err')
+        }
+      })()
+    </script>
+  </body>
+</html>
