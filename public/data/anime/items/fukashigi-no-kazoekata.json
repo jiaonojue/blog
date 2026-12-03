@@ -1,8 +1,11 @@
 {
   "id": "fukashigi-no-kazoekata",
-  "title": "フカシギの数え方",
+  "title": "不可思议的计数法",
   "originalTitle": "フカシギの数え方",
-  "aliases": ["The Art of 10^64 -Understanding Vastness-\" Time with class! Let's count!"],
+  "aliases": [
+    "The Art of 10^64 -Understanding Vastness-\" Time with class! Let's count!",
+    "フカシギの数え方"
+  ],
   "year": 2012,
   "status": "finished",
   "cover": "/images/anime/fukashigi-no-kazoekata.webp",

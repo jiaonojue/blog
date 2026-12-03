@@ -1,8 +1,8 @@
 {
   "id": "another",
-  "title": "アナザー",
+  "title": "Another",
   "originalTitle": "アナザー",
-  "aliases": [],
+  "aliases": ["アナザー"],
   "year": 2012,
   "status": "finished",
   "cover": "/images/anime/another.webp",

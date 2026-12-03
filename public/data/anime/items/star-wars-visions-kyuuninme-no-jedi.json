@@ -1,9 +1,12 @@
 {
   "id": "star-wars-visions-kyuuninme-no-jedi",
   "anilistId": 213847,
-  "title": "Star Wars: Visions - Kyuuninme no Jedi",
+  "title": "星球大战：幻境 第九名绝地",
   "originalTitle": "Star Wars：ビジョンズ 九人目のジェダイ",
-  "aliases": ["Star Wars: Visions Presents - The Ninth Jedi"],
+  "aliases": [
+    "Star Wars: Visions Presents - The Ninth Jedi",
+    "Star Wars: Visions - Kyuuninme no Jedi"
+  ],
   "year": 2026,
   "status": "finished",
   "cover": "/images/anime/star-wars-visions-kyuuninme-no-jedi.webp",

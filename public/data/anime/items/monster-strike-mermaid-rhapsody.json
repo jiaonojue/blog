@@ -1,9 +1,12 @@
 {
   "id": "monster-strike-mermaid-rhapsody",
   "anilistId": 98094,
-  "title": "Monster Strike: Mermaid Rhapsody",
+  "title": "怪物弹珠『人鱼狂想曲』",
   "originalTitle": "モンスターストライク『マーメイド・ラプソディ』",
-  "aliases": ["Monster Strike the Animation: Summer Special - Mermaid Rhapsody"],
+  "aliases": [
+    "Monster Strike the Animation: Summer Special - Mermaid Rhapsody",
+    "Monster Strike: Mermaid Rhapsody"
+  ],
   "year": 2016,
   "status": "finished",
   "cover": "/images/anime/monster-strike-mermaid-rhapsody.webp",
