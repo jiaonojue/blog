@@ -54,7 +54,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/arcanadea.webp",
-    "summary": "",
+    "summary": "2027 年推出的电视动画。",
     "tags": [],
     "studio": "Yokohama Animation Lab",
     "hasRatings": false
@@ -498,7 +498,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/josemaru.webp",
-    "summary": "",
+    "summary": "2027 年推出的电视短篇动画，题材为喜剧、奇幻、日常。",
     "tags": ["喜剧", "奇幻", "日常"],
     "studio": "Flow Entertainment",
     "hasRatings": false
@@ -678,7 +678,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/love-live-hasunosora-jogakuin-school-idol-club.webp",
-    "summary": "",
+    "summary": "2027 年推出的电视动画，共 7 话，题材为音乐、日常、偶像。",
     "tags": ["音乐", "日常", "偶像"],
     "studio": "Sublimation",
     "hasRatings": false
@@ -846,7 +846,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/one-piece-film-god-valley.webp",
-    "summary": "",
+    "summary": "2027 年上映的剧场版，题材为海盗、阴谋、大逃杀。",
     "tags": ["海盗", "阴谋", "大逃杀"],
     "studio": "",
     "hasRatings": false
@@ -918,7 +918,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/pero-pero-sparkles.webp",
-    "summary": "",
+    "summary": "2027 年推出的电视动画，题材为喜剧与科幻。",
     "tags": ["喜剧", "科幻"],
     "studio": "Usagi.Ou",
     "hasRatings": false
@@ -1050,7 +1050,7 @@
     "year": 2027,
     "status": "upcoming",
     "cover": "/images/anime/shin-oishinbo.webp",
-    "summary": "",
+    "summary": "2027 年推出的电视动画，题材为剧情与日常。",
     "tags": ["剧情", "日常"],
     "studio": "SynergySP",
     "hasRatings": false
