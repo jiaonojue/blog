@@ -74,6 +74,9 @@ function cardOf(it) {
     id: it.id,
     title: it.title,
     originalTitle: it.originalTitle ?? '',
+    // 别名进卡片：搜索要能用日文名 / 英文名找到作品。
+    // 全库 9300 条时大约多出 100KB，比逐条回详情页查便宜得多。
+    aliases: it.aliases ?? [],
     year: it.year,
     status: it.status ?? 'finished',
     cover: it.cover,
@@ -122,6 +125,12 @@ for (let y = YEAR_MIN; y <= YEAR_MAX; y++) {
   years.push({ year: y, count: byYear.get(y)?.length ?? 0 })
 }
 
+/** 全量类型计数：类型下拉的首屏选项，不再依赖 browse.json */
+const tagCounts = new Map()
+for (const it of items) {
+  for (const t of it.tags ?? []) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1)
+}
+
 /** LATEST_COUNT：年表首屏条数，30—50 之间。调大了先想想首屏图片请求量 */
 const LATEST_COUNT = 40
 
@@ -143,11 +152,17 @@ const latest = [...items]
   .map(cardOf)
 
 writeJson(join(ANIME_DATA, 'index.json'), {
-  version: 1,
+  version: 2,
   generatedAt: new Date().toISOString(),
   total: items.length,
   rated: items.filter((i) => i.ratings).length,
   years,
+  // 类型下拉的全量计数：以前只在 browse.json 加载后才有完整列表，
+  // 首屏看到的其实只有 latest 那 40 条的标签。计数放 index 里，
+  // 首屏就能给出完整选项，不用为了一次筛选拉 6MB 总目。
+  tags: [...tagCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([tag, count]) => ({ tag, count })),
 })
 
 writeJson(join(ANIME_DATA, 'latest.json'), latest)
