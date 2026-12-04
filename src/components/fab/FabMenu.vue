@@ -35,10 +35,18 @@ import {
   CalendarDays,
   StickyNote,
   ScrollText,
+  Compass,
+  Pencil,
+  Star,
+  Image as ImageIcon,
+  LayoutList,
+  BarChart3,
+  Info,
+  X,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
 import { MOYU_TABS, setMoyuTab } from '@/composables/useMoyuZone'
-import { site } from '@/data/site.config'
+import { site, siteSections, type SiteSection } from '@/data/site.config'
 
 const emit = defineEmits<{ 'open-settings': [] }>()
 
@@ -160,6 +168,11 @@ function onAvatarClick(): void {
     suppressClick = false
     return
   }
+  // 板块面板开着时，点头像先收面板，不换头像也不展开扇叶
+  if (navOpen.value) {
+    navOpen.value = false
+    return
+  }
   onTapAvatar()
   open.value = !open.value
 }
@@ -234,6 +247,105 @@ async function gotoMoyu(i: number): Promise<void> {
   }
 }
 
+/* ── 板块导航面板 ────────────────────────────────────────
+ *
+ * 【为什么并入这个 FAB，而不是再放一个圆钮】
+ *   右下角已经有一个常驻钮。再加一个，两个圆形控件会互相抢视线，
+ *   手机窄屏上还会压住正文。这里把「板块」做成常规扇叶里的一片：
+ *   点开后从钮的左上方展开一张纸卡，列出全站所有能去的地方。
+ *
+ * 【以后新增页面 / 首页新板块】
+ *   改 src/data/site.config.ts 的 siteSections 即可，这个组件不用动。
+ *
+ * 【返回后不丢状态】
+ *   跳首页锚点时不重新挂载页面，只滚动 + replaceState 改 hash；
+ *   跳其它页走 router，浏览器后退时路由的 savedPosition 会把滚动位置放回去。
+ */
+const navOpen = ref(false)
+
+/** 分组顺序固定，和 siteSections 里的 group 对应 */
+const NAV_GROUPS = ['首页', '附录', '页面'] as const
+
+const navGroups = computed(() =>
+  NAV_GROUPS.map((group) => ({
+    group,
+    items: siteSections.filter((s) => s.group === group),
+  })).filter((g) => g.items.length > 0),
+)
+
+const NAV_ICONS = {
+  home: Home,
+  pen: Pencil,
+  star: Star,
+  image: ImageIcon,
+  sparkles: Sparkles,
+  list: LayoutList,
+  chart: BarChart3,
+  book: BookOpen,
+  game: Gamepad2,
+  dice: Dices,
+  calendar: CalendarDays,
+  note: StickyNote,
+  scroll: ScrollText,
+  info: Info,
+} as const
+
+function iconOf(s: SiteSection) {
+  return NAV_ICONS[s.icon as keyof typeof NAV_ICONS] ?? Compass
+}
+
+function toggleNav(): void {
+  navOpen.value = !navOpen.value
+  // 面板和扇叶不同时出现：两套浮层叠在一起，点哪个都容易误触
+  if (navOpen.value) open.value = false
+}
+
+function closeAll(): void {
+  navOpen.value = false
+  open.value = false
+}
+
+/** 平滑滚动到首页某个锚点；不重新挂载页面，筛选/输入状态都还在 */
+function scrollToHash(hash: string): boolean {
+  if (!hash) return false
+  if (hash === 'top') {
+    window.scrollTo({ top: 0, behavior: motionEnabled.value ? 'smooth' : 'auto' })
+    history.replaceState(null, '', `${route.path}${window.location.search}`)
+    return true
+  }
+  const el = document.getElementById(hash)
+  if (!el) return false
+  el.scrollIntoView({ behavior: motionEnabled.value ? 'smooth' : 'auto', block: 'start' })
+  history.replaceState(null, '', `${route.path}${window.location.search}#${hash}`)
+  return true
+}
+
+async function goSection(s: SiteSection): Promise<void> {
+  closeAll()
+  if (s.moyuTab !== undefined) setMoyuTab(s.moyuTab)
+
+  // 首页内部：直接滚，最省事也不会丢状态
+  if (s.path === '/' && route.path === '/') {
+    if (scrollToHash(s.hash ?? '')) {
+      if (s.moyuTab !== undefined) window.setTimeout(scrollToMoyu, 80)
+      return
+    }
+  }
+
+  if (s.key === 'scores') {
+    await router.push({ path: '/tools', query: { tab: 'anime' } })
+    return
+  }
+
+  if (s.path === '/') {
+    await router.push({ path: '/', hash: s.hash ? `#${s.hash}` : undefined })
+    if (s.moyuTab !== undefined) window.setTimeout(scrollToMoyu, 180)
+    return
+  }
+
+  await router.push(s.path)
+}
+
 /* ── 扇叶几何：扇形分布在头像的左上方 ──
  * 数学角（0°=右，逆时针）：常规层 5 片，里模式层 5 片更外一圈。
  * 屏幕坐标 y 向下，所以 y = -sin。x/y 用椭圆半径：
@@ -247,11 +359,17 @@ function leafPos(angleDeg: number, rx: number, ry: number): { tx: string; ty: st
   }
 }
 
+/*
+ * 常规扇叶：六片，角度在 46°—178° 之间均分。
+ * 「板块」放在最左侧（178°），是这一轮新加的全站入口；
+ * 其余五片保持原来的顺序，老用户的位置记忆不会乱。
+ */
 const COMMON_LEAVES = [
-  { key: 'settings', label: '设置', angle: 178, icon: Settings, run: openSettings },
-  { key: 'theme', label: '主题', angle: 145, icon: Sun, run: toggleTheme },
-  { key: 'motion', label: '动效', angle: 112, icon: Sparkles, run: toggleMotion },
-  { key: 'changelog', label: '更新', angle: 79, icon: ScrollText, run: goChangelog },
+  { key: 'nav', label: '板块', angle: 178, icon: Compass, run: toggleNav },
+  { key: 'settings', label: '设置', angle: 152, icon: Settings, run: openSettings },
+  { key: 'theme', label: '主题', angle: 125, icon: Sun, run: toggleTheme },
+  { key: 'motion', label: '动效', angle: 99, icon: Sparkles, run: toggleMotion },
+  { key: 'changelog', label: '更新', angle: 72, icon: ScrollText, run: goChangelog },
   { key: 'home', label: '首页', angle: 46, icon: Home, run: goHome },
 ] as const
 
@@ -280,13 +398,18 @@ const themeIcon = computed(() => (resolvedTheme.value === 'neon' ? Moon : Sun))
 
 /* ── 全局监听：Esc 关闭、点空白关闭 ── */
 function onDocPointerDown(e: PointerEvent): void {
-  if (!open.value) return
+  if (!open.value && !navOpen.value) return
   const root = (e.target as Element | null)?.closest('.fab-root')
-  if (!root) closeMenu()
+  if (!root) closeAll()
 }
 
 function onKeydown(e: KeyboardEvent): void {
-  if (e.key === 'Escape' && open.value) closeMenu()
+  if (e.key !== 'Escape') return
+  if (navOpen.value) {
+    navOpen.value = false
+    return
+  }
+  if (open.value) closeMenu()
 }
 
 onMounted(() => {
@@ -308,6 +431,52 @@ onUnmounted(() => {
 
 <template>
   <div v-if="settings.fabMenu" class="fab-root no-print" :class="{ 'is-open': open }">
+    <!--
+      板块导航面板：从钮的左上方展开的一张纸卡。
+      只在点「板块」扇叶时出现；点空白、Esc、再点头像都会收起。
+    -->
+    <!-- :duration：动画收尾改用 JS 定时器，不依赖 transitionend。
+         后台标签页/低性能机会丢 transitionend，enter 类就永远摘不掉，
+         面板会一直停在 scale(0.96)，按钮热区从 44px 缩水到 42px。 -->
+    <Transition name="nav-panel" :duration="280">
+      <div v-if="navOpen" class="fab-nav" role="dialog" aria-label="站内板块">
+        <header class="fab-nav-head">
+          <span class="fab-nav-title">
+            <Compass :size="14" :stroke-width="2" aria-hidden="true" />
+            去哪一页
+          </span>
+          <button
+            type="button"
+            class="fab-nav-close"
+            aria-label="收起板块面板"
+            @click="navOpen = false"
+          >
+            <X :size="14" :stroke-width="2" />
+          </button>
+        </header>
+
+        <div class="fab-nav-body">
+          <section v-for="g in navGroups" :key="g.group" class="fab-nav-group">
+            <p class="fab-nav-group-label">{{ g.group }}</p>
+            <div class="fab-nav-grid">
+              <button
+                v-for="s in g.items"
+                :key="s.key"
+                type="button"
+                class="fab-nav-item"
+                @click="void goSection(s)"
+              >
+                <component :is="iconOf(s)" :size="14" :stroke-width="1.8" aria-hidden="true" />
+                <span>{{ s.label }}</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <p class="fab-nav-foot">首页锚点直接滚过去，不丢当前筛选和输入</p>
+      </div>
+    </Transition>
+
     <!-- 扇叶菜单（aria 用 role=menu 标注） -->
     <div class="fab-leaves" role="menu" aria-label="小萝莉快捷菜单">
       <button
@@ -360,9 +529,9 @@ onUnmounted(() => {
     <button
       type="button"
       class="fab-avatar-btn"
-      :aria-expanded="open"
+      :aria-expanded="open || navOpen"
       aria-haspopup="menu"
-      :aria-label="open ? '收起快捷菜单' : '展开快捷菜单'"
+      :aria-label="navOpen ? '收起板块面板' : open ? '收起快捷菜单' : '展开快捷菜单'"
       @click="onAvatarClick"
       @pointerdown="onPointerDown"
       @pointerup="onPointerUp"
@@ -483,6 +652,164 @@ onUnmounted(() => {
   font-size: 9px;
   line-height: 1;
   letter-spacing: 0.05em;
+}
+
+/* ── 板块面板 ────────────────────────────────────────────
+ *
+ * 从钮的左上方展开。宽度用 min(88vw, 380px)：
+ * 手机上 330px 左右，左边缘离屏幕还有 30 多像素，不会贴边；
+ * 高度封顶 64vh，剩下的靠内部滚动，矮屏也不会顶出视口。
+ */
+.fab-nav {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: min(88vw, 380px);
+  max-height: min(64vh, 560px);
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: var(--shadow-lift);
+  transform-origin: 100% 100%;
+}
+
+.fab-nav-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 10px 9px 14px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.fab-nav-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.fab-nav-close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+  position: relative;
+}
+/* 视觉保持 32px 圆，热区用伪元素扩到 44px（触控标准）；
+   面板项本身已是 44px 高，关闭键不跟进就是全面板唯一扎手的点 */
+.fab-nav-close::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.fab-nav-close:hover {
+  color: var(--accent);
+  background: var(--bg-soft);
+}
+
+.fab-nav-body {
+  overflow: auto;
+  padding: 4px 12px 12px;
+  overscroll-behavior: contain;
+}
+
+.fab-nav-group + .fab-nav-group {
+  margin-top: 10px;
+}
+
+.fab-nav-group-label {
+  margin: 8px 2px 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+}
+
+.fab-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.fab-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  /* 触控热区 ≥44px：手机上一排两个，刚好够点 */
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  text-align: left;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.fab-nav-item:hover,
+.fab-nav-item:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.fab-nav-item span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fab-nav-foot {
+  padding: 8px 14px 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  opacity: 0.72;
+}
+
+.nav-panel-enter-active,
+.nav-panel-leave-active {
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+
+.nav-panel-enter-from,
+.nav-panel-leave-to {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+}
+
+[data-motion='off'] .nav-panel-enter-active,
+[data-motion='off'] .nav-panel-leave-active {
+  transition: none;
+}
+
+@media (max-width: 767px) {
+  .fab-nav {
+    max-height: 56vh;
+  }
 }
 
 /* 动效关闭：瞬间显隐，不做位移飞行 */

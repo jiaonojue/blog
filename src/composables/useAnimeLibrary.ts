@@ -34,6 +34,16 @@ export interface AnimeRow {
   anilistId?: number
   /** 本地新增 / 本地修改过的条目，导出主数据补丁时会带上 */
   local?: boolean
+  /** 本地条目的稳定 id：同毫秒连续添加也不会撞，替换/删除都按它找 */
+  localId?: string
+  /** 匹配到的资料库作品 id（不是本地条目自己的 id，导出时不会混进主数据） */
+  libraryId?: string
+  /** 匹配到的简介（主数据里的 summary） */
+  summary?: string
+  /** 主数据的别名，参与去重与搜索 */
+  aliases?: string[]
+  /** 自动匹配的置信度 0~1，仅用于界面说明 */
+  matchScore?: number
 }
 
 /** 底表 status 里不属于"媒介"的那几种观看状态 */

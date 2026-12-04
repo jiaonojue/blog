@@ -1,6 +1,6 @@
 {
   "name": "blog",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "个人博客：番剧感想、技术备忘与随笔",
@@ -19,6 +19,7 @@
     "anime:covers": "node scripts/run-py.mjs scripts/anime/optimize-covers.py",
     "anime:copy": "node scripts/anime/apply-copywriting.mjs",
     "anime:mt-report": "node scripts/anime/rebuild-mt-report.mjs",
+    "test:anime": "node scripts/test-anime-add.mjs",
     "build:post": "node scripts/postbuild.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4178",
     "typecheck": "vue-tsc --noEmit",

@@ -70,7 +70,7 @@ updated: 2026-12-01 # 改过就写上，详情页会显示"更新于"
 tags: [随笔, 生活] # 标签，列表页可以按标签筛
 cover: /art/posts/xxx.webp # 封面图，路径从 public/ 开始
 closing: 一句收尾的话 # 文章末尾「余白」那一屏，不写就用默认的
-draft: true # 草稿：本地能看到，构建时不会被发布
+draft: true # 草稿：本地和线上都看不到，删掉这行（或改成 false）才会出现
 sample: true # 示例内容：卡片上会盖一个 SAMPLE 标签
 notes: # 页边批注，见下面
   - after: 3
@@ -119,3 +119,5 @@ notes: # 页边批注，见下面
 4. 拉到下面点「Commit changes」。
 
 GitHub Actions 会自动重新构建并部署，大约两三分钟。具体步骤在 `docs/DEPLOY.md` 里。
+
+本地装好了环境但不想敲命令的话，用 Studio 更顺手：`npm run studio` 后在「文章」标签里新建、编辑、保存，它会替你处理 frontmatter 校验和备份。见 `docs/studio.md`。

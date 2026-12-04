@@ -267,9 +267,14 @@ public/images/anime/         → public/data/anime/years/*.json   按年数据
                              → public/data/anime.json           评分表底表
                              → public/data/anime-hints.json     猜番提示
                              → public/data/anime-aliases.json   别名表
+                             → public/data/anime/match-index.json  标题匹配索引（0.7.0 起）
 ```
 
 派生命令是 `npm run anime:build`（已挂在 `npm run content:index` 里，build/dev 自动跑）。
+
+`match-index.json`（约 0.8MB）是给**网站前台**用的：评分表「加一部」输番名时，浏览器拿它离线匹配
+（不需要联网查 AniList），命中后再按 id 取 `items/{id}.json` 拿简介。只放标题/别名/年份不放简介，
+是为了不把 0.8MB 撑到 4MB+。构建脚本里对应 `build-anime-data.mjs` 末尾的 matchIndex 段。
 
 ---
 

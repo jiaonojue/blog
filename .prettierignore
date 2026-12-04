@@ -13,3 +13,6 @@ src/generated
 
 # 原始素材目录
 raw
+
+# 番剧标题匹配索引：故意 minified，格式化会多出约 1MB 空白
+public/data/anime/match-index.json

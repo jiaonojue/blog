@@ -385,7 +385,10 @@
       <section id="tab-anime" hidden>
         <div class="grid">
           <div class="panel">
-            <div class="panel-head"><h2>番剧</h2></div>
+            <div class="panel-head">
+              <h2>番剧 / 资料库条目</h2>
+              <button class="btn" id="anime-new">新建</button>
+            </div>
             <div class="panel-head" style="border-top: 1px solid var(--line)">
               <input id="anime-q" placeholder="搜标题 / 原名 / 别名 / id…" />
             </div>
@@ -431,6 +434,11 @@
                   <input id="a-original" />
                 </label>
               </div>
+              <div class="actions" id="anime-match-row" hidden>
+                <span class="muted" id="anime-match"></span>
+                <button class="btn" id="anime-open-match">打开已有条目</button>
+              </div>
+              <p class="muted" id="anime-match-hint"></p>
               <div class="row">
                 <label>
                   标签（逗号分隔）
@@ -439,6 +447,16 @@
                 <label>
                   封面路径
                   <input id="a-cover" />
+                </label>
+              </div>
+              <div class="row">
+                <label>
+                  媒介（逗号分隔：动漫 / 小说 / 游戏 / 漫画）
+                  <input id="a-media" placeholder="动漫" />
+                </label>
+                <label>
+                  制作公司
+                  <input id="a-studio" />
                 </label>
               </div>
               <label style="display: block; font-size: 12px; color: var(--soft)">
@@ -523,6 +541,11 @@
       let animeOffset = 0
       let currentAnime = null
       let animeRawMode = false
+      /** 右侧表单当前是"新建"还是"编辑" */
+      let creatingAnime = false
+      /** 最近一次标题匹配到的条目（用于「打开已有」） */
+      let matchHit = null
+      let createMatchTimer = 0
 
       function toast(message, kind = '') {
         const el = $('toast')
@@ -752,23 +775,142 @@
       async function openAnime(id) {
         const data = await api('/api/anime/' + id)
         currentAnime = data.item
+        creatingAnime = false
+        matchHit = null
         animeRawMode = false
         $('anime-form').hidden = false
         $('anime-raw').hidden = true
         $('anime-raw-btn').textContent = 'JSON'
+        $('anime-raw-btn').disabled = false
         $('anime-title').textContent = currentAnime.title
         $('a-id').value = currentAnime.id
+        $('a-id').readOnly = true
         $('a-year').value = currentAnime.year
         $('a-status').value = currentAnime.status || 'finished'
         $('a-title').value = currentAnime.title || ''
         $('a-original').value = currentAnime.originalTitle || ''
         $('a-tags').value = (currentAnime.tags || []).join(', ')
         $('a-cover').value = currentAnime.cover || ''
+        $('a-media').value = (currentAnime.media || ['动漫']).join(', ')
+        $('a-studio').value = currentAnime.studio || ''
         $('a-summary').value = currentAnime.summary || ''
         $('a-introduction').value = currentAnime.introduction || ''
         $('a-note').value = currentAnime.note || ''
         $('a-raw').value = JSON.stringify(currentAnime, null, 2)
         $('anime-status').textContent = ''
+        $('anime-match-row').hidden = true
+        $('anime-match-hint').textContent = ''
+      }
+
+      /* ── 新建条目 + 标题自动匹配 ───────────────────────
+       *
+       * 新建和编辑共用右侧表单，区别只在：
+       *   · 新建时 id 可编辑、提交走 POST /api/anime
+       *   · 标题输入后调用 /api/anime/match，命中就把
+       *     原名 / 年份 / 封面 / 简介 / 标签 / 制作公司填进来
+       * 一部作品想同时记"动漫 + 小说"时，建议打开已有条目改媒介，
+       * 而不是新建一条同名条目（主数据要求 title 唯一）。
+       */
+      function startCreate() {
+        creatingAnime = true
+        matchHit = null
+        animeRawMode = false
+        currentAnime = {
+          id: '',
+          title: '',
+          originalTitle: '',
+          year: new Date().getFullYear(),
+          status: 'finished',
+          cover: '',
+          summary: '',
+          introduction: '',
+          studio: '',
+          tags: [],
+          note: '',
+          media: ['动漫'],
+        }
+        $('anime-form').hidden = false
+        $('anime-raw').hidden = true
+        $('anime-raw-btn').textContent = 'JSON'
+        // 新建时禁用 JSON 视图：空 id 的 JSON 切回表单会没有落点
+        $('anime-raw-btn').disabled = true
+        $('anime-title').textContent = '新建条目'
+        $('a-id').value = ''
+        $('a-id').readOnly = false
+        $('a-year').value = currentAnime.year
+        $('a-status').value = 'finished'
+        $('a-title').value = ''
+        $('a-original').value = ''
+        $('a-tags').value = ''
+        $('a-cover').value = ''
+        $('a-media').value = '动漫'
+        $('a-studio').value = ''
+        $('a-summary').value = ''
+        $('a-introduction').value = ''
+        $('a-note').value = ''
+        $('a-raw').value = ''
+        $('anime-status').textContent =
+          '新建：先写标题，会自动查资料库；id 只有小写字母/数字/短横线'
+        $('anime-match-row').hidden = true
+        $('anime-match-hint').textContent = ''
+        $('a-title').focus()
+      }
+
+      $('anime-new').onclick = startCreate
+
+      $('a-title').addEventListener('input', () => {
+        if (!creatingAnime) return
+        clearTimeout(createMatchTimer)
+        const q = $('a-title').value.trim()
+        if (q.length < 2) {
+          $('anime-match-row').hidden = true
+          $('anime-match-hint').textContent = ''
+          return
+        }
+        createMatchTimer = setTimeout(() => {
+          autoMatch().catch((err) => toast(err.message, 'err'))
+        }, 350)
+      })
+
+      async function autoMatch() {
+        const q = $('a-title').value.trim()
+        if (q.length < 2) return
+        const data = await api('/api/anime/match?q=' + encodeURIComponent(q))
+        const hit = (data.hits || [])[0]
+        if (!hit) {
+          matchHit = null
+          $('anime-match-row').hidden = true
+          $('anime-match-hint').textContent =
+            '资料库里没找到匹配项；可以直接手填，或先跑 npm run anime:build 更新索引。'
+          return
+        }
+        matchHit = hit
+        const it = hit.item || {}
+        currentAnime.aliases = it.aliases || []
+        currentAnime.originalTitle = it.originalTitle || ''
+        // 只填空字段，不覆盖用户已经手填的内容
+        if (!$('a-original').value) $('a-original').value = it.originalTitle || ''
+        if (!$('a-year').value || Number($('a-year').value) < 1900)
+          $('a-year').value = it.year || ''
+        if (!$('a-cover').value) $('a-cover').value = it.cover || ''
+        if (!$('a-summary').value) $('a-summary').value = it.summary || ''
+        if (!$('a-introduction').value) $('a-introduction').value = it.introduction || ''
+        if (!$('a-studio').value) $('a-studio').value = it.studio || ''
+        if (!$('a-tags').value) $('a-tags').value = (it.tags || []).join(', ')
+        if (!$('a-id').value) {
+          // 用匹配 id 加后缀：默认假设是"同一 IP 的另一种媒介"
+          $('a-id').value = `${hit.entry.id}-novel`
+        }
+        $('anime-match-row').hidden = false
+        $('anime-match').textContent =
+          `匹配到《${hit.entry.title}》（${hit.entry.id}，${Math.round(hit.score * 100)}%）。` +
+          '资料已自动填入；新建请确认 id 不与已有条目重复。'
+        $('anime-match-hint').textContent =
+          '如果只是想给已有作品补媒介（例如加"小说"），点「打开已有条目」改媒介更合适。'
+      }
+
+      $('anime-open-match').onclick = () => {
+        if (matchHit?.entry?.id) openAnime(matchHit.entry.id)
       }
 
       $('anime-raw-btn').onclick = () => {
@@ -801,6 +943,7 @@
         } else {
           item = {
             ...currentAnime,
+            id: $('a-id').value.trim().toLowerCase(),
             year: Number($('a-year').value),
             status: $('a-status').value,
             title: $('a-title').value.trim(),
@@ -810,6 +953,11 @@
               .map((s) => s.trim())
               .filter(Boolean),
             cover: $('a-cover').value.trim(),
+            media: $('a-media')
+              .value.split(/[,，]/)
+              .map((s) => s.trim())
+              .filter(Boolean),
+            studio: $('a-studio').value.trim(),
             summary: $('a-summary').value,
             introduction: $('a-introduction').value,
             note: $('a-note').value,
@@ -817,6 +965,17 @@
         }
         $('anime-save').disabled = true
         try {
+          if (creatingAnime) {
+            const data = await api('/api/anime', {
+              method: 'POST',
+              body: JSON.stringify({ item }),
+            })
+            creatingAnime = false
+            toast(`已新建「${item.title}」`, 'ok')
+            await loadAnime(true)
+            await openAnime(data.id)
+            return
+          }
           const data = await api('/api/anime/' + item.id, {
             method: 'POST',
             body: JSON.stringify({ item }),

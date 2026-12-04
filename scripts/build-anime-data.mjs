@@ -12,6 +12,7 @@
  *   public/data/anime.json                评分表底表视图（AnimeRow 结构，带 ratings 的条目）
  *   public/data/anime-hints.json          猜番提示（按底表 name 索引）
  *   public/data/anime-aliases.json        简称/英文名（按底表 name 索引，值是单个字符串）
+ *   public/data/anime/match-index.json    标题匹配索引（本地新增时自动补封面/简介用）
  *
  * 【什么时候跑】
  *   挂在 npm run content:index 里，build/dev 前都会自动跑一遍；
@@ -21,7 +22,7 @@
  *   文件总量小（几百 KB），整写能保证内容与 items 严格一致，
  *   不存在"上次跑到一半"的中间态；git diff 也能看清每次全量变化。
  */
-import { readdirSync } from 'node:fs'
+import { readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   ANIME_DATA,
@@ -236,6 +237,31 @@ for (const it of items) {
 
 writeJson(join(ANIME_DATA, '..', 'anime-hints.json'), hintsOut)
 writeJson(join(ANIME_DATA, '..', 'anime-aliases.json'), aliasesOut)
+
+/* ── 标题匹配索引 ─────────────────────────────────────────
+ *
+ * 评分表「加一部」打开表单时才会拉这份文件。
+ * 用元组而不是对象：9312 条 × 五个键名，压缩前就多出近 1MB。
+ *   [id, 中文名, 原名, 别名数组, 年份]
+ * 封面不进索引 —— 主数据校验保证封面恒为 /images/anime/<id>.webp，
+ * 客户端按 id 直接拼，少存 9312 条重复路径。
+ * 简介也不进：匹配到之后再去 items/{id}.json 取全文。
+ *
+ * 这份文件故意不经过 Prettier：minified 才是它的体积优势，
+ * 已加进 .prettierignore。
+ */
+const matchIndex = items.map((it) => [
+  it.id,
+  it.title,
+  it.originalTitle ?? '',
+  it.aliases ?? [],
+  it.year,
+])
+writeFileSync(
+  join(ANIME_DATA, 'match-index.json'),
+  `${JSON.stringify({ version: 2, generatedAt: new Date().toISOString(), items: matchIndex })}\n`,
+  'utf8',
+)
 
 // 产出即合规：派生文件每次整写，出口统一熨平，format:check 才能稳定通过
 prettierWrite([

@@ -31,6 +31,7 @@ import {
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
+import { createAnimeMatcher } from '../src/lib/anime-match.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'content')
@@ -299,6 +300,111 @@ async function apiAnimeGet(req, res, id) {
   json(res, 200, { ok: true, item: JSON.parse(readFileSync(abs, 'utf8')) })
 }
 
+/* ── 新建条目 + 标题自动匹配 ────────────────────────────────
+ *
+ * 评分表里加一部时用的是浏览器端的 match-index；
+ * Studio 跑在 Node 里，直接读同一份索引和 items/，匹配规则完全一致。
+ * 这样"在网页里加"和"在编辑器里加"不会给出两套结果。
+ */
+
+const MATCH_INDEX = join(ROOT, 'public', 'data', 'anime', 'match-index.json')
+let animeMatcher = null
+
+function getAnimeMatcher() {
+  if (animeMatcher) return animeMatcher
+  if (!existsSync(MATCH_INDEX)) return null
+  const data = JSON.parse(readFileSync(MATCH_INDEX, 'utf8'))
+  // 索引是元组格式，createAnimeMatcher 自己会还原，封面按约定拼
+  animeMatcher = createAnimeMatcher(data.items || [])
+  return animeMatcher
+}
+
+async function apiAnimeMatch(req, res, url) {
+  const q = (url.searchParams.get('q') || '').trim()
+  if (q.length < 2) return json(res, 200, { ok: true, hits: [] })
+  const matcher = getAnimeMatcher()
+  if (!matcher) return fail(res, 500, 'match-index.json 不存在，先跑 npm run anime:build')
+  const hits = matcher(q, { limit: 5 }).map((hit) => {
+    const abs = join(ITEMS, `${hit.entry.id}.json`)
+    let item = null
+    try {
+      if (existsSync(abs)) item = JSON.parse(readFileSync(abs, 'utf8'))
+    } catch {
+      /* 坏文件不影响匹配结果 */
+    }
+    return { score: hit.score, via: hit.via, entry: hit.entry, item }
+  })
+  json(res, 200, { ok: true, hits })
+}
+
+/**
+ * 新建一条资料。id 必须自己给（或用匹配到的 id），不做拼音转写 ——
+ * 站内 id 是 URL 的一部分，机器猜出来的不如人定的稳定。
+ */
+async function apiAnimeCreate(req, res) {
+  const body = await readBody(req)
+  const input = body.item
+  if (!input || typeof input !== 'object') return fail(res, 400, '缺少 item')
+
+  const id = String(input.id || '')
+    .trim()
+    .toLowerCase()
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
+    return fail(res, 400, 'id 只能用小写字母、数字、短横线，且不能以短横线开头')
+  }
+  const abs = join(ITEMS, `${id}.json`)
+  if (existsSync(abs)) {
+    return fail(res, 409, `id「${id}」已存在。换一个 id，或直接打开已有条目编辑。`)
+  }
+
+  const title = String(input.title || '').trim()
+  if (!title) return fail(res, 400, 'title 不能为空')
+  const year = Number(input.year)
+  if (!Number.isFinite(year) || year < 1900 || year > 2100) {
+    return fail(res, 400, 'year 必须是 1900—2100 之间的数字')
+  }
+
+  // 标题唯一：和主数据的分条规则一致，同 IP 拆条要改标题（docs/anime-data-rules.md）
+  for (const f of readdirSync(ITEMS).filter((x) => x.endsWith('.json'))) {
+    try {
+      const it = JSON.parse(readFileSync(join(ITEMS, f), 'utf8'))
+      if (it.title === title) {
+        return fail(res, 409, `标题「${title}」已被 items/${f} 使用；同一 IP 拆条请用不同标题`)
+      }
+    } catch {
+      /* 跳过坏文件 */
+    }
+  }
+
+  const MEDIA = ['动漫', '小说', '游戏', '漫画']
+  const media = Array.isArray(input.media) ? input.media.filter((m) => MEDIA.includes(m)) : ['动漫']
+  const item = {
+    id,
+    title,
+    originalTitle: String(input.originalTitle || '').trim(),
+    aliases: Array.isArray(input.aliases)
+      ? input.aliases.filter((x) => typeof x === 'string' && x.trim())
+      : [],
+    year: Math.round(year),
+    status: ['classic', 'finished', 'ongoing', 'upcoming'].includes(input.status)
+      ? input.status
+      : 'finished',
+    cover: String(input.cover || '').trim(),
+    summary: String(input.summary || ''),
+    introduction: String(input.introduction || ''),
+    studio: String(input.studio || ''),
+    tags: Array.isArray(input.tags) ? input.tags.filter((x) => typeof x === 'string') : [],
+    note: String(input.note || ''),
+    // 小说/游戏/漫画也走同一个资料库；前台按 media 显示媒介标签
+    media: media.length ? media : ['动漫'],
+    watch: '',
+  }
+
+  atomicWrite(abs, JSON.stringify(item, null, 2) + '\n')
+  await formatFile(abs)
+  json(res, 200, { ok: true, id, item })
+}
+
 async function apiAnimeSave(req, res, id) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) return fail(res, 400, 'id 不合法')
   const body = await readBody(req)
@@ -439,6 +545,10 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/page') return await apiPageSave(req, res)
     if (req.method === 'GET' && url.pathname === '/api/anime')
       return await apiAnimeList(req, res, url)
+    if (req.method === 'GET' && url.pathname === '/api/anime/match')
+      return await apiAnimeMatch(req, res, url)
+    if (req.method === 'POST' && url.pathname === '/api/anime')
+      return await apiAnimeCreate(req, res)
     if (req.method === 'POST' && url.pathname === '/api/preview') return await apiPreview(req, res)
     if (req.method === 'POST' && url.pathname === '/api/upload') return await apiUpload(req, res)
     if (req.method === 'POST' && url.pathname === '/api/build') return await apiBuild(req, res)

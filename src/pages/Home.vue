@@ -268,7 +268,7 @@ onUnmounted(() => {
 <template>
   <div class="home">
     <!-- ══ 首屏主视觉 ══════════════════════════════════════ -->
-    <section class="hero">
+    <section id="top" class="hero">
       <!--
         主视觉用 CSS 背景图画，不用 <img>。
         原因：这张图在 <img> + object-fit: cover 的路径下，部分渲染环境
@@ -309,7 +309,7 @@ onUnmounted(() => {
     </section>
 
     <!-- ══ 最新文章 ════════════════════════════════════════ -->
-    <section class="container section">
+    <section id="latest" class="container section">
       <RevealOnScroll>
         <header class="section-head">
           <h2 class="section-title"><GlowTitle text="最近在写" /></h2>
@@ -328,7 +328,7 @@ onUnmounted(() => {
     </section>
 
     <!-- ══ 收藏精选 ════════════════════════════════════════ -->
-    <section v-if="featuredFavorites.length" class="container section">
+    <section id="recent-watch" v-if="featuredFavorites.length" class="container section">
       <RevealOnScroll>
         <header class="section-head">
           <h2 class="section-title"><GlowTitle text="最近在看" /></h2>
@@ -373,7 +373,7 @@ onUnmounted(() => {
     </section>
 
     <!-- ══ 相册条带 ════════════════════════════════════════ -->
-    <section v-if="galleryStrip.length >= 3" class="gallery-strip-section">
+    <section id="gallery-strip" v-if="galleryStrip.length >= 3" class="gallery-strip-section">
       <div ref="stripTrack" class="strip-track" :class="{ 'is-animated': motionEnabled }">
         <!-- 复制一份实现无缝滚动 -->
         <template v-for="pass in 2" :key="pass">
@@ -400,7 +400,7 @@ onUnmounted(() => {
       六张插画横向排开，可以左右滑；纸框、胶带、页码、一句小字。
       它不承载任何信息：翻着翻着，有一页是画，仅此而已。
     -->
-    <section class="container section insert-section" data-pagefind-ignore>
+    <section id="inserts" class="container section insert-section" data-pagefind-ignore>
       <RevealOnScroll>
         <header class="section-head">
           <h2 class="section-title"><GlowTitle text="插画页" /></h2>
@@ -435,7 +435,7 @@ onUnmounted(() => {
     </section>
 
     <!-- ══ 一句话 ══════════════════════════════════════════ -->
-    <section class="container section">
+    <section id="note" class="container section">
       <RevealOnScroll>
         <WashiDivider label="note" />
         <div class="one-line">
@@ -452,7 +452,7 @@ onUnmounted(() => {
       是因为首页前半段是"逛"，走到这里的人往往已经想找某一篇了。
       页码用的是全站统一的那套（useBook），和文章页右上角的奥付对得上。
     -->
-    <section class="container section contents-section">
+    <section id="contents" class="container section contents-section">
       <RevealOnScroll>
         <header class="section-head">
           <h2 class="section-title"><GlowTitle text="目次" /></h2>
@@ -490,7 +490,7 @@ onUnmounted(() => {
       奥付式的收尾：这一册到底有多厚。
       所有数字都是构建期从真实内容里算的，不是写死的文案。
     -->
-    <section class="container section stats-section">
+    <section id="stats" class="container section stats-section">
       <RevealOnScroll>
         <div class="stats">
           <p class="stats-kicker">this volume</p>
@@ -525,7 +525,7 @@ onUnmounted(() => {
     </section>
 
     <!-- ══ 卷末四格：这一页是整本的结尾 ════════════════════ -->
-    <ComicEpilogue />
+    <div id="epilogue"><ComicEpilogue /></div>
 
     <!--
       ══ 空白页：正文结束到附录之间的那几页 ══════════════

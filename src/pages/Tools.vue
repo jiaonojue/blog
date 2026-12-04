@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { tools } from '@/composables/useContent'
 import { loadRecentTools, touchTool } from '@/composables/useAnimeLibrary'
 import { useSeo } from '@/composables/useSeo'
@@ -112,10 +113,28 @@ function openRecent(item: (typeof recentItems.value)[number]): void {
 }
 
 /** 工具页也换一张背景，和别的页面区分开 */
+const route = useRoute()
+
+/**
+ * 支持 /tools?tab=anime 直达某个本地工具。
+ * 右下角「板块」面板里的「我的评分表」就靠这个参数一键落位。
+ */
+function applyTabFromQuery(): void {
+  const q = route.query.tab
+  const key = typeof q === 'string' ? q : ''
+  if (LOCAL_TABS.some((t) => t.key === key)) {
+    tab.value = key as LocalTab
+    visited.value.add(key as LocalTab)
+  }
+}
+
+watch(() => route.query.tab, applyTabFromQuery)
+
 onMounted(() => {
   setBackdrop('page:tools')
   // 本地新增放到 mounted 再读：预渲染的首帧不能带 localStorage 数据，避免水合不一致
   recent.value = loadRecentTools()
+  applyTabFromQuery()
 })
 </script>
 

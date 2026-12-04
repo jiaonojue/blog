@@ -12,11 +12,14 @@
  *   新标记（收藏 / 未看 / 忘了 / 备注）走 useAnimeLibrary 的叠加层，
  *   底表一个字都不改 —— 导出 anime.json 时才合并进去。
  */
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import {
+  AlertTriangle,
   ArrowUpDown,
   BarChart3,
+  Check,
   ChevronDown,
+  Eye,
   FileDown,
   Filter,
   GalleryVerticalEnd,
@@ -29,6 +32,7 @@ import {
   Sparkles,
   Star,
   Trash2,
+  Upload,
   X,
 } from '@lucide/vue'
 import InkFrame from '@/components/ui/InkFrame.vue'
@@ -57,6 +61,25 @@ import {
   type Medium,
   type WatchStatus,
 } from '@/composables/useAnimeLibrary'
+import {
+  appendLocalRow,
+  findDuplicate,
+  makeLocalId,
+  mergeExtras,
+  parseExtra,
+  patchLocalRow,
+  removeLocalRow,
+  rowKey,
+  serializeExtra,
+} from '@/lib/anime-local.mjs'
+import type { MatchHit } from '@/lib/anime-match.mjs'
+import {
+  fetchAnimeDetail,
+  loadAnimeMatcher,
+  matchAnime,
+  matchIndexError,
+  matchIndexStatus,
+} from '@/composables/useAnimeMatch'
 import AnimeStats from '@/components/tools/AnimeStats.vue'
 import AnimeGallery from '@/components/tools/AnimeGallery.vue'
 import AnimeTimeline from '@/components/tools/AnimeTimeline.vue'
@@ -80,35 +103,59 @@ const rows = computed(() => {
 
 const STORAGE_KEY = 'anime:extra:v1'
 
-function loadExtra(): AnimeRow[] {
-  if (typeof localStorage === 'undefined') return []
+/**
+ * 写入 localStorage，并且**读回校验**。
+ *
+ * 【为什么要读回】
+ *   手机 Safari 隐私模式、存储配额满、企业策略都可能让 setItem 抛错；
+ *   更隐蔽的情况是 setItem 不抛错但写不进去。旧代码 catch 之后只把
+ *   error 塞到页面底部，表单照常清空、行照常闪一下 —— 用户看到"加进去了"，
+ *   刷新后却什么都没有。这就是"提示已插入、实际未插入"。
+ *   现在只有"写完再读、内容一致"才算成功，失败会给出显眼的提示。
+ */
+function persistExtra(): { ok: boolean; error: string } {
+  if (typeof localStorage === 'undefined') {
+    return { ok: false, error: '当前环境没有本地存储，条目只在本页有效。' }
+  }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const list: unknown = JSON.parse(raw)
-    if (!Array.isArray(list)) return []
-    return list
-      .filter((r) => r && typeof r.name === 'string' && r.name.trim())
-      .map((r) => ({ ...r, local: true })) as AnimeRow[]
-  } catch {
-    return []
+    const payload = serializeExtra(extra.value)
+    localStorage.setItem(STORAGE_KEY, payload)
+    if (localStorage.getItem(STORAGE_KEY) !== payload) {
+      throw new Error('写入后读回的内容不一致')
+    }
+    storageError.value = ''
+    return { ok: true, error: '' }
+  } catch (err) {
+    const message =
+      err instanceof DOMException && /quota/i.test(err.name)
+        ? '本机存储空间已满，删掉几条旧条目或换一个浏览器再试。'
+        : err instanceof Error
+          ? err.message
+          : String(err)
+    storageError.value = `没能写入本机存储（${message}）。这条只在本页有效，刷新会丢。`
+    return { ok: false, error: storageError.value }
   }
 }
 
-function saveExtra(): void {
-  if (typeof localStorage === 'undefined') return
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(extra.value))
-  } catch {
-    error.value = '浏览器不让写本地存储（可能是隐私模式），新增的条目刷新后会丢。'
-  }
+/** 旧的 saveExtra 调用点（补封面、改分、删除）统一走这里 */
+function saveExtra(): boolean {
+  return persistExtra().ok
 }
+
+/** 写不进 localStorage 时的常驻提示；表单里也会显示一份 */
+const storageError = ref('')
 
 /** 中文名 → 罗马字名，提高 AniList 命中率 */
 const aliases = ref<Record<string, string>>({})
 
 onMounted(async () => {
   extra.value = loadExtra()
+
+  // 另一个标签页也在加条目时，把它的写合并进内存，避免下次保存覆盖掉。
+  window.addEventListener('storage', onStorage)
+  // 系统从后台切回来时重新读一次：移动端浏览器可能在后台被挂起，
+  // localStorage 里的内容比内存新。
+  document.addEventListener('visibilitychange', onVisible)
 
   void fetch(withBase('/data/anime-aliases.json'))
     .then((r) => (r.ok ? r.json() : {}))
@@ -127,6 +174,36 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+/**
+ * 跨标签页同步。
+ *
+ * 【只合并不覆盖】
+ *   B 标签页的旧快照晚到，如果直接 extra = incoming，会抹掉 A 刚加的条目。
+ *   合并按 localId 去重、后到的同 id 覆盖，只增不减；
+ *   删除由用户在当前标签页显式操作，另有 removeLocalRow 负责。
+ */
+function onStorage(e: StorageEvent): void {
+  if (e.key !== STORAGE_KEY) return
+  extra.value = mergeExtras(extra.value, loadExtra())
+}
+
+function onVisible(): void {
+  if (document.visibilityState !== 'visible') return
+  const stored = loadExtra()
+  if (stored.length !== extra.value.length) {
+    extra.value = mergeExtras(extra.value, stored)
+  }
+}
+
+function loadExtra(): AnimeRow[] {
+  if (typeof localStorage === 'undefined') return []
+  try {
+    return parseExtra(localStorage.getItem(STORAGE_KEY) ?? '') as AnimeRow[]
+  } catch {
+    return []
+  }
+}
 
 /* ── 封面查询 ────────────────────────────────────────────── */
 
@@ -190,6 +267,11 @@ const adding = ref(false)
 const busy = ref(false)
 const formError = ref('')
 
+/**
+ * 表单字段。
+ * year / cover / summary 是这一版新加的：标题匹配成功后自动填，
+ * 匹配不到时用户可以手动传封面、手写简介，也可以直接跳过。
+ */
 const form = reactive({
   name: '',
   status: '动漫',
@@ -200,17 +282,29 @@ const form = reactive({
   plot: 8,
   theme: 8,
   taste: 8,
+  year: '' as number | '',
+  cover: '',
+  summary: '',
+  /** 匹配到的资料库 id；只用于取资料，不会写进本地条目的 id */
+  matchId: '',
+  matchScore: 0,
+  aliases: [] as string[],
+  anilistId: null as number | null,
+  /** 用户手动改过简介之后，异步匹配回来的简介不再覆盖 */
+  summaryTouched: false,
 })
 
+// 预览分和提交走同一套 clamp：手输 900 时预览不会虚高到"第 1 名"，
+// 提交进去的分数和看到的预览一致
 const previewScore = computed(() =>
   computeScore({
-    art: form.art,
-    sound: form.sound,
-    char: form.char,
-    logic: form.logic,
-    plot: form.plot,
-    theme: form.theme,
-    taste: form.taste,
+    art: clampScore(form.art),
+    sound: clampScore(form.sound),
+    char: clampScore(form.char),
+    logic: clampScore(form.logic),
+    plot: clampScore(form.plot),
+    theme: clampScore(form.theme),
+    taste: clampScore(form.taste),
   }),
 )
 
@@ -218,9 +312,236 @@ const previewRank = computed(
   () => rows.value.filter((r) => r.score > previewScore.value).length + 1,
 )
 
+/** 正在查资料的条目（key 用 localId，和条目的稳定 id 保持一致） */
 const lookingUp = ref<Set<string>>(new Set())
 const justAdded = ref('')
 const brokenCovers = reactive(new Set<string>())
+
+/* ── 标题自动匹配 ──────────────────────────────────────────
+ *
+ * 输入停顿 320ms 后查一次资料库：
+ *   · 命中 → 自动填年份、封面、简介、别名，并显示匹配卡片
+ *   · 没命中 → 明确告诉用户"没找到"，给「上传封面」「跳过」两个选项
+ * 索引在第一次查询时才下载，不拖慢评分表首屏。
+ */
+const matchState = reactive({
+  loading: false,
+  /** 最佳命中；用户可以从候选里换一个 */
+  hit: null as MatchHit | null,
+  candidates: [] as MatchHit[],
+  /** 至少查过一次（决定界面显示"没找到"还是"等待输入"） */
+  searched: false,
+  error: '',
+})
+
+let matchTimer = 0
+/** 查询代次：名字改了之后，旧请求回来不许覆盖新结果 */
+let matchSeq = 0
+
+function resetMatch(clearFields = true): void {
+  matchSeq += 1
+  matchState.loading = false
+  matchState.hit = null
+  matchState.candidates = []
+  matchState.searched = false
+  matchState.error = ''
+  if (clearFields) {
+    form.year = ''
+    form.cover = ''
+    form.summary = ''
+    form.matchId = ''
+    form.matchScore = 0
+    form.aliases = []
+    form.anilistId = null
+    form.summaryTouched = false
+  }
+}
+
+function onNameInput(): void {
+  formError.value = ''
+  const q = form.name.trim()
+  window.clearTimeout(matchTimer)
+  if (q.length < 2) {
+    resetMatch()
+    return
+  }
+  // 改了名字，旧匹配立即作废；等停顿后再查
+  resetMatch()
+  matchTimer = window.setTimeout(() => void runMatch(), 320)
+}
+
+/** 把一条命中套进表单；detail 回来后再补简介 */
+async function applyHit(hit: MatchHit, seq = matchSeq): Promise<void> {
+  matchState.hit = hit
+  form.matchId = hit.entry.id
+  form.matchScore = hit.score
+  form.year = hit.entry.year ?? ''
+  form.cover = hit.entry.cover
+  form.aliases = hit.entry.aliases
+  formError.value = ''
+  const detail = await fetchAnimeDetail(hit.entry.id)
+  if (seq !== matchSeq) return
+  if (!detail) return
+  if (detail.summary && !form.summaryTouched) form.summary = detail.summary
+  if (detail.cover) form.cover = detail.cover
+  if (detail.year) form.year = detail.year
+  if (detail.anilistId) form.anilistId = detail.anilistId
+  if (detail.aliases.length) form.aliases = detail.aliases
+}
+
+async function runMatch(): Promise<void> {
+  const q = form.name.trim()
+  if (q.length < 2) return
+  const seq = ++matchSeq
+  matchState.loading = true
+  matchState.error = ''
+  await loadAnimeMatcher()
+  if (seq !== matchSeq) return
+  if (matchIndexStatus.value === 'error') {
+    matchState.loading = false
+    matchState.searched = true
+    matchState.error = `资料库没载入（${matchIndexError.value || '网络错误'}），不影响只存分数。`
+    return
+  }
+  const hits = matchAnime(q, { limit: 5 })
+  if (seq !== matchSeq) return
+  matchState.candidates = hits
+  matchState.loading = false
+  matchState.searched = true
+  if (!hits[0]) {
+    matchState.hit = null
+    form.matchId = ''
+    form.matchScore = 0
+    return
+  }
+  await applyHit(hits[0], seq)
+}
+
+/** 候选列表里换一个 */
+function chooseHit(hit: MatchHit): void {
+  // 手动选候选，意味着用户确认覆盖当前自动填的封面/简介
+  form.summaryTouched = false
+  void applyHit(hit, matchSeq)
+}
+
+/* ── 手动封面 ───────────────────────────────────────────── */
+
+const coverInput = ref<HTMLInputElement | null>(null)
+const coverBusy = ref(false)
+
+/** 本地封面可能是 data URL，不能再拼站点 base */
+function coverSrc(src: string): string {
+  if (!src) return ''
+  if (/^(?:data:|https?:|blob:)/.test(src)) return src
+  return withBase(src)
+}
+
+function pickCover(): void {
+  coverInput.value?.click()
+}
+
+/**
+ * 上传的封面压成 WebP data URL 再存 localStorage。
+ *
+ * 【为什么压到 420px】
+ *   localStorage 通常只有 5MB；900px 的 WebP 也能到 100KB+，
+ *   几部作品就能把配额吃光。420px 在列表里只有 44px 宽、
+ *   详情里也不过 200px，够用，单张约 15—30KB。
+ */
+function compressCover(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      try {
+        const max = 420
+        const scale = Math.min(1, max / Math.max(img.width, img.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(img.width * scale))
+        canvas.height = Math.max(1, Math.round(img.height * scale))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('浏览器不支持 canvas')
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        let out = canvas.toDataURL('image/webp', 0.72)
+        // 老浏览器不认 webp 时会退回 PNG 的 data URL，体积大但至少能显示
+        if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', 0.78)
+        resolve(out)
+      } catch (err) {
+        reject(err)
+      } finally {
+        URL.revokeObjectURL(url)
+      }
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('这张图读不出来'))
+    }
+    img.src = url
+  })
+}
+
+async function onCoverChange(e: Event): Promise<void> {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!file.type.startsWith('image/')) {
+    formError.value = '请选一张图片（jpg / png / webp）。'
+    return
+  }
+  coverBusy.value = true
+  formError.value = ''
+  try {
+    form.cover = await compressCover(file)
+    // 手动换了封面：不再声称这是资料库匹配的结果
+    form.matchId = ''
+    form.matchScore = 0
+  } catch (err) {
+    formError.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    coverBusy.value = false
+  }
+}
+
+function clearCover(): void {
+  form.cover = ''
+  form.matchId = ''
+  form.matchScore = 0
+}
+
+/* ── 加入 / 请求反馈 ─────────────────────────────────────── */
+
+type NoticeKind = 'ok' | 'warn' | 'err'
+const notice = ref<{
+  kind: NoticeKind
+  text: string
+  label?: string
+  run?: () => void
+} | null>(null)
+let noticeTimer = 0
+
+function showNotice(
+  kind: NoticeKind,
+  text: string,
+  action?: { label: string; run: () => void },
+): void {
+  window.clearTimeout(noticeTimer)
+  notice.value = { kind, text, ...action }
+  // 错误停留更久：用户需要时间读完并决定怎么办
+  noticeTimer = window.setTimeout(
+    () => {
+      notice.value = null
+    },
+    kind === 'err' ? 10_000 : 5_200,
+  )
+}
+
+function runNotice(): void {
+  const n = notice.value
+  notice.value = null
+  window.clearTimeout(noticeTimer)
+  n?.run?.()
+}
 
 function openForm(): void {
   adding.value = true
@@ -232,86 +553,186 @@ function closeForm(): void {
   formError.value = ''
 }
 
+/** 把表单恢复成"下一部"的空白状态：连续录入时不会把上一部带进来 */
+function resetForm(): void {
+  form.name = ''
+  form.status = '动漫'
+  for (const d of DIMENSIONS) form[d.key] = 8
+  form.year = ''
+  form.cover = ''
+  form.summary = ''
+  form.matchId = ''
+  form.matchScore = 0
+  form.aliases = []
+  form.anilistId = null
+  form.summaryTouched = false
+  resetMatch(false)
+}
+
+function patchRow(key: string, patch: Partial<AnimeRow>): boolean {
+  const next = patchLocalRow(extra.value, key, patch)
+  if (next === extra.value) return false
+  extra.value = next
+  saveExtra()
+  return true
+}
+
+/** 插入后没有封面时，再去 AniList 补一次；按 localId 定位，不会改错行 */
+async function lookupAndPatch(localId: string, name: string): Promise<void> {
+  if (lookingUp.value.has(localId)) return
+  lookingUp.value = new Set(lookingUp.value).add(localId)
+  try {
+    patchRow(localId, await lookup(name))
+  } catch {
+    /* 网络不通就留着占位图，用户可以点「重查」 */
+  } finally {
+    const next = new Set(lookingUp.value)
+    next.delete(localId)
+    lookingUp.value = next
+  }
+}
+
 async function submit(): Promise<void> {
+  // 连续点按（手机双指、连点）时，第一下已经改完内存了，后面的直接忽略
+  if (busy.value) return
   const name = form.name.trim()
   if (!name) {
     formError.value = '番名不能空着。'
     return
   }
-  if (rows.value.some((r) => r.name === name)) {
-    formError.value = `「${name}」已经在表里了，换一个名字或者直接改它。`
+  const duplicate = findDuplicate(rows.value, name)
+  if (duplicate) {
+    formError.value = `「${duplicate.name}」已经在表里了（${duplicate.local ? '本地条目' : '主数据'}），换一个名字或者直接改它。`
     return
   }
 
   formError.value = ''
   busy.value = true
-
-  const scores = {
-    art: clampScore(form.art),
-    sound: clampScore(form.sound),
-    char: clampScore(form.char),
-    logic: clampScore(form.logic),
-    plot: clampScore(form.plot),
-    theme: clampScore(form.theme),
-    taste: clampScore(form.taste),
-  }
-
-  const row: AnimeRow = {
-    name,
-    status: form.status.trim(),
-    ...scores,
-    score: computeScore(scores),
-    year: null,
-    cover: null,
-    local: true,
-  }
-
-  extra.value = [...extra.value, row]
-  saveExtra()
-  justAdded.value = name
-  window.setTimeout(() => {
-    if (justAdded.value === name) justAdded.value = ''
-  }, 1600)
-
-  form.name = ''
-  form.status = '动漫'
-  for (const d of DIMENSIONS) form[d.key] = 8
-  busy.value = false
-
-  lookingUp.value = new Set(lookingUp.value).add(name)
   try {
-    patchRow(name, await lookup(name))
-  } catch {
-    /* 网络不通就留着占位图 */
+    // 名字输入后还没来得及查（或直接粘贴回车）时，提交前补查一次
+    if (!matchState.searched && name.length >= 2) await runMatch()
+
+    // await 期间另一个标签页可能插了同名条目，提交前再查一次
+    const again = findDuplicate(rows.value, name)
+    if (again) {
+      formError.value = `「${again.name}」刚刚已经在表里了。`
+      return
+    }
+
+    const scores = {
+      art: clampScore(form.art),
+      sound: clampScore(form.sound),
+      char: clampScore(form.char),
+      logic: clampScore(form.logic),
+      plot: clampScore(form.plot),
+      theme: clampScore(form.theme),
+      taste: clampScore(form.taste),
+    }
+
+    const localId = makeLocalId()
+    const res = appendLocalRow(extra.value, {
+      name,
+      status: form.status.trim() || '动漫',
+      ...scores,
+      score: computeScore(scores),
+      year: form.year === '' ? null : clampYear(form.year),
+      cover: form.cover || null,
+      summary: form.summary.trim(),
+      aliases: form.aliases,
+      libraryId: form.matchId || undefined,
+      anilistId: form.anilistId ?? undefined,
+      matchScore: form.matchScore || undefined,
+      localId,
+      local: true,
+    })
+    if (!res.row) {
+      formError.value = res.duplicate
+        ? `「${res.duplicate.name}」已经在表里了。`
+        : '这条没能加进去，再试一次。'
+      return
+    }
+
+    extra.value = res.list
+    const saved = persistExtra()
+    const rank = rankMap(rows.value).get(name) ?? 0
+    const hasCover = Boolean(res.row.cover)
+    justAdded.value = localId
+    window.setTimeout(() => {
+      if (justAdded.value === localId) justAdded.value = ''
+    }, 2600)
+
+    if (saved.ok) {
+      showNotice(
+        hasCover ? 'ok' : 'warn',
+        `已加入「${name}」${rank ? ` · 第 ${rank} 名` : ''}${hasCover ? '' : ' · 没找到封面，可点查看后补'}`,
+        { label: '查看这一条', run: () => revealRow(localId) },
+      )
+    } else {
+      showNotice('err', storageError.value || '写入本机存储失败', {
+        label: '重试保存',
+        run: () => {
+          const ok = persistExtra()
+          showNotice(ok ? 'ok' : 'err', ok ? '这次的写入成功了' : storageError.value)
+        },
+      })
+    }
+
+    // 是否还要去 AniList 补封面 / 年份：匹配命中就不用了
+    const needsLookup = !res.row.cover && !res.row.libraryId
+    resetForm()
+    if (needsLookup) void lookupAndPatch(localId, name)
   } finally {
-    const next = new Set(lookingUp.value)
-    next.delete(name)
-    lookingUp.value = next
+    busy.value = false
   }
 }
 
-function patchRow(name: string, patch: Partial<AnimeRow>): void {
-  extra.value = extra.value.map((r) => (r.name === name ? { ...r, ...patch } : r))
-  saveExtra()
+/** 年份输入收口：手机数字键盘可能给出小数或空串 */
+function clampYear(v: number | string): number | null {
+  const n = Number(v)
+  if (!Number.isFinite(n) || n < 1900 || n > 2100) return null
+  return Math.round(n)
 }
 
-async function retryCover(name: string): Promise<void> {
-  if (lookingUp.value.has(name)) return
-  lookingUp.value = new Set(lookingUp.value).add(name)
+async function retryCover(row: AnimeRow): Promise<void> {
+  const key = row.localId ?? row.name
+  if (lookingUp.value.has(key)) return
+  lookingUp.value = new Set(lookingUp.value).add(key)
   try {
-    patchRow(name, await lookup(name))
+    patchRow(key, await lookup(row.name))
   } catch {
     /* 用户可以再点一次 */
   } finally {
     const next = new Set(lookingUp.value)
-    next.delete(name)
+    next.delete(key)
     lookingUp.value = next
   }
 }
 
-function removeRow(name: string): void {
-  extra.value = extra.value.filter((r) => r.name !== name)
+function removeRow(row: AnimeRow): void {
+  const next = removeLocalRow(extra.value, row.localId ?? row.name)
+  if (next === extra.value) return
+  extra.value = next
   saveExtra()
+}
+
+/**
+ * 滚到刚加的那一条。
+ *
+ * 【为什么要先清筛选】
+ *   手机上的筛选是持久化的：上次缩到 2020—2022 年，
+ *   这次新增的条目 year 还是空，立刻就被筛掉。用户看不到，
+ *   就以为"没插进去"。所以"查看"会先把会藏住它的条件清掉。
+ */
+async function revealRow(localId: string): Promise<void> {
+  clearFilters()
+  prefs.value.view = 'list'
+  prefs.value.sort = 'score'
+  await nextTick()
+  const el = rootEl.value?.querySelector<HTMLElement>(`[data-row-key="local:${localId}"]`)
+  if (!el) return
+  el.scrollIntoView({ behavior: motionEnabled.value ? 'smooth' : 'auto', block: 'center' })
+  el.classList.add('is-found')
+  window.setTimeout(() => el.classList.remove('is-found'), 2400)
 }
 
 /* ── 行内编辑 ────────────────────────────────────────────── */
@@ -353,7 +774,7 @@ function commitEdit(row: AnimeRow): void {
   }
 
   if (row.local) {
-    patchRow(row.name, { ...scores, score: finalScore })
+    patchRow(row.localId ?? row.name, { ...scores, score: finalScore })
   } else {
     // 底表条目：只写覆盖层，原始 json 一个字不动
     setMark(row.name, { scores, scoreOverride: finalScore })
@@ -830,12 +1251,16 @@ onUnmounted(() => {
   window.removeEventListener('scroll', onTableScroll)
   window.removeEventListener('resize', onTableScroll)
   window.removeEventListener('click', onGlobalClick)
+  window.removeEventListener('storage', onStorage)
+  document.removeEventListener('visibilitychange', onVisible)
   window.clearTimeout(peekTimer)
   rowObserver?.disconnect()
   window.clearTimeout(inkTimer)
   window.clearTimeout(refreshTimer)
   window.clearTimeout(watermarkTimer)
   window.clearTimeout(pmTimer)
+  window.clearTimeout(matchTimer)
+  window.clearTimeout(noticeTimer)
 })
 
 /* ── 导出：主数据补丁 ────────────────────────────────────── */
@@ -853,24 +1278,31 @@ function exportJson(): void {
 
   const newItems = rows.value
     .filter((r) => r.local)
-    .map((r) => ({
-      title: r.name,
-      originalTitle: '',
-      aliases: [] as string[],
-      year: r.year ?? null,
-      cover: r.cover ?? null,
-      anilistId: r.anilistId ?? null,
-      ratings: {
-        art: r.art,
-        sound: r.sound,
-        char: r.char,
-        logic: r.logic,
-        plot: r.plot,
-        theme: r.theme,
-        taste: r.taste,
-        score: r.score,
-      },
-    }))
+    .map((r) => {
+      // 本地压缩出来的封面是 data URL，补丁里没法带走；标出来提醒手动补图
+      const isInlineCover = Boolean(r.cover?.startsWith('data:'))
+      return {
+        title: r.name,
+        originalTitle: '',
+        aliases: r.aliases ?? [],
+        year: r.year ?? null,
+        cover: isInlineCover ? null : (r.cover ?? null),
+        anilistId: r.anilistId ?? null,
+        summary: r.summary ?? '',
+        media: mediaOf(r.status).length ? mediaOf(r.status) : ['动漫'],
+        ratings: {
+          art: r.art,
+          sound: r.sound,
+          char: r.char,
+          logic: r.logic,
+          plot: r.plot,
+          theme: r.theme,
+          taste: r.taste,
+          score: r.score,
+        },
+        ...(isInlineCover ? { needsLocalCover: true } : {}),
+      }
+    })
 
   const scoreOverrides = Object.entries(marks.value)
     .filter(([, m]) => m.scores || m.scoreOverride !== undefined)
@@ -1113,7 +1545,12 @@ function exportJson(): void {
         加一部
       </button>
 
-      <form v-else class="add-form" @submit.prevent="submit">
+      <!--
+        novalidate：分数手输 900 这类超限值时，浏览器原生校验会拦在
+        submit 事件之前，按钮点了没反应、formError 也没机会显示。
+        关掉它，让 submit() 里的 clampScore 把分数截回 0–10，行为才可预期。
+      -->
+      <form v-else class="add-form" novalidate @submit.prevent="submit">
         <div class="add-head">
           <span class="add-title">
             <Plus :size="14" :stroke-width="2.2" />
@@ -1126,17 +1563,115 @@ function exportJson(): void {
 
         <div class="add-row">
           <label class="add-field grow">
-            <span class="add-label">番名</span>
+            <span class="add-label">
+              番名
+              <span v-if="matchState.loading" class="add-probe">正在查资料库…</span>
+            </span>
             <input
               v-model="form.name"
               type="text"
               placeholder="照你记得的写就行"
               autocomplete="off"
+              enterkeyhint="next"
+              @input="onNameInput"
             />
           </label>
           <label class="add-field">
             <span class="add-label">状态</span>
-            <input v-model="form.status" type="text" placeholder="动漫" />
+            <input v-model="form.status" type="text" placeholder="动漫 / 小说" />
+          </label>
+        </div>
+
+        <!--
+          匹配结果：命中就整块显示封面、年份、简介；
+          没命中明确说"没找到"，不让用户以为系统在后台默默处理。
+        -->
+        <div v-if="matchState.hit" class="match-card">
+          <img class="match-cover" :src="coverSrc(matchState.hit.entry.cover)" alt="" />
+          <div class="match-main">
+            <p class="match-name">
+              {{ matchState.hit.entry.title }}
+              <span class="match-badge">
+                {{ matchState.hit.via === 'exact' ? '精确命中' : '相似匹配置信 ' }}
+                <template v-if="matchState.hit.via !== 'exact'">
+                  {{ Math.round(matchState.hit.score * 100) }}%
+                </template>
+              </span>
+            </p>
+            <p class="match-meta">
+              <span v-if="matchState.hit.entry.year">{{ matchState.hit.entry.year }}</span>
+              <span v-if="matchState.hit.entry.originalTitle">
+                {{ matchState.hit.entry.originalTitle }}
+              </span>
+              <span class="match-lib">资料库已自动填好封面 / 简介</span>
+            </p>
+            <p v-if="form.summary" class="match-summary">{{ form.summary }}</p>
+            <p v-else class="match-summary is-empty">正在取简介…</p>
+            <div v-if="matchState.candidates.length > 1" class="match-alts">
+              <span>不是这部？</span>
+              <button
+                v-for="alt in matchState.candidates.slice(1, 4)"
+                :key="alt.entry.id"
+                type="button"
+                class="match-alt"
+                @click="chooseHit(alt)"
+              >
+                {{ alt.entry.title }}
+                <small>{{ Math.round(alt.score * 100) }}%</small>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="match-clear" title="不使用匹配结果" @click="resetMatch()">
+            <X :size="13" />
+          </button>
+        </div>
+
+        <p v-else-if="matchState.searched && matchState.error" class="match-miss is-error">
+          <AlertTriangle :size="14" aria-hidden="true" />
+          {{ matchState.error }}
+        </p>
+        <p v-else-if="matchState.searched" class="match-miss">
+          <AlertTriangle :size="14" aria-hidden="true" />
+          资料库里没找到这一部。可以
+          <button type="button" class="match-link" @click="pickCover">上传一张封面</button>
+          ，或者直接加入（封面和简介留空）。
+        </p>
+        <p v-else class="match-idle">
+          输入两个字符以上会查本机资料库（9312 部），自动填封面、简介和年份。
+        </p>
+
+        <!-- 封面 / 简介：命中后自动填，也可以手动换或手写 -->
+        <div class="add-extra">
+          <div class="add-cover">
+            <img v-if="form.cover" :src="coverSrc(form.cover)" alt="封面预览" />
+            <span v-else class="add-cover-empty">
+              <ImageOff :size="16" aria-hidden="true" />
+            </span>
+            <div class="add-cover-actions">
+              <button type="button" class="match-link" :disabled="coverBusy" @click="pickCover">
+                <Upload :size="12" aria-hidden="true" />
+                {{ coverBusy ? '压缩中…' : form.cover ? '换封面' : '上传封面' }}
+              </button>
+              <button v-if="form.cover" type="button" class="match-link" @click="clearCover">
+                移除
+              </button>
+            </div>
+            <input
+              ref="coverInput"
+              type="file"
+              accept="image/*"
+              class="sr-only"
+              @change="onCoverChange"
+            />
+          </div>
+          <label class="add-summary">
+            <span class="add-label">简介（可留空）</span>
+            <textarea
+              v-model="form.summary"
+              rows="2"
+              placeholder="匹配不到时会空着；也可以自己写一句"
+              @input="form.summaryTouched = true"
+            ></textarea>
           </label>
         </div>
 
@@ -1153,12 +1688,19 @@ function exportJson(): void {
             <strong>{{ fmtScore(previewScore) }}</strong>
             <span class="add-rank">约第 {{ previewRank }} 名</span>
           </span>
-          <p v-if="formError" class="add-error">{{ formError }}</p>
+          <p v-if="formError" class="add-error" role="alert">{{ formError }}</p>
           <button v-ripple type="submit" class="add-submit" :disabled="busy">
             {{ busy ? '正在加入…' : '加入榜单' }}
           </button>
         </div>
-        <p class="add-hint">分数填完就自动排好名次。封面和年份会在后台去 AniList 查。</p>
+        <p v-if="storageError" class="add-storage-error" role="alert">
+          <AlertTriangle :size="13" aria-hidden="true" />
+          {{ storageError }}
+        </p>
+        <p class="add-hint">
+          先查本机资料库：命中就自动填封面和简介；没命中可以上传封面，或直接跳过。
+          分数填完自动排好名次。
+        </p>
       </form>
     </div>
 
@@ -1196,9 +1738,13 @@ function exportJson(): void {
     >
       <li
         v-for="(row, i) in view"
-        :key="row.name"
+        :key="rowKey(row)"
         class="anime-row"
-        :class="{ 'is-new': justAdded === row.name, 'is-treasure': row.taste >= 9 }"
+        :class="{
+          'is-new': justAdded === (row.localId ?? row.name),
+          'is-treasure': row.taste >= 9,
+        }"
+        :data-row-key="rowKey(row)"
         :data-row-name="row.name"
         data-fx="row"
         :style="{ '--i': Math.min(i, 24) }"
@@ -1213,7 +1759,7 @@ function exportJson(): void {
 
         <span
           class="anime-cover"
-          :class="{ 'is-loading': lookingUp.has(row.name) }"
+          :class="{ 'is-loading': lookingUp.has(row.localId ?? row.name) }"
           role="button"
           tabindex="0"
           title="点封面速览这部番"
@@ -1222,7 +1768,7 @@ function exportJson(): void {
         >
           <img
             v-if="row.cover && !brokenCovers.has(row.name)"
-            :src="withBase(row.cover)"
+            :src="coverSrc(row.cover)"
             :alt="`${row.name} 封面`"
             :loading="row.local ? 'eager' : 'lazy'"
             decoding="async"
@@ -1312,18 +1858,13 @@ function exportJson(): void {
             v-if="!row.cover"
             type="button"
             class="row-act"
-            :disabled="lookingUp.has(row.name)"
+            :disabled="lookingUp.has(row.localId ?? row.name)"
             title="重查封面"
-            @click="retryCover(row.name)"
+            @click="retryCover(row)"
           >
             <RotateCw :size="12" />
           </button>
-          <button
-            type="button"
-            class="row-act danger"
-            title="删除这条"
-            @click="removeRow(row.name)"
-          >
+          <button type="button" class="row-act danger" title="删除这条" @click="removeRow(row)">
             <Trash2 :size="12" />
           </button>
         </span>
@@ -1412,6 +1953,33 @@ function exportJson(): void {
         </button>
       </div>
     </div>
+
+    <!--
+      加入结果提示。
+      用 Teleport 挂到 body：列表很长，提示必须固定可见；
+      手机上它出现在底部 Dock 上方，不挡导航。
+    -->
+    <Teleport to="body">
+      <Transition name="add-notice">
+        <div v-if="notice" class="add-notice" :class="`is-${notice.kind}`" role="status">
+          <Check v-if="notice.kind === 'ok'" :size="15" aria-hidden="true" />
+          <AlertTriangle v-else :size="15" aria-hidden="true" />
+          <span class="add-notice-text">{{ notice.text }}</span>
+          <button v-if="notice.label" type="button" class="add-notice-action" @click="runNotice">
+            <Eye :size="12" aria-hidden="true" />
+            {{ notice.label }}
+          </button>
+          <button
+            type="button"
+            class="add-notice-close"
+            aria-label="关闭提示"
+            @click="notice = null"
+          >
+            <X :size="13" />
+          </button>
+        </div>
+      </Transition>
+    </Teleport>
   </section>
 </template>
 
@@ -1728,6 +2296,402 @@ function exportJson(): void {
   line-height: 1.7;
   color: var(--ink-soft);
   opacity: 0.8;
+}
+
+/* ── 标题匹配 / 手动封面 ────────────────────────────────── */
+
+.add-probe {
+  margin-left: 6px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0;
+  color: var(--accent);
+  animation: probe-pulse 1.2s var(--ease-in-out) infinite;
+}
+
+@keyframes probe-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.match-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 28px;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-input);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.match-cover {
+  width: 54px;
+  height: 76px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--bg-soft);
+}
+
+.match-main {
+  min-width: 0;
+}
+
+.match-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.match-badge {
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+}
+
+.match-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.match-lib {
+  color: var(--accent);
+}
+
+.match-summary {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.match-summary.is-empty {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.match-alts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.match-alt {
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.match-alt:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.match-alt small {
+  margin-left: 4px;
+  opacity: 0.6;
+}
+
+.match-clear {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.match-clear:hover {
+  color: var(--accent);
+}
+
+.match-miss,
+.match-idle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: var(--r-input);
+  border: 1px dashed var(--line);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.match-miss {
+  color: var(--warn, #a06a12);
+  border-color: color-mix(in srgb, var(--warn, #a06a12) 34%, var(--line));
+}
+
+.match-miss.is-error {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+}
+
+.match-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: transparent;
+  color: var(--accent);
+  font-size: 11px;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.match-link:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.match-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.add-extra {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.add-cover {
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+
+.add-cover img,
+.add-cover-empty {
+  width: 72px;
+  height: 100px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+
+.add-cover-empty {
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  opacity: 0.6;
+}
+
+.add-cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.add-summary {
+  display: grid;
+  gap: 5px;
+}
+
+.add-summary textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 66px;
+  padding: 8px 10px;
+  border-radius: var(--r-input);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.7;
+  outline: none;
+}
+
+.add-summary textarea:focus {
+  border-color: var(--accent);
+}
+
+.add-storage-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: var(--r-input);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+@media (max-width: 639px) {
+  .add-extra {
+    grid-template-columns: 1fr;
+  }
+
+  .add-cover {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-items: start;
+  }
+
+  .add-cover img,
+  .add-cover-empty {
+    width: 52px;
+    height: 72px;
+    grid-row: span 2;
+  }
+}
+
+/* ── 加入结果提示（Teleport 到 body）────────────────────── */
+
+.add-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: calc(var(--z-nav) + 2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 560px);
+  padding: 10px 12px 10px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+  font-size: 12.5px;
+  translate: -50% 0;
+}
+
+.add-notice.is-ok {
+  border-color: color-mix(in srgb, var(--ok, #2f7d4f) 46%, var(--line));
+  color: var(--ok, #2f7d4f);
+}
+
+.add-notice.is-warn {
+  border-color: color-mix(in srgb, var(--warn, #a06a12) 46%, var(--line));
+  color: var(--warn, #a06a12);
+}
+
+.add-notice.is-err {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.add-notice-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.55;
+}
+
+.add-notice-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.add-notice-close {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.add-notice-close:hover {
+  color: var(--accent);
+}
+
+.add-notice-enter-active,
+.add-notice-leave-active {
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+
+.add-notice-enter-from,
+.add-notice-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* 手机上让开底部 Dock，别压住导航 */
+@media (max-width: 767px) {
+  .add-notice {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    width: calc(100vw - 24px);
+    border-radius: var(--r-card);
+  }
+}
+
+[data-motion='off'] .add-notice-enter-active,
+[data-motion='off'] .add-notice-leave-active,
+[data-motion='off'] .add-probe {
+  transition: none;
+  animation: none;
+}
+
+/* 点「查看这一条」后，目标行闪两下 */
+.anime-row.is-found {
+  animation: found-flash 1.2s var(--ease-out) 2;
+}
+
+@keyframes found-flash {
+  0%,
+  100% {
+    background: transparent;
+  }
+  40% {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+}
+
+[data-motion='off'] .anime-row.is-found {
+  animation: none;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 /* ── 列表 ───────────────────────────────────────────────── */
