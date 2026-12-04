@@ -44,6 +44,7 @@ const AnimeChronicleCard = defineAsyncComponent(
   () => import('@/components/content/AnimeChronicleCard.vue'),
 )
 const NoteBoard = defineAsyncComponent(() => import('@/components/content/NoteBoard.vue'))
+const MangaReader = defineAsyncComponent(() => import('@/components/content/MangaReader.vue'))
 
 const root = ref<HTMLElement | null>(null)
 /** 滚到附近了吗。false 时整区不挂载内容 */
@@ -349,6 +350,10 @@ watch(moyuTab, () => {
               <div v-if="shouldMountTab(4)" class="page-fill"><NoteBoard /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
+            <div class="stage-page">
+              <div v-if="shouldMountTab(5)" class="page-fill"><MangaReader /></div>
+              <span v-else class="moyu-skeleton short" aria-hidden="true" />
+            </div>
           </div>
         </div>
 
@@ -366,6 +371,35 @@ watch(moyuTab, () => {
 
       <footer class="moyu-foot">
         <p class="foot-note">这一页：{{ currentTab.unit }}。左右翻，或者点上面的栏目。</p>
+
+        <!--
+          手机上的翻页箭头。
+          桌面版箭头浮在舞台两侧；手机上那片区域被阅读器的"点右侧翻页"占着，
+          浮层箭头会和它抢点击（见 899px 媒体查询里的注释）。
+          所以手机上把箭头放到页脚这一行，和圆点并排，谁也不挡谁。
+        -->
+        <div class="foot-nav" aria-label="翻页">
+          <button
+            type="button"
+            class="foot-arrow"
+            :disabled="isFirst"
+            aria-label="上一页附录"
+            @click="stepMoyu(-1)"
+          >
+            <ArrowLeft :size="15" :stroke-width="2" aria-hidden="true" />
+          </button>
+          <span class="foot-pos">{{ moyuTab + 1 }} / {{ MOYU_TABS.length }}</span>
+          <button
+            type="button"
+            class="foot-arrow"
+            :disabled="isLast"
+            aria-label="下一页附录"
+            @click="stepMoyu(1)"
+          >
+            <ArrowRight :size="15" :stroke-width="2" aria-hidden="true" />
+          </button>
+        </div>
+
         <div class="foot-dots" aria-hidden="true">
           <span
             v-for="(tab, i) in MOYU_TABS"
@@ -671,6 +705,62 @@ watch(moyuTab, () => {
   color: var(--ink-soft);
 }
 
+/*
+ * 手机翻页箭头：桌面上隐藏（舞台两侧已有浮层箭头）。
+ * 手机上它替掉浮层那对，所以这里必须默认不显示。
+ */
+.foot-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+/*
+ * 视觉 30px，::after inset:-7px 扩到 44px 热区——站里的老规矩。
+ * 页脚这一行比舞台矮，32px 的圆按起来会抖，热区必须补上。
+ */
+.foot-arrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--ink-soft);
+  transition:
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+.foot-arrow::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+
+.foot-arrow:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.foot-arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+.foot-pos {
+  min-width: 42px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
 .foot-dots {
   display: flex;
   gap: 5px;
@@ -700,15 +790,17 @@ watch(moyuTab, () => {
 
 @media (max-width: 899px) {
   /*
-   * 手机上把左右箭头收掉，舞台只留一列。
+   * 手机上把浮层左右箭头收掉，舞台只留一列。
    *
    * 【为什么不只是缩小箭头】
    *   375px 减去页面内边距只剩 324，两根箭头加间距要吃掉 60 多，
    *   正文一页只剩 214px —— 一行十来个字，翻得手指疼。
    *   更要紧的是功能撞车：阅读器自己的"点右侧翻页"就在同一片区域，
    *   箭头浮在上面会变成"想翻页却换了栏目"。
-   *   手机上切栏目本来就有两处入口（底部导航 + 上面那排页签），
-   *   箭头是多余的那一个。
+   *
+   * 【但翻页功能不能没有】
+   *   所以箭头没被删，而是挪到页脚那一行（见模板里的 .foot-nav），
+   *   和页码圆点并排——功能保留，位置避开阅读区。
    */
   .moyu-stage {
     grid-template-columns: minmax(0, 1fr);
@@ -750,6 +842,11 @@ watch(moyuTab, () => {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  /* 手机上浮层箭头已收，页脚这对顶上 */
+  .foot-nav {
+    display: flex;
   }
 }
 

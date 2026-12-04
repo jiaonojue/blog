@@ -11,10 +11,10 @@
  *      从 toc.ncx 里拿到每一章的标题
  *   3. TXT：按「第X章 / 第X节 / 卷X / 序章 / 番外」这类标题行分节；
  *      一处标题都没有就整本作一节。GBK 编码的文件会自动转成 UTF-8
- *   4. 把每个正文文档洗干净，写成 public/novels/<slug>/ch-N.html
+ *   4. 把每个正文文档洗干净，写成 data-repo/novels/<slug>/ch-N.html
  *   5. 把图片原样解到 raw/novels/<slug>/img/，交给 optimize-novel-images.py 转 WebP
  *   6. 写 index.json（书名、作者、章节列表、封面），
- *      并把这本书登记进 public/novels/books.json（阅读器的"书架"）
+ *      并把这本书登记进 data-repo/novels/books.json（阅读器的"书架"）
  *
  * 【为什么要把 HTML 洗一遍】
  *   EPUB 里的正文是别人打包的 XHTML，里面可能有 <script>、onclick 之类的属性。
@@ -26,10 +26,12 @@
  *   默认取文件名里的英文/数字（"MyBook_v2.epub" → mybook-v2）；
  *   中文文件名取不出来时会用 book-<8位哈希> 兜底。
  *   想指定成好记的名字：npm run novel 我的书.txt --slug mybook
+ *   书名同理：--title 指定后覆盖 EPUB 元数据 / TXT 文件名。
  *   （注意：换了 slug，读者旧的阅读进度就对不上号了，最好一次定好）
  *
- * 【正文会进仓库】
- *   生成出来的 public/novels/<slug>/ 是网站的一部分，跟着仓库走。
+ * 【正文会进数据仓库】
+ *   生成出来的 data-repo/novels/<slug>/ 跟着数据仓库走（0.8.0 起与
+ *   番剧数据、封面同仓），网站从它的 Pages 网址远程加载。
  *   商业出版物的全文公开分发有版权风险（见 docs/EDITING.md 第 14 节）；
  *   自己的同人/公版书随便发。
  */
@@ -58,19 +60,42 @@ const BOOKS = [{ file: '13埃罗芒阿老师.epub', slug: 'eromanga-13' }]
  * 解析命令行：
  *   node scripts/build-novel.mjs a.epub b.txt --slug xxx
  * --slug 只对"紧接着的那一本"生效；两本书想各自指定就写两个 --slug。
+ *
+ * Studio 的导入端点用 --args-file=<json路径> 传参（内容是本文件顶上那本
+ * 书的任务对象，或一串）：中文书名走命令行会被 cmd.exe 拆坏，写进
+ * UTF-8 文件、只把 ASCII 路径交给子进程才稳。
  */
 function parseArgs(argv) {
   const jobs = []
   let pendingSlug = null
+  let pendingTitle = null
   for (const arg of argv) {
-    const slugMatch = /^--(?:slug|书名)=(.+)$/.exec(arg)
+    const argsFileMatch = /^--args-file=(.+)$/.exec(arg)
+    if (argsFileMatch) {
+      const parsed = JSON.parse(readFileSync(argsFileMatch[1], 'utf8'))
+      jobs.push(
+        ...(Array.isArray(parsed) ? parsed : [parsed]).map((j) => ({
+          slug: null,
+          title: null,
+          ...j,
+        })),
+      )
+      continue
+    }
+    const slugMatch = /^--(?:slug)=(.+)$/.exec(arg)
     if (slugMatch) {
       pendingSlug = slugMatch[1].trim().toLowerCase()
       continue
     }
+    const titleMatch = /^--(?:title)=(.+)$/.exec(arg)
+    if (titleMatch) {
+      pendingTitle = titleMatch[1].trim()
+      continue
+    }
     if (arg.startsWith('--')) continue // 其它开关先不认识
-    jobs.push({ file: arg, slug: pendingSlug })
+    jobs.push({ file: arg, slug: pendingSlug, title: pendingTitle })
     pendingSlug = null
+    pendingTitle = null
   }
   return jobs
 }
@@ -329,7 +354,8 @@ async function buildBook(book) {
   const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : ''
   const opf = await read(opfPath)
 
-  const title = textOf(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/.exec(opf)?.[1] ?? '') || '未命名'
+  const title =
+    job.title || textOf(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/.exec(opf)?.[1] ?? '') || '未命名'
   const creators = [...opf.matchAll(/<dc:creator[^>]*>([\s\S]*?)<\/dc:creator>/g)]
     .map((m) => textOf(m[1]))
     .filter(Boolean)
@@ -367,8 +393,8 @@ async function buildBook(book) {
     imageByZipPath.set(zipPath, { name: `${safe}.webp`, zipPath })
   }
 
-  /* ── 5. 输出目录 ── */
-  const outDir = join(ROOT, 'public', 'novels', book.slug)
+  /* ── 5. 输出目录（0.8.0 起住在数据仓库 data-repo/） ── */
+  const outDir = join(ROOT, 'data-repo', 'novels', book.slug)
   const rawDir = join(ROOT, 'raw', 'novels', book.slug, 'img')
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(outDir, { recursive: true })
@@ -506,7 +532,7 @@ async function buildBook(book) {
   for (const c of chapters) {
     console.log(`    ${String(c.no).padStart(2, '0')}  ${c.title}  (${c.chars} 字)`)
   }
-  console.log(`  输出：public/novels/${book.slug}/`)
+  console.log(`  输出：data-repo/novels/${book.slug}/`)
   console.log(`  原图：raw/novels/${book.slug}/img/（下一步转 WebP）`)
   return { slug: book.slug, index: bookIndex }
 }
@@ -634,9 +660,11 @@ async function buildTxtBook(job) {
 
   const slug = job.slug || slugFromFile(job.file)
   const title =
+    job.title ||
     basename(job.file)
       .replace(/\.[^.]+$/, '')
-      .trim() || '未命名'
+      .trim() ||
+    '未命名'
   const raw = readTextFile(txtPath)
   const parts = splitTxtChapters(raw, title)
   if (!parts.length) {
@@ -644,7 +672,8 @@ async function buildTxtBook(job) {
     return null
   }
 
-  const outDir = join(ROOT, 'public', 'novels', slug)
+  // 0.8.0 起和 EPUB 一样住数据仓库（阅读器统一从 /novels/ 拉）
+  const outDir = join(ROOT, 'data-repo', 'novels', slug)
   rmSync(outDir, { recursive: true, force: true })
   mkdirSync(outDir, { recursive: true })
 
@@ -676,12 +705,12 @@ async function buildTxtBook(job) {
     console.log(`    ${String(c.no).padStart(2, '0')}  ${c.title}  (${c.chars} 字)`)
   }
   if (chapters.length > 12) console.log(`    …… 其余 ${chapters.length - 12} 节略`)
-  console.log(`  输出：public/novels/${slug}/`)
+  console.log(`  输出：data-repo/novels/${slug}/`)
   return { slug, index: bookIndex }
 }
 
 /* ─────────────────────────────────────────────────────────────
- * 书架登记：public/novels/books.json
+ * 书架登记：data-repo/novels/books.json
  * ───────────────────────────────────────────────────────────── */
 
 /**
@@ -693,7 +722,7 @@ async function buildTxtBook(job) {
  */
 function updateShelf(built) {
   if (!built.length) return
-  const shelfPath = join(ROOT, 'public', 'novels', 'books.json')
+  const shelfPath = join(ROOT, 'data-repo', 'novels', 'books.json')
   let books = []
   if (existsSync(shelfPath)) {
     try {
@@ -717,11 +746,11 @@ function updateShelf(built) {
   }
 
   // 只留目录真实存在的
-  const novelsDir = join(ROOT, 'public', 'novels')
+  const novelsDir = join(ROOT, 'data-repo', 'novels')
   books = books.filter((b) => existsSync(join(novelsDir, b.slug, 'index.json')))
 
   writeFileSync(shelfPath, JSON.stringify({ books }, null, 2), 'utf8')
-  console.log(`[小说] 书架登记：public/novels/books.json（共 ${books.length} 本）`)
+  console.log(`[小说] 书架登记：data-repo/novels/books.json（共 ${books.length} 本）`)
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -733,6 +762,7 @@ const jobs = cliJobs.length
   ? cliJobs.map((j) => ({
       file: j.file,
       slug: j.slug ?? slugFromFile(j.file),
+      title: j.title,
       kind: extname(j.file).toLowerCase() === '.txt' ? 'txt' : 'epub',
     }))
   : BOOKS.map((b) => ({ ...b, kind: 'epub' }))

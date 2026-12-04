@@ -193,7 +193,7 @@ for (const ni of patch.newItems ?? []) {
   console.log(`+ 新增 ${ni.title} → ${id}`)
 }
 
-prettierWrite(['public/data/anime/items'])
+prettierWrite(['data-repo/data/anime/items'])
 
 console.log(`\n合并完成：分数 ${patched} 条，新增 ${created} 条`)
 console.log(

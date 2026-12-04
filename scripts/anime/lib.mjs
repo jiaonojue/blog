@@ -2,9 +2,16 @@
  * 动漫年表数据管道 · 共享库。
  *
  * 【这个目录是干什么的】
- *   scripts/anime/ 下所有脚本服务于 public/data/anime/ 这套"IP 资料库"：
+ *   scripts/anime/ 下所有脚本服务于 data-repo/data/anime/ 这套"IP 资料库"：
  *   items/{id}.json 是唯一手维护源，其余文件全部派生。
  *   收录规则见 docs/anime-data-rules.md，操作教程见 docs/anime-pipeline.md。
+ *
+ * 【0.8.0 起数据住在隔壁仓库】
+ *   data-repo/ 是数据仓库 jiaonojue/blog-data 的本地工作副本（嵌套 git
+ *   仓库，主仓库把它整个忽略）。封面、数据、小说都往这里写，
+ *   「发布」时先推它、再推主仓库。网站运行时从它的 Pages 网址远程加载。
+ *   所以本目录在 Actions 上不存在——build 前的派生脚本遇到目录缺失
+ *   要跳过而不是报错（派生文件只在本地/Studio 里重新生成）。
  *
  * 【网络行为】
  *   AniList GraphQL 和萌娘百科 MediaWiki API 都是公开接口：
@@ -19,10 +26,14 @@ import { execFileSync } from 'node:child_process'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const PUBLIC = join(ROOT, 'public')
+/** 数据仓库的本地工作副本（嵌套 git 仓库，见根 .gitignore） */
+export const DATA_REPO = join(ROOT, 'data-repo')
 export const RAW = join(ROOT, 'raw', 'anime')
-export const ANIME_DATA = join(PUBLIC, 'data', 'anime')
+export const ANIME_DATA = join(DATA_REPO, 'data', 'anime')
 export const ITEMS_DIR = join(ANIME_DATA, 'items')
-export const IMAGES_DIR = join(PUBLIC, 'images', 'anime')
+export const IMAGES_DIR = join(DATA_REPO, 'images', 'anime')
+/** 小说也住在数据仓库（build-novel.mjs 的输出目录） */
+export const NOVELS_DIR = join(DATA_REPO, 'novels')
 
 /** 公开数据接口的规范 UA：说明用途，留 issues 通道 */
 export const UA =

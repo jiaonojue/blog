@@ -70,15 +70,15 @@ tmp/
 # 处理后的成品在 public/art 和 public/gallery，原图只留本地
 raw/
 
-# 拆出来的小说全文 —— 会进仓库，但你要知道代价
+# 拆出来的小说全文 —— 会进数据仓库，但你要知道代价
 #
-# npm run novel 会把 EPUB 拆成 public/novels/<slug>/（章节 HTML + 封面 + 插图），
-# 这些是网站的一部分，得跟着仓库走，线上才读得到。
+# 0.8.0 起 npm run novel 把 EPUB 拆到 data-repo/novels/<slug>/（章节 HTML +
+# 封面 + 插图），跟番剧数据、封面、漫画同仓，线上才读得到。
 #
 # ⚠️ 但《埃罗芒阿老师》是电击文库的商业出版物，中文版基本是民间汉化。
 #    把全文推到公开仓库 = 公开分发受版权保护的作品。
 #    GitHub 收到 DMCA 投诉不是下掉那一页，是整个站点一起停掉。
-#    哪天不想担这个风险：删掉 public/novels/<slug>/ 重新提交即可，
+#    哪天不想担这个风险：删掉 data-repo/novels/<slug>/ 重新提交即可，
 #    阅读器会自动显示"这本书只在本地版本里"，不会报错。
 #
 # 详见 docs/EDITING.md 第 14 节。
@@ -94,3 +94,6 @@ raw/
 
 # Studio 本地编辑器的自动备份
 .studio-backups/
+
+# 数据仓库的本地工作副本（嵌套 git 仓库，自己推自己；主仓库只通过网址读它）
+data-repo/

@@ -55,6 +55,6 @@ for (const [id, copy] of Object.entries(all)) {
   ok++
 }
 
-prettierWrite(['public/data/anime/items'])
+prettierWrite(['data-repo/data/anime/items'])
 
 console.log(`[文案] 合并 ${ok} 条${missing.length ? `，未找到 items：${missing.join('、')}` : ''}`)

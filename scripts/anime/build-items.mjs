@@ -305,7 +305,7 @@ for (const bucket of ips.values()) {
   }
 }
 
-prettierWrite(['public/data/anime/items'])
+prettierWrite(['data-repo/data/anime/items'])
 
 writeJson(join(RAW, 'items-report.json'), report)
 console.log(`items 生成：新建 ${created}，补全已有 ${merged}`)

@@ -18,7 +18,8 @@
   扫描 raw/novels/<slug>/img/ 下的所有图片
   → 最长边超过 1200 就缩到 1200（不放大）
   → 转 WebP，质量自适应
-  → 输出到 public/novels/<slug>/img/<同名>.webp
+  → 输出到 data-repo/novels/<slug>/img/<同名>.webp
+    （0.8.0 起小说跟着数据仓库走，网站从它的 Pages 网址加载）
 
 【怎么用】
   npm run novel 会先解包、再自动调用这个脚本。
@@ -39,7 +40,8 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_ROOT = ROOT / "raw" / "novels"
-OUT_ROOT = ROOT / "public" / "novels"
+# 0.8.0 起输出进数据仓库（原先是 public/novels/，阅读器统一从 /novels/ 前缀拉）
+OUT_ROOT = ROOT / "data-repo" / "novels"
 
 # 最长边。EPUB 里的插图通常是 1200×1800 左右，缩到 1200 足够清楚，
 # 再大在手机上也看不出差别，只是白白多吃流量。

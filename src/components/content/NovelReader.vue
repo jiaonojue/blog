@@ -43,7 +43,7 @@
  */
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { ArrowLeft, ArrowRight, BookOpen } from '@lucide/vue'
-import { site } from '@/data/site.config'
+import { withBase } from '@/composables/useContent'
 
 /** 一本书的索引结构，和 build-novel.mjs 的输出一一对应 */
 interface Chapter {
@@ -79,9 +79,12 @@ const props = withDefaults(
   { slug: 'eromanga-13' },
 )
 
+/**
+ * 小说属于"数据仓库"一侧的文件（0.8.0 起搬走），
+ * 所以用共享的 withBase——它会按前缀把 /novels/ 分流到数据仓库的网址。
+ */
 function base(path: string): string {
-  const b = site.base.endsWith('/') ? site.base.slice(0, -1) : site.base
-  return `${b}${path.startsWith('/') ? path : `/${path}`}`
+  return withBase(path)
 }
 
 /*

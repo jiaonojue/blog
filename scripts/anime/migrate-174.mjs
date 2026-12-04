@@ -2,7 +2,7 @@
  * 一次性迁移：把评分表 174 条并入动漫年表主数据 items/{id}.json。
  *
  * 【它做什么】
- *   1. 读 public/data/anime.json（评分/年份/封面）+ hints + aliases
+ *   1. 读 data-repo/data/anime.json（评分/年份/封面）+ hints + aliases
  *   2. 每条到 AniList 挂上官方资料（romaji / 原名 / 制作公司 / 类型）
  *      —— 有 anilistId 的直接查，没有的按别名或中文名搜索、年份校对
  *   3. 生成稳定英文 slug（重名追加年份）
@@ -11,7 +11,7 @@
  *   6. 写 items/{id}.json + 迁移报告 raw/anime/migration-report.json
  *
  * 【它不做什么】
- *   - 不动原 public/data/anime.json（派生脚本会从 items 重新生成它）
+ *   - 不动原 data-repo/data/anime.json（派生脚本会从 items 重新生成它）
  *   - 不写正式简介：summary 先用猜番提示占位、introduction 留空，
  *     正式文案由站主/AI 审定后写进 items（见 docs/anime-pipeline.md）
  *
@@ -320,7 +320,7 @@ for (const entry of legacy) {
   }
 }
 
-prettierWrite(['public/data/anime/items'])
+prettierWrite(['data-repo/data/anime/items'])
 
 writeJson(REPORT_PATH, report)
 console.log(

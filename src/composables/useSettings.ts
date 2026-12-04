@@ -33,6 +33,8 @@ export interface Settings {
   petals: boolean
   /** 关于页插画气泡 */
   aboutIllustration: boolean
+  /** 关于页「这一册有多重」体积表（GitHub Pages 1GB 占用可视化） */
+  siteSize: boolean
   /** 右下角小萝莉 FAB 径向菜单 */
   fabMenu: boolean
   /** 被隐藏的导航项 key 列表 */
@@ -51,6 +53,7 @@ export const DEFAULTS: Settings = {
   // 花瓣默认开：樱花是这个站的一部分。老访客的 localStorage 里存过 false 的话以他们为准
   petals: true,
   aboutIllustration: true,
+  siteSize: true,
   fabMenu: true,
   hiddenNav: ['tools', 'now', 'credits'],
 }

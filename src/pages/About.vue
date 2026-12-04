@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { about, withBase } from '@/composables/useContent'
 import { useSeo } from '@/composables/useSeo'
 import { site } from '@/data/site.config'
@@ -22,6 +22,48 @@ function toggle(i: number) {
 const showIllustration = computed(
   () => site.features.aboutIllustration && settings.value.aboutIllustration,
 )
+
+/* ── 这一册有多重：构建期写下的体积盘点 ─────────────────── */
+/*
+ * postbuild.mjs 每次构建后量一次 dist 的真实体积，连同番剧资料库
+ * （数据仓库，另一格书架）一起写进 /data/site-size.json。
+ * 这里只负责把它读出来摆上桌；文件取不到时整块不渲染。
+ */
+interface SiteSizeReport {
+  generatedAt: string
+  limitBytes: number
+  siteBytes: number
+  dataRepoBytes: number | null
+}
+
+const sizeInfo = ref<SiteSizeReport | null>(null)
+
+onMounted(async () => {
+  try {
+    const res = await fetch(withBase('/data/site-size.json'))
+    if (res.ok) sizeInfo.value = (await res.json()) as SiteSizeReport
+  } catch {
+    /* 没有量测文件：这一块整个不出现 */
+  }
+})
+
+function mb(bytes: number): string {
+  return (bytes / 1024 / 1024).toFixed(1)
+}
+
+const sizeCells = computed(() => {
+  const s = sizeInfo.value
+  if (!s) return null
+  return {
+    site: mb(s.siteBytes),
+    dataRepo: s.dataRepoBytes === null ? null : mb(s.dataRepoBytes),
+    free: mb(Math.max(0, s.limitBytes - s.siteBytes)),
+    percent: Math.min(100, (s.siteBytes / s.limitBytes) * 100),
+    date: s.generatedAt.slice(0, 10),
+  }
+})
+
+const showSize = computed(() => settings.value.siteSize && sizeCells.value !== null)
 </script>
 
 <template>
@@ -98,6 +140,55 @@ const showIllustration = computed(
         </ol>
       </section>
     </div>
+
+    <template v-if="showSize">
+      <WashiDivider label="volume" />
+
+      <!-- ══ 这一册有多重：1GB 书架的占用 ═══════════════════ -->
+      <section class="size-section">
+        <h2 class="col-title">这一册有多重</h2>
+        <p class="size-note">GitHub Pages 给每个站 1GB 的书架。量于 {{ sizeCells!.date }}：</p>
+
+        <div
+          class="size-bar"
+          role="progressbar"
+          :aria-valuenow="Math.round(sizeCells!.percent)"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`书架已用 ${sizeCells!.percent.toFixed(1)}%`"
+        >
+          <div class="size-fill" :style="{ width: `${sizeCells!.percent}%` }" />
+        </div>
+
+        <dl class="size-grid">
+          <div class="size-cell">
+            <dt>整册正文</dt>
+            <dd>
+              {{ sizeCells!.site }}
+              <span class="size-unit">MB</span>
+            </dd>
+            <p class="size-sub">全部页面、脚本与图片</p>
+          </div>
+          <div class="size-cell">
+            <dt>番剧资料库</dt>
+            <dd v-if="sizeCells!.dataRepo">
+              {{ sizeCells!.dataRepo }}
+              <span class="size-unit">MB</span>
+            </dd>
+            <dd v-else>另计</dd>
+            <p class="size-sub">番剧数据住在另一个仓库</p>
+          </div>
+          <div class="size-cell">
+            <dt>书架空位</dt>
+            <dd>
+              {{ sizeCells!.free }}
+              <span class="size-unit">MB</span>
+            </dd>
+            <p class="size-sub">离 1GB 上限还有多远</p>
+          </div>
+        </dl>
+      </section>
+    </template>
 
     <WashiDivider label="end" />
 
@@ -301,6 +392,74 @@ const showIllustration = computed(
 .tl-text {
   font-size: 14px;
   line-height: 1.7;
+}
+
+/* ── 这一册有多重 ───────────────────────────────────────── */
+.size-note {
+  margin: -4px 0 20px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.size-bar {
+  height: 16px;
+  border-radius: var(--r-pill);
+  border: var(--w-stroke) solid var(--ink);
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+
+.size-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--t-base) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .size-fill {
+    transition: none;
+  }
+}
+
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.size-cell {
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  background: var(--bg-soft);
+}
+
+.size-cell dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.size-cell dd {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.size-unit {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+
+.size-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink-soft);
 }
 
 /* ── 签名 ───────────────────────────────────────────────── */

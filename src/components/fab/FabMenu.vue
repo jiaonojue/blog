@@ -32,6 +32,7 @@ import {
   BookOpen,
   Dices,
   Gamepad2,
+  BookImage,
   CalendarDays,
   StickyNote,
   ScrollText,
@@ -286,6 +287,7 @@ const NAV_ICONS = {
   dice: Dices,
   calendar: CalendarDays,
   note: StickyNote,
+  manga: BookImage,
   scroll: ScrollText,
   info: Info,
 } as const
@@ -373,14 +375,14 @@ const COMMON_LEAVES = [
   { key: 'home', label: '首页', angle: 46, icon: Home, run: goHome },
 ] as const
 
-/* 里模式扇叶：角度插在内圈五片的缝隙里（内圈 178/145/112/79/46），
+/* 里模式扇叶：角度插在内圈缝隙里（内圈 178…46），随附录页数均分。
  * 92~160° + 椭圆半径（横向收窄防出右缘），几何上与内圈错开不重叠 */
 const secretLeaves = computed(() =>
   secretUnlocked.value
     ? MOYU_TABS.map((tab, i) => ({
         key: tab.key,
         label: tab.label,
-        pos: leafPos(94 + i * 16, 148, 173),
+        pos: leafPos(94 + (i * 66) / (MOYU_TABS.length - 1), 148, 173),
       }))
     : [],
 )

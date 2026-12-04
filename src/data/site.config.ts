@@ -33,6 +33,24 @@ export const site = {
   issuesUrl: 'https://github.com/jiaonojue/blog/issues',
 
   /**
+   * 数据仓库 —— 番剧数据、封面、小说这些大文件住在另一个仓库里，
+   * 主仓库只放网页本身（不然 1GB 的 Pages 上限迟早撑爆）。
+   *
+   * 【网址怎么来的】
+   *   数据仓库 jiaonojue/blog-data 也开了 GitHub Pages，
+   *   网址 = 主域名 + 仓库名。末尾不要带斜杠，代码里统一拼。
+   *
+   * 【enabled 是搬家总开关】
+   *   true  = /data/anime*、/images/anime/、/novels/ 从数据仓库加载；
+   *   false = 全部回落主站自己的 public/ 目录（搬家前的老样子）。
+   *   数据仓库哪天抽风，把 enabled 改成 false 提交一次就能回退。
+   */
+  dataRepo: {
+    enabled: true,
+    url: 'https://jiaonojue.github.io/blog-data',
+  },
+
+  /**
    * 功能开关。
    * 这是"默认值"，访客还能在设置面板里自己改（主题、动效那些）。
    * 想让某项彻底消失，就把对应组件从页面里删掉。
@@ -69,7 +87,7 @@ export type NavKey = NavItem['key']
  *
  * 【以后加了新页面 / 新板块，改这里】
  *   group 决定它落在哪一栏；path + hash 决定跳转位置；
- *   moyuTab 是摸鱼分区的页签下标（0 读本 / 1 抽签 / 2 猜番 / 3 年表 / 4 便条）。
+ *   moyuTab 是摸鱼分区的页签下标（0 读本 / 1 抽签 / 2 猜番 / 3 年表 / 4 便条 / 5 漫画）。
  *   icon 用字符串，FabMenu 里有一张图标映射表——这里不 import 组件，
  *   配置文件保持纯数据。
  *
@@ -191,6 +209,15 @@ export const siteSections: readonly SiteSection[] = [
     moyuTab: 4,
     icon: 'note',
   },
+  {
+    key: 'manga',
+    label: '漫画',
+    group: '附录',
+    path: '/',
+    hash: 'moyu',
+    moyuTab: 5,
+    icon: 'manga',
+  },
   { key: 'anime', label: '动漫年表', group: '页面', path: '/anime', icon: 'calendar' },
   { key: 'scores', label: '我的评分表', group: '页面', path: '/tools', icon: 'chart' },
   { key: 'posts', label: '全部文章', group: '页面', path: '/posts', icon: 'pen' },
@@ -198,6 +225,54 @@ export const siteSections: readonly SiteSection[] = [
   { key: 'gallery', label: '相册', group: '页面', path: '/gallery', icon: 'image' },
   { key: 'changelog', label: '更新日志', group: '页面', path: '/changelog', icon: 'scroll' },
   { key: 'about', label: '关于', group: '页面', path: '/about', icon: 'info' },
+] as const
+
+/**
+ * 工具页里"内嵌显示"的外部站点页签。
+ *
+ * 【和 content/tools 下的外链卡片有什么区别】
+ *   那边是"点一下跳走"的收藏夹；这里是"待在页面里就能看"的工具，
+ *   所以直接 iframe 嵌进工具页，切页签不跳转。
+ *
+ * 【加减站点改这里就行】
+ *   key 要稳定（页签高亮和最近使用都记它）；path 拼在站点 url 后面。
+ *   frame 字段是给未来留的口子：哪天某个站禁止内嵌，
+ *   就把这条的 frame 设为 false，页签会退化成"只显示新窗口按钮"的说明卡。
+ */
+export interface EmbeddedSite {
+  key: string
+  label: string
+  /** 站名，显示在工具条上 */
+  site: string
+  /** 相对地址，拼在 url 后面 */
+  path: string
+  url: string
+  /** 一句话说明，显示在页签提示里 */
+  desc: string
+  icon: string
+  /** 是否允许 iframe 内嵌；默认 true */
+  frame?: boolean
+}
+
+export const embeddedSites: readonly EmbeddedSite[] = [
+  {
+    key: 'smis',
+    label: '行情',
+    site: 'Steam 市场情报站',
+    path: '/exchange',
+    url: 'https://smis.club',
+    desc: 'CS 饰品价格走势、Steam 挂刀行情',
+    icon: 'trending',
+  },
+  {
+    key: 'csqaq',
+    label: '指数',
+    site: 'CSQAQ 饰品指数',
+    path: '/exchange',
+    url: 'https://csqaq.com',
+    desc: 'CS2 饰品大盘指数与走势',
+    icon: 'activity',
+  },
 ] as const
 
 /** 文章分类。改这里会影响文章列表的筛选器 */

@@ -12,7 +12,7 @@
  *   第二个调用者直接拿到同一个 Promise，等于免费去重。
  *   失败时把缓存清掉，这样下次滚动回来还能重试，而不是永久坏掉。
  */
-import { site } from '@/data/site.config'
+import { withBase } from '@/composables/useContent'
 
 export interface AnimeEntry {
   name: string
@@ -43,14 +43,10 @@ export const DIMENSIONS = [
 
 export type DimensionKey = (typeof DIMENSIONS)[number]['key']
 
-/**
- * 站点部署在子路径下（site.base = '/blog/'），图片路径必须带上 base。
- * 直接读 site.config，不 import useContent —— 那会把整份文章索引也拖进来。
+/*
+ * 路径拼装统一走 useContent 的 withBase：0.8.0 起它还负责把
+ * /data/anime*、/images/anime/ 分流到数据仓库（搬家总开关见 site.config）。
  */
-function withBase(path: string): string {
-  const base = site.base.endsWith('/') ? site.base.slice(0, -1) : site.base
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`
-}
 
 /** 封面完整 URL */
 export function coverUrl(entry: AnimeEntry): string {

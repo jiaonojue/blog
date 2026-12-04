@@ -34,15 +34,29 @@ function includePostRoutes(): string[] {
 
 /**
  * 动漫年表的详情页路由：每个作品一条 /anime/{id}。
- * 直接扫 items/ 目录的文件名（文件名就是 id），不依赖派生文件的生成时机。
+ * 0.8.0 起 items/ 住进数据仓库，本地按目录扫描（最准）；
+ * 远端构建没有 data-repo/，退回读 build-anime-data.mjs 生成的 id 清单。
  */
 function includeAnimeItemRoutes(): string[] {
-  const dir = fileURLToPath(new URL('./public/data/anime/items', import.meta.url))
-  if (!existsSync(dir)) return []
+  const dirs = [
+    fileURLToPath(new URL('./data-repo/data/anime/items', import.meta.url)),
+    // 迁移期旧位置：数据还没从主仓库删干净时也能扫
+    fileURLToPath(new URL('./public/data/anime/items', import.meta.url)),
+  ]
+  for (const dir of dirs) {
+    if (!existsSync(dir)) continue
+    try {
+      return readdirSync(dir)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => `/anime/${f.slice(0, -5)}`)
+    } catch {
+      /* 换下一个来源 */
+    }
+  }
   try {
-    return readdirSync(dir)
-      .filter((f) => f.endsWith('.json'))
-      .map((f) => `/anime/${f.slice(0, -5)}`)
+    const manifest = fileURLToPath(new URL('./src/data/anime-item-meta.json', import.meta.url))
+    const metas = JSON.parse(readFileSync(manifest, 'utf8')) as { id: string }[]
+    return metas.map((m) => `/anime/${m.id}`)
   } catch {
     return []
   }

@@ -12,7 +12,6 @@
  *   图表和海报都在组件里用手写 SVG / canvas 完成。
  */
 import { ref } from 'vue'
-import { site } from '@/data/site.config'
 
 /* ── 类型 ─────────────────────────────────────────────────── */
 
@@ -321,11 +320,8 @@ export function touchTool(key: string): string[] {
 
 /* ── 路径 ───────────────────────────────────────────────── */
 
-/** 和 useContent.withBase 一样，但不把整份文章索引拖进来 */
-export function withBase(path: string): string {
-  const base = site.base.endsWith('/') ? site.base.slice(0, -1) : site.base
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`
-}
+/** 路径拼装统一走 useContent 的 withBase（含 0.8.0 起的数据仓库分流） */
+export { withBase } from '@/composables/useContent'
 
 /** 全表按分数排序后的名次映射 —— 筛选不影响名次 */
 export function rankMap(rows: AnimeRow[]): Map<string, number> {

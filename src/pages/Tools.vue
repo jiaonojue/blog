@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, onMounted, watch } from 'vue'
+import type { Component } from 'vue'
 import { useRoute } from 'vue-router'
 import { tools } from '@/composables/useContent'
 import { loadRecentTools, touchTool } from '@/composables/useAnimeLibrary'
@@ -14,6 +15,8 @@ import AnimeTable from '@/components/tools/AnimeTableNew.vue'
 import MarkdownReader from '@/components/tools/MarkdownReader.vue'
 import DocxToPdf from '@/components/tools/DocxToPdf.vue'
 import ImageCompressor from '@/components/tools/ImageCompressor.vue'
+import EmbeddedSite from '@/components/tools/EmbeddedSite.vue'
+import { embeddedSites } from '@/data/site.config'
 import {
   ExternalLink,
   PenTool,
@@ -25,6 +28,8 @@ import {
   FileType2,
   Image as ImageIcon,
   Link2,
+  TrendingUp,
+  Activity,
 } from '@lucide/vue'
 
 useSeo({ title: '工具箱', description: '我日常用的一些工具，以及几个在浏览器里本地跑的小工具。' })
@@ -58,7 +63,7 @@ function iconFor(tool: Tool) {
 /* ── 本地工具 ───────────────────────────────────────────── */
 
 /**
- * 四个本地工具做成标签页。
+ * 本地工具做成标签页。
  *
  * 【为什么是标签页而不是四张卡片】
  *   它们都不是"点一下就跳走"的链接，而是要在页面里待一会儿才用得完的
@@ -75,7 +80,35 @@ const LOCAL_TABS = [
   { key: 'image', label: '图片压缩', icon: ImageIcon },
 ] as const
 
-type LocalTab = (typeof LOCAL_TABS)[number]['key']
+/**
+ * 「行情 / 指数」两个外站页签。
+ *
+ * 数据来自 site.config.ts 的 embeddedSites——加减站点只改配置。
+ * remote 标记让工具条知道内容来自外站：说明文字换掉、配色用主色
+ * （另外四个纯本地工具用青色，一眼能分开）。
+ */
+interface RemoteTab {
+  key: string
+  label: string
+  icon: Component
+  remote: true
+}
+
+const REMOTE_TABS: RemoteTab[] = embeddedSites.map((s) => ({
+  key: s.key,
+  label: s.label,
+  icon: s.icon === 'activity' ? Activity : TrendingUp,
+  remote: true,
+}))
+
+const ALL_TABS = [...LOCAL_TABS, ...REMOTE_TABS]
+
+/**
+ * 页签 key 用 string：本地四个和配置里的外站都要能进来。
+ * 合法性在 applyTabFromQuery / switchTab 里用 ALL_TABS 校验，
+ * 不靠类型硬编码——否则每加一个外站就要改一次类型。
+ */
+type LocalTab = string
 
 const tab = ref<LocalTab>('anime')
 /** 记录哪些标签被打开过：打开过就一直保留，避免来回切换时反复重新解析 */
@@ -84,7 +117,19 @@ const visited = ref<Set<LocalTab>>(new Set(['anime']))
 /** 最近使用：本地工具 + 外部站点共用一个列表，存在 localStorage */
 const recent = ref<string[]>([])
 
+/** 当前页签指向的外站（没有就是本地工具） */
+const activeRemoteSite = computed(() => embeddedSites.find((s) => s.key === tab.value))
+
+/** 工具外壳标题：外站页签换成站点名 + 内嵌说明 */
+const shellInfo = computed(() => {
+  const site = activeRemoteSite.value
+  if (site) return { label: site.site, sub: '内嵌显示外部站点 · 也可以在新窗口打开' }
+  const local = LOCAL_TABS.find((t) => t.key === tab.value)
+  return { label: local?.label ?? '', sub: '在浏览器里本地运行 · 文件不离开这台电脑' }
+})
+
 function switchTab(key: LocalTab) {
+  if (!ALL_TABS.some((t) => t.key === key)) return
   tab.value = key
   visited.value.add(key)
   recent.value = touchTool(`local:${key}`)
@@ -93,8 +138,8 @@ function switchTab(key: LocalTab) {
 const recentItems = computed(() =>
   recent.value
     .map((key) => {
-      const local = LOCAL_TABS.find((t) => `local:${t.key}` === key)
-      if (local) return { key, label: local.label, icon: local.icon, local: true as const }
+      const anyTab = ALL_TABS.find((t) => `local:${t.key}` === key)
+      if (anyTab) return { key, label: anyTab.label, icon: anyTab.icon, local: true as const }
       const tool = tools.find((t) => `tool:${t.name}` === key)
       if (tool) return { key, label: tool.name, icon: iconFor(tool), local: false as const }
       return null
@@ -122,9 +167,9 @@ const route = useRoute()
 function applyTabFromQuery(): void {
   const q = route.query.tab
   const key = typeof q === 'string' ? q : ''
-  if (LOCAL_TABS.some((t) => t.key === key)) {
-    tab.value = key as LocalTab
-    visited.value.add(key as LocalTab)
+  if (ALL_TABS.some((t) => t.key === key)) {
+    tab.value = key
+    visited.value.add(key)
   }
 }
 
@@ -178,17 +223,19 @@ onMounted(() => {
       <NearField host=".tab-bar" :buffer="36" />
       <div class="tab-bar" role="tablist" aria-label="本地工具">
         <button
-          v-for="t in LOCAL_TABS"
+          v-for="t in ALL_TABS"
           :key="t.key"
           type="button"
           class="tab-btn"
-          :class="{ active: tab === t.key }"
+          :class="{ active: tab === t.key, remote: 'remote' in t }"
           role="tab"
           :aria-selected="tab === t.key"
           data-near
           data-fx="near"
           data-cursor="open"
-          :data-tip="`${t.label} · 在浏览器里本地运行`"
+          :data-tip="
+            'remote' in t ? `${t.label} · 站内嵌显示外部站点` : `${t.label} · 在浏览器里本地运行`
+          "
           @click="switchTab(t.key)"
         >
           <component :is="t.icon" :size="14" :stroke-width="1.85" aria-hidden="true" />
@@ -200,8 +247,8 @@ onMounted(() => {
         <header class="tool-shell-head">
           <span class="shell-mark" aria-hidden="true" />
           <div class="shell-title">
-            <strong>{{ LOCAL_TABS.find((t) => t.key === tab)?.label }}</strong>
-            <span>在浏览器里本地运行 · 文件不离开这台电脑</span>
+            <strong>{{ shellInfo.label }}</strong>
+            <span>{{ shellInfo.sub }}</span>
           </div>
           <RouterLink to="/" class="shell-back">返回首页 ↗</RouterLink>
         </header>
@@ -211,6 +258,10 @@ onMounted(() => {
           <MarkdownReader v-else-if="tab === 'md' && visited.has('md')" />
           <DocxToPdf v-else-if="tab === 'docx' && visited.has('docx')" />
           <ImageCompressor v-else-if="tab === 'image' && visited.has('image')" />
+          <EmbeddedSite
+            v-else-if="activeRemoteSite && visited.has(activeRemoteSite.key)"
+            :site="activeRemoteSite"
+          />
         </div>
       </div>
     </section>
@@ -462,6 +513,22 @@ onMounted(() => {
   border-color: var(--local-ink);
   background: var(--local-soft);
   color: var(--local-ink);
+}
+
+/*
+ * 外站页签：选中时用主色而不是本地青——
+ * 内容来自外站，和"文件不出浏览器"那三个不是一类。
+ */
+.tab-btn.remote.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tab-btn.remote.active[data-near] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 /* ── 外部链接 ───────────────────────────────────────────── */

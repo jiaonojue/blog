@@ -13,7 +13,7 @@
  * 用法：npm run test:anime
  */
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
@@ -249,7 +249,10 @@ test('序列化再读回，条目数一致', () => {
 })
 
 console.log('\n[7] 真实资料库冒烟测试')
-const indexPath = join(ROOT, 'public', 'data', 'anime', 'match-index.json')
+// 0.8.0 起索引住进数据仓库；迁移期主仓库 public/ 还有旧副本时也能兜底
+const indexPath = existsSync(join(ROOT, 'data-repo', 'data', 'anime', 'match-index.json'))
+  ? join(ROOT, 'data-repo', 'data', 'anime', 'match-index.json')
+  : join(ROOT, 'public', 'data', 'anime', 'match-index.json')
 try {
   const data = JSON.parse(readFileSync(indexPath, 'utf8'))
   // 直接喂元组格式——顺便验证匹配器的元组还原路径

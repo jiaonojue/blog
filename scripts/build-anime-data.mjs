@@ -6,13 +6,17 @@
  *   如果各处各存一份，改一次译名要翻五个文件。
  *   现在唯一的手写源是 items/，本脚本把它们"投影"成各消费方要的形状：
  *
- *   public/data/anime/index.json          年表首页的年份轴与版本信息
- *   public/data/anime/latest.json         年表首屏 40 条（卡片摘要）
- *   public/data/anime/years/{year}.json   每年卡片摘要（点年份时按需 fetch）
- *   public/data/anime.json                评分表底表视图（AnimeRow 结构，带 ratings 的条目）
- *   public/data/anime-hints.json          猜番提示（按底表 name 索引）
- *   public/data/anime-aliases.json        简称/英文名（按底表 name 索引，值是单个字符串）
- *   public/data/anime/match-index.json    标题匹配索引（本地新增时自动补封面/简介用）
+ *   data-repo/data/anime/index.json          年表首页的年份轴与版本信息
+ *   data-repo/data/anime/latest.json         年表首屏 40 条（卡片摘要）
+ *   data-repo/data/anime/years/{year}.json   每年卡片摘要（点年份时按需 fetch）
+ *   data-repo/data/anime.json                评分表底表视图（AnimeRow 结构，带 ratings 的条目）
+ *   data-repo/data/anime-hints.json          猜番提示（按底表 name 索引）
+ *   data-repo/data/anime-aliases.json        简称/英文名（按底表 name 索引，值是单个字符串）
+ *   data-repo/data/anime/match-index.json    标题匹配索引（本地新增时自动补封面/简介用）
+ *
+ *   另外：往主仓库写 src/data/anime-item-ids.json（全部 id 清单）。
+ *   预渲染 9312 个详情页只需要 id 列表；Actions 上没有数据仓库，
+ *   就靠这份小清单生成路由（vite.config.ts 读它）。
  *
  * 【什么时候跑】
  *   挂在 npm run content:index 里，build/dev 前都会自动跑一遍；
@@ -25,6 +29,7 @@
 import { readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  ROOT,
   ANIME_DATA,
   ITEMS_DIR,
   readJson,
@@ -32,8 +37,19 @@ import {
   ensureDir,
   prettierWrite,
 } from './anime/lib.mjs'
+import { existsSync } from 'node:fs'
 
 /* ── 读全部 items ───────────────────────────────────────── */
+
+/*
+ * items/ 在数据仓库（data-repo/，本地嵌套仓库）里。Actions 上没有这个
+ * 目录——远端构建不重新生成派生文件（网站运行时直接从数据仓库的
+ * Pages 网址拿），所以这里安静跳过，而不是让整个构建挂掉。
+ */
+if (!existsSync(ITEMS_DIR)) {
+  console.log('[anime] 没找到 data-repo/data/anime/items，跳过派生（远端构建正常现象）')
+  process.exit(0)
+}
 
 const files = readdirSync(ITEMS_DIR).filter((f) => f.endsWith('.json'))
 const items = files
@@ -265,12 +281,29 @@ writeFileSync(
 
 // 产出即合规：派生文件每次整写，出口统一熨平，format:check 才能稳定通过
 prettierWrite([
-  'public/data/anime',
-  'public/data/anime.json',
-  'public/data/anime-hints.json',
-  'public/data/anime-aliases.json',
+  'data-repo/data/anime',
+  'data-repo/data/anime.json',
+  'data-repo/data/anime-hints.json',
+  'data-repo/data/anime-aliases.json',
 ])
 
+// 轻量 meta 清单给主仓库的构建用（Actions 上没有数据仓库）：
+// 预渲染路由要 id，postbuild 给 9312 个详情页写静态 meta 要 title+summary。
+// summary 预截到 160 字（meta description 本来就只取 160），
+// 整份约 5MB，是主仓库为"不搬数据仓库"付的最小代价。
+const metaManifest = join(ROOT, 'src', 'data', 'anime-item-meta.json')
+writeFileSync(
+  metaManifest,
+  `${JSON.stringify(
+    items.map((it) => ({
+      id: it.id,
+      title: it.title,
+      summary: (it.summary || '').trim().slice(0, 160),
+    })),
+  )}\n`,
+  'utf8',
+)
+
 console.log(
-  `[anime] 派生完成：items ${items.length} 条（含评分 ${ratedRows.length}）→ index / latest(${latest.length}) / years / anime.json / hints(${Object.keys(hintsOut).length}) / aliases(${Object.keys(aliasesOut).length})`,
+  `[anime] 派生完成：items ${items.length} 条（含评分 ${ratedRows.length}）→ index / latest(${latest.length}) / years / anime.json / hints(${Object.keys(hintsOut).length}) / aliases(${Object.keys(aliasesOut).length}）；meta 清单 → src/data/anime-item-meta.json`,
 )

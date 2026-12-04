@@ -10,7 +10,15 @@
  * 你不用改这个文件。改内容、改配置就够了。
  */
 
-import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from 'node:fs'
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  mkdirSync,
+} from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { site } from '../src/data/site.config.ts'
@@ -29,6 +37,21 @@ const index = JSON.parse(readFileSync(join(GEN, 'content.json'), 'utf8'))
 
 /** 拼完整 URL */
 const abs = (path) => `${site.url}${site.base.replace(/\/$/, '')}${path}`
+
+/**
+ * 番剧 meta 清单：build-anime-data.mjs 每次派生时生成
+ * （[{id,title,summary≤160}]，约 5MB）。items 本体住数据仓库，
+ * 主仓库的构建（本地/Actions）都靠这份清单，不再扫 items 目录。
+ */
+function animeMetas() {
+  const manifest = join(ROOT, 'src', 'data', 'anime-item-meta.json')
+  if (!existsSync(manifest)) return []
+  try {
+    return JSON.parse(readFileSync(manifest, 'utf8'))
+  } catch {
+    return []
+  }
+}
 
 /* ─────────────────────────────────────────────────────────────
  * 1. sitemap（单个 sitemap，不用 index，个人站用不上分片）
@@ -60,14 +83,11 @@ function buildSitemap() {
   /*
    * 番剧详情页也要进 sitemap。9312 个页面在补完简介与静态 meta 之后
    * 已经是「一页一部作品」的独立内容页（见后面的 meta 重写），
-   * 不提交给搜索引擎等于白做。文件名就是路由：/anime/{id}。
+   * 不提交给搜索引擎等于白做。
+   * 0.8.0 起 items 住数据仓库，这里读 build-anime-data.mjs 生成的
+   * meta 清单（id/title/summary）；数据仓库不在时也能生成完整 sitemap。
    */
-  const animeDir = join(ROOT, 'public', 'data', 'anime', 'items')
-  const animePaths = existsSync(animeDir)
-    ? readdirSync(animeDir)
-        .filter((f) => f.endsWith('.json'))
-        .map((f) => `/anime/${f.slice(0, -5)}`)
-    : []
+  const animePaths = animeMetas().map((m) => `/anime/${m.id}`)
 
   const all = [...staticPaths, ...postPaths, ...animePaths]
 
@@ -167,23 +187,22 @@ function escapeHtml(s) {
 }
 
 function rewriteAnimeMeta() {
-  const itemsDir = join(ROOT, 'public', 'data', 'anime', 'items')
   const animeDir = join(DIST, 'anime')
-  if (!existsSync(itemsDir) || !existsSync(animeDir)) return
+  if (!existsSync(animeDir)) return
 
+  const metas = new Map(animeMetas().map((m) => [m.id, m]))
   let rewritten = 0
   for (const entry of readdirSync(animeDir)) {
     if (!entry.endsWith('.html')) continue
     const id = entry.slice(0, -5)
-    const dataFile = join(itemsDir, `${id}.json`)
-    if (!existsSync(dataFile)) continue
+    const meta = metas.get(id)
+    if (!meta) continue
 
-    const item = JSON.parse(readFileSync(dataFile, 'utf8'))
-    const title = item.title
-      ? `${item.title} · 动漫年表 · ${site.title}`
+    const title = meta.title
+      ? `${meta.title} · 动漫年表 · ${site.title}`
       : `动漫年表 · ${site.title}`
     const rawDesc =
-      (item.summary || '').trim() || '按年份浏览全站动漫 IP 资料库，附站主评分与简介。'
+      (meta.summary || '').trim() || '按年份浏览全站动漫 IP 资料库，附站主评分与简介。'
     // meta description 太长会被截断显示，控制在 160 字以内
     const desc = rawDesc.length > 160 ? rawDesc.slice(0, 160) : rawDesc
     const t = escapeHtml(title)
@@ -314,5 +333,81 @@ if (existsSync(homeHtmlPath)) {
   }
   writeFileSync(homeHtmlPath, html, 'utf8')
 }
+
+/* ─────────────────────────────────────────────────────────────
+ * 8. 体积盘点 —— About 页「这一册有多重」的数据源
+ * ───────────────────────────────────────────────────────────── */
+/*
+ * GitHub Pages 的站点软上限是 1GB。这里在所有产物都生成完之后
+ * 量一次 dist 的真实体积（含 sitemap、pagefind、全部预渲染页），
+ * 连同 data-repo/ 本地副本（番剧数据仓库，那边是另一个仓库、
+ * 另算一份 1GB）的体积一起写进 site-size.json。
+ *
+ * 【为什么构建期量而不是运行时】
+ *   浏览器量不了服务器上的文件。构建期量一次、落成 JSON，
+ *   About 页 fetch 它就行，数字永远和上次发布完全一致。
+ *   加了大文件后要重跑构建数字才会动——本来发布也是靠构建，正好。
+ *
+ * 【双写】dist/data/ 给线上 About 页；public/data/ 给 dev 模式
+ *   （dev server 直接 serve public/，没跑过构建时也有数可读）。
+ */
+const PAGE_LIMIT = 1024 * 1024 * 1024 // 1GB 软上限
+
+function dirSize(dir) {
+  let total = 0
+  const walk = (d) => {
+    let entries
+    try {
+      entries = readdirSync(d, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      const p = join(d, entry.name)
+      if (entry.isDirectory()) walk(p)
+      else {
+        try {
+          total += statSync(p).size
+        } catch {
+          /* 量测途中被删掉的文件不计 */
+        }
+      }
+    }
+  }
+  walk(dir)
+  return total
+}
+
+function writeSiteSize() {
+  const siteBytes = dirSize(DIST)
+
+  const dataRepoDir = join(ROOT, 'data-repo')
+  let dataRepoBytes = null
+  if (existsSync(join(dataRepoDir, '.git'))) {
+    dataRepoBytes = dirSize(dataRepoDir) - dirSize(join(dataRepoDir, '.git'))
+  }
+
+  const payload =
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        limitBytes: PAGE_LIMIT,
+        siteBytes,
+        dataRepoBytes,
+      },
+      null,
+      2,
+    ) + '\n'
+
+  mkdirSync(join(DIST, 'data'), { recursive: true })
+  writeFileSync(join(DIST, 'data', 'site-size.json'), payload, 'utf8')
+  mkdirSync(join(ROOT, 'public', 'data'), { recursive: true })
+  writeFileSync(join(ROOT, 'public', 'data', 'site-size.json'), payload, 'utf8')
+
+  const mb = (siteBytes / 1024 / 1024).toFixed(1)
+  console.log(`[后处理] 体积盘点已写入 site-size.json（本站 ${mb} MB / 1024 MB）`)
+}
+
+writeSiteSize()
 
 console.log('[后处理] 完成')

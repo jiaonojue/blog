@@ -12,13 +12,8 @@
  *   数据随主数据更新，缓存太久会显示旧封面旧译名；内存缓存
  *   生命周期 = 页面会话，正好匹配"一次访问内不重复请求"的需求。
  */
-import { site } from '@/data/site.config'
+import { withBase } from '@/composables/useContent'
 import type { AnimeCard, AnimeIndex, AnimeItem } from '@/types/anime'
-
-function withBase(path: string): string {
-  const base = site.base.endsWith('/') ? site.base.slice(0, -1) : site.base
-  return `${base}${path.startsWith('/') ? path : `/${path}`}`
-}
 
 /** 通用"单例 Promise"缓存：成功锁定，失败清空以便重试 */
 function singleton<T>(

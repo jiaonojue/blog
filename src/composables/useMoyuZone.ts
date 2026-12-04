@@ -27,6 +27,7 @@ export const MOYU_TABS: readonly MoyuTab[] = [
   { key: 'quiz', label: '猜番', unit: '一轮猜番' },
   { key: 'chronicle', label: '年表', unit: '一格年表' },
   { key: 'notes', label: '便条', unit: '一块便条板' },
+  { key: 'manga', label: '漫画', unit: '一本漫画' },
 ] as const
 
 /** 附录是否正占着视口中段。true 时顶部导航换成附录栏目 */

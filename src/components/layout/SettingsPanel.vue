@@ -33,7 +33,7 @@ function toggleNav(key: string) {
     : [...hidden, key]
 }
 
-const version = '0.6.0'
+const version = '0.8.0'
 </script>
 
 <template>
@@ -144,6 +144,11 @@ const version = '0.6.0'
             <label class="switch-row">
               <span class="row-label">关于页插画气泡</span>
               <input v-model="settings.aboutIllustration" type="checkbox" class="toggle" />
+            </label>
+
+            <label class="switch-row">
+              <span class="row-label">关于页体积表</span>
+              <input v-model="settings.siteSize" type="checkbox" class="toggle" />
             </label>
 
             <label class="switch-row">

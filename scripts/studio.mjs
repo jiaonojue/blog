@@ -30,13 +30,17 @@ import {
 } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createHash } from 'node:crypto'
 import matter from 'gray-matter'
 import { createAnimeMatcher } from '../src/lib/anime-match.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'content')
 const POSTS = join(CONTENT, 'posts')
-const ITEMS = join(ROOT, 'public', 'data', 'anime', 'items')
+// 0.8.0 起番剧数据/封面住数据仓库（data-repo/，嵌套 git 仓库）；
+// 小说（/api/novel/*，0.8.0 新增）也写那里。public/ 只剩站点自己的素材。
+const DATA_REPO = join(ROOT, 'data-repo')
+const ITEMS = join(DATA_REPO, 'data', 'anime', 'items')
 const PUBLIC = join(ROOT, 'public')
 const BACKUPS = join(ROOT, '.studio-backups')
 const PORT = Number(process.env.STUDIO_PORT) || 4318
@@ -307,7 +311,7 @@ async function apiAnimeGet(req, res, id) {
  * 这样"在网页里加"和"在编辑器里加"不会给出两套结果。
  */
 
-const MATCH_INDEX = join(ROOT, 'public', 'data', 'anime', 'match-index.json')
+const MATCH_INDEX = join(DATA_REPO, 'data', 'anime', 'match-index.json')
 let animeMatcher = null
 
 function getAnimeMatcher() {
@@ -423,7 +427,7 @@ async function apiAnimeSave(req, res, id) {
   if (item.cover) {
     if (!String(item.cover).startsWith('/images/anime/'))
       warnings.push('cover 应该以 /images/anime/ 开头')
-    else if (!existsSync(join(PUBLIC, item.cover.replace(/^\//, ''))))
+    else if (!existsSync(join(DATA_REPO, item.cover.replace(/^\//, ''))))
       warnings.push('cover 文件不存在，页面会 404')
   } else warnings.push('没有 cover，详情页会是空封面')
 
@@ -445,7 +449,7 @@ async function apiUpload(req, res) {
   const body = await readBody(req)
   const name = String(body.filename || '').replace(/[\\/:*?"<>|]/g, '-')
   if (!name) return fail(res, 400, '缺少文件名')
-  const target = body.dir === 'anime' ? 'public/images/anime' : 'public/art/posts'
+  const target = body.dir === 'anime' ? 'data-repo/images/anime' : 'public/art/posts'
   const slug = `${Date.now()}-${name.replace(/\.[^.]+$/, '')}`.replace(/\s+/g, '-')
   const rawPath = join(ROOT, target, `.upload-${slug}.tmp`)
   ensureDir(dirname(rawPath))
@@ -477,17 +481,22 @@ print(im.width, im.height)
   if (result.code !== 0) {
     return fail(res, 500, `WebP 转换失败：${result.out.slice(-500)}`)
   }
+  // 返回给前端的"站点相对路径"：数据仓库里的文件剥掉 data-repo 前缀，
+  // 站点素材剥掉 public 前缀——前端拿到的都是 /images/... 这种地址
+  const sitePath = target.startsWith('data-repo/')
+    ? `/${relative(join(ROOT, 'data-repo'), outPath).replace(/\\/g, '/')}`
+    : `/${relative(PUBLIC, outPath).replace(/\\/g, '/')}`
   json(res, 200, {
     ok: true,
-    path: `/${relative(PUBLIC, outPath).replace(/\\/g, '/')}`,
+    path: sitePath,
     size: statSync(outPath).size,
     info: result.out.trim(),
   })
 }
 
-function runProcess(cmd, args, timeout = 600000) {
+function runProcess(cmd, args, timeout = 600000, cwd = ROOT) {
   return new Promise((resolvePromise) => {
-    const child = spawn(cmd, args, { cwd: ROOT, shell: process.platform === 'win32' })
+    const child = spawn(cmd, args, { cwd, shell: process.platform === 'win32' })
     let out = ''
     const timer = setTimeout(() => {
       child.kill()
@@ -518,6 +527,228 @@ async function apiBuild(req, res) {
   const [cmd, args] = map[task]
   const { code, out } = await runProcess(cmd, args, task === 'full' ? 900000 : 300000)
   json(res, 200, { ok: code === 0, code, output: out.slice(-20000) })
+}
+
+/* ── 发布：先发数据仓库，再发主站 ──────────────────────────── */
+/*
+ * 双仓库之后的发布顺序不能反：
+ *   1. data-repo 先推 —— 站点的番剧数据/封面/小说从 blog-data 的
+ *      Pages 地址加载，先让数据到位，主站新版上线才不会开天窗。
+ *   2. 主仓库后推 —— push 触发 GitHub Actions 构建，2~5 分钟后生效。
+ *
+ * 发布前跑一遍 check:secrets（两个仓库都在扫描范围内），
+ * 命中任何一条就整单拒绝，密钥永远不出本机。
+ *
+ * commit 消息用 -F 读临时文件而不是 -m 传参：Windows 的 cmd.exe
+ * 经过 spawn 的 shell 拼接后，中文和空格都可能被拆坏。
+ */
+async function gitCommitMessage(repoDir, prefix) {
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ')
+  const file = join(ROOT, 'tmp', `studio-commit-${process.pid}.txt`)
+  ensureDir(dirname(file))
+  writeFileSync(file, `${prefix}: Studio 发布 ${stamp}\n`, 'utf8')
+  return file
+}
+
+async function apiPublish(req, res) {
+  const steps = []
+  const record = (name, { code, out }) => {
+    steps.push({ name, ok: code === 0, output: out.slice(-4000) })
+    return code === 0
+  }
+
+  // 0. 密钥扫描：两仓库一起扫，命中就整单不发
+  if (!record('密钥扫描', await runProcess('npm', ['run', 'check:secrets'], 120000))) {
+    return json(res, 200, { ok: false, steps, error: '密钥扫描未通过，已停止发布' })
+  }
+
+  // 1. 数据仓库
+  const dataStatus = await runProcess('git', ['status', '--porcelain'], 30000, DATA_REPO)
+  if (dataStatus.code !== 0) {
+    record('数据仓库状态', dataStatus)
+    return json(res, 200, { ok: false, steps, error: '读取数据仓库状态失败' })
+  }
+  if (dataStatus.out.trim()) {
+    const msgFile = await gitCommitMessage(DATA_REPO, 'data')
+    const add = await runProcess('git', ['add', '-A'], 120000, DATA_REPO)
+    const commit = await runProcess('git', ['commit', '-F', msgFile], 120000, DATA_REPO)
+    rmSync(msgFile, { force: true })
+    record('数据仓库提交', commit)
+    if (add.code !== 0 || commit.code !== 0) {
+      steps.push({ name: '数据仓库暂存', ok: add.code === 0, output: add.out.slice(-2000) })
+      return json(res, 200, { ok: false, steps, error: '数据仓库提交失败，主站未发布' })
+    }
+  } else {
+    steps.push({ name: '数据仓库', ok: true, output: '没有新改动，跳过提交' })
+  }
+  const dataPush = await runProcess('git', ['push', 'origin', 'HEAD'], 300000, DATA_REPO)
+  const dataOk = record('数据仓库推送', dataPush)
+  if (!dataOk) {
+    return json(res, 200, {
+      ok: false,
+      steps,
+      error: '数据仓库推送失败，主站未发布（修好网络后重试即可）',
+    })
+  }
+
+  // 2. 主仓库
+  const mainStatus = await runProcess('git', ['status', '--porcelain'], 30000)
+  if (mainStatus.code !== 0) {
+    record('主仓库状态', mainStatus)
+    return json(res, 200, { ok: false, steps, error: '读取主仓库状态失败' })
+  }
+  if (mainStatus.out.trim()) {
+    const msgFile = await gitCommitMessage(ROOT, 'publish')
+    const add = await runProcess('git', ['add', '-A'], 120000)
+    const commit = await runProcess('git', ['commit', '-F', msgFile], 120000)
+    rmSync(msgFile, { force: true })
+    record('主仓库提交', commit)
+    if (add.code !== 0 || commit.code !== 0) {
+      steps.push({ name: '主仓库暂存', ok: add.code === 0, output: add.out.slice(-2000) })
+      return json(res, 200, { ok: false, steps, error: '主仓库提交失败' })
+    }
+  } else {
+    steps.push({ name: '主仓库', ok: true, output: '没有新改动，跳过提交' })
+  }
+  const mainPush = await runProcess('git', ['push', 'origin', 'HEAD'], 300000)
+  const mainOk = record('主仓库推送', mainPush)
+
+  json(res, 200, {
+    ok: mainOk,
+    steps,
+    error: mainOk ? undefined : '主仓库推送失败，数据仓库已发布',
+  })
+}
+
+/* ── 书架：小说 + 漫画 ─────────────────────────────────────
+ *
+ * 都住数据仓库：
+ *   data-repo/novels/books.json + data-repo/novels/<slug>/   （npm run novel 的产物）
+ *   data-repo/manga/index.json + data-repo/manga/<slug>/     （scripts/build-manga.mjs 的产物）
+ *
+ * 导入走二进制流而不是 base64 JSON：一册漫画 PDF 五六十 MB，
+ * base64 要再涨三成，还会撞上 readBody 的 12MB 上限。
+ * 中文文件名/书名不进命令行（cmd.exe 会拆坏）——参数写进 UTF-8 的
+ * args JSON，只把 ASCII 路径交给构建脚本。
+ */
+
+const NOVELS = join(DATA_REPO, 'novels')
+const MANGA = join(DATA_REPO, 'manga')
+const IMPORT_DIR = join(ROOT, 'tmp', 'studio-import')
+const IMPORT_LIMIT = { novel: 200 * 1024 * 1024, manga: 600 * 1024 * 1024 }
+const IMPORT_EXT = { novel: ['.txt', '.epub'], manga: ['.pdf', '.zip', '.cbz', '.epub'] }
+
+function readJsonSafe(file, fallback) {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'))
+  } catch {
+    return fallback
+  }
+}
+
+/** 文件名 → slug：和两个 build 脚本同一套规则，纯中文兜底 <前缀>-<哈希> */
+function slugFromName(name, prefix) {
+  const stem = name.replace(/\.[^.]+$/, '')
+  const ascii = stem
+    .toLowerCase()
+    .replace(/[_\s]+/g, '-')
+    .replace(/[^a-z0-9-]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  if (ascii.length >= 2) return ascii
+  return `${prefix}-${createHash('sha256').update(stem, 'utf8').digest('hex').slice(0, 8)}`
+}
+
+async function apiShelf(req, res) {
+  json(res, 200, {
+    ok: true,
+    novels: readJsonSafe(join(NOVELS, 'books.json'), { books: [] }).books ?? [],
+    manga: readJsonSafe(join(MANGA, 'index.json'), { books: [] }).books ?? [],
+  })
+}
+
+async function apiImport(req, res, url, kind) {
+  const filename = (url.searchParams.get('filename') || '').replace(/[\\/:*?"<>|]/g, '-').trim()
+  if (!filename) return fail(res, 400, '缺少 filename 参数')
+  const ext = extname(filename).toLowerCase()
+  if (!IMPORT_EXT[kind].includes(ext)) {
+    return fail(
+      res,
+      400,
+      `${kind === 'novel' ? '小说' : '漫画'}只认 ${IMPORT_EXT[kind].join(' / ')}${kind === 'manga' ? '；mobi 请先转 PDF' : ''}`,
+    )
+  }
+  const stem = filename.replace(/\.[^.]+$/, '')
+  const slug = (
+    url.searchParams.get('slug') || slugFromName(stem, kind === 'novel' ? 'book' : 'manga')
+  )
+    .trim()
+    .toLowerCase()
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+    return fail(res, 400, 'slug 只能用小写字母、数字、短横线')
+  }
+  const title = (url.searchParams.get('title') || stem).trim()
+
+  // 大文件先看 Content-Length，别白收一遍流再拒
+  const declared = Number(req.headers['content-length']) || 0
+  const limitMb = Math.round(IMPORT_LIMIT[kind] / 1024 / 1024)
+  if (declared > IMPORT_LIMIT[kind]) return fail(res, 413, `文件超过 ${limitMb}MB 上限`)
+
+  const chunks = []
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > IMPORT_LIMIT[kind]) return fail(res, 413, `文件超过 ${limitMb}MB 上限`)
+    chunks.push(chunk)
+  }
+  const buf = Buffer.concat(chunks)
+  if (!buf.length) return fail(res, 400, '上传内容是空的')
+
+  // 落盘成 ASCII 名 + 参数写 UTF-8 JSON，中文从此不碰命令行
+  ensureDir(IMPORT_DIR)
+  const stamp = `${process.pid}-${Date.now()}`
+  const inFile = join(IMPORT_DIR, `in-${stamp}${ext}`)
+  const argsFile = join(IMPORT_DIR, `args-${stamp}.json`)
+  writeFileSync(inFile, buf)
+  writeFileSync(argsFile, JSON.stringify({ file: inFile.replace(/\\/g, '/'), slug, title }), 'utf8')
+
+  const script = kind === 'novel' ? 'scripts/build-novel.mjs' : 'scripts/build-manga.mjs'
+  const { code, out } = await runProcess(
+    'node',
+    [script, `--args-file=${relative(ROOT, argsFile).replace(/\\/g, '/')}`],
+    kind === 'novel' ? 900000 : 1800000,
+  )
+  rmSync(argsFile, { force: true })
+  rmSync(inFile, { force: true })
+
+  if (code !== 0) {
+    return json(res, 200, {
+      ok: false,
+      error: `${kind === 'novel' ? '小说' : '漫画'}导入失败（书架未登记）`,
+      output: out.slice(-3000),
+    })
+  }
+  json(res, 200, { ok: true, slug, title, output: out.slice(-1500) })
+}
+
+async function apiShelfDelete(req, res) {
+  const body = await readBody(req)
+  const kind = body.kind === 'novel' || body.kind === 'manga' ? body.kind : null
+  if (!kind) return fail(res, 400, 'kind 要是 novel 或 manga')
+  const slug = String(body.slug || '').trim()
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) return fail(res, 400, 'slug 不合法')
+
+  const dir = join(kind === 'novel' ? NOVELS : MANGA, slug)
+  if (!existsSync(dir)) return fail(res, 404, '书架上没有这本书')
+
+  // 目录几十上百 MB 不做备份（删了重导即恢复），书架 JSON 照常备份
+  const shelfPath = join(dirname(dir), kind === 'novel' ? 'books.json' : 'index.json')
+  const bak = backup(shelfPath)
+  rmSync(dir, { recursive: true, force: true })
+  const books = (readJsonSafe(shelfPath, { books: [] }).books ?? []).filter((b) => b.slug !== slug)
+  atomicWrite(shelfPath, JSON.stringify({ books }, null, 2))
+  json(res, 200, { ok: true, backup: bak, remaining: books.length })
 }
 
 /* ── 路由 ───────────────────────────────────────────────── */
@@ -552,6 +783,14 @@ const server = createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/preview') return await apiPreview(req, res)
     if (req.method === 'POST' && url.pathname === '/api/upload') return await apiUpload(req, res)
     if (req.method === 'POST' && url.pathname === '/api/build') return await apiBuild(req, res)
+    if (req.method === 'POST' && url.pathname === '/api/publish') return await apiPublish(req, res)
+    if (req.method === 'GET' && url.pathname === '/api/shelf') return await apiShelf(req, res)
+    if (req.method === 'POST' && url.pathname === '/api/novel/import')
+      return await apiImport(req, res, url, 'novel')
+    if (req.method === 'POST' && url.pathname === '/api/manga/import')
+      return await apiImport(req, res, url, 'manga')
+    if (req.method === 'DELETE' && url.pathname === '/api/shelf')
+      return await apiShelfDelete(req, res)
     const animeMatch = url.pathname.match(/^\/api\/anime\/([a-z0-9][a-z0-9-]*)$/)
     if (animeMatch) {
       if (req.method === 'GET') return await apiAnimeGet(req, res, animeMatch[1])

@@ -281,6 +281,21 @@
         border-color: var(--accent);
         color: var(--accent);
       }
+      .shelf-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #eee6da;
+        padding: 8px 12px;
+      }
+      .shelf-row .t {
+        font-weight: 600;
+      }
+      .shelf-row .s {
+        color: var(--soft);
+        font-size: 12px;
+      }
       @media (max-width: 900px) {
         .grid,
         .split {
@@ -300,6 +315,7 @@
         <button data-tab="pages">页面 / 板块</button>
         <button data-tab="anime">番剧</button>
         <button data-tab="upload">图片</button>
+        <button data-tab="shelf">书架</button>
         <button data-tab="build">构建</button>
       </nav>
       <span class="hint">只监听 127.0.0.1 · 保存即写文件（自动备份）</span>
@@ -510,6 +526,68 @@
         </div>
       </section>
 
+      <!-- 书架 -->
+      <section id="tab-shelf" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>书架 · 小说 / 漫画（住数据仓库）</h2></div>
+          <div class="editor">
+            <div class="split">
+              <div>
+                <div class="row">
+                  <label>
+                    导入小说（.txt / .epub）
+                    <input id="novel-file" type="file" accept=".txt,.epub" />
+                  </label>
+                </div>
+                <div class="row">
+                  <label>
+                    书名（留空 = 用文件名）
+                    <input id="novel-title" placeholder="例：我的书" />
+                  </label>
+                  <label>
+                    slug（留空 = 自动起）
+                    <input id="novel-slug" placeholder="例：my-book" />
+                  </label>
+                </div>
+                <div class="actions">
+                  <button class="btn primary" id="novel-import">导入小说</button>
+                  <span class="muted" id="novel-status"></span>
+                </div>
+                <div class="list" id="novel-list" style="margin-top: 12px"></div>
+              </div>
+              <div>
+                <div class="row">
+                  <label>
+                    导入漫画（.pdf / .zip / .cbz / .epub）
+                    <input id="manga-file" type="file" accept=".pdf,.zip,.cbz,.epub" />
+                  </label>
+                </div>
+                <div class="row">
+                  <label>
+                    书名（留空 = 用文件名）
+                    <input id="manga-title" placeholder="例：双人巴士 第1-5话" />
+                  </label>
+                  <label>
+                    slug（留空 = 自动起）
+                    <input id="manga-slug" placeholder="例：bus-01-05" />
+                  </label>
+                </div>
+                <div class="actions">
+                  <button class="btn primary" id="manga-import">导入漫画</button>
+                  <span class="muted" id="manga-status"></span>
+                </div>
+                <div class="list" id="manga-list" style="margin-top: 12px"></div>
+              </div>
+            </div>
+            <p class="muted" style="margin-top: 14px">
+              导入会把整本书拆成页图 / 章节存进数据仓库，大文件要等一两分钟。同一个 slug
+              再导一次就是替换。导进去先在本地生效，要点「构建」页签的发布才会出现在线上。
+            </p>
+            <pre class="build-out" id="shelf-out">导入日志会显示在这里。</pre>
+          </div>
+        </div>
+      </section>
+
       <!-- 构建 -->
       <section id="tab-build" hidden>
         <div class="panel">
@@ -525,6 +603,15 @@
               <button class="btn primary" data-build="full">完整构建</button>
             </div>
             <pre class="build-out" id="build-out">等待操作…</pre>
+
+            <p class="muted" style="margin-top: 18px">
+              发布会把两个仓库依次提交并推送：先数据仓库（番剧 / 小说 / 漫画），再主站。推送后
+              GitHub Pages 自动构建，2—5 分钟生效。发布前会先跑一遍密钥扫描。
+            </p>
+            <div class="actions">
+              <button class="btn primary" id="publish-btn">发布上线</button>
+            </div>
+            <pre class="build-out" id="publish-out">尚未发布</pre>
           </div>
         </div>
       </section>
@@ -571,7 +658,7 @@
           document
             .querySelectorAll('#tabs button')
             .forEach((b) => b.classList.toggle('on', b === btn))
-          ;['posts', 'pages', 'anime', 'upload', 'build'].forEach((t) => {
+          ;['posts', 'pages', 'anime', 'upload', 'shelf', 'build'].forEach((t) => {
             $('tab-' + t).hidden = t !== btn.dataset.tab
           })
         }
@@ -1041,6 +1128,110 @@
         toast('已复制', 'ok')
       }
 
+      /* ── 书架（小说 / 漫画）────────────────────────────
+       *
+       * 导入用 XHR 而不是 fetch：整册漫画几十 MB，上传和转换
+       * 都要点时间，得让「上传中 → 转换中」看得见。
+       * 服务端同步等构建脚本跑完才响应，本机操作等得起。
+       */
+      async function loadShelf() {
+        const data = await api('/api/shelf')
+        const mb = (n) => ((n || 0) / 1024 / 1024).toFixed(1) + 'MB'
+        $('novel-list').innerHTML =
+          (data.novels || [])
+            .map(
+              (b) => `<div class="shelf-row">
+                <div>
+                  <div class="t">${escapeHtml(b.title || b.slug)}</div>
+                  <div class="s">${b.chapters} 章 · ${(b.chars || 0).toLocaleString()} 字 · ${escapeHtml(b.slug)}</div>
+                </div>
+                <button class="btn danger" data-del-novel="${escapeHtml(b.slug)}">删除</button>
+              </div>`,
+            )
+            .join('') || '<p class="muted" style="padding: 10px 12px">还没有小说。</p>'
+        $('manga-list').innerHTML =
+          (data.manga || [])
+            .map(
+              (b) => `<div class="shelf-row">
+                <div>
+                  <div class="t">${escapeHtml(b.title || b.slug)}</div>
+                  <div class="s">${(b.pages || []).length} 页 · ${mb(b.size)} · ${escapeHtml(b.slug)}</div>
+                </div>
+                <button class="btn danger" data-del-manga="${escapeHtml(b.slug)}">删除</button>
+              </div>`,
+            )
+            .join('') || '<p class="muted" style="padding: 10px 12px">还没有漫画。</p>'
+        document.querySelectorAll('[data-del-novel]').forEach((btn) => {
+          btn.onclick = () => delBook('novel', btn.dataset.delNovel)
+        })
+        document.querySelectorAll('[data-del-manga]').forEach((btn) => {
+          btn.onclick = () => delBook('manga', btn.dataset.delManga)
+        })
+      }
+
+      async function delBook(kind, slug) {
+        if (
+          !confirm(
+            `删除「${slug}」？${kind === 'novel' ? '章节' : '页图'}文件会一起删掉。\n以后想找回，重新导入同一 slug 即可。`,
+          )
+        )
+          return
+        try {
+          await api('/api/shelf', { method: 'DELETE', body: JSON.stringify({ kind, slug }) })
+          toast('已删除', 'ok')
+          await loadShelf()
+        } catch (err) {
+          toast(err.message, 'err')
+        }
+      }
+
+      function importBook(kind) {
+        const input = $(kind + '-file')
+        const file = input.files[0]
+        if (!file) return toast('先选一个文件', 'err')
+        const status = $(kind + '-status')
+        const btn = $(kind + '-import')
+        const slug = $(kind + '-slug').value.trim()
+        const title = $(kind + '-title').value.trim()
+        const params = new URLSearchParams({ filename: file.name })
+        if (slug) params.set('slug', slug)
+        if (title) params.set('title', title)
+        btn.disabled = true
+        status.textContent = '上传中…'
+        const xhr = new XMLHttpRequest()
+        xhr.open('POST', `/api/${kind}/import?` + params.toString())
+        xhr.responseType = 'json'
+        xhr.upload.onprogress = (e) => {
+          if (!e.lengthComputable) return
+          status.textContent =
+            e.loaded < e.total
+              ? `上传中 ${(e.loaded / 1048576).toFixed(0)} / ${(e.total / 1048576).toFixed(0)}MB`
+              : '已传完，正在拆页转换（大文件要等一两分钟）…'
+        }
+        xhr.onerror = () => {
+          btn.disabled = false
+          status.textContent = ''
+          toast('上传中断（Studio 还开着吗？）', 'err')
+        }
+        xhr.onload = async () => {
+          btn.disabled = false
+          status.textContent = ''
+          const data = xhr.response || {}
+          if (xhr.status >= 200 && xhr.status < 300 && data.ok !== false) {
+            input.value = ''
+            $('shelf-out').textContent = data.output || '导入完成。'
+            toast(`《${data.title || file.name}》已导入（slug: ${data.slug}）`, 'ok')
+            await loadShelf()
+          } else {
+            $('shelf-out').textContent = data.output || data.error || `HTTP ${xhr.status}`
+            toast(data.error || '导入失败，看下方日志', 'err')
+          }
+        }
+        xhr.send(file)
+      }
+      $('novel-import').onclick = () => importBook('novel')
+      $('manga-import').onclick = () => importBook('manga')
+
       /* ── 构建 ───────────────────────────────────────── */
       document.querySelectorAll('[data-build]').forEach((btn) => {
         btn.onclick = async () => {
@@ -1060,10 +1251,37 @@
         }
       })
 
+      /* ── 发布 ───────────────────────────────────────── */
+      $('publish-btn').onclick = async () => {
+        if (
+          !confirm(
+            '发布 = 依次提交并推送数据仓库与主站，线上 2—5 分钟后生效。\n现在发布？',
+          )
+        )
+          return
+        const btn = $('publish-btn')
+        btn.disabled = true
+        $('publish-out').textContent = '正在发布…先推数据仓库，再推主站（大约 1—3 分钟）。'
+        try {
+          const data = await api('/api/publish', { method: 'POST', body: '{}' })
+          $('publish-out').textContent =
+            data.steps
+              .map((s) => `[${s.ok ? '✓' : '✗'}] ${s.name}\n${s.output.trim()}`)
+              .join('\n\n') +
+            (data.error ? `\n\n${data.error}` : '\n\n发布完成，GitHub Pages 正在构建。')
+          toast(data.ok ? '发布完成，2—5 分钟后生效' : '发布未完成，看下方日志', data.ok ? 'ok' : 'err')
+        } catch (err) {
+          $('publish-out').textContent = `发布失败：${err.message}`
+          toast(err.message, 'err')
+        } finally {
+          btn.disabled = false
+        }
+      }
+
       /* ── 启动 ───────────────────────────────────────── */
       ;(async () => {
         try {
-          await Promise.all([loadPosts(), loadPages(), loadAnime(true)])
+          await Promise.all([loadPosts(), loadPages(), loadAnime(true), loadShelf()])
         } catch (err) {
           toast('加载失败：' + err.message, 'err')
         }

@@ -88,9 +88,28 @@ export function buildToc(html: string): TocEntry[] {
   return entries
 }
 
-/** 把站内相对路径拼成带 base 的完整 URL */
+/**
+ * 住在数据仓库里的路径前缀。
+ *   /data/anime…  番剧数据（含 anime.json、anime-aliases.json 等同族文件）
+ *   /images/anime/ 番剧封面
+ *   /novels/       小说（读本）
+ * 数据仓库那边按同样的目录结构摆放，所以前缀原样拼在它的网址后面就能对上。
+ */
+const DATA_REPO_PREFIXES = ['/data/anime', '/images/anime/', '/novels/', '/manga/'] as const
+
+/**
+ * 把站内相对路径拼成完整 URL。
+ *
+ * 【0.8.0 起的分流规则】
+ *   数据类路径（上面前缀表）拼数据仓库的网址，其余拼本站 base。
+ *   全站的取数和封面渲染都经过这一个函数，所以多仓库分流只写在这里——
+ *   十几个组件不需要知道自己拿的文件其实住在另一个仓库。
+ */
 export function withBase(path: string): string {
   if (/^https?:\/\//.test(path)) return path
+  if (site.dataRepo.enabled && DATA_REPO_PREFIXES.some((p) => path.startsWith(p))) {
+    return `${site.dataRepo.url}${path}`
+  }
   const base = site.base.endsWith('/') ? site.base.slice(0, -1) : site.base
   return `${base}${path.startsWith('/') ? path : `/${path}`}`
 }
