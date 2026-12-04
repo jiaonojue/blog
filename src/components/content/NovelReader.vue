@@ -40,6 +40,13 @@
  *   竖排需要给每一行留出固定宽度，手机上 375px 减去内边距只剩 340，
  *   竖排时一行只能放十来个字，读起来像在数格子。
  *   而且移动端浏览器对 writing-mode 下的滚动锚点支持并不一致。
+ *
+ * 【全屏与上下滑（0.9.0）】
+ *   全屏：阅读器整块撑满显示器，Esc 退出。跟漫画阅读器同一套做法。
+ *   上下滑：换一种排版——正文退掉多列，回到普通的块状流，
+ *   可视区自己滚动，滚到章尾顺到下一章。读法记在 localStorage，
+ *   所有书共用；进度照旧存"这一章读到百分之几"，两种读法通用。
+ *   竖排和上下滑不搭（竖排的行是横着走的），切到上下滑时会先退掉竖排。
  */
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { ArrowLeft, ArrowRight, BookOpen } from '@lucide/vue'
@@ -145,6 +152,21 @@ function toggleNight() {
   }
 }
 
+/*
+ * 读法（左右翻 / 上下滑）所有书共用，记在一个键里。
+ * 上次用上下滑读的，这次打开还是上下滑。
+ */
+const MODE_KEY = 'site:novel:mode'
+const mode = ref<'page' | 'scroll'>('page')
+
+if (typeof localStorage !== 'undefined') {
+  try {
+    if (localStorage.getItem(MODE_KEY) === 'scroll') mode.value = 'scroll'
+  } catch {
+    /* 读不了就用默认的左右翻 */
+  }
+}
+
 /** 竖排：只在桌面开，默认关 */
 const vertical = ref(false)
 const wideEnough = ref(false)
@@ -205,6 +227,8 @@ function measure() {
   const vp = viewport.value
   const el = flow.value
   if (!vp || !el) return
+  /* 上下滑是块状流，没有列的概念，不量 */
+  if (mode.value === 'scroll') return
 
   const cs = getComputedStyle(vp)
   const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
@@ -274,6 +298,11 @@ function scheduleMeasure(after?: () => void, tries = 12) {
         if (left > 0) attempt(left - 1)
         return
       }
+      // 上下滑不等列宽，可视区一出现就能落位置
+      if (mode.value === 'scroll') {
+        after?.()
+        return
+      }
       measure()
       // 量完还是没排出列宽，说明父级尺寸还在变，再补一次
       if (!pageW.value && left > 0) {
@@ -288,6 +317,8 @@ function scheduleMeasure(after?: () => void, tries = 12) {
 
 /** 重排后按比例回到原来的位置（字号、竖排、窗口变化都走这里） */
 function repaginate(ratio?: number) {
+  /* 上下滑没有分页，谈不上重排 */
+  if (mode.value === 'scroll') return
   const views = Math.max(1, Math.ceil(pageCount.value / perView.value))
   const view = page.value / perView.value
   const r = ratio ?? (views > 1 ? view / (views - 1) : 0)
@@ -297,14 +328,14 @@ function repaginate(ratio?: number) {
   page.value = Math.round(r * (nextViews - 1)) * perView.value
 }
 
-/** 整条列阵平移。横向往左，竖排往右 */
+/** 整条列阵平移。横向往左，竖排往右；上下滑不平移，只带字号 */
 const flowStyle = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = { '--reader-font': `${fontPx.value}px` }
+  if (mode.value === 'scroll') return out
   const w = pageW.value
   const shift = !w ? 0 : vertical.value ? page.value * w : -page.value * (w + pageGap.value)
-  return {
-    transform: `translateX(${shift}px)`,
-    '--reader-font': `${fontPx.value}px`,
-  }
+  out.transform = `translateX(${shift}px)`
+  return out
 })
 
 /** 当前这一屏显示第几到第几页（人看的页码，从 1 起） */
@@ -331,6 +362,26 @@ const bookProgress = computed(() => {
 
 function turn(delta: number) {
   hint.value = false
+
+  // 上下滑：滚一屏，滚到头就顺到相邻章
+  if (mode.value === 'scroll') {
+    const el = viewport.value
+    if (!el) return
+    const max = el.scrollHeight - el.clientHeight
+    if (delta < 0 && el.scrollTop <= 2) {
+      if (hasPrev.value) void goChapter(currentNo.value - 1, 1)
+      return
+    }
+    if (delta > 0 && el.scrollTop >= max - 2) {
+      if (hasNext.value) void goChapter(currentNo.value + 1, 0)
+      return
+    }
+    const reduce =
+      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollBy({ top: delta * el.clientHeight * 0.88, behavior: reduce ? 'auto' : 'smooth' })
+    return
+  }
+
   const target = page.value + delta * perView.value
 
   // 翻过本章的边界就顺到相邻章：书本来就是连着的
@@ -356,11 +407,20 @@ interface Saved {
   ratio: number
 }
 
-function saveProgress() {
+/**
+ * 存进度。可以传一个现成的比例（上下滑滚动时直接给滚动百分比），
+ * 不传就按当前页码换算——左右翻模式的默认路径。
+ */
+function saveProgress(ratioOverride?: number) {
   if (!index.value) return
-  const views = Math.max(1, Math.ceil(pageCount.value / perView.value))
-  const view = page.value / perView.value
-  const ratio = views > 1 ? view / (views - 1) : 0
+  let ratio: number
+  if (ratioOverride !== undefined) {
+    ratio = Math.min(1, Math.max(0, ratioOverride))
+  } else {
+    const views = Math.max(1, Math.ceil(pageCount.value / perView.value))
+    const view = page.value / perView.value
+    ratio = views > 1 ? view / (views - 1) : 0
+  }
   try {
     const all = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, Saved>
     all[slug.value] = { no: currentNo.value, ratio }
@@ -471,15 +531,18 @@ async function goChapter(no: number, restoreRatio = 0) {
    * 反过来（先按旧页数算位置再量）会让"读到 60%"变成"读到第 1 页"。
    */
   scheduleMeasure(() => {
+    // 上下滑把"百分之几"直接落成滚动位置；左右翻落成页码
+    if (mode.value === 'scroll') {
+      void restoreScroll(restoreRatio)
+      return
+    }
     const views = Math.max(1, Math.ceil(pageCount.value / perView.value))
     page.value = Math.round(restoreRatio * (views - 1)) * perView.value
   })
 
   watchImages()
-  saveProgress()
-
-  watchImages()
-  saveProgress()
+  if (mode.value === 'scroll') saveProgress(restoreRatio)
+  else saveProgress()
 
   if (!hintShown) {
     hintShown = true
@@ -503,11 +566,102 @@ function watchImages() {
       'load',
       () => {
         window.clearTimeout(imgTimer)
-        imgTimer = window.setTimeout(() => repaginate(), 60)
+        imgTimer = window.setTimeout(() => {
+          // 上下滑里图片落地会让内容变高，把位置钉回去；左右翻重排分页
+          if (mode.value === 'scroll') reanchorScroll()
+          else repaginate()
+        }, 60)
       },
       { once: true },
     )
   })
+}
+
+/* ── 全屏与上下滑 ───────────────────────────────────────── */
+
+const readerEl = ref<HTMLElement | null>(null)
+const isFullscreen = ref(false)
+
+/** 上下滑时"这一章读到百分之几"，页脚显示和进度存档都读它 */
+const scrollRatio = ref(0)
+
+function toggleFullscreen() {
+  if (typeof document === 'undefined') return
+  if (document.fullscreenElement === readerEl.value) {
+    void document.exitFullscreen()
+    return
+  }
+  readerEl.value?.requestFullscreen().catch(() => {
+    /* 浏览器拒了（权限、嵌入限制）就当没按 */
+  })
+}
+
+function syncFullscreen() {
+  isFullscreen.value =
+    typeof document !== 'undefined' && document.fullscreenElement === readerEl.value
+}
+
+/** 切换读法。两种模式用同一个"读到百分之几"对位，切过去停在同一处 */
+function toggleMode() {
+  let ratio: number
+  if (mode.value === 'scroll') {
+    const el = viewport.value
+    const max = el ? el.scrollHeight - el.clientHeight : 0
+    ratio = el && max > 0 ? el.scrollTop / max : scrollRatio.value
+  } else {
+    const views = Math.max(1, Math.ceil(pageCount.value / perView.value))
+    const view = page.value / perView.value
+    ratio = views > 1 ? view / (views - 1) : 0
+  }
+
+  mode.value = mode.value === 'scroll' ? 'page' : 'scroll'
+  try {
+    localStorage.setItem(MODE_KEY, mode.value)
+  } catch {
+    /* 隐私模式下写不进去，本轮仍然能切 */
+  }
+
+  if (mode.value === 'scroll') {
+    // 竖排的行是横着走的，跟上下滑滚不到一块儿，先退掉
+    vertical.value = false
+    void restoreScroll(ratio)
+  } else {
+    void nextTick(() => repaginate(ratio))
+  }
+}
+
+/** 把"读到百分之几"落成滚动位置（切模式、换章之后都要） */
+async function restoreScroll(ratio: number) {
+  await nextTick()
+  const el = viewport.value
+  if (!el) return
+  const max = Math.max(0, el.scrollHeight - el.clientHeight)
+  el.scrollTop = ratio * max
+  scrollRatio.value = Math.min(1, Math.max(0, ratio))
+}
+
+/** 图片落地让内容变高，把最近一次的相对位置钉回去，读着读着不会跳走 */
+function reanchorScroll() {
+  const el = viewport.value
+  if (!el) return
+  const max = Math.max(0, el.scrollHeight - el.clientHeight)
+  el.scrollTop = scrollRatio.value * max
+}
+
+let scrollStamp = 0
+
+/** 滚动时把位置换算成比例存档（节流，别每个滚动帧都写 localStorage） */
+function onScrollRoll() {
+  if (mode.value !== 'scroll') return
+  const el = viewport.value
+  if (!el) return
+  const now = Date.now()
+  if (now - scrollStamp < 150) return
+  scrollStamp = now
+  const max = el.scrollHeight - el.clientHeight
+  if (max <= 0) return
+  scrollRatio.value = Math.min(1, Math.max(0, el.scrollTop / max))
+  saveProgress(scrollRatio.value)
 }
 
 /* ── 交互 ───────────────────────────────────────────────── */
@@ -550,6 +704,11 @@ function onKey(e: KeyboardEvent) {
     e.preventDefault()
     turn(-nextDir)
   } else if (e.key === 'Escape') {
+    // 先退全屏；不在全屏里才轮到收工具条和目录
+    if (isFullscreen.value) {
+      void document.exitFullscreen()
+      return
+    }
     chromeOpen.value = false
     tocOpen.value = false
   }
@@ -612,7 +771,8 @@ async function loadShelf() {
 /** 换一本。进度按书分键存着，换回来还在原来的位置 */
 async function switchBook(next: string) {
   if (next === slug.value || !next) return
-  saveProgress()
+  if (mode.value === 'scroll') saveProgress(scrollRatio.value)
+  else saveProgress()
   htmlCache.clear()
   index.value = null
   currentNo.value = 1
@@ -623,6 +783,8 @@ async function switchBook(next: string) {
 }
 
 onMounted(async () => {
+  document.addEventListener('fullscreenchange', syncFullscreen)
+
   mql = window.matchMedia('(min-width: 1024px)')
   syncWide()
   mql.addEventListener('change', syncWide)
@@ -640,6 +802,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  document.removeEventListener('fullscreenchange', syncFullscreen)
   mql?.removeEventListener('change', syncWide)
   ro?.disconnect()
   ro = null
@@ -647,7 +810,8 @@ onUnmounted(() => {
   window.clearTimeout(settleTimer)
   window.clearTimeout(imgTimer)
   window.clearTimeout(hintTimer)
-  saveProgress()
+  if (mode.value === 'scroll') saveProgress(scrollRatio.value)
+  else saveProgress()
 })
 
 // 外部把 slug 换了（罕见，目前没有这样的调用方）：跟着换书
@@ -670,8 +834,9 @@ function isCurrent(no: number): boolean {
 
 <template>
   <div
+    ref="readerEl"
     class="reader"
-    :class="{ 'is-night': night, 'is-vertical': vertical }"
+    :class="{ 'is-night': night, 'is-vertical': vertical, 'is-scroll': mode === 'scroll' }"
     tabindex="0"
     role="region"
     aria-label="在线小说阅读器"
@@ -702,13 +867,14 @@ function isCurrent(no: number): boolean {
     <div
       v-else-if="index"
       class="reader-body"
-      :class="{ 'is-spread': perView === 2 }"
+      :class="{ 'is-spread': perView === 2 && mode === 'page' }"
       @click="onPaperClick"
     >
       <!-- 对开时中间那条书缝：一道极淡的暗线，两侧各一层柔光 -->
-      <span v-if="perView === 2" class="gutter" aria-hidden="true" />
+      <span v-if="perView === 2 && mode === 'page'" class="gutter" aria-hidden="true" />
 
-      <div ref="viewport" class="reader-viewport">
+      <!-- 上下滑时视口自己滚 -->
+      <div ref="viewport" class="reader-viewport" @scroll.passive="onScrollRoll">
         <div ref="flow" class="reader-flow" :class="{ 'no-anim': !animOn }" :style="flowStyle">
           <article v-if="chapterLoading" class="reader-prose">正在取这一节……</article>
           <!-- 章节 HTML 由 build-novel.mjs 白名单清洗过，故可用 v-html -->
@@ -717,12 +883,20 @@ function isCurrent(no: number): boolean {
         </div>
       </div>
 
-      <!-- 页码：书页自己的东西，一直留着 -->
-      <span v-if="!chromeOpen" class="page-no">{{ pageLabel }} / {{ pageCount }}</span>
+      <!-- 页码：书页自己的东西，一直留着。上下滑没有页的概念，改读比例 -->
+      <span v-if="!chromeOpen && mode === 'page'" class="page-no">
+        {{ pageLabel }} / {{ pageCount }}
+      </span>
 
       <!-- 第一次翻开时的提示 -->
       <Transition name="hint">
-        <p v-if="hint && !chromeOpen" class="page-hint">点两侧翻页 · 点中间唤出工具条</p>
+        <p v-if="hint && !chromeOpen" class="page-hint">
+          {{
+            mode === 'scroll'
+              ? '上下滚动接着读 · 点中间唤出工具条'
+              : '点两侧翻页 · 点中间唤出工具条'
+          }}
+        </p>
       </Transition>
 
       <!-- 书签舌：比工具栏更像书 -->
@@ -824,13 +998,31 @@ function isCurrent(no: number): boolean {
             {{ night ? '纸色' : '夜间' }}
           </button>
           <button
-            v-if="wideEnough"
+            v-if="wideEnough && mode === 'page'"
             type="button"
             class="ctrl-btn ctrl-wide"
             :aria-pressed="vertical"
             @click="toggleVertical"
           >
             竖排
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn ctrl-wide"
+            :aria-pressed="mode === 'scroll'"
+            aria-label="在上下滑动和左右翻页之间切换"
+            @click="toggleMode"
+          >
+            {{ mode === 'scroll' ? '上下滑' : '左右翻' }}
+          </button>
+          <button
+            type="button"
+            class="ctrl-btn ctrl-wide"
+            :aria-pressed="isFullscreen"
+            :aria-label="isFullscreen ? '退出全屏' : '全屏阅读'"
+            @click="toggleFullscreen"
+          >
+            {{ isFullscreen ? '退出' : '全屏' }}
           </button>
         </div>
       </header>
@@ -847,10 +1039,9 @@ function isCurrent(no: number): boolean {
           上一章
         </button>
         <span class="foot-pos">
-          第 {{ currentNo }} 节 / 共 {{ index.chapters.length }} 节 · {{ pageLabel }}/{{
-            pageCount
-          }}
-          页
+          第 {{ currentNo }} 节 / 共 {{ index.chapters.length }} 节 ·
+          <template v-if="mode === 'scroll'">已读 {{ Math.round(scrollRatio * 100) }}%</template>
+          <template v-else>{{ pageLabel }}/{{ pageCount }} 页</template>
         </span>
         <button
           type="button"
@@ -945,6 +1136,16 @@ function isCurrent(no: number): boolean {
   --mark: var(--reader-night-accent);
   /* 夜间外壳比纸面亮一点点，不然整块糊成一片 */
   --chrome: color-mix(in srgb, var(--paper) 80%, var(--text) 13%);
+}
+
+/* 全屏：撑满显示器，去掉外壳的圆角和描边 */
+.reader:fullscreen {
+  border: none;
+  border-radius: 0;
+}
+
+.reader:fullscreen .reader-viewport {
+  max-width: none;
 }
 
 /* ── 书口进度线 ─────────────────────────────────────────── */
@@ -1066,6 +1267,31 @@ function isCurrent(no: number): boolean {
   column-gap: 0;
   writing-mode: vertical-rl;
   text-orientation: mixed;
+}
+
+/*
+ * 上下滑：换一种排版。正文退掉多列，回到普通的块状流，
+ * 视口自己滚动。列、页码、书缝都是翻页的概念，滚动里没有它们。
+ */
+.is-scroll .reader-viewport {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+}
+
+.is-scroll .reader-flow {
+  height: auto;
+  column-width: auto;
+  column-gap: 0;
+  /* 内联的 transform 在上下滑时已经不输出，这里兜一层模式切换瞬间的底 */
+  transform: none;
+  will-change: auto;
+}
+
+/* 滚动里图没有"一页"的限制了，按宽度自然放 */
+.is-scroll .reader-prose :deep(img) {
+  max-height: none;
 }
 
 .reader-prose {

@@ -116,6 +116,11 @@ function loadSecret(): boolean {
   }
 }
 
+/** 设置页「重新上锁」时广播过来，跟着把解锁状态收掉 */
+function onSecretLock(): void {
+  secretUnlocked.value = loadSecret()
+}
+
 function onTapAvatar(): void {
   // 「每点一次换一个姿势」是主玩法，解锁判断只在其上叠加
   nextGirl()
@@ -420,11 +425,13 @@ onMounted(() => {
   secretUnlocked.value = loadSecret()
   document.addEventListener('pointerdown', onDocPointerDown)
   document.addEventListener('keydown', onKeydown)
+  window.addEventListener('fab:secret-lock', onSecretLock)
 })
 
 onUnmounted(() => {
   document.removeEventListener('pointerdown', onDocPointerDown)
   document.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('fab:secret-lock', onSecretLock)
   window.clearTimeout(tapTimer)
   window.clearTimeout(toastTimer)
   window.clearTimeout(pressTimer)

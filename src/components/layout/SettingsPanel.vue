@@ -7,10 +7,11 @@
  *   1. 在 src/composables/useSettings.ts 的 Settings 接口加字段 + DEFAULTS 加默认值
  *   2. 在下面模板里复制一组 .switch-row 改成你要的
  */
+import { onMounted, ref } from 'vue'
 import { navItems } from '@/data/site.config'
 import { site } from '@/data/site.config'
 import { settings, resetSettings, type ThemeName } from '@/composables/useSettings'
-import { X, RotateCcw } from '@lucide/vue'
+import { X, RotateCcw, Lock } from '@lucide/vue'
 
 defineProps<{ open: boolean }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
@@ -33,7 +34,33 @@ function toggleNav(key: string) {
     : [...hidden, key]
 }
 
-const version = '0.8.0'
+const version = '0.9.0'
+
+/* ── FAB 彩蛋的重新上锁 ────────────────────────────────────
+ * 右下角小圆连点五次解锁的里模式，钥匙存在 localStorage。
+ * 这里只在该解锁着的时候显示按钮：清掉钥匙，再广播一个事件，
+ * 让 FabMenu 当场收起里模式（不用刷新页面）。
+ */
+const SECRET_KEY = 'fab:secret:v1'
+const secretUnlocked = ref(false)
+
+onMounted(() => {
+  try {
+    secretUnlocked.value = localStorage.getItem(SECRET_KEY) === '1'
+  } catch {
+    secretUnlocked.value = false
+  }
+})
+
+function lockSecret(): void {
+  try {
+    localStorage.removeItem(SECRET_KEY)
+  } catch {
+    /* 清不掉也照发事件，FabMenu 那边读不到钥匙就会当没解锁 */
+  }
+  secretUnlocked.value = false
+  window.dispatchEvent(new CustomEvent('fab:secret-lock'))
+}
 </script>
 
 <template>
@@ -188,6 +215,11 @@ const version = '0.8.0'
                 。这里是默认收起的附页索引，不占设置抽屉的地方。
               </p>
             </details>
+
+            <button v-if="secretUnlocked" class="reset-btn" type="button" @click="lockSecret">
+              <Lock :size="14" :stroke-width="1.75" aria-hidden="true" />
+              彩蛋重新上锁
+            </button>
 
             <button class="reset-btn" type="button" @click="resetSettings">
               <RotateCcw :size="14" :stroke-width="1.75" aria-hidden="true" />
