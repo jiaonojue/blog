@@ -17,5 +17,6 @@ raw
 # 数据仓库的本地工作副本（嵌套 git 仓库，自己管理自己的格式）
 data-repo
 
-# 番剧标题匹配索引：故意 minified，格式化会多出约 1MB 空白
-public/data/anime/match-index.json
+# 番剧派生数据：故意 minified（每次重建番剧数据都会重写），格式化会让
+# build 之后的 format:check 挂掉，也多出约 1MB 空白
+src/data/anime-item-meta.json
