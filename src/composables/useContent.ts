@@ -95,7 +95,13 @@ export function buildToc(html: string): TocEntry[] {
  *   /novels/       小说（读本）
  * 数据仓库那边按同样的目录结构摆放，所以前缀原样拼在它的网址后面就能对上。
  */
-const DATA_REPO_PREFIXES = ['/data/anime', '/images/anime/', '/novels/', '/manga/'] as const
+const DATA_REPO_PREFIXES = [
+  '/data/anime',
+  '/images/anime/',
+  '/images/rhythm/',
+  '/novels/',
+  '/manga/',
+] as const
 
 /**
  * 把站内相对路径拼成完整 URL。

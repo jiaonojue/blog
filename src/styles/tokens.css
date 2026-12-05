@@ -334,6 +334,67 @@
   --local-soft: #12312a;
 }
 
+/* ── 节奏地牢：隐藏页 /rhythm 专用的暗场地牢色 ────────────────
+ *
+ * 【为什么不复用 moyu 那一组】
+ *   摸鱼是"深紫黑 + 樱花粉"，看久了是安静的；地牢要的是
+ *   "石头 + 火把 + 荧光苔"，需要暖黄和青绿两个强调色。
+ *   混用会让两个区的气氛串掉。
+ *
+ * 【颜色为什么这么定】
+ *   --bg 比 moyu 更黑更冷（蓝紫方向），石头才有"下沉"感；
+ *   --rhythm-torch 是火把的暖黄，用来画节拍呼吸和楼梯光；
+ *   --rhythm-moss 是荧光苔的青绿，用来画玩家脚下的光圈和交互高亮。
+ *   两个强调色都偏灰，不能是纯 #ff0 / #0f0 —— 纯色在暗底上会刺眼，
+ *   而且和整站的低饱和调性不搭。
+ *
+ * 【写在哪】
+ *   和 moyu 一样，写在两套主题之后，靠"后写的赢"覆盖。
+ */
+[data-zone='rhythm'] {
+  color-scheme: dark;
+
+  --bg: #08070e;
+  --bg-soft: #0d0c17;
+  --surface: #14121f;
+  --ink: #e8e6f2;
+  --ink-soft: #918ba6;
+  --line: #22203a;
+
+  --accent: #ff7a5c;
+  --accent-soft: #2a1210;
+  --accent-ink: #ffffff;
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 18px 48px rgba(0, 0, 0, 0.75);
+
+  --noise-opacity: 0.07;
+  --veil-from: rgba(8, 7, 14, 0);
+  --veil-to: #08070e;
+  --glow-blend: screen;
+  --glow-color: rgba(255, 122, 92, 0.28);
+
+  --stamp-ink: #ff9a7a;
+
+  --local-ink: #6ee7b0;
+  --local-soft: #0f2a24;
+
+  /* ── 地牢专属 ───────────────────────────── */
+  /* 火把暖黄：节拍呼吸、楼梯光、击破闪光 */
+  --rhythm-torch: #ffc46b;
+  --rhythm-torch-soft: rgba(255, 196, 107, 0.16);
+  /* 荧光苔青绿：玩家脚下光圈、可交互格高亮 */
+  --rhythm-moss: #5fe0c0;
+  --rhythm-moss-soft: rgba(95, 224, 192, 0.14);
+  /* 石头地面与墙 */
+  --rhythm-floor: #16132a;
+  --rhythm-floor-alt: #1a1730;
+  --rhythm-wall: #241f3c;
+  --rhythm-wall-hi: #312a50;
+  /* 节拍条与网格线的低亮描边 */
+  --rhythm-grid: rgba(145, 139, 166, 0.12);
+}
+
 /* ── 减少动效：系统设置或站内开关命中时，所有时长归零 ────────── */
 [data-motion='off'] {
   --t-fast: 0ms;

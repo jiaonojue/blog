@@ -18,6 +18,17 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { Search, X } from '@lucide/vue'
 import { site } from '@/data/site.config'
+import { useRhythmEntry } from '@/lib/rhythm/entry'
+
+/**
+ * 秘密入口：输入 lingjueding 回车进节奏地牢。
+ * 判定逻辑在 src/lib/rhythm/entry.ts，三处搜索框共用一份。
+ */
+const tryEnterRhythm = useRhythmEntry()
+
+function onEnter(): void {
+  if (tryEnterRhythm(query.value)) hide()
+}
 
 const open = ref(false)
 const query = ref('')
@@ -211,6 +222,7 @@ defineExpose({ show })
               autocomplete="off"
               spellcheck="false"
               @input="onInput"
+              @keydown.enter="onEnter"
             />
             <button class="finder-close" type="button" @click="hide">
               <span class="sr-only">关闭搜索</span>

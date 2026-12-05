@@ -22,6 +22,16 @@ import FabMenu from '@/components/fab/FabMenu.vue'
 const route = useRoute()
 const settingsOpen = ref(false)
 
+/**
+ * 是不是节奏地牢那一页。
+ *
+ * 【为什么这一页要把外壳收起来】
+ *   地牢是"藏在站里的一间屋子"，导航条、页脚、书脊、FAB 都是站外的家具。
+ *   留着它们，页面就不像另一个空间，而像一篇套了模板的文章。
+ *   收起之后玩家看到的就是整块地牢，退出靠页面自己的「离」按钮。
+ */
+const isRhythm = computed(() => route.name === 'rhythm')
+
 /** 转场名字由设置决定 */
 const transitionName = computed(() => (settings.value.transition === 'fade' ? 'fade' : 'drift'))
 
@@ -118,11 +128,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <!-- 读屏/键盘用户跳过导航 -->
     <a class="skip-link" href="#main">跳到正文</a>
 
-    <ScrollProgress />
-    <NavDock @open-settings="settingsOpen = true" />
+    <ScrollProgress v-if="!isRhythm" />
+    <NavDock v-if="!isRhythm" @open-settings="settingsOpen = true" />
 
     <!-- 书脊：宽屏左边缘的竖排信息条 + 随机翻页骰子 -->
-    <BookSpine />
+    <BookSpine v-if="!isRhythm" />
 
     <!--
       data-pagefind-body 是给 Pagefind 的标记：
@@ -130,7 +140,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       加在 main 上，就意味着导航、页脚、标题栏都不会被搜到——
       不然搜「文章」会把每个页面的导航条都命中一次，结果全是噪音。
     -->
-    <main id="main" class="app-main" data-pagefind-body>
+    <main id="main" class="app-main" :class="{ 'app-main--bare': isRhythm }" data-pagefind-body>
       <RouterView v-slot="{ Component }">
         <!--
           【原生 View Transition 可用时】只保留 :key 让组件替换，
@@ -146,19 +156,19 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       </RouterView>
     </main>
 
-    <SiteFooter />
+    <SiteFooter v-if="!isRhythm" />
 
     <SettingsPanel v-model:open="settingsOpen" />
 
     <!-- 桌面端专属的指针装饰 -->
-    <CursorGlow v-if="motionEnabled && settings.cursorGlow" />
-    <CursorDot v-if="motionEnabled && settings.customCursor" />
+    <CursorGlow v-if="motionEnabled && settings.cursorGlow && !isRhythm" />
+    <CursorDot v-if="motionEnabled && settings.customCursor && !isRhythm" />
     <!-- 跟随提示：语义由元素上的 data-tip 决定，自带边界翻转 -->
-    <FollowTip v-if="motionEnabled && settings.followTip" />
+    <FollowTip v-if="motionEnabled && settings.followTip && !isRhythm" />
     <!-- 交互观测：左下角的小开关，打开后显示轨迹与术语 -->
-    <InteractionObserver />
+    <InteractionObserver v-if="!isRhythm" />
     <!-- 右下角小萝莉径向菜单：设置快捷操作 + 里模式摸鱼跳转 -->
-    <FabMenu @open-settings="settingsOpen = true" />
+    <FabMenu v-if="!isRhythm" @open-settings="settingsOpen = true" />
   </div>
 </template>
 
@@ -183,6 +193,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
    */
   position: relative;
   z-index: var(--z-content);
+}
+
+/*
+ * 地牢页：没有导航条，顶部就不用留 96px 的空。
+ * 这一页要占满整个视口，留白会让它看起来像"一篇文章"。
+ */
+.app-main--bare {
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 @media (max-width: 767px) {

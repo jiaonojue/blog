@@ -61,6 +61,7 @@ import {
   type Medium,
   type WatchStatus,
 } from '@/composables/useAnimeLibrary'
+import { useRhythmEntry } from '@/lib/rhythm/entry'
 import {
   appendLocalRow,
   findDuplicate,
@@ -820,6 +821,17 @@ function onGlobalClick(): void {
 const prefs = ref<AnimePrefs>({ ...DEFAULT_PREFS })
 const keyword = ref('')
 
+/**
+ * 秘密入口：评分表搜索框输入 lingjueding 回车进节奏地牢。
+ * 三处入口共用 src/lib/rhythm/entry.ts 的判定，改暗号只改那一处。
+ */
+const tryEnterRhythm = useRhythmEntry()
+
+function onKeywordEnter(): void {
+  if (!tryEnterRhythm(keyword.value)) return
+  keyword.value = ''
+}
+
 onMounted(() => {
   prefs.value = loadAnimePrefs()
 })
@@ -1335,7 +1347,13 @@ function exportJson(): void {
     <div class="anime-bar">
       <label class="anime-search">
         <Search :size="14" :stroke-width="2" aria-hidden="true" />
-        <input v-model="keyword" type="search" placeholder="搜番名…" aria-label="搜索番剧" />
+        <input
+          v-model="keyword"
+          type="search"
+          placeholder="搜番名…"
+          aria-label="搜索番剧"
+          @keydown.enter="onKeywordEnter"
+        />
       </label>
 
       <!-- 视图切换 -->

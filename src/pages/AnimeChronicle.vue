@@ -21,6 +21,7 @@ import { STATUS_LABEL, type AnimeCard, type AnimeIndex } from '@/types/anime'
 import TapeLabel from '@/components/ui/TapeLabel.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import RevealOnScroll from '@/components/motion/RevealOnScroll.vue'
+import { useRhythmEntry } from '@/lib/rhythm/entry'
 
 useSeo({
   title: '动漫年表',
@@ -69,6 +70,18 @@ const loadedYears = ref(new Set<number>())
 /** 搜索 / 类型筛选激活时强制全库模式 */
 const query = ref('')
 const selectedTag = ref('')
+
+/**
+ * 秘密入口：在年表搜索框输入 lingjueding 回车进节奏地牢。
+ * 【为什么要把值清空】这一页的判断靠 watch(filtering) 触发全库加载，
+ * 不清空的话回车后留在原地会白拉一次 browse.json，还顺手把查询留在框里。
+ */
+const tryEnterRhythm = useRhythmEntry()
+
+function onQueryEnter(): void {
+  if (!tryEnterRhythm(query.value)) return
+  query.value = ''
+}
 
 const filtering = computed(() => query.value.trim() !== '' || selectedTag.value !== '')
 
@@ -448,6 +461,7 @@ const yearNow = new Date().getFullYear()
             type="search"
             placeholder="搜标题 / 原名 / 别名 / 简介…"
             aria-label="搜索作品"
+            @keydown.enter="onQueryEnter"
           />
           <button
             v-if="query"

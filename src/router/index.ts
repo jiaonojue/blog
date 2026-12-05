@@ -77,6 +77,19 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/Secret.vue'),
   },
   {
+    /**
+     * 节奏地牢 —— 隐藏页。
+     *
+     * 【为什么这里要写注释说明它不在导航里】
+     *   加了路由不等于加了入口。这一页故意不出现在 navItems、
+     *   siteSections、sitemap 里，只能靠搜索框输入 lingjueding
+     *   或直接访问 /blog/rhythm 进来。
+     */
+    path: '/rhythm',
+    name: 'rhythm',
+    component: () => import('@/pages/Rhythm.vue'),
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/pages/NotFound.vue'),
