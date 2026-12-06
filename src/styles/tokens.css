@@ -386,13 +386,13 @@
   /* 荧光苔青绿：玩家脚下光圈、可交互格高亮 */
   --rhythm-moss: #5fe0c0;
   --rhythm-moss-soft: rgba(95, 224, 192, 0.14);
-  /* 石头地面与墙 */
-  --rhythm-floor: #16132a;
-  --rhythm-floor-alt: #1a1730;
-  --rhythm-wall: #241f3c;
-  --rhythm-wall-hi: #312a50;
-  /* 节拍条与网格线的低亮描边 */
-  --rhythm-grid: rgba(145, 139, 166, 0.12);
+  /* 地面压暗、墙体提亮：小格子和低亮屏幕上也能一眼分清 */
+  --rhythm-floor: #100e1d;
+  --rhythm-floor-alt: #151226;
+  --rhythm-wall: #493d68;
+  --rhythm-wall-hi: #75658f;
+  /* 地面砖缝保持克制，墙体轮廓则使用上面的高亮 token */
+  --rhythm-grid: rgba(145, 139, 166, 0.2);
 }
 
 /* ── 减少动效：系统设置或站内开关命中时，所有时长归零 ────────── */

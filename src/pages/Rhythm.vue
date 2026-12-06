@@ -21,6 +21,8 @@ import { ref, reactive, computed, shallowRef, onMounted, onUnmounted } from 'vue
 import { useRouter } from 'vue-router'
 import { useSeo } from '@/composables/useSeo'
 import { setMoyuTab } from '@/composables/useMoyuZone'
+import { loadBrowse } from '@/composables/useAnimeChronicle'
+import type { AnimeCard } from '@/types/anime'
 import {
   BEAT_WINDOW_MS,
   FLOORS,
@@ -41,7 +43,9 @@ import {
   comboMiss,
   detectBeatTick,
   dirFromKey,
+  generateEndlessFloor,
   inFrontOf,
+  withAnimeNames,
   type BeatClock,
   type ComboState,
   type Enemy,
@@ -82,6 +86,9 @@ function checkDesktop(): void {
 /** 存档在内存里的副本，所有改动都即时写回 localStorage */
 const save = reactive<RhythmSave>(loadSave())
 
+/** 年表只提供名字；封面和立绘渲染由角色图片模块独立处理 */
+const animeRoster = shallowRef<AnimeCard[]>([])
+
 const form = computed<RhythmForm>(() => save.form)
 
 function setForm(next: RhythmForm): void {
@@ -110,7 +117,7 @@ const player = ref<PlayerState>(createPlayer(floor.value))
 const enemies = ref<Enemy[]>(cloneFloorEnemies(floor.value))
 
 function cloneFloorEnemies(f: FloorDef): Enemy[] {
-  return f.enemies.map((e) => ({ ...e }))
+  return withAnimeNames(f, animeRoster.value).enemies.map((e) => ({ ...e }))
 }
 
 const combo = ref<ComboState>(createCombo())
@@ -131,6 +138,11 @@ const audio: RhythmAudio = createRhythmAudio(save.bpm)
 function toggleMute(): void {
   save.muted = !save.muted
   audio.setMuted(save.muted)
+  persist()
+}
+
+function togglePureGame(): void {
+  save.pureGame = !save.pureGame
   persist()
 }
 
@@ -265,9 +277,18 @@ async function breakEnemy(foe: Enemy): Promise<void> {
   // 给击破动画留时间（0.66s 动画 + 一点点余量）
   await new Promise((r) => window.setTimeout(r, 760))
 
+  breakingId.value = null
+
+  if (save.pureGame) {
+    // 不跳转时原页面不会销毁，必须主动恢复此前冻结的时钟和声音
+    clock.resume()
+    audio.resume(clock.toNext() / 1000)
+    lastBeatSeen = clock.snapshot().beat
+    return
+  }
+
   // 附录系先切页签，再跳 hash
   if (typeof foe.moyuTab === 'number') setMoyuTab(foe.moyuTab)
-  breakingId.value = null
 
   await router.push({
     path: foe.path,
@@ -278,10 +299,12 @@ async function breakEnemy(foe: Enemy): Promise<void> {
 /** 进下一层。楼梯常开，不需要清任何敌人 */
 async function goNextFloor(): Promise<void> {
   const next = floor.value.floor + 1
-  const nextDef = getFloor(next)
+  const nextDef =
+    getFloor(next) ?? (floor.value.floor > LAST_FLOOR ? generateEndlessFloor(next) : null)
   audio.stair()
   clock.pause()
-  audio.pause()
+  // 换层只停节拍调度，不把主增益拉低；上楼音效和下一层开头才能正常出声
+  audio.stop()
 
   floorBanner.value = nextDef ? nextDef.name : '通关'
 
@@ -294,25 +317,31 @@ async function goNextFloor(): Promise<void> {
     return
   }
 
+  enterFloor(nextDef)
+}
+
+/** 进入一张新地图；普通层和无尽层共用，避免存档或音频只修了一边 */
+function enterFloor(nextDef: FloorDef): void {
   floor.value = nextDef
   player.value = createPlayer(nextDef)
   enemies.value = cloneFloorEnemies(nextDef)
-  save.floor = next
+  save.floor = nextDef.floor
   persist()
 
   floorBanner.value = ''
 
-  /*
-   * 【为什么要重新 start 而不是 resume】
-   *   换层后玩家从新地图的出生点开始，节拍从头数第 0 拍。
-   *   接着上一层的拍号继续，第一层的"第几拍"会莫名继承到第二层，
-   *   追击型敌人的行动节奏就会错位。
-   */
+  // 新地图从第 0 拍重新对齐视觉与音频
   clock.start()
   clock.setBpm(save.bpm)
   audio.start(clock.toNext() / 1000)
   audio.setBpm(save.bpm)
   lastBeatSeen = 0
+}
+
+/** 通关页自愿进入无尽；LAST_FLOOR 会随手写地图数量自动后移 */
+function enterEndless(): void {
+  scene.value = 'play'
+  enterFloor(generateEndlessFloor(LAST_FLOOR + 1))
 }
 
 /* ────────────────────────────────────────────────────────────
@@ -376,7 +405,9 @@ function startGame(): void {
 
 /** 继续：读存档的楼层 */
 function continueGame(): void {
-  const f = getFloor(save.floor) ?? FLOORS[0]!
+  const f =
+    getFloor(save.floor) ??
+    (save.floor > LAST_FLOOR ? generateEndlessFloor(save.floor) : FLOORS[0]!)
   floor.value = f
   player.value = createPlayer(f)
   enemies.value = cloneFloorEnemies(f)
@@ -477,6 +508,14 @@ onMounted(() => {
   document.documentElement.dataset.zone = 'rhythm'
   // 音频引擎在构造时没有 AudioContext，这里只是把静音状态同步好
   audio.setMuted(save.muted)
+
+  // 只换名字，保留敌人当前坐标；年表加载失败时继续使用板块名
+  void loadBrowse()
+    .then((list) => {
+      animeRoster.value = list
+      enemies.value = withAnimeNames({ ...floor.value, enemies: enemies.value }, list).enemies
+    })
+    .catch(() => {})
 
   rafId = requestAnimationFrame(loop)
 })
@@ -587,8 +626,12 @@ const beatWindow = BEAT_WINDOW_MS
                 面朝相邻的敌人按方向键，击破它。
               </li>
               <li>
-                <b>击破即跳转。</b>
-                敌人就是站里的一块板块，打碎它就去那块地方。
+                <b>{{ save.pureGame ? '纯游戏已开启。' : '击破即跳转。' }}</b>
+                {{
+                  save.pureGame
+                    ? '击破后留在地牢继续玩；关闭右上“纯玩”即可恢复板块跳转。'
+                    : '打碎敌人就去对应板块；开启右上“纯玩”可留在地牢。'
+                }}
               </li>
             </ol>
             <button type="button" class="rhythm-btn rhythm-btn--primary" @click="dismissIntro">
@@ -612,8 +655,10 @@ const beatWindow = BEAT_WINDOW_MS
           :form="form"
           :bpm="save.bpm"
           :muted="save.muted"
+          :pure-game="save.pureGame"
           @toggle-form="setForm(form === 'illust' ? 'pixel' : 'illust')"
           @toggle-mute="toggleMute"
+          @toggle-pure="togglePureGame"
           @set-bpm="setBpm"
           @pause="pauseGame"
           @exit="exitGame"
@@ -670,11 +715,14 @@ const beatWindow = BEAT_WINDOW_MS
         <section v-if="scene === 'clear'" class="scene scene--clear">
           <p class="clear-kicker">floor {{ LAST_FLOOR }} cleared</p>
           <h2 class="clear-title">走到尽头了。</h2>
-          <p class="clear-text">三层都走完了，但敌人才是最重要的东西 —— 它们每一块都在等你回去。</p>
+          <p class="clear-text">
+            {{ LAST_FLOOR }} 层都走完了。可以继续深入随机生成的无尽地牢，也可以从头再走一遍。
+          </p>
           <div class="clear-actions">
-            <button type="button" class="rhythm-btn rhythm-btn--primary" @click="restart">
-              再走一遍
+            <button type="button" class="rhythm-btn rhythm-btn--primary" @click="enterEndless">
+              进入无尽模式
             </button>
+            <button type="button" class="rhythm-btn" @click="restart">从头再来</button>
             <button type="button" class="rhythm-btn" @click="exitGame">回到首页</button>
           </div>
         </section>

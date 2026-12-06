@@ -217,6 +217,12 @@ export function createRhythmAudio(initialBpm = 120): RhythmAudio {
       if (!c) return
       // 用户手势里 resume，否则一直是 suspended
       if (c.state === 'suspended') void c.resume()
+      const out = master
+      if (out) {
+        // start 也可能跟在 pause 之后（换层、重开）；必须一并恢复主增益
+        out.gain.cancelScheduledValues(c.currentTime)
+        out.gain.setTargetAtTime(muted ? 0 : volume, c.currentTime, 0.02)
+      }
       if (running) return
       running = true
       beatIndex = 0

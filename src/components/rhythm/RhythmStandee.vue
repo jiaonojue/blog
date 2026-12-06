@@ -12,7 +12,7 @@
  *   用 requestAnimationFrame 反而要处理暂停、组件卸载、快速连续命中。
  *   唯一需要注意的是：动画停在原地等用户点，所以 CSS 动画要设 forwards。
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { standeeUrl, type RhythmForm } from '@/lib/rhythm/art'
 
 const props = withDefaults(
@@ -47,6 +47,21 @@ const src = computed(() => standeeUrl(props.slug, props.form))
 
 /** 像素形态要关闭插值，否则边缘会糊 */
 const isPixel = computed(() => props.form === 'pixel')
+
+/**
+ * 原图宽高比，交给 CSS 算宽度。
+ *
+ * 【为什么非要这个数】
+ *   立绘高度是格子的 165%，宽度得跟着原图比例走，不然 contain 会留白
+ *   （窄图白占横向空间）或者裁到邻居（宽图撞格）。
+ *   原图没加载完时先按 0.75（这批图的常见比例）兜底，
+ *   load 之后再写真实值，避免第一帧跳一下。
+ */
+const ratio = ref(0.75)
+function onLoad(e: Event): void {
+  const img = e.currentTarget as HTMLImageElement
+  if (img.naturalHeight > 0) ratio.value = img.naturalWidth / img.naturalHeight
+}
 </script>
 
 <template>
@@ -73,6 +88,8 @@ const isPixel = computed(() => props.form === 'pixel')
       :draggable="false"
       decoding="async"
       loading="lazy"
+      :style="{ '--sa': ratio }"
+      @load="onLoad"
     />
 
     <span class="standee-name">{{ label }}</span>
@@ -91,14 +108,16 @@ const isPixel = computed(() => props.form === 'pixel')
   top: 0;
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: end center;
-  /* 立绘底部对齐格子底部，脚踩在地上 */
+  /*
+   * 【不再用 display:grid 居中】
+   *   原来靠 place-items: end center 把图片压到格底，但图片高度是
+   *   百分比的 130%，在自动高度的网格行里会退化成图片自身比例，
+   *   尺寸不可控（实测 61×106 时好时坏）。改成绝对定位：
+   *   左中线对齐、底边贴格子下沿，宽高都明确，跟格子严格成比例。
+   */
   pointer-events: none;
-  /* 名字牌不能被格子裁掉 */
+  /* 立绘的头会伸到上面一格，必须压住上排的立绘，z-index 由父级 occupant 控制 */
   z-index: 3;
-  /* 立绘本身要压住下方的地面格子，用 translate 抬起来一点 */
-  transform: translateY(-6%);
 }
 
 /* ── 脚下光圈 ──────────────────────────────────────────── */
@@ -133,20 +152,39 @@ const isPixel = computed(() => props.form === 'pixel')
 }
 
 /* ── 图片 ──────────────────────────────────────────────── */
+/*
+ * 【为什么立绘比格子高】
+ *   原图是 500×700 的全身立绘，头只占上面三成。缩进 61px 的格子后，
+ *   脸只有 16px 左右，站在棋盘上根本认不出是谁——站主说的"脸太小"就是这个。
+ *   地牢游戏（NecroDancer、以撒）的做法都一样：立绘比格子高，
+ *   头探进上面一格。所以这里把显示高度放到格子的 1.65 倍，
+ *   底部仍然贴格子下沿（脚踩在地上），多出来的部分往上溢。
+ *
+ *   ── 为什么宽给 min(132%, 高度 × 原图宽高比)
+ *     立绘原图宽高比在 0.68~0.9 之间。给个固定 132% 的宽，
+ *     窄图（比如 474×700）会被 contain 缩回去、白白浪费横向空间；
+ *     宽图（gallery 622×686）又会撞到隔壁格。
+ *     用 aspect-ratio 让宽度跟着高度走，横向永远刚好包住人物。
+ */
 .standee-img {
-  position: relative;
-  width: 88%;
-  height: 88%;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 165%;
+  width: auto;
+  max-width: 132%;
+  aspect-ratio: var(--sa, 0.75);
   object-fit: contain;
   object-position: bottom center;
+  transform: translateX(-50%);
   /* 让立绘在暗底上有一点发光边，和背景拉开 */
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
   animation: standee-breathe 3.6s var(--ease-in-out) infinite;
 }
 
 .standee--player .standee-img {
-  width: 94%;
-  height: 94%;
+  height: 178%;
+  max-width: 145%;
   filter: drop-shadow(0 0 10px var(--rhythm-moss-soft)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
 }
 

@@ -74,6 +74,20 @@ function place(x: number, y: number): Record<string, string> {
   return cellPercent(x, y, props.floor.w, props.floor.h)
 }
 
+/**
+ * 立绘的层级：越靠下越靠前。
+ *
+ * 【为什么必须按行排】
+ *   立绘比格子高（165%），会伸进上面一格。如果所有人的 z-index 都一样，
+ *   后排的头会被前排的身体盖住，看起来像"只剩半个脑袋"。
+ *   按行号递增（每行 +2）就能保证下面的人压住上面的人，
+ *   同时同排之间保持固定顺序，不会因为重排闪烁。
+ *   玩家的层由 .occupant--player 再叠一层，永远在最上面。
+ */
+function rowZ(y: number): number {
+  return 4 + y * 2
+}
+
 /** 点格子。墙不响应（点了也没意义） */
 function clickCell(c: Cell): void {
   if (c.wall) return
@@ -168,7 +182,12 @@ const stairDir = computed(() => {
     />
 
     <!-- 敌人 -->
-    <div v-for="e in liveEnemies" :key="e.id" class="occupant" :style="place(e.cx, e.cy)">
+    <div
+      v-for="e in liveEnemies"
+      :key="e.id"
+      class="occupant"
+      :style="{ ...place(e.cx, e.cy), zIndex: rowZ(e.cy) }"
+    >
       <RhythmStandee
         :slug="e.id"
         :label="e.label"
@@ -180,7 +199,10 @@ const stairDir = computed(() => {
     </div>
 
     <!-- 玩家（画在最上面） -->
-    <div class="occupant occupant--player" :style="place(player.x, player.y)">
+    <div
+      class="occupant occupant--player"
+      :style="{ ...place(player.x, player.y), zIndex: 40 + player.y }"
+    >
       <RhythmStandee slug="player" label="你" :form="form" size="player" :marked="true" />
     </div>
 

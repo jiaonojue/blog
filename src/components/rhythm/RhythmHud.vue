@@ -23,11 +23,13 @@ const props = defineProps<{
   form: RhythmForm
   bpm: number
   muted: boolean
+  pureGame: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'toggle-form'): void
   (e: 'toggle-mute'): void
+  (e: 'toggle-pure'): void
   (e: 'set-bpm', bpm: number): void
   (e: 'pause'): void
   (e: 'exit'): void
@@ -63,7 +65,9 @@ const level = () => comboLevel(props.combo)
   <div class="hud">
     <!-- 左：楼层 -->
     <div class="hud-side hud-side--left">
-      <p class="hud-kicker">floor {{ floorNo }} / {{ lastFloor }}</p>
+      <p class="hud-kicker">
+        {{ floorNo > lastFloor ? `floor ${floorNo} · ∞` : `floor ${floorNo} / ${lastFloor}` }}
+      </p>
       <p class="hud-floor">{{ floorName }}</p>
       <p class="hud-count">
         已击破
@@ -106,6 +110,17 @@ const level = () => comboLevel(props.combo)
           @click="emit('toggle-form')"
         >
           {{ form === 'illust' ? '插画' : '像素' }}
+        </button>
+
+        <button
+          type="button"
+          class="hud-btn hud-btn--wide"
+          :class="{ 'is-on': pureGame }"
+          :title="pureGame ? '纯游戏已开启：击破后留在地牢' : '开启纯游戏：击破后不跳转'"
+          :aria-pressed="pureGame"
+          @click="emit('toggle-pure')"
+        >
+          纯玩
         </button>
 
         <button
@@ -309,6 +324,11 @@ const level = () => comboLevel(props.combo)
 .hud-btn:hover {
   border-color: var(--rhythm-moss);
   color: var(--ink);
+}
+
+.hud-btn.is-on {
+  border-color: var(--rhythm-moss);
+  color: var(--rhythm-moss);
 }
 
 .hud-btn--wide {

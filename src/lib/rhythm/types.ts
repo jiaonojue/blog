@@ -8,16 +8,16 @@
 
 /** 敌人行为脚本。每种对应一个纯函数，见 enemies.ts */
 export type EnemyBehavior =
-  | 'idle' // 原地不动
-  | 'patrol' // 直线巡逻，撞墙折返
-  | 'chase' // 每 N 拍朝玩家走一格
+  | 'wander' // 每 N 拍随机走到相邻空格
+  | 'patrol' // 直线巡逻，撞墙折返，偶尔随机换向
+  | 'chase' // 每 N 拍朝玩家走一格，偶尔随机漫步
   | 'blink' // 每 N 拍瞬移到附近空格
 
 /** 一张地图上的敌人实例 */
 export interface Enemy {
   /** 稳定 id，等于 siteSections 的 key，用来存档和取立绘 */
   id: string
-  /** 显示名，来自 siteSections.label */
+  /** 显示名；接入年表后是番剧中文名 */
   label: string
   /** 楼层，1 起 */
   floor: number
@@ -28,7 +28,7 @@ export interface Enemy {
   cx: number
   cy: number
   behavior: EnemyBehavior
-  /** 巡逻/追击/瞬移的节拍间隔，idle 用不到 */
+  /** 随机漫步/巡逻/追击/瞬移的节拍间隔 */
   period: number
   /** 巡逻方向：'h' 水平 / 'v' 垂直 */
   axis?: 'h' | 'v'
@@ -113,6 +113,8 @@ export interface RhythmSave {
   bpm: number
   /** 是否静音 */
   muted: boolean
+  /** 纯游戏：击破后留在地牢，不跳转到对应板块 */
+  pureGame: boolean
   /** 是否看过首次规则提示 */
   seenIntro: boolean
 }

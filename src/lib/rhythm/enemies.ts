@@ -7,13 +7,13 @@
  *   所以这里所有函数都是「跨过一拍时调用一次」，返回新位置。
  *
  * 【四种行为】
- *   idle   原地不动，当桩子
- *   patrol 沿一条线来回走，撞墙或超范围折返
- *   chase  每 N 拍朝玩家走一格（曼哈顿距离优先）
+ *   wander 每 N 拍随机走到相邻空格
+ *   patrol 沿一条线来回走，撞墙或超范围折返，偶尔随机换向
+ *   chase  每 N 拍朝玩家走一格，偶尔随机漫步
  *   blink  每 N 拍瞬移到附近某个空格
  */
 
-import { isWall } from './floors'
+import { isStair, isWall } from './floors'
 import type { Enemy, FloorDef, PlayerState } from './types'
 
 /** 在给定格上是否被别人占着 */
@@ -45,8 +45,38 @@ function passable(
   selfId: string,
 ): boolean {
   if (isWall(floor, x, y)) return false
+  // 楼梯永远留给玩家：随机漫步、追击和瞬移也都走这个统一出口
+  if (isStair(floor, x, y)) return false
   if (x === player.x && y === player.y) return false
   return !occupied(enemies, cleared, x, y, selfId)
+}
+
+/** 随机漫步：只走相邻一格；没有路时才停在原地 */
+function stepWander(
+  e: Enemy,
+  floor: FloorDef,
+  enemies: readonly Enemy[],
+  cleared: readonly string[],
+  player: PlayerState,
+  rng: () => number,
+): Enemy {
+  const directions: Array<[number, number]> = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]
+  const spots = directions
+    .map(([dx, dy]) => ({ x: e.cx + dx, y: e.cy + dy, dx, dy }))
+    .filter(({ x, y }) => passable(floor, enemies, cleared, player, x, y, e.id))
+  if (!spots.length) return e
+  const pick = spots[Math.floor(rng() * spots.length)] ?? spots[0]!
+  return {
+    ...e,
+    cx: pick.x,
+    cy: pick.y,
+    dir: (pick.dx > 0 || pick.dy > 0 ? 1 : -1) as 1 | -1,
+  }
 }
 
 /** 巡逻：沿 axis 方向来回走，撞墙/超范围就折返 */
@@ -169,14 +199,24 @@ export function advanceEnemies(
     const board = next.concat(enemies.slice(i + 1))
     let moved = e
     switch (e.behavior) {
-      case 'idle':
+      case 'wander':
+        if (beat % e.period === 0) moved = stepWander(e, floor, board, cleared, player, rng)
         break
       case 'patrol':
-        moved = stepPatrol(e, floor, board, cleared, player)
+        // 保留巡逻手感，但加入随机侧步，不会再沿固定轨道永远来回
+        moved =
+          rng() < 0.35
+            ? stepWander(e, floor, board, cleared, player, rng)
+            : stepPatrol(e, floor, board, cleared, player)
         break
       case 'chase':
-        // 每 period 拍动一次
-        if (beat % e.period === 0) moved = stepChase(e, player, floor, board, cleared)
+        // 追击也保留随机出口，狭窄走廊里不会被固定路线卡死
+        if (beat % e.period === 0) {
+          moved =
+            rng() < 0.35
+              ? stepWander(e, floor, board, cleared, player, rng)
+              : stepChase(e, player, floor, board, cleared)
+        }
         break
       case 'blink':
         if (beat % e.period === 0) moved = stepBlink(e, floor, board, cleared, player, rng)

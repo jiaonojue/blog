@@ -80,7 +80,7 @@ const FLOOR_1: FloorDef = {
     '###P####S####',
   ],
   enemies: [
-    enemy('top', '首页顶部', 1, 1, 1, 'idle', '/', { hash: 'top' }),
+    enemy('top', '首页顶部', 1, 1, 1, 'wander', '/', { hash: 'top' }),
     enemy('latest', '最近在写', 1, 6, 1, 'patrol', '/', { hash: 'latest', axis: 'h', range: 2 }),
     enemy('recent-watch', '最近在看', 1, 11, 1, 'patrol', '/', {
       hash: 'recent-watch',
@@ -93,9 +93,9 @@ const FLOOR_1: FloorDef = {
       range: 3,
       period: 2,
     }),
-    enemy('inserts', '插画页', 1, 9, 3, 'idle', '/', { hash: 'inserts' }),
+    enemy('inserts', '插画页', 1, 9, 3, 'wander', '/', { hash: 'inserts' }),
     enemy('contents', '目次', 1, 3, 5, 'patrol', '/', { hash: 'contents', axis: 'v', range: 2 }),
-    enemy('stats', '一册数据', 1, 9, 5, 'idle', '/', { hash: 'stats' }),
+    enemy('stats', '一册数据', 1, 9, 5, 'wander', '/', { hash: 'stats' }),
     enemy('epilogue', '卷末四格', 1, 6, 4, 'blink', '/', { hash: 'epilogue', period: 4 }),
     enemy('moyu', '摸鱼附录', 1, 11, 7, 'patrol', '/', {
       hash: 'moyu',
@@ -143,7 +143,7 @@ const FLOOR_2: FloorDef = {
       period: 2,
     }),
     enemy('quiz', '猜番', 2, 5, 3, 'chase', '/', { hash: 'moyu', moyuTab: 2, period: 2 }),
-    enemy('chronicle-tab', '年表', 2, 9, 5, 'idle', '/', { hash: 'moyu', moyuTab: 3 }),
+    enemy('chronicle-tab', '年表', 2, 9, 5, 'wander', '/', { hash: 'moyu', moyuTab: 3 }),
     enemy('notes', '便条', 2, 3, 5, 'patrol', '/', {
       hash: 'moyu',
       moyuTab: 4,
@@ -179,11 +179,11 @@ const FLOOR_3: FloorDef = {
   ],
   enemies: [
     enemy('anime', '动漫年表', 3, 1, 1, 'patrol', '/anime', { axis: 'h', range: 2 }),
-    enemy('scores', '我的评分表', 3, 6, 1, 'idle', '/tools'),
+    enemy('scores', '我的评分表', 3, 6, 1, 'wander', '/tools'),
     enemy('posts', '全部文章', 3, 11, 1, 'patrol', '/posts', { axis: 'h', range: 4 }),
     enemy('favorites', '收藏', 3, 1, 4, 'blink', '/favorites', { period: 4 }),
     enemy('gallery', '相册', 3, 11, 4, 'patrol', '/gallery', { axis: 'v', range: 3 }),
-    enemy('changelog', '更新日志', 3, 2, 7, 'idle', '/changelog'),
+    enemy('changelog', '更新日志', 3, 2, 7, 'wander', '/changelog'),
     enemy('about', '关于', 3, 11, 7, 'patrol', '/about', { axis: 'h', range: 2 }),
   ],
 }

@@ -25,6 +25,7 @@ export function defaultSave(): RhythmSave {
     form: 'illust',
     bpm: DEFAULT_BPM,
     muted: false,
+    pureGame: false,
     seenIntro: false,
   }
 }
@@ -39,6 +40,12 @@ export function loadSave(): RhythmSave {
     return {
       ...defaultSave(),
       ...parsed,
+      floor:
+        typeof parsed.floor === 'number' && Number.isSafeInteger(parsed.floor) && parsed.floor > 0
+          ? parsed.floor
+          : 1,
+      // 新增设置不提升 VERSION：旧档缺字段时继承 false，不清掉已有进度
+      pureGame: parsed.pureGame === true,
       // 数组字段必须重新校验，防止旧档里是脏数据
       cleared: Array.isArray(parsed.cleared)
         ? parsed.cleared.filter((x): x is string => typeof x === 'string')
