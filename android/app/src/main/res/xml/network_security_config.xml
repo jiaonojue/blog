@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  明文 HTTP 只对局域网私有段放行。
+
+  为什么需要：电脑上的 Studio 是 http://192.168.x.x:4318，
+  局域网里没有证书可用，只能用 http。
+  为什么不全局放行：github.com 的 API 必须走 HTTPS，
+  全局 usesCleartextTraffic="true" 会让 token 有被明文截获的风险。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- RFC1918 私有地址段 + 本机 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

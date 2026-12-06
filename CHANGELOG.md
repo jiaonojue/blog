@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-06 23:40:00
+updated: 2026-12-07 01:35:00
 ---
 
 # 更新记录
@@ -7,6 +7,80 @@ updated: 2026-12-06 23:40:00
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.11.0] — 2026-12-07 01:35:00
+
+这一版多了一个**装在手机上的 Studio**：不是网页套壳，是一个 70KB 的
+Android 原生壳，网页资源全在包里，没网也能写稿。要跑构建、发布的时候
+连上电脑上的 Studio；人在外面电脑没开，就只推文章 `.md` 到 GitHub，
+让 Actions 自己构建。
+
+顺带把 Studio 的服务端改成能局域网访问（默认仍然只听 127.0.0.1），
+否则手机连不上。
+
+### 新增
+
+- **`android/` 独立 App**：WebView 壳 + 一个前端页面（`index.html` +
+  `app.js`，无框架、无构建步骤），和电脑版 Studio 共用同一套纸色令牌
+- **内置 / 远程双模式**：默认离线，稿件存 App 私有目录
+  （`filesDir/drafts`），列表、预览、导出都可用；填上电脑地址和令牌后
+  切到远程，读写仓库文件、Shiki 预览、重建索引、构建、发布全部打通
+- **不装 App 也能预览**：`node android/preview.mjs` 起 4399 端口，
+  浏览器里用 localStorage 替身跑同一份 `app.js`
+- **GitHub Device Flow 授权**：填 OAuth App 的 Client ID，点授权，
+  页面给 8 位码，浏览器里输入即完成。不用手抄长串令牌
+- **直接推 GitHub**：走 Git Data API 五步（取 ref → 取父提交 →
+  建 tree 带 `base_tree` → 建 commit → 推 ref `force: false`），
+  一次提交只含这篇 `.md`，路径强制落在 `content/posts/*.md`
+- **`?ghApi=` 调试入口**：把 GitHub API 指到本机假服务，验证请求顺序用；
+  只对 `localhost` / `127.0.0.1` 生效
+
+### 变更
+
+- **Studio 局域网模式**：`STUDIO_LAN=1 npm run studio`，监听 `0.0.0.0`，
+  启动时打印各网卡地址和一串随机令牌；非本机请求必须带
+  `X-Studio-Token`，用 `timingSafeEqual` 比对，令牌可用
+  `STUDIO_TOKEN` 固定（仅调试）。回环请求不需要令牌
+- **CORS 头改为无条件发送**：原先只对非本机请求发，导致桌面浏览器
+  调试手机版页面时连不上
+- **手机端的构建 / 发布走异步桥**：新增 `httpRequestAsync` +
+  `window.studioHttpDone`。同步调用会把 WebView 的 JS 线程占满，
+  8—12 分钟的构建期间界面完全假死
+- 版本号同步 `0.11.0`，手机端自身版本在 `android/version.json`
+
+### 修复
+
+- **探测连接时带不上令牌**：`buildPayload` 原来看当前模式决定是否附带
+  令牌，而探测发生在切换模式之前（那时还是 offline），局域网首次连接
+  必然 401。改为只要本地存了令牌就带上
+- **远程模式预览不带 Shiki**：`preview()` 原来一律用本地 markdown-it。
+  改为远程时调 `/api/preview`，并和电脑版一样先剥掉 frontmatter
+
+### 说明
+
+- 构建 APK 不走 Gradle（这台机器拉不到 `dl.google.com`），
+  `android/build-apk.mjs` 用 SDK 自带的 aapt2 / javac / d8 / zipalign /
+  apksigner 串成七步，全程离线、几秒出包。踩过的坑写在
+  `android/README.md` 第六节
+- GitHub 令牌只写进 `SharedPreferences`，manifest 里 `allowBackup="false"`；
+  仓库、assets、日志里都没有。密钥库 `*.jks` 已被 .gitignore 挡住
+
+### 验证
+
+- APK：`tmp/apk-out/studio-0.1.0-debug.apk` 0.07MB，
+  `apksigner verify` 通过（v2 + v3），条目含
+  `assets/www/app.js`（无反斜杠）、`classes.dex`、`resources.arsc`
+- 手机界面（390×844）：新建 / 保存 / 预览（h2 + 代码块）/ 筛选空态 /
+  未保存拦截 / 删除，逐项实测
+- 局域网令牌：无令牌 401、错令牌 401、对令牌 200、回环 200（curl 实测）
+- 远程模式：17 篇文章列出、`已连接电脑`、远程 Shiki 预览、重建索引
+  走异步桥时界面不卡（切换视图仍即时响应）
+- 直传：假 GitHub 服务收到恰好 5 个请求，`Bearer` 头正确、
+  `base_tree` 正确、路径 `content/posts/2026/gh-push-test.md`、
+  `force: false`
+- `node scripts/check-secrets.mjs` 通过（348 文件）
 
 ---
 

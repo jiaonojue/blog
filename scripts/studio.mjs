@@ -28,9 +28,10 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs'
+import { networkInterfaces } from 'node:os'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import matter from 'gray-matter'
 import { createAnimeMatcher } from '../src/lib/anime-match.mjs'
 
@@ -44,6 +45,25 @@ const ITEMS = join(DATA_REPO, 'data', 'anime', 'items')
 const PUBLIC = join(ROOT, 'public')
 const BACKUPS = join(ROOT, '.studio-backups')
 const PORT = Number(process.env.STUDIO_PORT) || 4318
+
+/*
+ * 局域网模式（给手机 Studio 用）。
+ *
+ * 默认只听 127.0.0.1。手机要连就得开 STUDIO_LAN=1，此时绑定 0.0.0.0，
+ * 并且非本机请求必须带令牌 —— 因为 /api/publish 会直接推线上仓库，
+ * 把它敞开给整个 Wi-Fi 等于谁连上谁都能发布。
+ *
+ * 令牌每次启动随机生成（除非用 STUDIO_TOKEN 指定），打印在终端里，
+ * 在手机设置页填一次就记住了。它只活在这一次进程里，不写盘。
+ */
+const LAN = process.env.STUDIO_LAN === '1'
+const LAN_TOKEN = process.env.STUDIO_TOKEN || randomBytes(9).toString('hex')
+
+/** 判断请求是否来自本机。开了局域网也照样信任回环，桌面端无需填令牌 */
+function isLoopback(req) {
+  const addr = req.socket.remoteAddress || ''
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1'
+}
 
 const CATEGORIES = ['anime', 'tech', 'essay', 'fragment']
 
@@ -960,6 +980,31 @@ async function apiShelfDelete(req, res) {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`)
   try {
+    // 局域网访问先验令牌。回环地址直接放行：桌面浏览器不用管这层。
+    if (LAN && !isLoopback(req)) {
+      const given = String(req.headers['x-studio-token'] || '')
+      const want = LAN_TOKEN
+      const same =
+        given.length === want.length &&
+        timingSafeEqual(Buffer.from(given, 'utf8'), Buffer.from(want, 'utf8'))
+      if (!same) return fail(res, 401, '缺少或错误的访问令牌')
+    }
+    /*
+     * CORS 头无条件加。
+     *
+     * 手机 App 走原生代发，本来不受同源限制；但开发时会在电脑浏览器里
+     * 打开手机版页面去连 192.168.x.x（那是回环地址，上面不验令牌），
+     * 不给头的话浏览器读不到响应，看起来像"连不上"。允许 * 不会放松
+     * 安全性：非本机请求仍然必须先过上面的令牌校验。
+     */
+    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Studio-Token')
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204)
+      res.end()
+      return
+    }
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
@@ -1022,8 +1067,24 @@ server.on('error', (err) => {
   process.exit(1)
 })
 
-server.listen(PORT, '127.0.0.1', () => {
+server.listen(PORT, LAN ? '0.0.0.0' : '127.0.0.1', () => {
   console.log(`[studio] 本地编辑器已启动：http://127.0.0.1:${PORT}`)
-  console.log('[studio] 只监听本机；改完记得 git push 才会更新线上')
+  if (LAN) {
+    const nets = networkInterfaces()
+    const addrs = Object.values(nets)
+      .flat()
+      .filter((n) => n && n.family === 'IPv4' && !n.internal)
+      .map((n) => n.address)
+    console.log('')
+    console.log('[studio] 局域网模式已开（手机可以连）：')
+    for (const a of addrs) console.log(`           http://${a}:${PORT}`)
+    console.log(`[studio] 手机端令牌：${LAN_TOKEN}`)
+    console.log('[studio] 令牌只在这次运行有效；关掉后重开就会换一个。')
+    console.log('[studio] 别在公共 Wi-Fi 下开这个模式。')
+    console.log('')
+  } else {
+    console.log('[studio] 只监听本机；改完记得 git push 才会更新线上')
+    console.log('[studio] 想用手机连：STUDIO_LAN=1 npm run studio')
+  }
   console.log(`[studio] 备份目录：${relative(ROOT, BACKUPS)}`)
 })

@@ -28,6 +28,8 @@ export default [
       'tmp/**',
       'raw/**',
       '验收截图/**',
+      // 第三方压缩产物：markdown-it 的浏览器构建，已 minify，不该被我们改
+      'android/app/src/main/assets/www/markdown-it.min.js',
     ],
   },
 

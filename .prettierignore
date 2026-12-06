@@ -20,3 +20,6 @@ data-repo
 # 番剧派生数据：故意 minified（每次重建番剧数据都会重写），格式化会让
 # build 之后的 format:check 挂掉，也多出约 1MB 空白
 src/data/anime-item-meta.json
+
+# 第三方压缩产物（markdown-it 的浏览器构建，装进手机 Studio 的 assets）
+android/app/src/main/assets/www/markdown-it.min.js

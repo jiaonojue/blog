@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  主题沿用 Studio 网页那套纸色：暖白底、墨色字。
+  用 framework 自带的 Theme.DeviceDefault.Light，不引 AppCompat
+  （本机构建没有 AGP，拉不到 AndroidX）。
+-->
+<resources>
+    <style name="StudioTheme" parent="@android:style/Theme.DeviceDefault.Light">
+        <item name="android:windowBackground">#F6F3EE</item>
+        <item name="android:colorBackground">#F6F3EE</item>
+        <item name="android:statusBarColor">#FFFDF9</item>
+        <item name="android:navigationBarColor">#FFFDF9</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

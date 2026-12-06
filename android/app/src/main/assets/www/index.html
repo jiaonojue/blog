@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <title>Studio</title>
+    <style>
+      /*
+       * Studio 手机版 —— 单文件前端。
+       *
+       * 两种模式共用这一套界面：
+       *   远程：请求转发到电脑上的 Studio（http://192.168.x.x:4318），
+       *         读写、构建、发布都在电脑上跑。
+       *   离线：自己读写 App 内部目录里的稿件，导出成 md 带回电脑。
+       * 颜色沿用站点的纸色令牌，和电脑版 Studio 是一套。
+       */
+      :root {
+        --bg: #f6f3ee;
+        --panel: #fffdf9;
+        --ink: #241f1a;
+        --soft: #6f655c;
+        --line: #ddd3c6;
+        --accent: #b4543a;
+        --ok: #2f7d4f;
+        --warn: #a06a12;
+        --err: #a3302a;
+        --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.6 -apple-system,
+          'Microsoft YaHei',
+          system-ui,
+          sans-serif;
+        overscroll-behavior: none;
+      }
+
+      /* ── 顶栏 ────────────────────────────────────────── */
+      .top {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: calc(var(--safe-top) + 10px) 14px 10px;
+        background: color-mix(in srgb, var(--panel) 94%, transparent);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+      }
+      .top h1 {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: 0.04em;
+        flex: 0 0 auto;
+      }
+      .mode {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+      }
+      .mode-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-family: var(--mono);
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--soft);
+      }
+      .mode-chip.remote {
+        border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+        color: var(--ok);
+      }
+      .mode-chip.offline {
+        border-color: color-mix(in srgb, var(--warn) 45%, var(--line));
+        color: var(--warn);
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .icon-btn {
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--panel);
+        color: var(--ink);
+        font-size: 15px;
+      }
+      .icon-btn:active {
+        background: var(--bg);
+      }
+
+      /* ── 主区 ────────────────────────────────────────── */
+      main {
+        position: fixed;
+        inset: 0;
+        padding-top: calc(var(--safe-top) + 57px);
+        padding-bottom: calc(var(--safe-bottom) + 58px);
+        overflow: hidden;
+      }
+      .view {
+        height: 100%;
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 12px 14px 20px;
+        display: none;
+      }
+      .view.on {
+        display: block;
+      }
+
+      /* ── 底栏 ────────────────────────────────────────── */
+      .tabs {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        padding: 6px 8px calc(var(--safe-bottom) + 6px);
+        background: color-mix(in srgb, var(--panel) 94%, transparent);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+      }
+      .tabs button {
+        border: 0;
+        background: none;
+        color: var(--soft);
+        font: inherit;
+        font-size: 11.5px;
+        padding: 6px 0 4px;
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        border-radius: 8px;
+      }
+      .tabs button.on {
+        color: var(--accent);
+      }
+      .tabs .g {
+        font-size: 17px;
+        line-height: 1;
+      }
+
+      /* ── 通用块 ──────────────────────────────────────── */
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        overflow: hidden;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .card-head h2 {
+        margin: 0;
+        flex: 1;
+        font-size: 13.5px;
+      }
+      .pad {
+        padding: 12px;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--ink);
+        padding: 9px 14px;
+        border-radius: 9px;
+        font: inherit;
+        font-size: 13.5px;
+      }
+      .btn:active {
+        background: var(--bg);
+      }
+      .btn.primary {
+        background: var(--ink);
+        color: var(--panel);
+        border-color: var(--ink);
+      }
+      .btn.danger {
+        color: var(--err);
+      }
+      .btn.sm {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      label.f {
+        display: block;
+        font-size: 12px;
+        color: var(--soft);
+        margin-bottom: 10px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        margin-top: 4px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+        padding: 10px;
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+      }
+      textarea {
+        resize: vertical;
+      }
+      textarea.code {
+        font-family: var(--mono);
+        font-size: 13px;
+        line-height: 1.55;
+        min-height: 42vh;
+      }
+      .muted {
+        color: var(--soft);
+        font-size: 12.5px;
+      }
+      .list button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-bottom: 1px solid #eee6da;
+        background: none;
+        padding: 11px 12px;
+        font: inherit;
+        color: inherit;
+      }
+      .list button:last-child {
+        border-bottom: 0;
+      }
+      .list button.on {
+        background: #f1e6d4;
+      }
+      .list .t {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .list .s {
+        color: var(--soft);
+        font-size: 11.5px;
+        font-family: var(--mono);
+      }
+      .chips {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        margin-top: 3px;
+      }
+      .chip {
+        background: #f0e7d8;
+        border-radius: 999px;
+        padding: 1px 8px;
+        font-size: 10.5px;
+      }
+      .status {
+        font-size: 12.5px;
+        color: var(--soft);
+        margin-top: 8px;
+        min-height: 18px;
+      }
+      .log {
+        background: #1d1a17;
+        color: #e8e1d6;
+        border-radius: 9px;
+        padding: 11px;
+        font-family: var(--mono);
+        font-size: 11.5px;
+        white-space: pre-wrap;
+        max-height: 34vh;
+        overflow: auto;
+        margin: 10px 0 0;
+      }
+
+      /* ── 提示条 ──────────────────────────────────────── */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(var(--safe-bottom) + 74px);
+        translate: -50% 0;
+        z-index: 50;
+        max-width: 88vw;
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 13px;
+        opacity: 0;
+        transition:
+          opacity 0.18s,
+          translate 0.18s;
+        pointer-events: none;
+        text-align: center;
+      }
+      .toast.show {
+        opacity: 1;
+        translate: -50% -4px;
+      }
+      .toast.ok {
+        background: var(--ok);
+      }
+      .toast.err {
+        background: var(--err);
+      }
+
+      /* ── 底部弹出面板 ────────────────────────────────── */
+      .sheet-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(20, 14, 10, 0.42);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .sheet-scrim.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .sheet {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 41;
+        max-height: 78vh;
+        border-radius: 16px 16px 0 0;
+        background: var(--panel);
+        translate: 0 102%;
+        transition: translate 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+        display: flex;
+        flex-direction: column;
+      }
+      .sheet.on {
+        translate: 0 0;
+      }
+      .sheet-grip {
+        width: 34px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--line);
+        margin: 8px auto 4px;
+      }
+      .sheet-body {
+        overflow: auto;
+        padding: 6px 14px calc(var(--safe-bottom) + 16px);
+      }
+
+      /* 空态 */
+      .empty {
+        text-align: center;
+        color: var(--soft);
+        font-size: 13.5px;
+        padding: 26px 16px;
+      }
+
+      /* 预览排版 */
+      .preview h1,
+      .preview h2,
+      .preview h3 {
+        line-height: 1.4;
+        margin: 18px 0 8px;
+      }
+      .preview h1 {
+        font-size: 20px;
+      }
+      .preview h2 {
+        font-size: 17px;
+      }
+      .preview h3 {
+        font-size: 15px;
+      }
+      .preview p {
+        margin: 9px 0;
+        line-height: 1.85;
+      }
+      .preview ul,
+      .preview ol {
+        padding-left: 20px;
+      }
+      .preview code {
+        font-family: var(--mono);
+        font-size: 12.5px;
+        background: #f0ece4;
+        padding: 1px 5px;
+        border-radius: 4px;
+      }
+      .preview pre {
+        background: #f4f1ea;
+        padding: 10px;
+        border-radius: 8px;
+        overflow: auto;
+        font-size: 12px;
+      }
+      .preview pre code {
+        background: none;
+        padding: 0;
+      }
+      .preview table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .preview th,
+      .preview td {
+        border: 1px solid var(--line);
+        padding: 5px 8px;
+      }
+      .preview img {
+        max-width: 100%;
+        border-radius: 8px;
+      }
+      .preview blockquote {
+        margin: 10px 0;
+        padding-left: 12px;
+        border-left: 3px solid var(--line);
+        color: var(--soft);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <h1>Studio</h1>
+      <div class="mode">
+        <span class="mode-chip" id="mode-chip">
+          <span class="dot"></span>
+          <span id="mode-text">检测中</span>
+        </span>
+      </div>
+      <button class="icon-btn" id="btn-config" aria-label="设置">⚙</button>
+    </header>
+
+    <main>
+      <!-- ══ 文章 ═══════════════════════════════════════ -->
+      <section class="view on" id="view-posts">
+        <div class="card">
+          <div class="card-head">
+            <h2>文章</h2>
+            <button class="btn sm" id="p-new">新建</button>
+          </div>
+          <div class="pad" style="padding: 8px 12px; border-bottom: 1px solid var(--line)">
+            <input id="p-filter" placeholder="筛选标题 / 路径…" style="margin: 0" />
+          </div>
+          <div class="list" id="p-list"></div>
+        </div>
+
+        <div class="card" id="editor-card" hidden>
+          <div class="card-head">
+            <h2 id="e-title">未选择</h2>
+            <button class="btn sm danger" id="e-delete">删除</button>
+          </div>
+          <div class="pad">
+            <label class="f">
+              文件路径
+              <input id="e-path" placeholder="posts/2026/xxx.md" />
+            </label>
+            <label class="f">
+              Markdown 全文（含 frontmatter）
+              <textarea id="e-body" class="code" placeholder="---&#10;title:&#10;---"></textarea>
+            </label>
+            <div class="actions">
+              <button class="btn" id="e-preview">预览</button>
+              <button class="btn primary" id="e-save">保存</button>
+              <button class="btn" id="e-export" hidden>导出</button>
+            </div>
+            <p class="status" id="e-status"></p>
+            <div class="preview" id="e-render" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ 发布 ═══════════════════════════════════════ -->
+      <section class="view" id="view-publish">
+        <div class="card">
+          <div class="card-head"><h2>发布上线</h2></div>
+          <div class="pad">
+            <p class="muted" id="pub-state">检查中…</p>
+            <div class="actions">
+              <button class="btn" id="pub-index">重建索引</button>
+              <button class="btn" id="pub-full">完整构建</button>
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="pub-go">提交并发布</button>
+            </div>
+            <pre class="log" id="pub-log">等待操作…</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>GitHub 直传</h2></div>
+          <div class="pad">
+            <p class="muted">
+              不走电脑，直接把改过的文件提交到
+              <code>blog-data</code>
+              与主仓库。适合电脑不在身边时用。
+            </p>
+            <p class="status" id="gh-state">未授权</p>
+            <div class="actions">
+              <button class="btn primary" id="gh-login">用 GitHub 授权</button>
+              <button class="btn" id="gh-push" disabled>直传到 GitHub</button>
+            </div>
+            <p class="status" id="gh-status"></p>
+            <pre class="log" id="gh-log" hidden></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ 设置 ═══════════════════════════════════════ -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <div class="card-head"><h2>连接电脑 Studio</h2></div>
+          <div class="pad">
+            <label class="f">
+              电脑地址
+              <input id="s-remote" placeholder="http://192.168.1.10:4318" inputmode="url" />
+            </label>
+            <label class="f">
+              访问令牌（电脑开局域网模式时终端会打印）
+              <input id="s-token" placeholder="不填就只能连本机" autocapitalize="off" />
+            </label>
+            <p class="muted" style="margin-top: -4px">
+              电脑上跑
+              <code>STUDIO_LAN=1 npm run studio</code>
+              ，手机和电脑连同一个 Wi-Fi。终端会打印地址和令牌。 令牌每次重开都会变，不是 GitHub
+              令牌。
+            </p>
+            <div class="actions">
+              <button class="btn primary" id="s-connect">连接</button>
+              <button class="btn" id="s-offline">只用离线</button>
+            </div>
+            <p class="status" id="s-status"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>GitHub 授权</h2></div>
+          <div class="pad">
+            <p class="muted">
+              用 Device Flow 授权：点开后把 8 位码填到 GitHub 页面，授权一次。
+              令牌只存在这台手机上（应用私有目录），不进仓库、不上传任何服务器。
+            </p>
+            <label class="f">
+              OAuth App 的 client_id（只需填一次）
+              <input id="s-client-id" placeholder="Iv1.xxxxxxxxxxxx" autocapitalize="off" />
+            </label>
+            <p class="status" id="s-token-state">未授权</p>
+            <div class="actions">
+              <button class="btn primary" id="s-gh-login">授权</button>
+              <button class="btn danger" id="s-gh-logout">清除令牌</button>
+            </div>
+            <div class="sheet-scrim" id="dev-scrim"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>关于</h2></div>
+          <div class="pad">
+            <p class="muted" id="about-text">加载中…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs">
+      <button class="on" data-view="posts">
+        <span class="g">✎</span>
+        文章
+      </button>
+      <button data-view="publish">
+        <span class="g">↑</span>
+        发布
+      </button>
+      <button data-view="settings">
+        <span class="g">⚙</span>
+        设置
+      </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- 设备码授权面板 -->
+    <div class="sheet-scrim" id="sheet-scrim"></div>
+    <div class="sheet" id="dev-sheet" role="dialog" aria-label="GitHub 授权" aria-hidden="true">
+      <div class="sheet-grip"></div>
+      <div class="sheet-body">
+        <h2 style="margin: 4px 0 10px; font-size: 16px">在 GitHub 上确认授权</h2>
+        <p class="muted" id="dev-hint">正在请求设备码…</p>
+        <div
+          style="
+            font-family: var(--mono);
+            font-size: 30px;
+            letter-spacing: 0.22em;
+            text-align: center;
+            padding: 16px 0;
+            font-weight: 700;
+          "
+          id="dev-code"
+        >
+          ───
+        </div>
+        <div class="actions" style="justify-content: center">
+          <button class="btn primary" id="dev-open">打开 GitHub</button>
+          <button class="btn" id="dev-copy">复制代码</button>
+          <button class="btn" id="dev-close">关闭</button>
+        </div>
+        <p class="status" id="dev-status"></p>
+      </div>
+    </div>
+
+    <script src="markdown-it.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
