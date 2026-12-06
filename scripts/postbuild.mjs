@@ -19,7 +19,7 @@ import {
   statSync,
   mkdirSync,
 } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { join, dirname, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { site } from '../src/data/site.config.ts'
 import { backgroundName } from '../src/data/backgrounds.ts'
@@ -353,38 +353,67 @@ if (existsSync(homeHtmlPath)) {
  */
 const PAGE_LIMIT = 1024 * 1024 * 1024 // 1GB 软上限
 
-function dirSize(dir) {
-  let total = 0
-  const walk = (d) => {
+function measureDir(dir, excluded = new Set()) {
+  let bytes = 0
+  const groups = new Map()
+
+  function add(top, type, size) {
+    if (!groups.has(top)) groups.set(top, { bytes: 0, types: new Map() })
+    const group = groups.get(top)
+    group.bytes += size
+    group.types.set(type, (group.types.get(type) ?? 0) + size)
+    bytes += size
+  }
+
+  const walk = (current, top = '(root)') => {
     let entries
     try {
-      entries = readdirSync(d, { withFileTypes: true })
+      entries = readdirSync(current, { withFileTypes: true })
     } catch {
       return
     }
     for (const entry of entries) {
-      const p = join(d, entry.name)
-      if (entry.isDirectory()) walk(p)
-      else {
-        try {
-          total += statSync(p).size
-        } catch {
-          /* 量测途中被删掉的文件不计 */
-        }
+      if (excluded.has(entry.name)) continue
+      const path = join(current, entry.name)
+      if (entry.isDirectory()) {
+        walk(path, current === dir ? entry.name : top)
+        continue
+      }
+      try {
+        add(top, extname(entry.name).toLowerCase() || '(noext)', statSync(path).size)
+      } catch {
+        /* 量测途中被删掉的文件不计 */
       }
     }
   }
   walk(dir)
-  return total
+
+  return {
+    bytes,
+    directories: [...groups.entries()]
+      .map(([key, group]) => ({
+        key,
+        bytes: group.bytes,
+        types: [...group.types.entries()]
+          .map(([type, size]) => ({ key: type, bytes: size }))
+          .sort((a, b) => b.bytes - a.bytes),
+      }))
+      .sort((a, b) => b.bytes - a.bytes),
+  }
 }
 
 function writeSiteSize() {
-  const siteBytes = dirSize(DIST)
+  // .vite 是 vite-ssg 的构建缓存（ssr-manifest.json），不随站点发布，不计入书架占用
+  const siteReport = measureDir(DIST, new Set(['.vite']))
+  const siteBytes = siteReport.bytes
 
   const dataRepoDir = join(ROOT, 'data-repo')
   let dataRepoBytes = null
+  let dataRepoDirectories = []
   if (existsSync(join(dataRepoDir, '.git'))) {
-    dataRepoBytes = dirSize(dataRepoDir) - dirSize(join(dataRepoDir, '.git'))
+    const dataReport = measureDir(dataRepoDir, new Set(['.git']))
+    dataRepoBytes = dataReport.bytes
+    dataRepoDirectories = dataReport.directories
   }
 
   const payload =
@@ -394,6 +423,8 @@ function writeSiteSize() {
         limitBytes: PAGE_LIMIT,
         siteBytes,
         dataRepoBytes,
+        siteDirectories: siteReport.directories,
+        dataRepoDirectories,
       },
       null,
       2,
@@ -405,7 +436,9 @@ function writeSiteSize() {
   writeFileSync(join(ROOT, 'public', 'data', 'site-size.json'), payload, 'utf8')
 
   const mb = (siteBytes / 1024 / 1024).toFixed(1)
-  console.log(`[后处理] 体积盘点已写入 site-size.json（本站 ${mb} MB / 1024 MB）`)
+  const dataMb =
+    dataRepoBytes === null ? '未连接' : `${(dataRepoBytes / 1024 / 1024).toFixed(1)} MB`
+  console.log(`[后处理] 体积盘点已写入 site-size.json（本站 ${mb} MB / 数据仓库 ${dataMb}）`)
 }
 
 writeSiteSize()

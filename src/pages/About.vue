@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { about, withBase } from '@/composables/useContent'
 import { useSeo } from '@/composables/useSeo'
 import { site } from '@/data/site.config'
@@ -23,45 +23,190 @@ const showIllustration = computed(
   () => site.features.aboutIllustration && settings.value.aboutIllustration,
 )
 
-/* ── 这一册有多重：构建期写下的体积盘点 ─────────────────── */
-/*
- * postbuild.mjs 每次构建后量一次 dist 的真实体积，连同番剧资料库
- * （数据仓库，另一格书架）一起写进 /data/site-size.json。
- * 这里只负责把它读出来摆上桌；文件取不到时整块不渲染。
- */
+/* ── 这一册有多重：双仓库体积 + 目录 × 类型细分 ───────────── */
+interface SizePart {
+  key: string
+  bytes: number
+}
+
+interface SizeDirectory extends SizePart {
+  types: SizePart[]
+}
+
 interface SiteSizeReport {
   generatedAt: string
   limitBytes: number
   siteBytes: number
   dataRepoBytes: number | null
+  siteDirectories?: SizeDirectory[]
+  dataRepoDirectories?: SizeDirectory[]
+}
+
+interface BreakCard extends SizePart {
+  label: string
+  parts: Array<SizePart & { label: string }>
 }
 
 const sizeInfo = ref<SiteSizeReport | null>(null)
+const barReady = ref(false)
+const dimension = ref<'directory' | 'type'>('directory')
+const hoveredCard = ref('')
+const pinnedCard = ref('')
+const sizeRepo = computed({
+  get: () => settings.value.sizeRepo,
+  set: (value: 'site' | 'data') => {
+    settings.value.sizeRepo = value
+  },
+})
+
+function replayBar(): void {
+  barReady.value = false
+  /* rAF 在后台标签页会被冻结：补一个定时器，保证回来后进度条一定落到位 */
+  const settle = () => {
+    barReady.value = true
+  }
+  requestAnimationFrame(() => requestAnimationFrame(settle))
+  window.setTimeout(settle, 120)
+}
 
 onMounted(async () => {
   try {
     const res = await fetch(withBase('/data/site-size.json'))
-    if (res.ok) sizeInfo.value = (await res.json()) as SiteSizeReport
+    if (!res.ok) return
+    const report = (await res.json()) as SiteSizeReport
+    if (report.dataRepoBytes === null && sizeRepo.value === 'data') sizeRepo.value = 'site'
+    sizeInfo.value = report
+    replayBar()
   } catch {
     /* 没有量测文件：这一块整个不出现 */
   }
+})
+
+watch(sizeRepo, () => {
+  hoveredCard.value = ''
+  pinnedCard.value = ''
+  replayBar()
+})
+watch(dimension, () => {
+  hoveredCard.value = ''
+  pinnedCard.value = ''
 })
 
 function mb(bytes: number): string {
   return (bytes / 1024 / 1024).toFixed(1)
 }
 
+function directoryLabel(key: string): string {
+  const labels: Record<string, string> = {
+    '(root)': '根目录文件',
+    anime: '番剧详情页',
+    assets: '网页脚本与样式',
+    art: '站内插画',
+    data: '结构化数据',
+    fonts: '字体',
+    gallery: '相册',
+    images: '图片总库',
+    manga: '漫画书库',
+    novels: '小说书库',
+    pagefind: '站内搜索索引',
+    posts: '文章页',
+    favicons: '站点图标',
+  }
+  return labels[key] ?? key
+}
+
+function typeLabel(key: string): string {
+  const labels: Record<string, string> = {
+    '(noext)': '无扩展名',
+    '.avif': 'AVIF 图片',
+    '.css': 'CSS 样式',
+    '.epub': 'EPUB 电子书',
+    '.gif': 'GIF 动图',
+    '.html': 'HTML 页面',
+    '.ico': 'ICO 图标',
+    '.jpg': 'JPEG 图片',
+    '.js': 'JavaScript',
+    '.json': 'JSON 数据',
+    '.md': 'Markdown 文档',
+    '.mjs': 'ES Module',
+    '.pdf': 'PDF 文档',
+    '.png': 'PNG 图片',
+    '.svg': 'SVG 图形',
+    '.txt': 'TXT 文本',
+    '.webp': 'WebP 图片',
+    '.woff': 'WOFF 字体',
+    '.woff2': 'WOFF2 字体',
+    '.xml': 'XML 数据',
+    '.zip': 'ZIP 压缩包',
+  }
+  return labels[key] ?? `${key.slice(1).toUpperCase()} 文件`
+}
+
+const selectedBytes = computed(() => {
+  const report = sizeInfo.value
+  if (!report) return 0
+  return sizeRepo.value === 'data' ? (report.dataRepoBytes ?? 0) : report.siteBytes
+})
+
 const sizeCells = computed(() => {
-  const s = sizeInfo.value
-  if (!s) return null
+  const report = sizeInfo.value
+  if (!report) return null
+  const used = selectedBytes.value
+  const dataBytes = report.dataRepoBytes ?? 0
+  const other = sizeRepo.value === 'data' ? report.siteBytes : dataBytes
   return {
-    site: mb(s.siteBytes),
-    dataRepo: s.dataRepoBytes === null ? null : mb(s.dataRepoBytes),
-    free: mb(Math.max(0, s.limitBytes - s.siteBytes)),
-    percent: Math.min(100, (s.siteBytes / s.limitBytes) * 100),
-    date: s.generatedAt.slice(0, 10),
+    used: mb(used),
+    free: mb(Math.max(0, report.limitBytes - used)),
+    combined: mb(report.siteBytes + dataBytes),
+    other: mb(other),
+    otherLabel: sizeRepo.value === 'data' ? '主站仓库已用' : '数据仓库已用',
+    repoName: sizeRepo.value === 'data' ? 'blog-data 数据仓库' : '主站仓库',
+    percent: Math.min(100, (used / report.limitBytes) * 100),
+    date: report.generatedAt.slice(0, 10),
   }
 })
+
+const breakdownCards = computed<BreakCard[]>(() => {
+  const report = sizeInfo.value
+  if (!report) return []
+  const directories =
+    (sizeRepo.value === 'data' ? report.dataRepoDirectories : report.siteDirectories) ?? []
+
+  if (dimension.value === 'directory') {
+    return directories.map((dir) => ({
+      key: `dir:${dir.key}`,
+      label: directoryLabel(dir.key),
+      bytes: dir.bytes,
+      parts: dir.types.map((part) => ({ ...part, label: typeLabel(part.key) })),
+    }))
+  }
+
+  const types = new Map<string, BreakCard>()
+  for (const dir of directories) {
+    for (const part of dir.types) {
+      const key = `type:${part.key}`
+      if (!types.has(key)) {
+        types.set(key, { key, label: typeLabel(part.key), bytes: 0, parts: [] })
+      }
+      const card = types.get(key)!
+      card.bytes += part.bytes
+      card.parts.push({ key: dir.key, label: directoryLabel(dir.key), bytes: part.bytes })
+    }
+  }
+  return [...types.values()]
+    .map((card) => ({ ...card, parts: card.parts.sort((a, b) => b.bytes - a.bytes) }))
+    .sort((a, b) => b.bytes - a.bytes)
+})
+
+const expandedCard = computed(() => pinnedCard.value || hoveredCard.value)
+
+function toggleCard(card: BreakCard): void {
+  pinnedCard.value = pinnedCard.value === card.key ? '' : card.key
+}
+
+function cardPercent(card: BreakCard): number {
+  return selectedBytes.value > 0 ? Math.min(100, (card.bytes / selectedBytes.value) * 100) : 0
+}
 
 const showSize = computed(() => settings.value.siteSize && sizeCells.value !== null)
 </script>
@@ -116,8 +261,10 @@ const showSize = computed(() => settings.value.siteSize && sizeCells.value !== n
               />
             </button>
 
-            <div v-show="openIndex === i" class="qa-a">
-              <p>{{ item.a }}</p>
+            <div class="qa-a" :class="{ open: openIndex === i }" :aria-hidden="openIndex !== i">
+              <div class="qa-a-inner">
+                <p>{{ item.a }}</p>
+              </div>
             </div>
           </li>
         </ul>
@@ -144,49 +291,137 @@ const showSize = computed(() => settings.value.siteSize && sizeCells.value !== n
     <template v-if="showSize">
       <WashiDivider label="volume" />
 
-      <!-- ══ 这一册有多重：1GB 书架的占用 ═══════════════════ -->
       <section class="size-section">
-        <h2 class="col-title">这一册有多重</h2>
-        <p class="size-note">GitHub Pages 给每个站 1GB 的书架。量于 {{ sizeCells!.date }}：</p>
+        <div class="size-heading-row">
+          <div>
+            <h2 class="col-title">这一册有多重</h2>
+            <p class="size-note">
+              {{ sizeCells!.repoName }} · 量于 {{ sizeCells!.date }}。按每仓库 1 GB
+              发布预算估算，非实时配额。
+            </p>
+          </div>
+          <div class="size-switch" role="group" aria-label="选择容量仓库">
+            <button
+              type="button"
+              :class="{ 'is-on': sizeRepo === 'site' }"
+              @click="sizeRepo = 'site'"
+            >
+              主站
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-on': sizeRepo === 'data' }"
+              :disabled="sizeInfo?.dataRepoBytes === null"
+              @click="sizeRepo = 'data'"
+            >
+              数据仓库
+            </button>
+          </div>
+        </div>
 
         <div
           class="size-bar"
           role="progressbar"
-          :aria-valuenow="Math.round(sizeCells!.percent)"
+          :aria-valuenow="Math.round(barReady ? sizeCells!.percent : 0)"
           aria-valuemin="0"
           aria-valuemax="100"
-          :aria-label="`书架已用 ${sizeCells!.percent.toFixed(1)}%`"
+          :aria-label="`${sizeCells!.repoName}已用 ${sizeCells!.percent.toFixed(1)}%`"
         >
-          <div class="size-fill" :style="{ width: `${sizeCells!.percent}%` }" />
+          <div class="size-fill" :style="{ width: `${barReady ? sizeCells!.percent : 0}%` }" />
         </div>
 
         <dl class="size-grid">
           <div class="size-cell">
-            <dt>整册正文</dt>
+            <dt>当前仓库已用</dt>
             <dd>
-              {{ sizeCells!.site }}
+              {{ sizeCells!.used }}
               <span class="size-unit">MB</span>
             </dd>
-            <p class="size-sub">全部页面、脚本与图片</p>
+            <p class="size-sub">{{ sizeCells!.repoName }}</p>
           </div>
           <div class="size-cell">
-            <dt>番剧资料库</dt>
-            <dd v-if="sizeCells!.dataRepo">
-              {{ sizeCells!.dataRepo }}
-              <span class="size-unit">MB</span>
-            </dd>
-            <dd v-else>另计</dd>
-            <p class="size-sub">番剧数据住在另一个仓库</p>
-          </div>
-          <div class="size-cell">
-            <dt>书架空位</dt>
+            <dt>预算内剩余</dt>
             <dd>
               {{ sizeCells!.free }}
               <span class="size-unit">MB</span>
             </dd>
-            <p class="size-sub">离 1GB 上限还有多远</p>
+            <p class="size-sub">距离这份 1 GB 发布预算</p>
+          </div>
+          <div class="size-cell">
+            <dt>{{ sizeCells!.otherLabel }}</dt>
+            <dd>
+              {{ sizeCells!.other }}
+              <span class="size-unit">MB</span>
+            </dd>
+            <p class="size-sub">两仓合计 {{ sizeCells!.combined }} MB</p>
           </div>
         </dl>
+
+        <div class="break-heading-row">
+          <h3 class="break-title">容量分解</h3>
+          <div class="size-switch" role="group" aria-label="选择容量细分维度">
+            <button
+              type="button"
+              :class="{ 'is-on': dimension === 'directory' }"
+              @click="dimension = 'directory'"
+            >
+              按目录
+            </button>
+            <button
+              type="button"
+              :class="{ 'is-on': dimension === 'type' }"
+              @click="dimension = 'type'"
+            >
+              按类型
+            </button>
+          </div>
+        </div>
+
+        <div v-if="breakdownCards.length" class="break-grid">
+          <div
+            v-for="card in breakdownCards"
+            :key="card.key"
+            class="break-card"
+            :class="{ 'is-open': expandedCard === card.key }"
+          >
+            <button
+              type="button"
+              class="break-toggle"
+              :aria-expanded="expandedCard === card.key"
+              @mouseenter="hoveredCard = card.key"
+              @mouseleave="hoveredCard = ''"
+              @focus="hoveredCard = card.key"
+              @blur="hoveredCard = ''"
+              @click="toggleCard(card)"
+            >
+              <span class="break-card-head">
+                <span class="break-label">{{ card.label }}</span>
+                <strong>
+                  {{ mb(card.bytes) }}
+                  <small>MB</small>
+                </strong>
+              </span>
+              <span class="break-meter" aria-hidden="true">
+                <span :style="{ width: `${Math.max(1, cardPercent(card))}%` }" />
+              </span>
+              <span class="break-hint">
+                {{ expandedCard === card.key ? '收起细分' : '悬停或点开继续细分' }}
+              </span>
+            </button>
+            <div class="break-detail" :class="{ open: expandedCard === card.key }">
+              <div class="break-detail-inner">
+                <span v-for="part in card.parts.slice(0, 8)" :key="part.key" class="break-part">
+                  <span>{{ part.label }}</span>
+                  <span>{{ mb(part.bytes) }} MB</span>
+                </span>
+                <span v-if="card.parts.length > 8" class="break-more">
+                  另有 {{ card.parts.length - 8 }} 类未展开
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p v-else class="size-sub">这份旧报告还没有细分数据，下次构建后会自动生成。</p>
       </section>
     </template>
 
@@ -340,10 +575,24 @@ const showSize = computed(() => settings.value.siteSize && sizeCells.value !== n
 }
 
 .qa-a {
-  padding: 0 4px 18px 27px;
+  display: grid;
+  grid-template-rows: 0fr;
+  padding: 0 4px 0 27px;
   font-size: 14px;
   line-height: 1.85;
   color: var(--ink-soft);
+  transition:
+    grid-template-rows var(--t-base) var(--ease-out),
+    padding-bottom var(--t-base) var(--ease-out);
+}
+
+.qa-a.open {
+  grid-template-rows: 1fr;
+  padding-bottom: 18px;
+}
+
+.qa-a-inner {
+  overflow: hidden;
 }
 
 /* ── 时间线 ─────────────────────────────────────────────── */
@@ -395,6 +644,45 @@ const showSize = computed(() => settings.value.siteSize && sizeCells.value !== n
 }
 
 /* ── 这一册有多重 ───────────────────────────────────────── */
+.size-heading-row,
+.break-heading-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.size-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--bg-soft);
+}
+
+.size-switch button {
+  min-height: 30px;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  transition:
+    color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+.size-switch button.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.size-switch button:disabled {
+  opacity: 0.45;
+}
+
 .size-note {
   margin: -4px 0 20px;
   font-size: 13.5px;
@@ -460,6 +748,185 @@ const showSize = computed(() => settings.value.siteSize && sizeCells.value !== n
   margin-top: 4px;
   font-size: 12px;
   color: var(--ink-soft);
+}
+
+/* ── 容量分解 ───────────────────────────────────────────── */
+.break-heading-row {
+  margin-top: 28px;
+}
+
+.break-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.break-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.break-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  background: var(--bg-soft);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.break-card:hover,
+.break-card.is-open {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* 整张卡片的点击目标：内层按钮铺满，展开区不受按钮盒模型限制 */
+.break-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.break-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-input);
+}
+
+.break-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.break-label {
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.break-card-head strong {
+  flex: 0 0 auto;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 500;
+}
+
+.break-card-head small {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.break-meter {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.break-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--t-base) var(--ease-out);
+}
+
+.break-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+
+.break-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-base) var(--ease-out);
+}
+
+.break-detail.open {
+  grid-template-rows: 1fr;
+}
+
+.break-detail-inner {
+  display: grid;
+  gap: 3px;
+  overflow: hidden;
+  padding: 0 14px;
+}
+
+/* 打开后才有内边距和分隔线，收起时高度为 0 不撑开卡片 */
+.break-detail.open .break-detail-inner {
+  padding-bottom: 12px;
+}
+
+.break-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.break-detail.open .break-part:first-child {
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.break-part > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.break-part > span:last-child {
+  color: var(--text);
+}
+
+.break-more {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+@media (max-width: 599px) {
+  .size-heading-row,
+  .break-heading-row {
+    align-items: start;
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .break-card,
+  .break-detail,
+  .break-meter > span {
+    transition: none;
+  }
+
+  .break-card:hover,
+  .break-card.is-open {
+    transform: none;
+  }
 }
 
 /* ── 签名 ───────────────────────────────────────────────── */

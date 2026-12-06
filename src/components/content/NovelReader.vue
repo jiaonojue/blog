@@ -51,6 +51,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { ArrowLeft, ArrowRight, BookOpen } from '@lucide/vue'
 import { withBase } from '@/composables/useContent'
+import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
 
 /** 一本书的索引结构，和 build-novel.mjs 的输出一一对应 */
 interface Chapter {
@@ -580,26 +581,10 @@ function watchImages() {
 /* ── 全屏与上下滑 ───────────────────────────────────────── */
 
 const readerEl = ref<HTMLElement | null>(null)
-const isFullscreen = ref(false)
+const { isFullscreen, toggleFullscreen, exitFullscreen } = useReaderFullscreen(readerEl)
 
 /** 上下滑时"这一章读到百分之几"，页脚显示和进度存档都读它 */
 const scrollRatio = ref(0)
-
-function toggleFullscreen() {
-  if (typeof document === 'undefined') return
-  if (document.fullscreenElement === readerEl.value) {
-    void document.exitFullscreen()
-    return
-  }
-  readerEl.value?.requestFullscreen().catch(() => {
-    /* 浏览器拒了（权限、嵌入限制）就当没按 */
-  })
-}
-
-function syncFullscreen() {
-  isFullscreen.value =
-    typeof document !== 'undefined' && document.fullscreenElement === readerEl.value
-}
 
 /** 切换读法。两种模式用同一个"读到百分之几"对位，切过去停在同一处 */
 function toggleMode() {
@@ -706,7 +691,7 @@ function onKey(e: KeyboardEvent) {
   } else if (e.key === 'Escape') {
     // 先退全屏；不在全屏里才轮到收工具条和目录
     if (isFullscreen.value) {
-      void document.exitFullscreen()
+      void exitFullscreen()
       return
     }
     chromeOpen.value = false
@@ -783,8 +768,6 @@ async function switchBook(next: string) {
 }
 
 onMounted(async () => {
-  document.addEventListener('fullscreenchange', syncFullscreen)
-
   mql = window.matchMedia('(min-width: 1024px)')
   syncWide()
   mql.addEventListener('change', syncWide)
@@ -802,7 +785,6 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  document.removeEventListener('fullscreenchange', syncFullscreen)
   mql?.removeEventListener('change', syncWide)
   ro?.disconnect()
   ro = null
@@ -1138,8 +1120,13 @@ function isCurrent(no: number): boolean {
   --chrome: color-mix(in srgb, var(--paper) 80%, var(--text) 13%);
 }
 
-/* 全屏：撑满显示器，去掉外壳的圆角和描边 */
+/* 全屏：撑满动态视口，给刘海和系统手势区留出安全边距 */
 .reader:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   border: none;
   border-radius: 0;
 }

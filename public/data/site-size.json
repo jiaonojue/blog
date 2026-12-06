@@ -1,6 +1,212 @@
 {
-  "generatedAt": "2026-12-05T15:50:57.125Z",
+  "generatedAt": "2026-12-06T12:35:09.350Z",
   "limitBytes": 1073741824,
-  "siteBytes": 182370602,
-  "dataRepoBytes": 395107873
+  "siteBytes": 182446340,
+  "dataRepoBytes": 395410111,
+  "siteDirectories": [
+    {
+      "key": "anime",
+      "bytes": 167501492,
+      "types": [
+        {
+          "key": ".html",
+          "bytes": 167501492
+        }
+      ]
+    },
+    {
+      "key": "art",
+      "bytes": 4506087,
+      "types": [
+        {
+          "key": ".webp",
+          "bytes": 4489916
+        },
+        {
+          "key": ".md",
+          "bytes": 15444
+        },
+        {
+          "key": ".svg",
+          "bytes": 727
+        }
+      ]
+    },
+    {
+      "key": "assets",
+      "bytes": 3619346,
+      "types": [
+        {
+          "key": ".js",
+          "bytes": 1507762
+        },
+        {
+          "key": ".mjs",
+          "bytes": 1271915
+        },
+        {
+          "key": ".woff2",
+          "bytes": 564124
+        },
+        {
+          "key": ".css",
+          "bytes": 275545
+        }
+      ]
+    },
+    {
+      "key": "pagefind",
+      "bytes": 3565414,
+      "types": [
+        {
+          "key": ".pf_fragment",
+          "bytes": 2614644
+        },
+        {
+          "key": ".js",
+          "bytes": 459854
+        },
+        {
+          "key": ".pf_index",
+          "bytes": 321367
+        },
+        {
+          "key": ".css",
+          "bytes": 65629
+        },
+        {
+          "key": ".pagefind",
+          "bytes": 55384
+        },
+        {
+          "key": ".pf_meta",
+          "bytes": 48353
+        },
+        {
+          "key": ".json",
+          "bytes": 183
+        }
+      ]
+    },
+    {
+      "key": "(root)",
+      "bytes": 1702446,
+      "types": [
+        {
+          "key": ".xml",
+          "bytes": 1231162
+        },
+        {
+          "key": ".html",
+          "bytes": 471169
+        },
+        {
+          "key": ".txt",
+          "bytes": 115
+        },
+        {
+          "key": "(noext)",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "key": "gallery",
+      "bytes": 1023562,
+      "types": [
+        {
+          "key": ".webp",
+          "bytes": 1023562
+        }
+      ]
+    },
+    {
+      "key": "posts",
+      "bytes": 524459,
+      "types": [
+        {
+          "key": ".html",
+          "bytes": 524459
+        }
+      ]
+    },
+    {
+      "key": "data",
+      "bytes": 3534,
+      "types": [
+        {
+          "key": ".json",
+          "bytes": 3534
+        }
+      ]
+    }
+  ],
+  "dataRepoDirectories": [
+    {
+      "key": "images",
+      "bytes": 259805397,
+      "types": [
+        {
+          "key": ".webp",
+          "bytes": 259800668
+        },
+        {
+          "key": ".json",
+          "bytes": 4729
+        }
+      ]
+    },
+    {
+      "key": "manga",
+      "bytes": 108142133,
+      "types": [
+        {
+          "key": ".webp",
+          "bytes": 108095254
+        },
+        {
+          "key": ".json",
+          "bytes": 46879
+        }
+      ]
+    },
+    {
+      "key": "data",
+      "bytes": 25725158,
+      "types": [
+        {
+          "key": ".json",
+          "bytes": 25725158
+        }
+      ]
+    },
+    {
+      "key": "novels",
+      "bytes": 1736567,
+      "types": [
+        {
+          "key": ".webp",
+          "bytes": 1511698
+        },
+        {
+          "key": ".html",
+          "bytes": 223692
+        },
+        {
+          "key": ".json",
+          "bytes": 1177
+        }
+      ]
+    },
+    {
+      "key": "(root)",
+      "bytes": 856,
+      "types": [
+        {
+          "key": ".md",
+          "bytes": 856
+        }
+      ]
+    }
+  ]
 }

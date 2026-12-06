@@ -22,6 +22,8 @@ export default [
       'public/**',
       'pagefind/**',
       '.zcode/**',
+      // TS 手工编译出的临时产物（测试脚本用），不是源码
+      '.vite-ssg-temp/**',
       // 一次性脚本目录：写来跑完就丢的，不入库也不参与质量门
       'tmp/**',
       'raw/**',

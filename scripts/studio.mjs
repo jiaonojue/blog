@@ -226,6 +226,207 @@ async function apiPostSave(req, res) {
   json(res, 200, { ok: true, backup: bak, warnings })
 }
 
+/* ── 导入 txt / md ────────────────────────────────────────
+ *
+ * 把「一个文本文件」变成「一篇能进列表的文章」，字段这样补齐：
+ *   标题 ← frontmatter title → 第一个 # 标题 → 文件名
+ *   日期 ← frontmatter date → 今天
+ *   分类 ← frontmatter category（不在可选范围就退回随笔）
+ *   摘要 ← frontmatter summary → 正文第一段（去掉 Markdown 标记，截 90 字）
+ * 其余 frontmatter 字段（tags / cover / notes…）原样保留。
+ * .txt 通常没有 frontmatter，整个文件就是正文。
+ *
+ * 编码在浏览器端先处理（UTF-8 解不开就按 GBK 再试一次），
+ * 这里收到的永远是正常字符串。
+ */
+
+const POST_IMPORT_EXTS = ['.md', '.markdown', '.txt', '.text']
+const POST_IMPORT_LIMIT = 2 * 1024 * 1024
+
+function dateOnly(value) {
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  const s = String(value ?? '').trim()
+  return /^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''
+}
+
+function headingOf(text) {
+  // 只认一级标题当"文档标题"：## 小节是正文结构，不能拿来命名整篇文章
+  const m = text.match(/^#[ \t]+(.+)$/m)
+  return m ? m[1].replace(/[ \t]+#+[ \t]*$/, '').trim() : ''
+}
+
+/** 纯文本的首行常被当标题：短、后面还空了一行 */
+function firstLineTitle(text) {
+  const lines = text.split(/\r?\n/)
+  const first = (lines[0] || '').trim()
+  if (!first || first.length > 40) return ''
+  if (/^[#>`\-*+|\d]/.test(first)) return ''
+  if (/[。！？；：]$/.test(first)) return ''
+  const rest = lines.slice(1)
+  const nextText = rest.find((line) => line.trim())
+  if (!nextText) return ''
+  // 首行和下一段之间最好空一行，否则更像正文的一部分
+  return rest[0]?.trim() ? '' : first
+}
+
+/**
+ * 摘要用：中英混排的行合并。
+ * 中文换行之间不该插空格（"换新的\n灯箱" 合并成 "换新的灯箱"），
+ * 英文单词断开才补一个空格。
+ */
+function joinLines(lines) {
+  let out = ''
+  for (const raw of lines) {
+    const line = raw.trim()
+    if (!line) continue
+    if (!out) {
+      out = line
+      continue
+    }
+    const cjk = (ch) => /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/.test(ch)
+    out += cjk(out[out.length - 1]) || cjk(line[0]) ? '' : ' '
+    out += line
+  }
+  return out
+}
+
+function summaryOf(text) {
+  // 只取正文的第一个段落块：摘要要的是文章的"开头一句"，
+  // 把后面几节的内容也拼进来会念成一段没有主语的话。
+  const blocks = text
+    .replace(/```[\s\S]*?```/g, '\n\n')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/^\|.*\|$/gm, '')
+    .split(/\n{2,}/)
+  let paragraph = ''
+  for (const block of blocks) {
+    const trimmed = block.trim()
+    if (!trimmed) continue
+    // 标题块、纯列表块都不当摘要：摘要要一句完整的话，不是一串条目
+    if (/^#{1,6}[ \t]/.test(trimmed)) continue
+    if (trimmed.split(/\r?\n/).every((line) => /^[>\-*+\d]/.test(line.trim()))) continue
+    const cleaned = block
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/^#{1,6}[ \t]+.*$/gm, '')
+      .replace(/^[>\-*+][ \t]?/gm, '')
+      .replace(/[*_`~|]/g, '')
+      .trim()
+    if (cleaned) {
+      paragraph = cleaned
+      break
+    }
+  }
+  const plain = joinLines(paragraph.split(/\r?\n/))
+  if (plain.length <= 90) return plain
+  const cut = plain.slice(0, 90)
+  const stop = Math.max(
+    cut.lastIndexOf('。'),
+    cut.lastIndexOf('！'),
+    cut.lastIndexOf('？'),
+    cut.lastIndexOf('.'),
+    cut.lastIndexOf('!'),
+    cut.lastIndexOf('?'),
+  )
+  return (stop >= 40 ? cut.slice(0, stop + 1) : cut).trim() + '…'
+}
+
+async function apiPostImport(req, res) {
+  const body = await readBody(req)
+  const filename = String(body.filename || '')
+    .replace(/[\\/:*?"<>|]/g, '-')
+    .trim()
+  if (!filename) return fail(res, 400, '缺少文件名')
+  const ext = extname(filename).toLowerCase()
+  if (!POST_IMPORT_EXTS.includes(ext)) return fail(res, 400, '只支持 .md / .txt')
+  const text = String(body.text ?? '').replace(/^\uFEFF/, '')
+  if (!text.trim()) return fail(res, 400, '文件是空的')
+  if (Buffer.byteLength(text, 'utf8') > POST_IMPORT_LIMIT) {
+    return fail(res, 413, '单篇文本上限 2MB')
+  }
+
+  let parsed
+  try {
+    parsed = matter(text)
+  } catch {
+    // txt 第一行恰好是 --- 会被当成 YAML 开头；解析失败就整段当正文
+    parsed = { data: {}, content: text }
+  }
+  const data = parsed.data && typeof parsed.data === 'object' ? parsed.data : {}
+  let raw = String(parsed.content || '').replace(/^\s*\n/, '')
+  const warnings = []
+
+  const date = dateOnly(data.date) || new Date().toISOString().slice(0, 10)
+  let title = String(data.title || '').trim()
+  if (!title) {
+    const heading = headingOf(raw)
+    if (heading) {
+      title = heading
+      // 只在 H1 就是正文第一行（文档标题）时删掉它：文章页本来就有一个大标题，
+      // 留着会重复；正文中间的小标题不动。
+      const lines = raw.split(/\r?\n/)
+      const first = lines.findIndex((line) => line.trim())
+      if (/^#[ \t]+/.test(lines[first] || '')) {
+        raw = lines
+          .slice(first + 1)
+          .join('\n')
+          .replace(/^\s*\n/, '')
+      }
+    }
+  }
+  if (!title) {
+    // .txt 的首行通常就是标题：拿它当 title，并从正文里删掉，免得标题出现两次
+    const lineTitle = firstLineTitle(raw)
+    if (lineTitle) {
+      title = lineTitle
+      const lines = raw.split(/\r?\n/)
+      const idx = lines.findIndex((line) => line.trim())
+      raw = lines
+        .slice(idx + 1)
+        .join('\n')
+        .replace(/^\s*\n/, '')
+    }
+  }
+  if (!title) title = filename.replace(/\.[^.]+$/, '')
+  if (!title) return fail(res, 400, '取不到标题，请在正文第一行加一个 # 标题')
+
+  let category = String(data.category || '').trim()
+  if (!CATEGORIES.includes(category)) {
+    if (category) warnings.push(`分类「${category}」不在可选范围，已改为随笔`)
+    category = 'essay'
+  }
+
+  let summary = String(data.summary || '').trim() || summaryOf(raw) || title
+  if (summary.length > 110) summary = summary.slice(0, 110).trim() + '…'
+
+  const slug = String(data.slug || '').trim() || slugFromName(filename, 'post')
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+    return fail(res, 400, `slug「${slug}」不合法：只能用英文字母、数字、短横线`)
+  }
+
+  const rel = `posts/${date.slice(0, 4)}/${slug}.md`
+  const abs = safePath(CONTENT, contentPath(rel))
+  if (existsSync(abs)) return fail(res, 409, `同名文章已存在：${rel}`)
+  if (data.draft === true) warnings.push('frontmatter 里 draft: true，这篇不会出现在站上')
+
+  // 按仓库习惯的字段顺序重排；其余字段（cover / notes / closing…）接在后面
+  const extras = { ...data }
+  for (const key of ['title', 'date', 'category', 'tags', 'summary', 'slug']) delete extras[key]
+  if (extras.updated) extras.updated = dateOnly(extras.updated) || extras.updated
+  const content = matter.stringify(raw.endsWith('\n') ? raw : raw + '\n', {
+    title,
+    date,
+    category,
+    tags: Array.isArray(data.tags) ? data.tags : [],
+    summary,
+    ...extras,
+  })
+
+  atomicWrite(abs, content)
+  await formatFile(abs)
+  json(res, 200, { ok: true, path: rel, title, date, category, summary, warnings })
+}
+
 async function apiPostDelete(req, res) {
   const body = await readBody(req)
   const abs = safePath(CONTENT, contentPath(body.path))
@@ -769,6 +970,8 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/posts') return await apiPosts(req, res)
     if (req.method === 'GET' && url.pathname === '/api/post') return await apiPostGet(req, res, url)
     if (req.method === 'POST' && url.pathname === '/api/post') return await apiPostSave(req, res)
+    if (req.method === 'POST' && url.pathname === '/api/post/import')
+      return await apiPostImport(req, res)
     if (req.method === 'DELETE' && url.pathname === '/api/post')
       return await apiPostDelete(req, res)
     if (req.method === 'GET' && url.pathname === '/api/pages') return await apiPages(req, res)

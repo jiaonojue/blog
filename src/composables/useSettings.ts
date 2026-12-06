@@ -35,6 +35,8 @@ export interface Settings {
   aboutIllustration: boolean
   /** 关于页「这一册有多重」体积表（GitHub Pages 1GB 占用可视化） */
   siteSize: boolean
+  /** 体积表当前查看哪个仓库 */
+  sizeRepo: 'site' | 'data'
   /** 右下角小萝莉 FAB 径向菜单 */
   fabMenu: boolean
   /** 被隐藏的导航项 key 列表 */
@@ -54,6 +56,7 @@ export const DEFAULTS: Settings = {
   petals: true,
   aboutIllustration: true,
   siteSize: true,
+  sizeRepo: 'site',
   fabMenu: true,
   hiddenNav: ['tools', 'now', 'credits'],
 }
@@ -74,6 +77,9 @@ function load(): Settings {
      */
     if (saved.transition !== 'drift' && saved.transition !== 'fade') {
       saved.transition = DEFAULTS.transition
+    }
+    if (saved.sizeRepo !== 'site' && saved.sizeRepo !== 'data') {
+      saved.sizeRepo = DEFAULTS.sizeRepo
     }
 
     return { ...DEFAULTS, ...saved }

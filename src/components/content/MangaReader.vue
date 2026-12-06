@@ -45,6 +45,7 @@ import {
   type MangaBookMeta,
   type MangaSession,
 } from '@/composables/useMangaShelf'
+import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
 
 /* ── 书架状态 ───────────────────────────────────────────── */
 
@@ -215,23 +216,7 @@ function writeFlag(key: string, value: boolean): void {
  * 藏掉系统条，Esc 退出也归它管——这里只负责切换和记录状态。
  */
 const readerEl = ref<HTMLElement | null>(null)
-const isFullscreen = ref(false)
-
-function toggleFullscreen() {
-  if (typeof document === 'undefined') return
-  if (document.fullscreenElement === readerEl.value) {
-    void document.exitFullscreen()
-    return
-  }
-  readerEl.value?.requestFullscreen().catch(() => {
-    /* 浏览器拒了（权限、嵌入限制）就当没按 */
-  })
-}
-
-function syncFullscreen() {
-  isFullscreen.value =
-    typeof document !== 'undefined' && document.fullscreenElement === readerEl.value
-}
+const { isFullscreen, toggleFullscreen, exitFullscreen } = useReaderFullscreen(readerEl)
 
 /* ── 上下滑 ─────────────────────────────────────────────── */
 
@@ -560,10 +545,7 @@ function turn(delta: number) {
 }
 
 function backToShelf() {
-  /* 还在全屏里就先退出来，别让书架缩在一张小窗里 */
-  if (typeof document !== 'undefined' && document.fullscreenElement) {
-    void document.exitFullscreen()
-  }
+  /* 全屏时书架也在阅读器里面，不切全屏状态，也不动页面滚动位置 */
   session?.release()
   session = null
   reading.value = null
@@ -604,7 +586,7 @@ function onKey(e: KeyboardEvent) {
     e.preventDefault()
     turn(-nextDir)
   } else if (e.key === 'Escape') {
-    if (isFullscreen.value) void document.exitFullscreen()
+    if (isFullscreen.value) void exitFullscreen()
     else if (chromeOpen.value) chromeOpen.value = false
     else backToShelf()
   }
@@ -621,11 +603,9 @@ function jump(e: Event) {
 
 onMounted(() => {
   void loadShelf()
-  document.addEventListener('fullscreenchange', syncFullscreen)
 })
 
 onUnmounted(() => {
-  document.removeEventListener('fullscreenchange', syncFullscreen)
   scrollObserver?.disconnect()
   scrollObserver = null
   session?.release()
@@ -888,10 +868,13 @@ onUnmounted(() => {
   --chrome: color-mix(in srgb, var(--paper) 80%, var(--text) 13%);
 }
 
-/* 全屏：撑满显示器，去掉纸面的圆角和描边 */
+/* 全屏：撑满动态视口，给刘海和系统手势区留出安全边距 */
 .reader:fullscreen {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   border: none;
   border-radius: 0;
 }
