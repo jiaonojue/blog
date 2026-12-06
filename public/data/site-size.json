@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-06T12:35:09.350Z",
+  "generatedAt": "2026-12-06T13:15:28.094Z",
   "limitBytes": 1073741824,
-  "siteBytes": 182446340,
+  "siteBytes": 182356577,
   "dataRepoBytes": 395410111,
   "siteDirectories": [
     {
       "key": "anime",
-      "bytes": 167501492,
+      "bytes": 167492180,
       "types": [
         {
           "key": ".html",
-          "bytes": 167501492
+          "bytes": 167492180
         }
       ]
     },
@@ -34,11 +34,11 @@
     },
     {
       "key": "assets",
-      "bytes": 3619346,
+      "bytes": 3623539,
       "types": [
         {
           "key": ".js",
-          "bytes": 1507762
+          "bytes": 1511955
         },
         {
           "key": ".mjs",
@@ -56,11 +56,11 @@
     },
     {
       "key": "pagefind",
-      "bytes": 3565414,
+      "bytes": 3569241,
       "types": [
         {
           "key": ".pf_fragment",
-          "bytes": 2614644
+          "bytes": 2614701
         },
         {
           "key": ".js",
@@ -68,7 +68,7 @@
         },
         {
           "key": ".pf_index",
-          "bytes": 321367
+          "bytes": 325176
         },
         {
           "key": ".css",
@@ -80,7 +80,7 @@
         },
         {
           "key": ".pf_meta",
-          "bytes": 48353
+          "bytes": 48314
         },
         {
           "key": ".json",
@@ -90,15 +90,15 @@
     },
     {
       "key": "(root)",
-      "bytes": 1702446,
+      "bytes": 1700882,
       "types": [
         {
           "key": ".xml",
-          "bytes": 1231162
+          "bytes": 1230684
         },
         {
           "key": ".html",
-          "bytes": 471169
+          "bytes": 470083
         },
         {
           "key": ".txt",
@@ -122,11 +122,11 @@
     },
     {
       "key": "posts",
-      "bytes": 524459,
+      "bytes": 437552,
       "types": [
         {
           "key": ".html",
-          "bytes": 524459
+          "bytes": 437552
         }
       ]
     },
