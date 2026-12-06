@@ -80,7 +80,9 @@ onUnmounted(() => {
           <span v-if="item.sample" class="tile-sample">示例</span>
           <span class="tile-caption">
             <span class="tile-title">{{ item.title }}</span>
-            <span v-if="item.date" class="tile-date">{{ item.date.replace(/-/g, '.') }}</span>
+            <span v-if="item.date" class="tile-date">
+              {{ item.date.slice(0, 10).replace(/-/g, '.') }}
+            </span>
           </span>
         </button>
       </RevealOnScroll>

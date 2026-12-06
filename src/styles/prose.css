@@ -278,6 +278,19 @@
   font-size: 13px;
 }
 
+/*
+ * 窄屏：表格只能在容器内横向滚动，不能把整页顶宽。
+ * 默认允许折行时，一句短说明在 339px 里会被挤成"正/常"这样一列一个字，
+ * 行高从 44px 涨到 95px，比滚动还难读。所以窄屏一律 nowrap，
+ * 让每格保持一行、由 .prose table 的 overflow-x 负责横向滚动。
+ */
+@media (max-width: 767px) {
+  .prose th,
+  .prose td {
+    white-space: nowrap;
+  }
+}
+
 /* ── 图片 ───────────────────────────────────────────────── */
 .prose img {
   margin: 1.8em auto;

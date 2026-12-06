@@ -42,7 +42,7 @@ function group(n: number): string {
 const rows = computed(() => {
   const p = props.post
   return [
-    { label: '发行', value: p.date.replace(/-/g, '.') },
+    { label: '发行', value: p.date.slice(0, 10).replace(/-/g, '.') },
     { label: '页码', value: `P.${pad2(pageOf(p.path))} / ${pad2(totalPages.value)}` },
     { label: '字数', value: p.chars ? group(p.chars) : '—' },
     { label: '小节', value: p.sections ? String(p.sections) : '—' },

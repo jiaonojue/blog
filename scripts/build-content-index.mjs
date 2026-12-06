@@ -52,12 +52,29 @@ const highlighter = await createHighlighter({
 
 const md = new MarkdownItAsync({ html: false, linkify: true, typographer: false })
 
-md.use(
-  await fromAsyncCodeToHtml(
-    async (code, options) => highlighter.codeToHtml(code, { ...options, themes: SHIKI_THEMES }),
-    { defaultLanguage: 'text', defaultColor: 'light' },
-  ),
-)
+/**
+ * 代码块的语言标记是手写的，写错一个整站就构建失败：
+ *   ShikiError: Language `gitignore` not found
+ * 这类错误只在构建时冒出来，写文章的人看不到。
+ * 这里兜一层：认不出的语言退回纯文本并警告一次，
+ * 文章照常上线，同时看得出该改哪个标记。
+ */
+const unknownLangs = new Set()
+
+async function highlight(code, options) {
+  try {
+    return highlighter.codeToHtml(code, { ...options, themes: SHIKI_THEMES })
+  } catch {
+    const lang = String(options?.lang || 'text')
+    if (!unknownLangs.has(lang)) {
+      unknownLangs.add(lang)
+      console.warn(`[内容索引] 未知的代码语言「${lang}」，已按纯文本渲染`)
+    }
+    return highlighter.codeToHtml(code, { ...options, lang: 'text', themes: SHIKI_THEMES })
+  }
+}
+
+md.use(await fromAsyncCodeToHtml(highlight, { defaultLanguage: 'text', defaultColor: 'light' }))
 
 /** 外链自动加 target/rel，避免被搜索引擎当成推广链接 */
 const defaultLinkOpen =

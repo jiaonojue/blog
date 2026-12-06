@@ -11,8 +11,12 @@ import ReadStamp from '@/components/content/ReadStamp.vue'
 
 const props = withDefaults(defineProps<{ post: Post; tilt?: number }>(), { tilt: 0 })
 
-/** 日期显示成 2026.11.20 */
-const dateText = computed(() => props.post.date.replace(/-/g, '.'))
+/**
+ * 日期显示成 2026.11.20
+ * content.json 里的日期带时间（2026-11-20 00:00:00），
+ * 只取前 10 位，否则卡片上会显示 "2026.11.20 00:00:00"。
+ */
+const dateText = computed(() => props.post.date.slice(0, 10).replace(/-/g, '.'))
 const coverUrl = computed(() => (props.post.cover ? withBase(props.post.cover) : ''))
 const category = computed(() => categoryLabel(props.post.category))
 /** 读过的文章盖一个章 */

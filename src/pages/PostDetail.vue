@@ -62,8 +62,9 @@ onServerPrefetch(async () => {
   loading.value = false
 })
 
-const dateText = computed(() => post.value?.date.replace(/-/g, '.') ?? '')
-const updatedText = computed(() => post.value?.updated?.replace(/-/g, '.') ?? '')
+/** content.json 里的日期带时间，只取日期部分再换成分隔符 */
+const dateText = computed(() => post.value?.date.slice(0, 10).replace(/-/g, '.') ?? '')
+const updatedText = computed(() => post.value?.updated?.slice(0, 10).replace(/-/g, '.') ?? '')
 
 /* ── 页码与读完盖章 ─────────────────────────────────────── */
 
