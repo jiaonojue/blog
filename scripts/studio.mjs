@@ -430,6 +430,9 @@ async function apiPostImport(req, res) {
 async function apiPostDelete(req, res) {
   const body = await readBody(req)
   const abs = safePath(CONTENT, contentPath(body.path))
+  // 只允许删 posts/ 下的文章：content/ 根目录那些是页面，误删会整页消失
+  if (!abs.startsWith(POSTS + sep)) return fail(res, 400, '只能删除 content/posts/ 下的文章')
+  if (extname(abs) !== '.md') return fail(res, 400, '只允许删除 .md 文件')
   if (!existsSync(abs)) return fail(res, 404, '文章不存在')
   const bak = backup(abs)
   rmSync(abs)

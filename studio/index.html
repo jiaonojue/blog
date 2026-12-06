@@ -346,6 +346,8 @@
           <div class="panel">
             <div class="panel-head">
               <h2 id="post-title">选择一篇，或新建</h2>
+              <!-- 删除放最左：危险操作离「保存」远一点，免得手滑 -->
+              <button class="btn danger" id="post-delete">删除</button>
               <button class="btn" id="post-preview">预览</button>
               <button class="btn primary" id="post-save">保存</button>
             </div>
@@ -692,7 +694,11 @@
           )
           .join('')
         document.querySelectorAll('#post-list button').forEach((btn) => {
-          btn.onclick = () => openPost(btn.dataset.path)
+          btn.onclick = () => {
+            if (btn.dataset.path === $('post-path').value.trim() && !postDirty) return
+            if (!confirmDiscard()) return
+            openPost(btn.dataset.path).catch((err) => toast(err.message, 'err'))
+          }
         })
       }
 
@@ -710,14 +716,41 @@
         $('post-body').value = data.content
         $('post-render').innerHTML = '<p class="muted">点「预览」查看渲染结果。</p>'
         $('post-status').textContent = ''
+        postDirty = false
+        markPostActive(data.path)
+      }
+
+      /**
+       * 左侧列表的高亮只认 post-path 里那条路径。
+       * 新建的文章还没出现在列表里，所以高亮要全部清掉——
+       * 否则会一直亮着上一篇，看着像"正在编辑它"。
+       */
+      function markPostActive(path) {
         document
           .querySelectorAll('#post-list button')
-          .forEach((b) => b.classList.toggle('on', b.dataset.path === path))
+          .forEach((b) => b.classList.toggle('on', !!path && b.dataset.path === path))
+      }
+
+      /* 未保存保护：正文或路径一改就算 dirty，切换/新建前先问一句 */
+      let postDirty = false
+      $('post-body').addEventListener('input', () => {
+        postDirty = true
+      })
+      $('post-path').addEventListener('input', () => {
+        postDirty = true
+      })
+
+      function confirmDiscard() {
+        if (!postDirty) return true
+        const ok = confirm('当前文章有未保存的改动，继续会丢掉这些改动。\n继续？')
+        if (ok) postDirty = false
+        return ok
       }
 
       $('post-filter').oninput = renderPosts
 
       $('new-post').onclick = () => {
+        if (!confirmDiscard()) return
         const today = new Date().toISOString().slice(0, 10)
         const slug = prompt('文件名（英文/数字/短横线，例如 my-new-post）')
         if (!slug) return
@@ -725,6 +758,8 @@
           .trim()
           .replace(/[^a-zA-Z0-9-]/g, '-')
           .replace(/-+/g, '-')
+          .replace(/^-+|-+$/g, '')
+        if (!clean) return toast('文件名不能为空', 'err')
         const path = `posts/${today.slice(0, 4)}/${clean}.md`
         if (posts.some((p) => p.path === path)) return toast('同名文章已存在', 'err')
         const content = `---\ntitle: 新文章\ndate: ${today}\ncategory: essay\ntags: []\nsummary: \n---\n\n正文从这里开始。\n`
@@ -732,6 +767,9 @@
         $('post-body').value = content
         $('post-title').textContent = clean + '.md'
         $('post-status').textContent = '尚未保存'
+        // 新路径还没进列表，高亮要全部清掉，别让上一篇一直亮着
+        markPostActive('')
+        postDirty = true
         toast('填好内容后点保存')
       }
 
@@ -832,11 +870,46 @@
             data.warnings?.length ? '已保存，但有提醒：' + data.warnings.join('；') : '已保存',
             data.warnings?.length ? '' : 'ok',
           )
+          postDirty = false
           await loadPosts()
+          // 列表重绘后按真实路径重新点亮：新建的文章保存后就能对上高亮
+          markPostActive(path)
         } catch (err) {
           toast(err.message, 'err')
         } finally {
           $('post-save').disabled = false
+        }
+      }
+
+      $('post-delete').onclick = async () => {
+        const path = $('post-path').value.trim()
+        if (!path) return toast('先选择一篇要删的文章', 'err')
+        // 只删已经存在磁盘上的；新建未保存的路径后端会报 404，这里先说清楚
+        if (!posts.some((p) => p.path === path))
+          return toast('这篇还没保存过，没有可删的文件', 'err')
+        const name = path.split('/').pop()
+        if (
+          !confirm(
+            `删除「${name}」？\n文件会移进 .studio-backups/（可从那里找回），然后需要重建索引才会从列表消失。`,
+          )
+        )
+          return
+        $('post-delete').disabled = true
+        try {
+          await api('/api/post', { method: 'DELETE', body: JSON.stringify({ path }) })
+          toast('已删除，记得重建内容索引', 'ok')
+          $('post-path').value = ''
+          $('post-body').value = ''
+          $('post-title').textContent = '选择一篇，或新建'
+          $('post-render').innerHTML = '<p class="muted">点「预览」查看渲染结果。</p>'
+          $('post-status').textContent = ''
+          postDirty = false
+          await loadPosts()
+          markPostActive('')
+        } catch (err) {
+          toast(err.message, 'err')
+        } finally {
+          $('post-delete').disabled = false
         }
       }
 
@@ -865,6 +938,12 @@
       }
 
       /* ── 页面 ───────────────────────────────────────── */
+      /** 页面面板自己的未保存标记：和文章面板一样，切换前要问一句 */
+      let pageDirty = false
+      $('page-body').addEventListener('input', () => {
+        pageDirty = true
+      })
+
       async function loadPages() {
         const data = await api('/api/pages')
         pages = data.pages
@@ -878,11 +957,21 @@
           .join('')
         document.querySelectorAll('#page-list button').forEach((btn) => {
           btn.onclick = async () => {
+            if (btn.dataset.path === $('page-path').value && !pageDirty) return
+            if (pageDirty) {
+              const ok = confirm('当前页面有未保存的改动，继续会丢掉这些改动。\n继续？')
+              if (!ok) return
+              pageDirty = false
+            }
             const d = await api('/api/page?path=' + encodeURIComponent(btn.dataset.path))
             $('page-path').value = d.path
             $('page-title').textContent = d.path
             $('page-body').value = d.content
             $('page-render').innerHTML = '<p class="muted">点「预览」查看渲染结果。</p>'
+            pageDirty = false
+            document
+              .querySelectorAll('#page-list button')
+              .forEach((b) => b.classList.toggle('on', b === btn))
           }
         })
       }
@@ -895,6 +984,7 @@
             method: 'POST',
             body: JSON.stringify({ path, content: $('page-body').value }),
           })
+          pageDirty = false
           toast(data.backup ? '已保存，旧版已备份' : '已保存', 'ok')
         } catch (err) {
           toast(err.message, 'err')
@@ -950,6 +1040,25 @@
       }
       $('anime-more').onclick = () => loadAnime(false).catch((e) => toast(e.message, 'err'))
 
+      /** 把一条番剧数据铺到右侧表单上（打开已有条目 / JSON 切回表单都走它） */
+      function fillAnimeForm(item) {
+        $('anime-title').textContent = item.title || '(无标题)'
+        $('a-id').value = item.id
+        $('a-id').readOnly = true
+        $('a-year').value = item.year ?? ''
+        $('a-status').value = item.status || 'finished'
+        $('a-title').value = item.title || ''
+        $('a-original').value = item.originalTitle || ''
+        $('a-tags').value = (item.tags || []).join(', ')
+        $('a-cover').value = item.cover || ''
+        $('a-media').value = (item.media || ['动漫']).join(', ')
+        $('a-studio').value = item.studio || ''
+        $('a-summary').value = item.summary || ''
+        $('a-introduction').value = item.introduction || ''
+        $('a-note').value = item.note || ''
+        $('a-raw').value = JSON.stringify(item, null, 2)
+      }
+
       async function openAnime(id) {
         const data = await api('/api/anime/' + id)
         currentAnime = data.item
@@ -960,21 +1069,7 @@
         $('anime-raw').hidden = true
         $('anime-raw-btn').textContent = 'JSON'
         $('anime-raw-btn').disabled = false
-        $('anime-title').textContent = currentAnime.title
-        $('a-id').value = currentAnime.id
-        $('a-id').readOnly = true
-        $('a-year').value = currentAnime.year
-        $('a-status').value = currentAnime.status || 'finished'
-        $('a-title').value = currentAnime.title || ''
-        $('a-original').value = currentAnime.originalTitle || ''
-        $('a-tags').value = (currentAnime.tags || []).join(', ')
-        $('a-cover').value = currentAnime.cover || ''
-        $('a-media').value = (currentAnime.media || ['动漫']).join(', ')
-        $('a-studio').value = currentAnime.studio || ''
-        $('a-summary').value = currentAnime.summary || ''
-        $('a-introduction').value = currentAnime.introduction || ''
-        $('a-note').value = currentAnime.note || ''
-        $('a-raw').value = JSON.stringify(currentAnime, null, 2)
+        fillAnimeForm(currentAnime)
         $('anime-status').textContent = ''
         $('anime-match-row').hidden = true
         $('anime-match-hint').textContent = ''
@@ -1015,7 +1110,9 @@
         $('anime-title').textContent = '新建条目'
         $('a-id').value = ''
         $('a-id').readOnly = false
-        $('a-year').value = currentAnime.year
+        // 年份留空而不是填今年：自动匹配只在"空或明显无效"时才覆盖，
+        // 预填当年会让 2013 年的作品被存成 2026
+        $('a-year').value = ''
         $('a-status').value = 'finished'
         $('a-title').value = ''
         $('a-original').value = ''
@@ -1100,12 +1197,23 @@
           $('anime-raw').hidden = false
           $('anime-raw-btn').textContent = '表单'
         } else {
+          /*
+           * 切回表单：用 JSON 里的内容回填，而不是重新 openAnime()。
+           * 以前这里重新拉接口，作者在 JSON 里改的东西会被磁盘上的旧值覆盖，
+           * 而且看不出发生了什么——像是手改的字段自己变回去了。
+           */
+          let item
           try {
-            currentAnime = JSON.parse($('a-raw').value)
-            openAnime(currentAnime.id)
+            item = JSON.parse($('a-raw').value)
           } catch (err) {
-            toast('JSON 解析失败：' + err.message, 'err')
+            return toast('JSON 解析失败：' + err.message, 'err')
           }
+          currentAnime = { ...currentAnime, ...item }
+          fillAnimeForm(currentAnime)
+          $('anime-form').hidden = false
+          $('anime-raw').hidden = true
+          $('anime-raw-btn').textContent = 'JSON'
+          animeRawMode = false
         }
       }
 
@@ -1122,7 +1230,8 @@
           item = {
             ...currentAnime,
             id: $('a-id').value.trim().toLowerCase(),
-            year: Number($('a-year').value),
+            // 年份留空时 Number('') 是 0，会写进数据里变成"公元 0 年"
+            year: Number($('a-year').value) || new Date().getFullYear(),
             status: $('a-status').value,
             title: $('a-title').value.trim(),
             originalTitle: $('a-original').value.trim(),
@@ -1310,6 +1419,10 @@
           const data = xhr.response || {}
           if (xhr.status >= 200 && xhr.status < 300 && data.ok !== false) {
             input.value = ''
+            // 书名 / slug 用完就清：留着的话下次导入会沿用上一本的名字，
+            // 连 slug 一起继承还可能把刚导入的书整个替换掉
+            $(kind + '-title').value = ''
+            $(kind + '-slug').value = ''
             $('shelf-out').textContent = data.output || '导入完成。'
             toast(`《${data.title || file.name}》已导入（slug: ${data.slug}）`, 'ok')
             await loadShelf()
@@ -1369,6 +1482,12 @@
       }
 
       /* ── 启动 ───────────────────────────────────────── */
+      // 有未保存改动时，刷新或关标签页让浏览器自己拦一下
+      window.addEventListener('beforeunload', (e) => {
+        if (!postDirty && !pageDirty) return
+        e.preventDefault()
+        e.returnValue = ''
+      })
       ;(async () => {
         try {
           await Promise.all([loadPosts(), loadPages(), loadAnime(true), loadShelf()])
