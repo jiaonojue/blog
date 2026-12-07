@@ -12,7 +12,7 @@
  *   用 requestAnimationFrame 反而要处理暂停、组件卸载、快速连续命中。
  *   唯一需要注意的是：动画停在原地等用户点，所以 CSS 动画要设 forwards。
  */
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { standeeUrl, type RhythmForm } from '@/lib/rhythm/art'
 
 const props = withDefaults(
@@ -47,21 +47,6 @@ const src = computed(() => standeeUrl(props.slug, props.form))
 
 /** 像素形态要关闭插值，否则边缘会糊 */
 const isPixel = computed(() => props.form === 'pixel')
-
-/**
- * 原图宽高比，交给 CSS 算宽度。
- *
- * 【为什么非要这个数】
- *   立绘高度是格子的 165%，宽度得跟着原图比例走，不然 contain 会留白
- *   （窄图白占横向空间）或者裁到邻居（宽图撞格）。
- *   原图没加载完时先按 0.75（这批图的常见比例）兜底，
- *   load 之后再写真实值，避免第一帧跳一下。
- */
-const ratio = ref(0.75)
-function onLoad(e: Event): void {
-  const img = e.currentTarget as HTMLImageElement
-  if (img.naturalHeight > 0) ratio.value = img.naturalWidth / img.naturalHeight
-}
 </script>
 
 <template>
@@ -78,9 +63,6 @@ function onLoad(e: Event): void {
       },
     ]"
   >
-    <span class="standee-glow" aria-hidden="true" />
-    <span class="standee-shadow" aria-hidden="true" />
-
     <img
       class="standee-img"
       :src="src"
@@ -88,8 +70,6 @@ function onLoad(e: Event): void {
       :draggable="false"
       decoding="async"
       loading="lazy"
-      :style="{ '--sa': ratio }"
-      @load="onLoad"
     />
 
     <span class="standee-name">{{ label }}</span>
@@ -109,82 +89,49 @@ function onLoad(e: Event): void {
   width: 100%;
   height: 100%;
   /*
-   * 【不再用 display:grid 居中】
-   *   原来靠 place-items: end center 把图片压到格底，但图片高度是
-   *   百分比的 130%，在自动高度的网格行里会退化成图片自身比例，
-   *   尺寸不可控（实测 61×106 时好时坏）。改成绝对定位：
-   *   左中线对齐、底边贴格子下沿，宽高都明确，跟格子严格成比例。
+   * 【盒子就是格子】
+   *   组件铺满父级 .occupant（正好一格），图片在里面 inset: 0。
+   *   早年用 display: grid + 百分比高度，自动行高会把比例算歪；
+   *   后来又让立绘高出一格（165%），结果头探进上一格、玩家移动时
+   *   看着对不上格子。现在盒子、图片、格子三者恒等，不存在偏移。
    */
   pointer-events: none;
-  /* 立绘的头会伸到上面一格，必须压住上排的立绘，z-index 由父级 occupant 控制 */
+  /* 击破碎屑和受击脉冲会越过格子边，下排压住上排才符合前后关系；z-index 由父级 occupant 按行给定 */
   z-index: 3;
-}
-
-/* ── 脚下光圈 ──────────────────────────────────────────── */
-.standee-glow {
-  position: absolute;
-  bottom: 8%;
-  left: 50%;
-  width: 58%;
-  aspect-ratio: 1;
-  transform: translateX(-50%) scaleY(0.42);
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--rhythm-moss-soft), transparent 70%);
-  opacity: 0;
-  transition: opacity var(--t-base) var(--ease-out);
-}
-
-.standee.is-marked .standee-glow {
-  opacity: 1;
-}
-
-/* ── 影子 ──────────────────────────────────────────────── */
-.standee-shadow {
-  position: absolute;
-  bottom: 6%;
-  left: 50%;
-  width: 46%;
-  height: 9%;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.5);
-  filter: blur(3px);
 }
 
 /* ── 图片 ──────────────────────────────────────────────── */
 /*
- * 【为什么立绘比格子高】
- *   原图是 500×700 的全身立绘，头只占上面三成。缩进 61px 的格子后，
- *   脸只有 16px 左右，站在棋盘上根本认不出是谁——站主说的"脸太小"就是这个。
- *   地牢游戏（NecroDancer、以撒）的做法都一样：立绘比格子高，
- *   头探进上面一格。所以这里把显示高度放到格子的 1.65 倍，
- *   底部仍然贴格子下沿（脚踩在地上），多出来的部分往上溢。
+ * 【立绘严格待在格子内，并用 cover 铺满】
+ *   之前有两个极端都试过，都不行：
+ *     1) 高度放到格子的 165%（玩家 178%）→ 头探出上一格、身体往两侧溢出，
+ *        玩家移动时看起来跟格子对不上（站主："不在格子里 / 错位明显"）
+ *     2) 整张图 contain 塞进格子 → 人物太小，像一块贴纸
+ *   定下来的折中：盒子严格等于格子（inset: 0），图片用 object-fit: cover
+ *   铺满盒子、裁掉上下边。人物比 contain 大很多，且永远不出格。
  *
- *   ── 为什么宽给 min(132%, 高度 × 原图宽高比)
- *     立绘原图宽高比在 0.68~0.9 之间。给个固定 132% 的宽，
- *     窄图（比如 474×700）会被 contain 缩回去、白白浪费横向空间；
- *     宽图（gallery 622×686）又会撞到隔壁格。
- *     用 aspect-ratio 让宽度跟着高度走，横向永远刚好包住人物。
+ *   ── 为什么裁上下而不是裁左右
+ *     格子是正方形；原图宽高比 0.68~1.0，都比正方形"瘦"。
+ *     cover 会先按宽度铺满、上下溢出，正好把原图上下多余的留白裁掉，
+ *     人物本身几乎不受影响（这批图人物都居中、头顶脚下都有余量）。
+ *
+ *   ── 为什么用 object-position: center bottom
+ *     人物是站姿，脚在画面底部。bottom 对齐能让"脚踩格子下沿"，
+ *     裁切从上边进去，不会切到脸。
  */
 .standee-img {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  height: 165%;
-  width: auto;
-  max-width: 132%;
-  aspect-ratio: var(--sa, 0.75);
-  object-fit: contain;
-  object-position: bottom center;
-  transform: translateX(-50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
   /* 让立绘在暗底上有一点发光边，和背景拉开 */
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
   animation: standee-breathe 3.6s var(--ease-in-out) infinite;
 }
 
 .standee--player .standee-img {
-  height: 178%;
-  max-width: 145%;
   filter: drop-shadow(0 0 10px var(--rhythm-moss-soft)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
 }
 
@@ -194,14 +141,19 @@ function onLoad(e: Event): void {
   image-rendering: crisp-edges;
 }
 
-/* 呼吸浮动：敌人是慢的，玩家快一点（玩家要有存在感） */
+/*
+ * 呼吸浮动：幅度收到 -1.5%。
+ *   原来 -4% 是在"立绘比格子高"的前提下设计的，那点位移不显眼；
+ *   现在图片贴满格子，-4% 会让人明显看到上下跳动、像没对齐格子。
+ *   收到 -1.5% 只留一点"活着"的感觉，不影响位置判断。
+ */
 @keyframes standee-breathe {
   0%,
   100% {
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-4%);
+    transform: translateY(-1.5%);
   }
 }
 
@@ -210,11 +162,27 @@ function onLoad(e: Event): void {
 }
 
 /* ── 名字牌 ────────────────────────────────────────────── */
+/*
+ * 【为什么要限制在格子内】
+ *   名字可以是「Fate/kaleid liner 魔法少女☆伊莉雅」这种长串。
+ *   原来 white-space: nowrap 不加约束，牌子会横向长到两三个格子宽，
+ *   压住隔壁的立绘，让整盘看起来"乱、对不上格子"。
+ *   加 max-width: 100% + 省略号，牌子永远只占自己这一格。
+ *
+ *   【为什么默认更淡】
+ *   立绘现在铺满格子，名字牌压在人物下半身。九张牌同时 0.85 不透明
+ *   会很吵；降到 0.45 平时几乎只剩轮廓，被指着（is-marked / 可攻击）
+ *   时才亮起来——信息还在，画面干净。
+ */
 .standee-name {
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 1.5px 7px;
   border-radius: var(--r-pill);
   background: color-mix(in srgb, var(--bg) 78%, transparent);
@@ -226,17 +194,24 @@ function onLoad(e: Event): void {
   white-space: nowrap;
   color: var(--ink-soft);
   backdrop-filter: blur(2px);
-  opacity: 0.85;
+  opacity: 0.45;
   transition: opacity var(--t-fast) var(--ease-out);
 }
 
-.standee.is-marked .standee-name {
+.standee.is-marked .standee-name,
+.standee.is-attackable .standee-name {
   opacity: 1;
   color: var(--ink);
   border-color: var(--rhythm-moss);
 }
 
 /* ── 可攻击提示：一圈暖黄的呼吸边 ──────────────────────── */
+/*
+ * 【为什么 pulse 从 1.045 缩到 1.01】
+ *   图片现在严格贴满格子（cover），1.045 的放大等于让立绘向外顶出 4.5%，
+ *   在相邻格之间会看到边缘互相压。1.01 的幅度几乎看不出位移，
+ *   但配合发光边框仍然足够提示"这个能打"。
+ */
 .standee.is-attackable .standee-img {
   filter: drop-shadow(0 0 8px var(--rhythm-torch)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
   animation:
@@ -250,7 +225,7 @@ function onLoad(e: Event): void {
     transform: scale(1);
   }
   50% {
-    transform: scale(1.045);
+    transform: scale(1.01);
   }
 }
 

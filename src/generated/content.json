@@ -883,10 +883,54 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-12-07 13:12:57",
+    "updated": "2026-12-07 20:22:28",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.14.1",
+        "date": "2026-12-07 20:22:28",
+        "lead": "<p>节奏地牢的立绘推倒重来。上一版为了让每张图都&quot;干净&quot;，逐张手工抠了透明底，\n但成品边缘毛、半透明残留、发丝和衣服轮廓都被啃掉一圈，放大看质量明显不行。\n站主的判断很直接：别抠了，人物也跑出格子了——尤其自己操作的那个角色，\n往哪走都像偏半格。这版把抠图整条流程拆掉，改成&quot;原图铺满格&quot;。</p>\n",
+        "groups": [
+          {
+            "label": "变更",
+            "html": "<ul>\n<li><strong>不再抠图，插画版换回原图直出</strong>：23 张 <code>illust/*.webp</code> 全部回到带背景的\n原图（RGB 不透明，WebP q90），人物、背景、光影完整保留。\n抠图用的蒙版、alpha 二值化、边缘羽化那套代码路径全部废弃</li>\n<li><strong>像素版改为直接从原图量化</strong>：新脚本 <code>tmp/rhythm-make-pixel-src.py</code> 砍掉\n整条 alpha 分支——原图降到 128 逻辑高 → 对比 1.35 / 饱和 1.25 → 24 色\nMEDIANCUT 量化 → NEAREST 3× 放大成 384px。输出不透明，和插画版一样铺满整格。\n参数沿用之前定版的「c24-增强」，观感和旧像素版一致，只是不再有透明底</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>立绘严格待在格子内（玩家错位的根因）</strong>：旧样式给图片 <code>height: 165%</code>\n（玩家 178%）+ <code>max-width: 132%/145%</code> + <code>translateX(-50%)</code>，图片本身就比\n格子大一圈、还横向平移，所以移动时看着永远错半格。改成盒子、图片、\n格子三者恒等：<code>.standee-img { inset: 0; width/height: 100%; object-fit: cover; object-position: center bottom }</code>。\ncover 先按宽度铺满、从上边裁掉多余留白，脚正好踩在格子下沿，\n人物比 contain 大得多，且<strong>在任何窗口尺寸下都不会出格</strong></li>\n<li><strong>实测对齐</strong>：逐个量了 10 个在场立绘，图片盒子与格子盒子\n92.4×92.4 完全一致，<code>maxDx / maxDw / maxDh</code> 全为 0；玩家从 y=791 走到\ny=709，正好一格 82px，水平溢出 0</li>\n<li><strong>击破脉冲收小，护住格线</strong>：<code>attack-pulse</code> 从 <code>scale(1.045)</code> 收到 <code>1.01</code>。\n图片现在贴满格子，1.045 会让相邻两格边缘互相压；1.01 几乎看不出位移，\n配合外发光仍够提示&quot;这个能打&quot;</li>\n<li><strong>名字牌限制在本格内</strong>：长番名（如「Fate/kaleid liner 魔法少女☆伊莉雅」）\n以前 <code>nowrap</code> 不限宽，牌子会横跨两三格压住邻居。加 <code>max-width: 100%</code> +\n省略号 + <code>box-sizing: border-box</code>，实测最长也正好一格宽；平时透明度\n降到 0.45、被指着/可攻击时才亮起</li>\n<li><strong>删掉永远看不见的脚下光圈与影子</strong>：<code>.standee-glow</code> 和 <code>.standee-shadow</code>\n与图片同处一个层叠上下文、<code>z-index: auto</code>、且图片在 DOM 里更靠后，\n图片不透明就永久盖住了它们——渲染了但一直是 0 像素可见。连同标记与\nCSS 一起删除，并改正注释里&quot;立绘比格子高 165%&quot;这类过时描述</li>\n<li><strong>呼吸浮动幅度收到 -1.5%</strong>：原来 -4% 是在&quot;立绘比格子高&quot;前提下定的，\n现在贴满格子会显得上下跳动；-1.5% 只保留一点&quot;活着&quot;的感觉</li>\n</ul>\n"
+          },
+          {
+            "label": "数据",
+            "html": "<ul>\n<li>数据仓库 <code>images/rhythm/</code>：46 张立绘全部重出（23 插画 + 23 像素），\n<code>manifest.json</code> 的 note 同步改为&quot;illust = 原图直出（保留原背景，不做抠图）&quot;</li>\n</ul>\n"
+          },
+          {
+            "label": "验证",
+            "html": "<ul>\n<li>浏览器实测：插画/像素两套切换正常，10 个在场立绘的图片边界与格子边界\n完全重合，玩家逐格移动对齐，名字牌无横向溢出</li>\n<li><code>typecheck</code> / <code>lint --max-warnings 0</code> / <code>format:check</code> 全绿</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 2,
+        "version": "0.14.0",
+        "date": "2026-12-07 14:46:17",
+        "lead": "<p>把教程课表当产品验收了一遍：假设一个只会 Python 的小白从第一篇读起，\n能不能照着复刻这个站？结论是骨架完整，但有三类缺口——板块没覆盖全、\n细节随版本漂移、还藏着一个上线以来没人点破的链接 bug。这版一次修完。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>教程课表从 12 篇 4 组扩到 14 篇 5 组</strong>（/tutorials），补齐三块：\n<ul>\n<li>新写**「收藏、相册、工具箱：三个内容板块的数据格式」**：\nfavorites / gallery / tools 不走文章系统，一个条目一个 md——\n这篇把三套字段、必填表和「写了却不显示」的隐蔽坑讲全\n（type 只认四值、group 只认四组、文件名前缀控制顺序）</li>\n<li>新写**「更新日志与两块活页」**：changelog / now / about 三个单文件\n的格式与脾气——CHANGELOG 四规则、秒级时间戳的作用、now 的 updated\n靠自觉、about 的 qa / timeline 两个数据区</li>\n<li>「怎么加一个新板块」挂进课表，自成<strong>加板块</strong>组收尾</li>\n</ul>\n</li>\n</ul>\n"
+          },
+          {
+            "label": "修复",
+            "html": "<ul>\n<li><strong>文章正文内链丢站点 base（线上点击 404）</strong>：md 里写 <code>/posts/...</code>，\n渲染出来的链接没带 <code>/blog</code> 前缀，线上直接落到 <a href=\"http://github.io\" target=\"_blank\" rel=\"noopener noreferrer\">github.io</a> 域根的 404 页。\n改在渲染层统一补：新增 <code>scripts/lib/site-links.mjs</code>，构建脚本和\nStudio 预览共用一份规则——内链拼 base（md 里保持短路径，换仓库名\n只改 vite.config.ts 一处）、外链统一加 <code>target=_blank</code> + rel。\n全库复扫：裸内链 0、外链 23/23 带新窗口属性</li>\n<li><strong>文件名被误判成域名链接</strong>：<code>about.md</code>、<code>now.md</code> 这类裸写会被\nmarkdown-it 的 linkify 当成网址（<a href=\"http://about.md\" target=\"_blank\" rel=\"noopener noreferrer\">http://about.md</a> 是真实存在的域名）。\n5 处全部包上反引号，复扫清零</li>\n<li><strong>教程漂移 7 处</strong>（逐项对代码/数据核实后修正）：\nStudio 六页签 → 七页签（0.13.0 的「新建板块」没反映进去）、\n密钥扫描 349 → 359 文件、match-index 0.8MB → 1.2MB、\nanime:zh 改为萌娘百科搜索匹配（补中文名与中文简介，带缓存）、\nindex.json 1.8KB → 6KB、bodies 键 slug → 详情页 path、\nrepo-tour 文档表补 README / studio / ART-SOURCING /\nanime-data-rules / how-it-works 五行</li>\n<li><strong>隐私占位符</strong>：repo-tour 里出现的 GitHub 用户名统一换成\n「你的用户名」——教程面向读者，不该带站主个人信息</li>\n</ul>\n"
+          },
+          {
+            "label": "验证",
+            "html": "<ul>\n<li><code>npm run check</code> 全绿（typecheck / lint / format / 构建 9312 番剧页 / 资源校验）</li>\n<li>浏览器实测：/tutorials 课表 5 组 14 篇排版正确；详情页内链 href 带\n/blog 前缀、点击跳转正常；changelog-now-about 页标题 code 化、\n误判链接 0</li>\n</ul>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 3,
         "version": "0.13.0",
         "date": "2026-12-07 13:12:57",
         "lead": "<p>新增 <strong>Studio「新建板块」页签</strong>：把「加一个板块要动六个文件」这件事\n变成一张表单。填板块标识和显示名，先生成预览，点「确认写入」才落盘。</p>\n",
@@ -906,7 +950,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 4,
         "version": "0.12.0",
         "date": "2026-12-07 11:52:00",
         "lead": "<p>新增<strong>建站教程板块 <code>/tutorials</code></strong>：一份能照着复现这个站的课表。\n受众写明是「只会 Python 的人」，每篇先给类比再落到真实文件。</p>\n",
@@ -930,7 +974,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 5,
         "version": "0.11.1",
         "date": "2026-12-07 10:58:00",
         "lead": "<p>全站十二个路由、文章 / 番剧详情页逐项过了一遍，桌面 Studio 六个页签\n全功能实测。这一版是查出来的四个真 bug 的修复，核心问题是<strong>保存动作\n污染文件</strong>：有的多出字段，有的整篇重排格式。</p>\n",
@@ -946,7 +990,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 6,
         "version": "0.11.0",
         "date": "2026-12-07 01:35:00",
         "lead": "<p>这一版多了一个<strong>装在手机上的 Studio</strong>：不是网页套壳，是一个 70KB 的\nAndroid 原生壳，网页资源全在包里，没网也能写稿。要跑构建、发布的时候\n连上电脑上的 Studio；人在外面电脑没开，就只推文章 <code>.md</code> 到 GitHub，\n让 Actions 自己构建。\n顺带把 Studio 的服务端改成能局域网访问（默认仍然只听 127.0.0.1），\n否则手机连不上。</p>\n",
@@ -974,7 +1018,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 7,
         "version": "0.10.4",
         "date": "2026-12-06 23:40:00",
         "lead": "<p>这一版是<strong>把 Studio 的六个页签逐个点了一遍之后，改掉的那些「一点就出事」的地方</strong>。\n功能都在，问题出在出错时的表现：改到一半切走、删不掉的文章、\n自动填错的年份——这些都不会报错，只是安静地把活儿弄坏。</p>\n",
@@ -994,7 +1038,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 8,
         "version": "0.10.3",
         "date": "2026-12-06 22:20:00",
         "lead": "<p>这一版全是<strong>关于图的文字</strong>：三篇实测记录的原文上线，两篇把「怎么收图、\n怎么把图变成站上资源」写成可复用的操作手册。顺带修了两处在发布过程中\n暴露出来的构建与排版问题。</p>\n",
@@ -1018,7 +1062,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 9,
         "version": "0.10.2",
         "date": "2026-12-06 21:10:00",
         "lead": "<p>这一版的两个人：<strong>关于页那本账</strong>和 <strong>Studio 的导入键</strong>。\n前者让「这一册有多重」可以翻页看细账，后者让一份躺在本地的 txt 或 md\n点一下就变成站上的文章——不用先懂 frontmatter。</p>\n",
@@ -1042,7 +1086,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 10,
         "version": "0.10.1",
         "date": "2026-12-06 12:00:00",
         "lead": "<p>这一版把上一版欠的账还了：23 张立绘的透明蒙版<strong>逐张</strong>过了一遍。\n0.10.0 里那块「立绘带浅色方底」的说明现在可以划掉了——\n不是自动抠图，是每张单独看着改，把腿、脸、枕头、裙摆逐个救回来。\n顺带把地牢本身补了几处：脸放大到看得清是谁、三层通关后能一直往下走、\n想纯玩不跳转也可以。</p>\n",
@@ -1066,7 +1110,7 @@
         ]
       },
       {
-        "chapter": 9,
+        "chapter": 11,
         "version": "0.10.0",
         "date": "2026-12-05 23:40:00",
         "lead": "<p>这一版做的是<strong>一个藏起来的导航页</strong>：不放进菜单、不进 sitemap、搜索也搜不到，\n在任意一个搜索框里输入暗号才会出现。进去以后是一格一格的地牢，\n踩在拍子上走，撞上谁就去谁家——整个站点的板块，都在里面等着被打碎。</p>\n",
@@ -1090,7 +1134,7 @@
         ]
       },
       {
-        "chapter": 10,
+        "chapter": 12,
         "version": "0.9.0",
         "date": "2026-12-04 18:05:00",
         "lead": "<p>这一版把「怎么读」交还给读者：漫画和小说都能全屏、都能上下滑，读法记在本地下次照旧。\n右下角小圆连点五次解锁的里模式，现在也能在设置里重新上锁了。</p>\n",
@@ -1110,7 +1154,7 @@
         ]
       },
       {
-        "chapter": 11,
+        "chapter": 13,
         "version": "0.8.0",
         "date": "2026-12-04 14:47:00",
         "lead": "<p>这一版的主线：<strong>网站的家底搬家了</strong>。番剧数据、封面、小说、漫画全部住进独立的数据仓库（<code>blog-data</code>），主仓库只留网页本身——GitHub Pages 1GB 的限制从此不再悬在头上。摸鱼分区新添漫画板块，Studio 学会导入小说和漫画，双人巴士整套上架。</p>\n",
@@ -1134,7 +1178,7 @@
         ]
       },
       {
-        "chapter": 12,
+        "chapter": 14,
         "version": "0.7.0",
         "date": "2026-12-04 10:45:07",
         "lead": "<p>这一版的两条主线：右下角的小家伙学会带路了，评分表「加一部」不再瞎猜封面。顺带把教程和&quot;为什么&quot;补齐了。</p>\n",
@@ -1158,7 +1202,7 @@
         ]
       },
       {
-        "chapter": 13,
+        "chapter": 15,
         "version": "0.6.0",
         "date": "2026-12-04 03:00:00",
         "lead": "<p>简介补全之后，这一版把&quot;内容之外的维护&quot;也补齐了：标题、教程、编辑器，还有一段被截断的历史。</p>\n",
@@ -1178,7 +1222,7 @@
         ]
       },
       {
-        "chapter": 14,
+        "chapter": 16,
         "version": "0.5.9",
         "date": "2026-12-04 01:45:00",
         "lead": "<p>简介补全之后顺手做的一轮站点体检，修了五个实际问题和两处体验毛刺。</p>\n",
@@ -1198,7 +1242,7 @@
         ]
       },
       {
-        "chapter": 15,
+        "chapter": 17,
         "version": "0.5.8",
         "date": "2026-12-04 01:22:29",
         "lead": "",
@@ -1218,7 +1262,7 @@
         ]
       },
       {
-        "chapter": 16,
+        "chapter": 18,
         "version": "0.5.7",
         "date": "2026-12-02 23:52:26",
         "lead": "",
@@ -1234,7 +1278,7 @@
         ]
       },
       {
-        "chapter": 17,
+        "chapter": 19,
         "version": "0.5.6",
         "date": "2026-12-02 22:22:17",
         "lead": "<p>数据合规之后的一次例行维护：把机翻推进到第 17 批，顺手清掉三处一直报警的噪音。</p>\n",
@@ -1258,7 +1302,7 @@
         ]
       },
       {
-        "chapter": 18,
+        "chapter": 20,
         "version": "0.5.5",
         "date": "2026-12-02 20:13:24",
         "lead": "<p>这一版是<strong>数据合规修复</strong>。0.5.4 之后有一批番剧简介的写入方式偏离了 0.4.8 定下的规矩，\n本次全部纠正，并把机翻管道推进到第 16 批。</p>\n",
@@ -1282,7 +1326,7 @@
         ]
       },
       {
-        "chapter": 19,
+        "chapter": 21,
         "version": "0.5.4",
         "date": "2026-12-01 22:18:03",
         "lead": "<p>这一轮全部是&quot;用起来别扭&quot;的地方：年份点不到、长列表掉帧、便签板等半天、手机上要横着拖。</p>\n",
@@ -1302,7 +1346,7 @@
         ]
       },
       {
-        "chapter": 20,
+        "chapter": 22,
         "version": "0.5.3",
         "date": "2026-12-01 21:07:40",
         "lead": "",
@@ -1314,7 +1358,7 @@
         ]
       },
       {
-        "chapter": 21,
+        "chapter": 23,
         "version": "0.5.2",
         "date": "2026-12-01 20:50:23",
         "lead": "<p>针对&quot;首屏慢 / 年表入口出现慢&quot;的一轮性能优化，外加一批动效修复。</p>\n",
@@ -1330,7 +1374,7 @@
         ]
       },
       {
-        "chapter": 22,
+        "chapter": 24,
         "version": "0.5.1",
         "date": "2026-12-01 17:54:26",
         "lead": "<p>系统性补全 <strong>2001–2011、2016–2027</strong> 年日本动画年表，<code>items</code> 从 2233 条增至 <strong>9312 条</strong>。\n规则沿用既定约束：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不自拟；Bangumi <code>summary</code> 含假名或汉字占比不达标的判为日文拒收留空。</p>\n",
@@ -1350,7 +1394,7 @@
         ]
       },
       {
-        "chapter": 23,
+        "chapter": 25,
         "version": "0.5.0",
         "date": "2026-11-30 23:45:33",
         "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
@@ -1370,7 +1414,7 @@
         ]
       },
       {
-        "chapter": 24,
+        "chapter": 26,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -1382,7 +1426,7 @@
         ]
       },
       {
-        "chapter": 25,
+        "chapter": 27,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -1406,7 +1450,7 @@
         ]
       },
       {
-        "chapter": 26,
+        "chapter": 28,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
         "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
@@ -1426,7 +1470,7 @@
         ]
       },
       {
-        "chapter": 27,
+        "chapter": 29,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -1446,7 +1490,7 @@
         ]
       },
       {
-        "chapter": 28,
+        "chapter": 30,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -1466,7 +1510,7 @@
         ]
       },
       {
-        "chapter": 29,
+        "chapter": 31,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",
@@ -1478,7 +1522,7 @@
         ]
       },
       {
-        "chapter": 30,
+        "chapter": 32,
         "version": "0.4.3",
         "date": "2026-11-29 22:21:06",
         "lead": "<p>2012 年整年入库：年表从 424 条扩到 788 条。</p>\n",
@@ -1494,7 +1538,7 @@
         ]
       },
       {
-        "chapter": 31,
+        "chapter": 33,
         "version": "0.4.2",
         "date": "2026-11-29 21:35:21",
         "lead": "<p>1995—1996 试入库完成：年表从 174 条扩到 424 条，文案管道跑通「直接复制」新流程。</p>\n",
@@ -1510,7 +1554,7 @@
         ]
       },
       {
-        "chapter": 32,
+        "chapter": 34,
         "version": "0.4.1",
         "date": "2026-11-29 20:20:11",
         "lead": "<p>年表归位为隐藏栏目，交接手册补上踩坑经验。</p>\n",
@@ -1522,7 +1566,7 @@
         ]
       },
       {
-        "chapter": 33,
+        "chapter": 35,
         "version": "0.4.0",
         "date": "2026-11-29 19:54:16",
         "lead": "<p>「十佳」谢幕，全站动漫 IP 资料库「动漫年表」登场。评分表的 174 条数据全部迁移进\n新的主数据系统——评分、别名、猜番提示、封面零丢失，此后评分表 / 抽签 / 猜番 /\n年表 / 文章引用共用同一份主数据，改一处全部同步。</p>\n",
@@ -1542,7 +1586,7 @@
         ]
       },
       {
-        "chapter": 34,
+        "chapter": 36,
         "version": "0.3.6",
         "date": "2026-11-29 15:36:50",
         "lead": "<p>右下角多了位常驻的小萝莉圆钮：点她展开径向快捷菜单，连点五下解锁&quot;里模式&quot;。\n十五张头像全部经二次筛选（非 NSFW、无具名角色、幼态可爱），素材登记在\n<code>public/art/CREDITS.md</code>。</p>\n",
@@ -1562,7 +1606,7 @@
         ]
       },
       {
-        "chapter": 35,
+        "chapter": 37,
         "version": "0.3.5",
         "date": "2026-11-29 11:56:31",
         "lead": "<p>番剧评分表从&quot;一张纯文本表&quot;变成&quot;个人藏品展厅&quot;：四种视图、统计看板、图表联动、\n行内编辑、右键标记、详情弹窗、碎片彩蛋和本地生成海报。全程零运行时第三方依赖，\n底表 <code>anime.json</code> 一个字没动——所有新标记都走本地叠加层。</p>\n",
@@ -1582,7 +1626,7 @@
         ]
       },
       {
-        "chapter": 36,
+        "chapter": 38,
         "version": "0.3.4",
         "date": "2026-11-29 11:04:04",
         "lead": "<p>番剧评分表、页面/顶栏转场、阅读器配色的一轮修复：评分列不再卡、右下角「现在看到」\n真的跟着滚动和筛选走、顶栏从中间整体飞到侧边而不是淡入淡出、阅读器默认深色。\n更新日志的时间也记到了时分秒，不再只写日期。</p>\n",
@@ -1594,7 +1638,7 @@
         ]
       },
       {
-        "chapter": 37,
+        "chapter": 39,
         "version": "0.3.3",
         "date": "2026-11-29 02:12:02",
         "lead": "<p>全站交互的一轮翻新：把&quot;点得到&quot;变成&quot;看得出会发生什么&quot;。所有动效都能在设置里关掉，\n也同时尊重系统的「减少动态效果」。</p>\n",
@@ -1614,7 +1658,7 @@
         ]
       },
       {
-        "chapter": 38,
+        "chapter": 40,
         "version": "0.3.2",
         "date": "2026-11-28 21:56:36",
         "lead": "<p>三个 bug 的修复，外加更新日志独立成页。</p>\n",
@@ -1630,7 +1674,7 @@
         ]
       },
       {
-        "chapter": 39,
+        "chapter": 41,
         "version": "0.3.1",
         "date": "2026-11-28 14:36:27",
         "lead": "<p>两轮反馈的改动合在一起：上一轮是&quot;便条真的能跨网络 / 阅读器能粘贴 / .doc 也能转&quot;，\n这一轮是&quot;猜番要有终点和夸夸 / 便条板别限条数&quot;。</p>\n",
@@ -1654,7 +1698,7 @@
         ]
       },
       {
-        "chapter": 40,
+        "chapter": 42,
         "version": "0.3.0",
         "date": "2026-11-28 04:08:03",
         "lead": "<p>一轮大改造：首页后面多出一整叠「附录」、能在线读书、多一件留言的玩具，\n外加按第四轮反馈修的三处观感。</p>\n",
@@ -1678,7 +1722,7 @@
         ]
       },
       {
-        "chapter": 41,
+        "chapter": 43,
         "version": "0.2.1",
         "date": "2026-11-27 12:54:53",
         "lead": "<p>按第三轮反馈收掉的几处&quot;突兀&quot;的地方，外加验收时发现的一个真实 bug。</p>\n",
@@ -1698,7 +1742,7 @@
         ]
       },
       {
-        "chapter": 42,
+        "chapter": 44,
         "version": "0.2.0",
         "date": "2026-11-27 10:22:24",
         "lead": "<p>按用户第二轮反馈做的一轮集中改造：删掉多余文案、给全站加背景插画、\n重做转场、补足动效、把工具箱做成四个真正能用的本地工具。</p>\n",
@@ -1722,7 +1766,7 @@
         ]
       },
       {
-        "chapter": 43,
+        "chapter": 45,
         "version": "0.1.0",
         "date": "2026-11-26 04:29:51",
         "lead": "<p>首个完整版本。从空目录到可以上线的静态博客。</p>\n",

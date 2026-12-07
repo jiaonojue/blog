@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-07T06:41:49.156Z",
+  "generatedAt": "2026-12-07T12:37:23.844Z",
   "limitBytes": 1073741824,
-  "siteBytes": 183489488,
-  "dataRepoBytes": 395410126,
+  "siteBytes": 183492860,
+  "dataRepoBytes": 395262384,
   "siteDirectories": [
     {
       "key": "anime",
@@ -34,11 +34,11 @@
     },
     {
       "key": "assets",
-      "bytes": 3893814,
+      "bytes": 3900567,
       "types": [
         {
           "key": ".js",
-          "bytes": 1779801
+          "bytes": 1787046
         },
         {
           "key": ".mjs",
@@ -50,17 +50,17 @@
         },
         {
           "key": ".css",
-          "bytes": 277974
+          "bytes": 277482
         }
       ]
     },
     {
       "key": "pagefind",
-      "bytes": 3764807,
+      "bytes": 3762437,
       "types": [
         {
           "key": ".pf_fragment",
-          "bytes": 2686107
+          "bytes": 2685949
         },
         {
           "key": ".js",
@@ -68,7 +68,7 @@
         },
         {
           "key": ".pf_index",
-          "bytes": 449160
+          "bytes": 446976
         },
         {
           "key": ".css",
@@ -80,7 +80,7 @@
         },
         {
           "key": ".pf_meta",
-          "bytes": 48490
+          "bytes": 48462
         },
         {
           "key": ".json",
@@ -90,7 +90,7 @@
     },
     {
       "key": "(root)",
-      "bytes": 1772301,
+      "bytes": 1771290,
       "types": [
         {
           "key": ".xml",
@@ -98,7 +98,7 @@
         },
         {
           "key": ".html",
-          "bytes": 539324
+          "bytes": 538313
         },
         {
           "key": ".txt",
@@ -144,15 +144,15 @@
   "dataRepoDirectories": [
     {
       "key": "images",
-      "bytes": 259805397,
+      "bytes": 259657655,
       "types": [
         {
           "key": ".webp",
-          "bytes": 259800668
+          "bytes": 259652866
         },
         {
           "key": ".json",
-          "bytes": 4729
+          "bytes": 4789
         }
       ]
     },
@@ -205,6 +205,10 @@
         {
           "key": ".md",
           "bytes": 856
+        },
+        {
+          "key": ".]",
+          "bytes": 0
         }
       ]
     }
