@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-07T12:37:23.844Z",
+  "generatedAt": "2026-12-07T14:07:20.952Z",
   "limitBytes": 1073741824,
-  "siteBytes": 183492860,
+  "siteBytes": 183485112,
   "dataRepoBytes": 395262384,
   "siteDirectories": [
     {
@@ -34,11 +34,11 @@
     },
     {
       "key": "assets",
-      "bytes": 3900567,
+      "bytes": 3902788,
       "types": [
         {
           "key": ".js",
-          "bytes": 1787046
+          "bytes": 1788907
         },
         {
           "key": ".mjs",
@@ -50,17 +50,17 @@
         },
         {
           "key": ".css",
-          "bytes": 277482
+          "bytes": 277842
         }
       ]
     },
     {
       "key": "pagefind",
-      "bytes": 3762437,
+      "bytes": 3756154,
       "types": [
         {
           "key": ".pf_fragment",
-          "bytes": 2685949
+          "bytes": 2684235
         },
         {
           "key": ".js",
@@ -68,7 +68,7 @@
         },
         {
           "key": ".pf_index",
-          "bytes": 446976
+          "bytes": 442382
         },
         {
           "key": ".css",
@@ -80,7 +80,7 @@
         },
         {
           "key": ".pf_meta",
-          "bytes": 48462
+          "bytes": 48487
         },
         {
           "key": ".json",
@@ -90,7 +90,7 @@
     },
     {
       "key": "(root)",
-      "bytes": 1771290,
+      "bytes": 1767539,
       "types": [
         {
           "key": ".xml",
@@ -98,7 +98,7 @@
         },
         {
           "key": ".html",
-          "bytes": 538313
+          "bytes": 534562
         },
         {
           "key": ".txt",
@@ -132,11 +132,11 @@
     },
     {
       "key": "data",
-      "bytes": 3536,
+      "bytes": 3601,
       "types": [
         {
           "key": ".json",
-          "bytes": 3536
+          "bytes": 3601
         }
       ]
     }
@@ -205,10 +205,6 @@
         {
           "key": ".md",
           "bytes": 856
-        },
-        {
-          "key": ".]",
-          "bytes": 0
         }
       ]
     }

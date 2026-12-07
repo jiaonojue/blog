@@ -141,6 +141,43 @@ const isPixel = computed(() => props.form === 'pixel')
   image-rendering: crisp-edges;
 }
 
+/* ── 压暗：把格子边缘融进石地 ────────────────────────────── */
+/*
+ * 【为什么需要这一层】
+ *   原图直出（带背景）铺满格子后，每格都是一块浅色方块，
+ *   九张连起来像拼贴墙，格线被图片完全盖住（站主看完截图后的判断）。
+ *
+ * 【为什么不给整张图盖一层灰】
+ *   均匀压暗会连人脸一起压灰，人物反而不突出。
+ *   这里只压四边：径向渐变中心保持全透明（人物所在），
+ *   越靠近格线越暗，到格子角上已经接近石地的深色。
+ *   于是格线重新可见，人物也因为边缘变暗而对比更强。
+ *
+ *   渐变用 ellipse 62% 60% 而不是默认的 far-corner：
+ *   默认半径会顺势就把整格都罩住，中心透明区太小；
+ *   收窄后 40% 以内完全透明（脸和身体都在这里），
+ *   左右格线约压到五成、上下格线四到五成、格角最暗。
+ *   颜色走 --bg 再混透明，和名字牌、角落提示用的是同一套底色。
+ */
+.standee::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 60% at 50% 45%,
+    transparent 40%,
+    color-mix(in srgb, var(--bg) 34%, transparent) 70%,
+    color-mix(in srgb, var(--bg) 82%, transparent) 100%
+  );
+}
+
+/* 击破时图片会飞走，压暗层跟着淡出，否则原地会剩一块黑框 */
+.standee.is-breaking::after {
+  opacity: 0;
+  transition: opacity 0.16s var(--ease-out);
+}
+
 /*
  * 呼吸浮动：幅度收到 -1.5%。
  *   原来 -4% 是在"立绘比格子高"的前提下设计的，那点位移不显眼；
