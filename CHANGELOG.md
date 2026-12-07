@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-07 13:12:57
+updated: 2026-12-07 14:46:17
 ---
 
 # 更新记录
@@ -9,6 +9,52 @@ updated: 2026-12-07 13:12:57
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
 
 ---
+
+## [0.14.0] — 2026-12-07 14:46:17
+
+把教程课表当产品验收了一遍：假设一个只会 Python 的小白从第一篇读起，
+能不能照着复刻这个站？结论是骨架完整，但有三类缺口——板块没覆盖全、
+细节随版本漂移、还藏着一个上线以来没人点破的链接 bug。这版一次修完。
+
+### 新增
+
+- **教程课表从 12 篇 4 组扩到 14 篇 5 组**（/tutorials），补齐三块：
+  - 新写**「收藏、相册、工具箱：三个内容板块的数据格式」**：
+    favorites / gallery / tools 不走文章系统，一个条目一个 md——
+    这篇把三套字段、必填表和「写了却不显示」的隐蔽坑讲全
+    （type 只认四值、group 只认四组、文件名前缀控制顺序）
+  - 新写**「更新日志与两块活页」**：changelog / now / about 三个单文件
+    的格式与脾气——CHANGELOG 四规则、秒级时间戳的作用、now 的 updated
+    靠自觉、about 的 qa / timeline 两个数据区
+  - 「怎么加一个新板块」挂进课表，自成**加板块**组收尾
+
+### 修复
+
+- **文章正文内链丢站点 base（线上点击 404）**：md 里写 `/posts/...`，
+  渲染出来的链接没带 `/blog` 前缀，线上直接落到 github.io 域根的 404 页。
+  改在渲染层统一补：新增 `scripts/lib/site-links.mjs`，构建脚本和
+  Studio 预览共用一份规则——内链拼 base（md 里保持短路径，换仓库名
+  只改 vite.config.ts 一处）、外链统一加 `target=_blank` + rel。
+  全库复扫：裸内链 0、外链 23/23 带新窗口属性
+- **文件名被误判成域名链接**：`about.md`、`now.md` 这类裸写会被
+  markdown-it 的 linkify 当成网址（http://about.md 是真实存在的域名）。
+  5 处全部包上反引号，复扫清零
+- **教程漂移 7 处**（逐项对代码/数据核实后修正）：
+  Studio 六页签 → 七页签（0.13.0 的「新建板块」没反映进去）、
+  密钥扫描 349 → 359 文件、match-index 0.8MB → 1.2MB、
+  anime:zh 改为萌娘百科搜索匹配（补中文名与中文简介，带缓存）、
+  index.json 1.8KB → 6KB、bodies 键 slug → 详情页 path、
+  repo-tour 文档表补 README / studio / ART-SOURCING /
+  anime-data-rules / how-it-works 五行
+- **隐私占位符**：repo-tour 里出现的 GitHub 用户名统一换成
+  「你的用户名」——教程面向读者，不该带站主个人信息
+
+### 验证
+
+- `npm run check` 全绿（typecheck / lint / format / 构建 9312 番剧页 / 资源校验）
+- 浏览器实测：/tutorials 课表 5 组 14 篇排版正确；详情页内链 href 带
+  /blog 前缀、点击跳转正常；changelog-now-about 页标题 code 化、
+  误判链接 0
 
 ## [0.13.0] — 2026-12-07 13:12:57
 

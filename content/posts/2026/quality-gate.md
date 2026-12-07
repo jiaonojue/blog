@@ -27,7 +27,7 @@ Python 类比：如果你在 CI 里配过 `flake8 && mypy && pytest && python se
 node scripts/check-secrets.mjs
 ```
 
-用 17 条正则扫全仓库（上次运行扫了 349 个文件），找 OpenAI / GitHub / Stripe / Anthropic 等常见密钥的格式特征。
+用 17 条正则扫全仓库（上次运行扫了 359 个文件），找 OpenAI / GitHub / Stripe / Anthropic 等常见密钥的格式特征。
 
 **防的事故**：你调试时把 `sk-xxxx` 粘进代码，忘了删就 `git push`。密钥进了 git 历史，就算下个提交删掉也删不干净——全互联网的爬虫都在盯新提交。
 

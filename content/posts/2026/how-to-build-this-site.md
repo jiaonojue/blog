@@ -232,8 +232,10 @@ for (const file of files) {
   const { data, content } = matter(raw) // data = frontmatter 字典
   const html = await md.renderAsync(content) // 正文 → HTML
 
-  posts.push({ ...data, slug: file.replace('.md', '') })
-  bodies[data.slug] = html
+  const slug = file.replace('.md', '')
+  const path = `/posts/2026/${slug}` // 详情页 URL；bodies 的键就是它
+  posts.push({ ...data, slug, path })
+  bodies[path] = html
 }
 
 writeFileSync('src/generated/content.json', JSON.stringify({ posts }))
@@ -324,7 +326,7 @@ html[data-theme='neon'] {
 
 ```
 public/data/anime/
-├── index.json      # 年份轴 + 总数 + 类型计数，1.8KB
+├── index.json      # 年份轴 + 总数 + 类型计数，6KB
 ├── latest.json     # 首屏 40 条
 ├── years/2024.json # 某一年的全部卡片
 ├── browse.json     # 全库卡片摘要，搜索时才拉（6MB）
@@ -469,7 +471,7 @@ npm run studio
 # 打开 http://127.0.0.1:4318
 ```
 
-它能改文章、改页面板块、新建和修改番剧条目（输入标题会自动去本站资料库匹配封面和简介）、把图片自动转成 WebP、跑重建命令。保存前会先把旧文件备份到 `.studio-backups/`，写文件是原子替换，写到一半断电也不会留下半个 JSON。
+它能改文章、改页面板块、一键新建主站板块（预览每个文件的改动后确认写入）、新建和修改番剧条目（输入标题会自动去本站资料库匹配封面和简介）、把图片自动转成 WebP、跑重建命令。保存前会先把旧文件备份到 `.studio-backups/`，写文件是原子替换，写到一半断电也不会留下半个 JSON。
 
 它只监听本机，没有登录系统，**不要暴露到公网**。改完仍然要自己 `git push`。
 

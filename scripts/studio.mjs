@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import matter from 'gray-matter'
 import { createAnimeMatcher } from '../src/lib/anime-match.mjs'
+import { installLinkRules } from './lib/site-links.mjs'
 import { planSection } from './section-plan.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -222,6 +223,8 @@ async function getRenderer() {
     langs: ['ts', 'js', 'json', 'vue', 'html', 'css', 'bash', 'shell', 'python', 'md', 'yaml'],
   })
   md = MarkdownItAsync({ html: true, linkify: true })
+  // 预览链接规则与构建脚本一致：内链拼 base、外链新窗口
+  installLinkRules(md)
   md.use(
     fromAsyncCodeToHtml(
       async (code, options) =>

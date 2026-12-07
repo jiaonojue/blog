@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-07T05:23:17.072Z",
+  "generatedAt": "2026-12-07T06:41:49.156Z",
   "limitBytes": 1073741824,
-  "siteBytes": 183354209,
+  "siteBytes": 183489488,
   "dataRepoBytes": 395410126,
   "siteDirectories": [
     {
       "key": "anime",
-      "bytes": 167492180,
+      "bytes": 167501492,
       "types": [
         {
           "key": ".html",
-          "bytes": 167492180
+          "bytes": 167501492
         }
       ]
     },
@@ -34,11 +34,11 @@
     },
     {
       "key": "assets",
-      "bytes": 3867711,
+      "bytes": 3893814,
       "types": [
         {
           "key": ".js",
-          "bytes": 1753698
+          "bytes": 1779801
         },
         {
           "key": ".mjs",
@@ -56,11 +56,11 @@
     },
     {
       "key": "pagefind",
-      "bytes": 3742675,
+      "bytes": 3764807,
       "types": [
         {
           "key": ".pf_fragment",
-          "bytes": 2677995
+          "bytes": 2686107
         },
         {
           "key": ".js",
@@ -68,7 +68,7 @@
         },
         {
           "key": ".pf_index",
-          "bytes": 435211
+          "bytes": 449160
         },
         {
           "key": ".css",
@@ -80,7 +80,7 @@
         },
         {
           "key": ".pf_meta",
-          "bytes": 48419
+          "bytes": 48490
         },
         {
           "key": ".json",
@@ -90,15 +90,15 @@
     },
     {
       "key": "(root)",
-      "bytes": 1766168,
+      "bytes": 1772301,
       "types": [
         {
           "key": ".xml",
-          "bytes": 1232580
+          "bytes": 1232862
         },
         {
           "key": ".html",
-          "bytes": 533473
+          "bytes": 539324
         },
         {
           "key": ".txt",
@@ -107,6 +107,16 @@
         {
           "key": "(noext)",
           "bytes": 0
+        }
+      ]
+    },
+    {
+      "key": "posts",
+      "bytes": 1023889,
+      "types": [
+        {
+          "key": ".html",
+          "bytes": 1023889
         }
       ]
     },
@@ -121,22 +131,12 @@
       ]
     },
     {
-      "key": "posts",
-      "bytes": 952292,
-      "types": [
-        {
-          "key": ".html",
-          "bytes": 952292
-        }
-      ]
-    },
-    {
       "key": "data",
-      "bytes": 3534,
+      "bytes": 3536,
       "types": [
         {
           "key": ".json",
-          "bytes": 3534
+          "bytes": 3536
         }
       ]
     }

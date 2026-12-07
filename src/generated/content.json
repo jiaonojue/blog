@@ -11,14 +11,14 @@
         "Studio",
         "写作"
       ],
-      "summary": "一个跑在本机的可视化编辑器：点选着改文章、页面、番剧，保存即写文件、自动备份。这篇带你把六个页签各走一遍最小流程，讲清楚保存时发生了什么、改坏了去哪找备份。",
+      "summary": "一个跑在本机的可视化编辑器：点选着改文章、页面、番剧，一键新建主站板块，保存即写文件、自动备份。这篇带你把七个页签各走一遍最小流程，讲清楚保存时发生了什么、改坏了去哪找备份。",
       "closing": "工具的职责是让你少记命令，不是让你少懂原理。",
       "draft": false,
       "sample": false,
       "tutorialGroup": "写作与发布",
       "tutorialOrder": 2,
-      "minutes": 3,
-      "chars": 1333,
+      "minutes": 4,
+      "chars": 1531,
       "sections": 5,
       "path": "/posts/2026/studio-desktop"
     },
@@ -62,9 +62,31 @@
       "tutorialGroup": "番剧数据",
       "tutorialOrder": 1,
       "minutes": 3,
-      "chars": 1140,
+      "chars": 1163,
       "sections": 6,
       "path": "/posts/2026/anime-data"
+    },
+    {
+      "title": "更新日志与两块活页：changelog、now、about 怎么维护",
+      "date": "2026-12-07 00:00:00",
+      "slug": "changelog-now-about",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "建站",
+        "内容"
+      ],
+      "summary": "/changelog 不是手写的页面——仓库根目录一个 CHANGELOG.md，构建时自动拆成「話」，话号、版本胶带、日期全白来。now 和 about 同理：一个 md 一块活页。这篇讲三个文件的格式和各自的脾气。",
+      "closing": "版本史写给读者，now 写给自己，about 写给第一次来的人。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "写作与发布",
+      "tutorialOrder": 5,
+      "minutes": 3,
+      "chars": 1267,
+      "sections": 5,
+      "path": "/posts/2026/changelog-now-about"
     },
     {
       "title": "看懂这个项目的文件夹",
@@ -83,10 +105,32 @@
       "sample": false,
       "tutorialGroup": "起步",
       "tutorialOrder": 2,
-      "minutes": 5,
-      "chars": 2526,
+      "minutes": 6,
+      "chars": 2738,
       "sections": 9,
       "path": "/posts/2026/repo-tour"
+    },
+    {
+      "title": "收藏、相册、工具箱：三个内容板块的数据格式",
+      "date": "2026-12-07 00:00:00",
+      "slug": "favorites-gallery-tools",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "建站",
+        "内容"
+      ],
+      "summary": "顶栏里的收藏、相册、工具箱不走文章系统——一个板块一个目录，一个条目一个 md，frontmatter 就是记录本身。这篇把三个板块的字段、必填项和「写了却不显示」的坑一次讲完。",
+      "closing": "数据格式对了，页面是白来的。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "写作与发布",
+      "tutorialOrder": 4,
+      "minutes": 3,
+      "chars": 1319,
+      "sections": 4,
+      "path": "/posts/2026/favorites-gallery-tools"
     },
     {
       "title": "手机上写稿：Studio 手机版",
@@ -144,15 +188,15 @@
         "建站",
         "板块"
       ],
-      "summary": "想给站点添一个新页面？这篇拿刚上线的教程课表当例子，把六个要动的文件按顺序列一遍——包括那个最容易漏的坑：新导航项会默认出现在顶栏，除非你多改一行。",
+      "summary": "想给站点添一个新页面？这篇拿刚上线的教程课表当例子，把六个要动的文件按顺序列一遍——包括那个最容易漏的坑：新导航项会默认出现在顶栏，除非你多改一行。懒得手改？文末还有 Studio 一键生成的捷径。",
       "closing": "加板块是体力活，难的不是写，是记全。所以有了这篇。",
       "draft": false,
       "sample": false,
       "tutorialGroup": "加板块",
       "tutorialOrder": 1,
-      "minutes": 3,
-      "chars": 1604,
-      "sections": 3,
+      "minutes": 4,
+      "chars": 1993,
+      "sections": 4,
       "path": "/posts/2026/new-section"
     },
     {
@@ -305,7 +349,7 @@
       "tutorialGroup": "起步",
       "tutorialOrder": 1,
       "minutes": 12,
-      "chars": 3978,
+      "chars": 4003,
       "sections": 11,
       "path": "/posts/2026/how-to-build-this-site"
     },

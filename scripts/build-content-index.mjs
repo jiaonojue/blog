@@ -22,6 +22,7 @@ import matter from 'gray-matter'
 import MarkdownItAsync from 'markdown-it-async'
 import { fromAsyncCodeToHtml } from '@shikijs/markdown-it/async'
 import { createHighlighter } from 'shiki'
+import { installLinkRules } from './lib/site-links.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'content')
@@ -76,19 +77,8 @@ async function highlight(code, options) {
 
 md.use(await fromAsyncCodeToHtml(highlight, { defaultLanguage: 'text', defaultColor: 'light' }))
 
-/** 外链自动加 target/rel，避免被搜索引擎当成推广链接 */
-const defaultLinkOpen =
-  md.renderer.rules.link_open ??
-  ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
-
-md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
-  const href = tokens[idx]?.attrGet('href') ?? ''
-  if (/^https?:\/\//.test(href)) {
-    tokens[idx]?.attrSet('target', '_blank')
-    tokens[idx]?.attrSet('rel', 'noopener noreferrer')
-  }
-  return defaultLinkOpen(tokens, idx, options, env, self)
-}
+/** 内链拼 base（md 里写短路径）、外链加 target/rel——规则与 studio 预览共用一份 */
+installLinkRules(md)
 
 /** 给所有标题加 id，文章页的侧边目录靠它跳转 */
 md.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {

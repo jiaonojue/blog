@@ -22,7 +22,7 @@ data-repo/data/anime/
 ├── latest.json     最近 40 条（首页用）
 ├── years/          按年份分好的派生文件（年表年份轴用）
 ├── browse.json     浏览数据
-└── match-index.json  搜索匹配索引（minified，约 0.8MB）
+└── match-index.json  搜索匹配索引（minified，约 1.2MB）
 ```
 
 **关键分工：`items/` 是源头，其余全是派生品。** Python 类比：`items/` 是你的 SQLite 主表，其余全是 `SELECT` 出来的视图——改数据只改主表，然后重跑生成器，视图自动更新。手改视图，下次重建就没了。
@@ -50,12 +50,12 @@ data-repo/data/anime/
 
 ```bash
 npm run anime:fetch    # 抓原始数据（AniList GraphQL，带限速器防 429）
-npm run anime:zh       # 补中文名（Bangumi name_cn → bangumi-data → manami 依次兜底）
+npm run anime:zh       # 按原名搜萌娘百科，补中文名与中文简介（有缓存，断了可续跑）
 npm run anime:items    # 按年份聚合、拆条、生成 items/*.json
 npm run anime:build    # 从 items 重建全部派生文件
 ```
 
-两条硬规矩（也是站规）：**标题必须是中文名**（多来源依次兜底），**简介必须是复制来的现成中文原文**（不许自己概括，机翻要打标记）。
+两条硬规矩（也是站规）：**标题必须是中文名**（萌娘百科搜索匹配，缓存里保留候选名单，匹配错了站主复核时手改），**简介必须是复制来的现成中文原文**（不许自己概括，机翻要打标记）。
 
 ## 匹配层是纯函数
 
