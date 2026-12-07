@@ -118,6 +118,17 @@ function ensureDir(p) {
 
 function atomicWrite(file, content) {
   ensureDir(dirname(file))
+  /*
+   * 保持文件原来的换行风格。
+   *
+   * 数据仓库在 Windows 上 checkout 出来是 CRLF（core.autocrlf=true），
+   * 而这里拼出来的内容全是 LF。直接写会把整篇行尾换掉 —— git 于是把
+   * 文件标成已修改，实际内容一个字没变。用户看到"点了一次保存就脏了"。
+   */
+  if (existsSync(file) && !content.includes('\r\n')) {
+    const old = readFileSync(file, 'utf8')
+    if (old.includes('\r\n')) content = content.replace(/\n/g, '\r\n')
+  }
   const tmp = `${file}.studio-tmp-${process.pid}`
   writeFileSync(tmp, content, 'utf8')
   renameSync(tmp, file)
@@ -135,8 +146,30 @@ function backup(absFile) {
 }
 
 async function formatFile(abs) {
-  // 保持仓库统一的 Prettier 格式：避免编辑器保存后 tags 被展开成多行、
-  // 后续 git diff 里全是无关的格式噪音。失败不影响保存。
+  /*
+   * 数据仓库（data-repo）的文件单独走一条路。
+   *
+   * 那边的数组惯例是「短就单行」："tags": ["音乐", "乐队"]，超长才换行。
+   * 而 JSON.stringify(item, null, 2) 会把所有数组都拆成多行，所以存完
+   * 必须再收一次。
+   *
+   * 不能用 CLI：.prettierignore 里排除了整个 data-repo（它是独立 git
+   * 仓库，不想让根目录的 npm run format 去动它），CLI 会静默跳过 ——
+   * 结果就是"每次保存都多出一堆无关 diff"。JS API 不受 ignore 约束。
+   */
+  if (abs.startsWith(DATA_REPO + sep)) {
+    const prettier = await import('prettier')
+    const opts = await prettier.resolveConfig(abs)
+    const text = readFileSync(abs, 'utf8')
+    /*
+     * endOfLine 强制 'auto'：数据仓库在 Windows 上 checkout 出来是 CRLF，
+     * 而 .prettierrc 里写的是 'lf'。照配置走会把整个文件的行尾换掉，
+     * 于是"没改内容"也显示成整篇重写。auto 会保持文件原来的风格。
+     */
+    const out = await prettier.format(text, { ...opts, endOfLine: 'auto', filepath: abs })
+    if (out !== text) writeFileSync(abs, out)
+    return
+  }
   await runProcess('npx', ['prettier', '--write', '--log-level', 'silent', abs], 60000)
 }
 
@@ -465,10 +498,19 @@ async function apiPages(req, res) {
   )
   json(res, 200, {
     ok: true,
-    pages: files.map((f) => ({
-      path: relative(CONTENT, f).replace(/\\/g, '/'),
-      title: matter(readFileSync(f, 'utf8')).data.title ?? '',
-    })),
+    pages: files.map((f) => {
+      const rel = relative(CONTENT, f).replace(/\\/g, '/')
+      const data = matter(readFileSync(f, 'utf8')).data
+      /*
+       * 不同板块的 frontmatter 字段不一样：
+       *   普通页面 → title
+       *   tools/*  → name（它是一个工具条目，不是文章）
+       *   now.md   → 连标题都没有，只有 updated
+       * 以前只看 title，后两类在列表里就直接显示路径了。
+       */
+      const title = data.title || data.name || rel.replace(/\.md$/, '')
+      return { path: rel, title: String(title) }
+    }),
   })
 }
 

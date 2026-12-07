@@ -965,7 +965,8 @@
             }
             const d = await api('/api/page?path=' + encodeURIComponent(btn.dataset.path))
             $('page-path').value = d.path
-            $('page-title').textContent = d.path
+            // 标题显示条目名而不是路径：tools/* 的标题在 name 字段里
+            $('page-title').textContent = btn.querySelector('.t').textContent
             $('page-body').value = d.content
             $('page-render').innerHTML = '<p class="muted">点「预览」查看渲染结果。</p>'
             pageDirty = false
@@ -1051,7 +1052,13 @@
         $('a-original').value = item.originalTitle || ''
         $('a-tags').value = (item.tags || []).join(', ')
         $('a-cover').value = item.cover || ''
-        $('a-media').value = (item.media || ['动漫']).join(', ')
+        /*
+         * media：老条目大多没有这个字段（它是后来加的）。
+         * 读入时不要补默认值 —— 补了就会在保存时写回磁盘，
+         * 于是每点一次保存，JSON 就凭空多出一个 media。
+         * 缺就不显示，用户真填了才写。
+         */
+        $('a-media').value = (item.media || []).join(', ')
         $('a-studio').value = item.studio || ''
         $('a-summary').value = item.summary || ''
         $('a-introduction').value = item.introduction || ''
@@ -1227,6 +1234,10 @@
             return toast('JSON 解析失败：' + err.message, 'err')
           }
         } else {
+          const media = $('a-media')
+            .value.split(/[,，]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
           item = {
             ...currentAnime,
             id: $('a-id').value.trim().toLowerCase(),
@@ -1240,15 +1251,18 @@
               .map((s) => s.trim())
               .filter(Boolean),
             cover: $('a-cover').value.trim(),
-            media: $('a-media')
-              .value.split(/[,，]/)
-              .map((s) => s.trim())
-              .filter(Boolean),
             studio: $('a-studio').value.trim(),
             summary: $('a-summary').value,
             introduction: $('a-introduction').value,
             note: $('a-note').value,
           }
+          /*
+           * media 只在两种情况下写：
+           *   1. 原条目本来就有这个字段（保持原样或按用户改的覆盖）
+           *   2. 用户这次真的填了内容
+           * 否则不写 —— 老条目不因为"点了一次保存"就多出一个空字段。
+           */
+          if ('media' in currentAnime || media.length) item.media = media
         }
         $('anime-save').disabled = true
         try {
