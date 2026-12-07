@@ -11,6 +11,8 @@ notes:
     text: 只有这一步是必须的
   - after: 5
     text: 这个字段决定文章进哪个版块
+tutorialGroup: 写作与发布
+tutorialOrder: 1
 ---
 
 这个站的内容全都在 `content/` 文件夹里，没有一个字写在代码里。加文章就是加一个 `.md` 文件，保存之后刷新浏览器就能看到。

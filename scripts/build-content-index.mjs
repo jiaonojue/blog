@@ -235,6 +235,10 @@ async function loadPosts() {
           : undefined,
         draft: data.draft === true,
         sample: data.sample === true,
+        // 教程板块（/tutorials）：写了 tutorialGroup 的文章会收进那里。
+        // tutorialOrder 是组内顺序，没写就按日期排（老文章当先修课）
+        tutorialGroup: data.tutorialGroup ? String(data.tutorialGroup) : undefined,
+        tutorialOrder: Number.isInteger(data.tutorialOrder) ? data.tutorialOrder : undefined,
         minutes: readingMinutes(content),
         // 奥付卡片用的两个真值，见上面的 measureBody()
         chars,

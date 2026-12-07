@@ -58,7 +58,9 @@ export const DEFAULTS: Settings = {
   siteSize: true,
   sizeRepo: 'site',
   fabMenu: true,
-  hiddenNav: ['tools', 'now', 'credits'],
+  // 顶栏只放 5 个主页面；其余入口走 FAB 板块面板，想要的人可在设置里勾出来。
+  // 注意：新加 navItems 时要同步在这里补 key，否则它会默认出现在顶栏
+  hiddenNav: ['tools', 'tutorials', 'now', 'credits'],
 }
 
 const STORAGE_KEY = 'site:settings:v1'

@@ -43,6 +43,7 @@ import {
   LayoutList,
   BarChart3,
   Info,
+  GraduationCap,
   X,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
@@ -295,6 +296,7 @@ const NAV_ICONS = {
   manga: BookImage,
   scroll: ScrollText,
   info: Info,
+  graduation: GraduationCap,
 } as const
 
 function iconOf(s: SiteSection) {

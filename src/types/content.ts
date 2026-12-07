@@ -21,6 +21,10 @@ export interface Post {
   notes?: { after: number; text: string }[]
   draft: boolean
   sample: boolean
+  /** 教程分组名；写了就收进 /tutorials 页的对应组 */
+  tutorialGroup?: string
+  /** 组内顺序号，没写按日期排（老文章当先修课） */
+  tutorialOrder?: number
   /** 预计阅读时长（分钟） */
   minutes: number
   /** 正文非空白字数（不含代码块），构建期算好，奥付卡片用 */

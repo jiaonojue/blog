@@ -75,6 +75,7 @@ export const navItems = [
   { key: 'gallery', label: '相册', path: '/gallery', visible: true },
   { key: 'about', label: '关于', path: '/about', visible: true },
   { key: 'tools', label: '工具箱', path: '/tools', visible: false },
+  { key: 'tutorials', label: '建站教程', path: '/tutorials', visible: false },
   { key: 'now', label: 'Now', path: '/now', visible: false },
   { key: 'credits', label: '素材来源', path: '/credits', visible: false },
 ] as const
@@ -223,6 +224,7 @@ export const siteSections: readonly SiteSection[] = [
   { key: 'posts', label: '全部文章', group: '页面', path: '/posts', icon: 'pen' },
   { key: 'favorites', label: '收藏', group: '页面', path: '/favorites', icon: 'star' },
   { key: 'gallery', label: '相册', group: '页面', path: '/gallery', icon: 'image' },
+  { key: 'tutorials', label: '建站教程', group: '页面', path: '/tutorials', icon: 'graduation' },
   { key: 'changelog', label: '更新日志', group: '页面', path: '/changelog', icon: 'scroll' },
   { key: 'about', label: '关于', group: '页面', path: '/about', icon: 'info' },
 ] as const

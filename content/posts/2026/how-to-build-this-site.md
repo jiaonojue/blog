@@ -5,6 +5,8 @@ category: tech
 tags: [教程, Vue, 建站, 部署]
 summary: 不需要先学完 JavaScript。这篇按"先跑起来、再拆开看"的顺序，把这个站从空文件夹到 GitHub Pages 的每一步写清楚：每段代码做什么、为什么这么写、坏了先看哪里。
 closing: 先让它跑，再让它好看。顺序反了，两件事都做不成。
+tutorialGroup: 起步
+tutorialOrder: 1
 ---
 
 这篇教程假设你只会 Python：知道 `list`、`dict`、函数、`pip install`，没写过前端。下面每个概念都会先给一个 Python 类比，再落到这个站真实的文件和代码。

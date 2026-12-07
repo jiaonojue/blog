@@ -74,6 +74,7 @@ function buildSitemap() {
     '/gallery',
     '/anime',
     '/tools',
+    '/tutorials',
     '/now',
     '/about',
     '/changelog',

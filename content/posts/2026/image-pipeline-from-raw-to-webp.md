@@ -5,6 +5,8 @@ category: tech
 tags: [教程, 图片, WebP, 维护]
 summary: 下载下来的是 3000px 的 PNG，站上要的是 1200×675 的 WebP。中间隔着一次缩放、一次裁剪、一次体积压缩和一次来源登记。这篇把这个站真实的 images 脚本逐段拆开，顺带列出三个最容易出错的点。
 closing: 图不是「放上去」就行，是「缩到刚好」才算完。
+tutorialGroup: 图片管道
+tutorialOrder: 2
 ---
 
 这个站上的每一张插图都走同一条流水线：原图放在 `raw/`，脚本按用途缩成固定尺寸并转成 WebP，成品落在 `public/art/`，最后在 `CREDITS.md` 登记一行来源。跑 `npm run images` 一条命令，跑 `npm run check:assets` 一条校验。

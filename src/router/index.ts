@@ -52,6 +52,18 @@ const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/Tools.vue'),
   },
   {
+    /**
+     * 建站教程课表。
+     *
+     * 内容不是独立格式：教程就是文章，frontmatter 里写了
+     * tutorialGroup 的会被 /tutorials 按组收进课表。
+     * 点进单篇还是 PostDetail，目录、高亮、批注都是现成的。
+     */
+    path: '/tutorials',
+    name: 'tutorials',
+    component: () => import('@/pages/Tutorials.vue'),
+  },
+  {
     path: '/now',
     name: 'now',
     component: () => import('@/pages/Now.vue'),

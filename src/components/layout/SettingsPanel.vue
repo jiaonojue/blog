@@ -34,7 +34,7 @@ function toggleNav(key: string) {
     : [...hidden, key]
 }
 
-const version = '0.11.1'
+const version = '0.12.0'
 
 /* ── FAB 彩蛋的重新上锁 ────────────────────────────────────
  * 右下角小圆连点五次解锁的里模式，钥匙存在 localStorage。
