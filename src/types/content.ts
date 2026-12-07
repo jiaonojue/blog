@@ -25,6 +25,8 @@ export interface Post {
   tutorialGroup?: string
   /** 组内顺序号，没写按日期排（老文章当先修课） */
   tutorialOrder?: number
+  /** 索引型板块的收录标记（Studio「板块」页签生成的页面按它收文章） */
+  sectionGroup?: string
   /** 预计阅读时长（分钟） */
   minutes: number
   /** 正文非空白字数（不含代码块），构建期算好，奥付卡片用 */

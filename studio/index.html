@@ -313,6 +313,7 @@
       <nav id="tabs">
         <button data-tab="posts" class="on">文章</button>
         <button data-tab="pages">页面 / 板块</button>
+        <button data-tab="section">新建板块</button>
         <button data-tab="anime">番剧</button>
         <button data-tab="upload">图片</button>
         <button data-tab="shelf">书架</button>
@@ -403,6 +404,94 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 新建板块 -->
+      <section id="tab-section" hidden>
+        <div class="grid">
+          <div class="panel">
+            <div class="panel-head"><h2>新建板块</h2></div>
+            <div class="editor">
+              <p class="muted">
+                一键生成主站新板块的全套六件：页面 vue、路由、顶栏 + 页脚入口、hiddenNav、图标表、sitemap。
+                先预览每个文件的改动，点「确认写入」才落盘（被编辑的文件自动备份）。
+              </p>
+              <div class="split">
+                <label>
+                  板块标识 key（小写英文，如 games）
+                  <input id="section-key" placeholder="games" />
+                </label>
+                <label>
+                  显示名（≤12 字）
+                  <input id="section-label" placeholder="游戏" />
+                </label>
+              </div>
+              <div class="row">
+                <label>
+                  一句话描述（可选，页面 SEO 与导航提示用）
+                  <input id="section-desc" placeholder="我常玩的游戏记录" />
+                </label>
+              </div>
+              <div class="row">
+                <label>
+                  形态
+                  <select id="section-form">
+                    <option value="blank" selected>空白单页（内容写在 vue 里）</option>
+                    <option value="index">文章索引型（像 /tutorials 收一组文章）</option>
+                  </select>
+                </label>
+              </div>
+              <div id="section-index-only" hidden>
+                <div class="split">
+                  <label>
+                    收录分组 group（文章 frontmatter 写 sectionGroup: 这个值）
+                    <input id="section-group" placeholder="留空则与显示名相同" />
+                  </label>
+                  <label>
+                    文章分类 category
+                    <select id="section-category">
+                      <option value="tech" selected>tech · 技术</option>
+                      <option value="essay">essay · 随笔</option>
+                      <option value="fragment">fragment · 碎碎念</option>
+                      <option value="anime">anime · 番剧</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="muted">
+                  索引型会同时生成一篇开篇文（自动带上 sectionGroup），写入后自动重建内容索引。
+                </p>
+              </div>
+              <div class="split">
+                <label>
+                  路径（可选，默认 /key）
+                  <input id="section-path" placeholder="/games" />
+                </label>
+                <label>
+                  图标（可选，默认 sparkles；下拉里是现成图标）
+                  <input id="section-icon" list="section-icon-list" placeholder="sparkles" />
+                  <datalist id="section-icon-list">
+                    <option value="home"></option><option value="pen"></option>
+                    <option value="star"></option><option value="image"></option>
+                    <option value="sparkles"></option><option value="list"></option>
+                    <option value="chart"></option><option value="book"></option>
+                    <option value="game"></option><option value="dice"></option>
+                    <option value="calendar"></option><option value="note"></option>
+                    <option value="manga"></option><option value="scroll"></option>
+                    <option value="info"></option><option value="graduation"></option>
+                  </datalist>
+                </label>
+              </div>
+              <div class="row">
+                <button class="btn" id="section-plan">生成预览</button>
+                <button class="btn primary" id="section-apply" disabled>确认写入</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2 id="section-out-title">改动预览</h2></div>
+            <pre class="build-out" id="section-out">填好左侧表单，点「生成预览」。</pre>
           </div>
         </div>
       </section>
@@ -668,7 +757,7 @@
           document
             .querySelectorAll('#tabs button')
             .forEach((b) => b.classList.toggle('on', b === btn))
-          ;['posts', 'pages', 'anime', 'upload', 'shelf', 'build'].forEach((t) => {
+          ;['posts', 'pages', 'section', 'anime', 'upload', 'shelf', 'build'].forEach((t) => {
             $('tab-' + t).hidden = t !== btn.dataset.tab
           })
         }
@@ -997,6 +1086,124 @@
           $('page-render').innerHTML = await renderMarkdown($('page-body').value)
         } catch (err) {
           toast(err.message, 'err')
+        }
+      }
+
+      /* ── 新建板块（先预览再写入）─────────────────────────
+       *
+       * 两段式：plan 只算不动文件，apply 才落盘。
+       * 预览后表单一旦有改动就不许直接 apply——apply 是把
+       * 当时的表单原样重发给后端重算的，输入变了产物就变了，
+       * 必须重新生成预览，保证"看到的就是要写的"。
+       */
+      let sectionPlan = null
+
+      $('section-form').onchange = () => {
+        $('section-index-only').hidden = $('section-form').value !== 'index'
+      }
+
+      function sectionInput() {
+        const label = $('section-label').value.trim()
+        return {
+          key: $('section-key').value.trim().toLowerCase(),
+          label,
+          desc: $('section-desc').value.trim(),
+          form: $('section-form').value,
+          group: $('section-group').value.trim() || label,
+          category: $('section-category').value,
+          path: $('section-path').value.trim(),
+          icon: $('section-icon').value.trim(),
+        }
+      }
+
+      function renderSectionPreview(plan) {
+        $('section-out-title').textContent = `改动预览（${plan.files.length} 个文件）`
+        $('section-out').textContent = plan.files
+          .map((f) => {
+            const badge = f.action === 'create' ? '新建' : '编辑'
+            const body = (f.lines || f.content.split('\n'))
+              .map((l) => '+ ' + l)
+              .join('\n')
+            return `〔${badge}〕${f.file}\n  ${f.desc}\n${body}`
+          })
+          .join('\n\n')
+      }
+
+      $('section-plan').onclick = async () => {
+        const input = sectionInput()
+        if (!input.key) return toast('先填板块标识 key', 'err')
+        if (!input.label) return toast('先填显示名', 'err')
+        const btn = $('section-plan')
+        btn.disabled = true
+        $('section-apply').disabled = true
+        $('section-out').textContent = '正在生成预览…'
+        try {
+          const plan = await api('/api/section/plan', {
+            method: 'POST',
+            body: JSON.stringify(input),
+          })
+          sectionPlan = { input, plan }
+          renderSectionPreview(plan)
+          $('section-apply').disabled = false
+          toast(`预览生成：${plan.files.length} 个文件，检查后点「确认写入」`, 'ok')
+        } catch (err) {
+          sectionPlan = null
+          $('section-out-title').textContent = '改动预览'
+          $('section-out').textContent = '生成失败：' + err.message
+          toast(err.message, 'err')
+        } finally {
+          btn.disabled = false
+        }
+      }
+
+      $('section-apply').onclick = async () => {
+        if (!sectionPlan) return toast('先生成预览', 'err')
+        // 预览后表单被动过就拒绝：写进磁盘的必须和预览里看到的完全一致
+        if (JSON.stringify(sectionInput()) !== JSON.stringify(sectionPlan.input)) {
+          sectionPlan = null
+          $('section-apply').disabled = true
+          return toast('表单在预览后有改动，请重新「生成预览」', 'err')
+        }
+        if (!confirm('按预览写入这些文件？\n被编辑的文件会先备份到 .studio-backups/。')) return
+        const btn = $('section-apply')
+        btn.disabled = true
+        $('section-out').textContent = '正在写入…'
+        try {
+          const data = await api('/api/section/apply', {
+            method: 'POST',
+            body: JSON.stringify(sectionPlan.input),
+          })
+          let out = data.written
+            .map(
+              (w) =>
+                `已${w.action === 'create' ? '新建' : '编辑'} ${w.file}` +
+                (w.backup ? `\n  备份：${w.backup}` : '') +
+                (w.formatError ? `\n  ⚠ prettier 格式化失败：${w.formatError}` : ''),
+            )
+            .join('\n')
+          if (data.form === 'index') {
+            out += '\n\n正在重建内容索引…'
+            $('section-out').textContent = out
+            try {
+              const build = await api('/api/build', {
+                method: 'POST',
+                body: JSON.stringify({ task: 'index' }),
+              })
+              out += build.ok ? '\n内容索引已重建。' : '\n⚠ 索引重建失败，去「构建」页签看日志。'
+            } catch (err) {
+              out += '\n⚠ 索引重建失败：' + err.message
+            }
+          }
+          $('section-out').textContent = out
+          sectionPlan = null
+          $('section-apply').disabled = true
+          toast(`已写入 ${data.written.length} 个文件，刷新站点即可看到新板块`, 'ok')
+          await loadPages()
+        } catch (err) {
+          $('section-out').textContent = '写入失败：' + err.message
+          toast(err.message, 'err')
+        } finally {
+          btn.disabled = false
         }
       }
 

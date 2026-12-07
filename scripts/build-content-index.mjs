@@ -239,6 +239,9 @@ async function loadPosts() {
         // tutorialOrder 是组内顺序，没写就按日期排（老文章当先修课）
         tutorialGroup: data.tutorialGroup ? String(data.tutorialGroup) : undefined,
         tutorialOrder: Number.isInteger(data.tutorialOrder) ? data.tutorialOrder : undefined,
+        // 索引型板块（Studio「板块」页签生成）：sectionGroup 是通用收录标记，
+        // 和 tutorialGroup 并存——教程课表专用后者，新建板块用前者。
+        sectionGroup: data.sectionGroup ? String(data.sectionGroup) : undefined,
         minutes: readingMinutes(content),
         // 奥付卡片用的两个真值，见上面的 measureBody()
         chars,

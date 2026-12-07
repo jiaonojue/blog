@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import matter from 'gray-matter'
 import { createAnimeMatcher } from '../src/lib/anime-match.mjs'
+import { planSection } from './section-plan.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'content')
@@ -1017,6 +1018,59 @@ async function apiShelfDelete(req, res) {
   json(res, 200, { ok: true, backup: bak, remaining: books.length })
 }
 
+/* ── 一键创建板块：plan 预览 → apply 落盘 ───────────────────
+ *
+ * 生成逻辑全部在 scripts/section-plan.mjs（纯函数层）：
+ * planSection(root, input) 返回每个文件改什么、插在哪、插什么行。
+ * 同样输入永远得到同样输出，所以 plan 给用户看，apply 用相同
+ * 参数重算一遍再写盘——两边不会不一致。
+ *
+ * apply 的写盘顺序：编辑型文件先 backup() 再 atomicWrite()，
+ * 新建文件直接 atomicWrite()；全部写完逐个 formatFile() 过一遍
+ * prettier，风格和仓库其余部分保持一致。
+ */
+async function apiSectionPlan(req, res) {
+  const body = await readBody(req)
+  const result = planSection(ROOT, body)
+  if (!result.ok) return fail(res, 400, result.error)
+  json(res, 200, result)
+}
+
+async function apiSectionApply(req, res) {
+  const body = await readBody(req)
+  const result = planSection(ROOT, body)
+  if (!result.ok) return fail(res, 400, result.error)
+
+  const written = []
+  try {
+    for (const f of result.files) {
+      const abs = join(ROOT, f.file)
+      let backupPath = null
+      if (f.action === 'edit' && existsSync(abs)) backupPath = backup(abs)
+      atomicWrite(abs, f.content)
+      written.push({ file: f.file, action: f.action, backup: backupPath })
+    }
+    // 格式化放最后：某个文件格式化失败不应该挡住其余文件
+    for (const f of result.files) {
+      try {
+        await formatFile(join(ROOT, f.file))
+      } catch (err) {
+        written.find((w) => w.file === f.file).formatError = String(err.message || err)
+      }
+    }
+  } catch (err) {
+    return fail(
+      res,
+      500,
+      `写入中途失败（${written.length}/${result.files.length} 个文件），` +
+        '请查看 git status / .studio-backups/ 回滚：' +
+        (err.message || err),
+      { written },
+    )
+  }
+  json(res, 200, { ok: true, written, form: result.form, path: result.path })
+}
+
 /* ── 路由 ───────────────────────────────────────────────── */
 
 const server = createServer(async (req, res) => {
@@ -1084,6 +1138,10 @@ const server = createServer(async (req, res) => {
       return await apiImport(req, res, url, 'manga')
     if (req.method === 'DELETE' && url.pathname === '/api/shelf')
       return await apiShelfDelete(req, res)
+    if (req.method === 'POST' && url.pathname === '/api/section/plan')
+      return await apiSectionPlan(req, res)
+    if (req.method === 'POST' && url.pathname === '/api/section/apply')
+      return await apiSectionApply(req, res)
     const animeMatch = url.pathname.match(/^\/api\/anime\/([a-z0-9][a-z0-9-]*)$/)
     if (animeMatch) {
       if (req.method === 'GET') return await apiAnimeGet(req, res, animeMatch[1])
