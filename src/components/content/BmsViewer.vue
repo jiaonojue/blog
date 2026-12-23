@@ -37,6 +37,7 @@ import {
   loadBmsIndex,
   loadParsedChart,
   localAudioCount,
+  pendingBmsFile,
   registerLocalAudioFiles,
   registerLocalChart,
   resolveChartAudio,
@@ -198,6 +199,9 @@ const play = reactive<BmsPlayState>({
   t: 0,
   playing: false,
   speed: 1,
+  rate: 1,
+  loopA: null,
+  loopB: null,
   combo: 0,
   maxCombo: 0,
   flash: [],
@@ -205,6 +209,22 @@ const play = reactive<BmsPlayState>({
   manual: false,
   judge: { perfect: 0, great: 0, good: 0, miss: 0, score: 0 },
   lastJudge: null,
+})
+
+const loopInputA = ref('')
+const loopInputB = ref('')
+
+const activeLoopRange = computed(() => {
+  const c = activeChart.value
+  if (!c || play.loopA === null || play.loopB === null || play.loopB < play.loopA) return null
+  const a = clamp(play.loopA, 1, c.measureCount)
+  const b = clamp(play.loopB, a, c.measureCount)
+  return {
+    a,
+    b,
+    tStart: c.timeAtTick((a - 1) * TPM),
+    tEnd: Math.min(c.totalTime, c.timeAtTick(b * TPM)),
+  }
 })
 
 const seekProgress = ref(0)
@@ -329,11 +349,21 @@ function openSingleAudioFile(file: File) {
   statusText.value = `已载入音频文件：${file.name}`
 }
 
+function applyAudioPlaybackRate(a: HTMLAudioElement) {
+  const r = clamp(play.rate, 0.25, 2)
+  if (Math.abs(a.playbackRate - r) > 0.005) a.playbackRate = r
+  // 变速不变调：0.5× / 0.75× 慢练时不变成怪声低音
+  const ext = a as unknown as Record<string, unknown>
+  if ('preservesPitch' in ext) ext.preservesPitch = true
+  else if ('webkitPreservesPitch' in ext) ext.webkitPreservesPitch = true
+}
+
 function syncAudio(force = false) {
   const a = audioEl
   if (!a || !audioLoaded.value || a.readyState < 2) return
   const v = audioVolume.value / 100
   if (Math.abs(a.volume - v) > 0.01) a.volume = v
+  applyAudioPlaybackRate(a)
   if (play.playing && !play.finished && mode.value === 'preview') {
     if (a.paused) a.play().catch(() => {})
   } else if (!a.paused) {
@@ -344,6 +374,84 @@ function syncAudio(force = false) {
       a.currentTime = Math.max(0, play.t - audioOffset.value / 1000)
     } catch {
       /* 音频未就绪时忽略 seek */
+    }
+  }
+}
+
+function setPlaybackRate(r: number) {
+  play.rate = r
+  if (audioEl) applyAudioPlaybackRate(audioEl)
+  statusText.value =
+    r === 1
+      ? '曲速已恢复 1× 原速。'
+      : `曲速已设为 ${r}×（音频与音符下落同步放慢/加速，变速不变调；可搭配「流速」调节音符间距）。`
+  if (mode.value === 'preview') renderPreviewOnce()
+}
+
+/* ── A-B 小节区间循环练癖器 ─────────────────────────────── */
+
+function applyLoopInputs() {
+  const c = activeChart.value
+  if (!c) return
+  const a = parseInt(loopInputA.value, 10)
+  const b = parseInt(loopInputB.value, 10)
+  if (!Number.isFinite(a) || !Number.isFinite(b)) {
+    play.loopA = null
+    play.loopB = null
+    requestMinimapPaint()
+    return
+  }
+  const sa = clamp(Math.min(a, b), 1, c.measureCount)
+  const sb = clamp(Math.max(a, b), sa, c.measureCount)
+  play.loopA = sa
+  play.loopB = sb
+  loopInputA.value = String(sa)
+  loopInputB.value = String(sb)
+  const tStart = c.timeAtTick((sa - 1) * TPM)
+  if (mode.value === 'preview' && (play.t < tStart || play.t > c.timeAtTick(sb * TPM))) {
+    seekTo(tStart)
+    renderPreviewOnce()
+  }
+  requestMinimapPaint()
+  statusText.value = `已开启区间循环练谱：第 ${sa} ~ ${sb} 小节（到达第 ${sb} 小节末自动跳回重练）`
+}
+
+function markLoopPoint(which: 'A' | 'B') {
+  const c = activeChart.value
+  if (!c) return
+  const curMeas = clamp(Math.floor(c.tickAtTime(play.t) / TPM) + 1, 1, c.measureCount)
+  if (which === 'A') {
+    loopInputA.value = String(curMeas)
+    if (!loopInputB.value || Number(loopInputB.value) < curMeas) {
+      loopInputB.value = String(Math.min(c.measureCount, curMeas + 4))
+    }
+  } else {
+    loopInputB.value = String(curMeas)
+    if (!loopInputA.value || Number(loopInputA.value) > curMeas) {
+      loopInputA.value = String(Math.max(1, curMeas - 4))
+    }
+  }
+  applyLoopInputs()
+}
+
+function clearLoopRange() {
+  play.loopA = null
+  play.loopB = null
+  loopInputA.value = ''
+  loopInputB.value = ''
+  requestMinimapPaint()
+  if (mode.value === 'preview') renderPreviewOnce()
+  statusText.value = '已关闭 A–B 区间循环。'
+}
+
+function resetLoopWindowNotes(tStart: number, tEnd: number) {
+  const c = activeChart.value
+  if (!c) return
+  for (const lane of c.lanes) {
+    for (const note of lane.notes) {
+      if (note.time >= tStart - 0.02 && note.time <= tEnd + 0.02) {
+        note.state = 0
+      }
     }
   }
 }
@@ -409,6 +517,7 @@ const chartMetaSummary = computed(() => {
     longs: c.longCount,
     dur: fmtTime(c.totalTime),
     measures: c.measureCount,
+    peakNps: c.peakNps,
   }
 })
 
@@ -447,6 +556,7 @@ function requestMinimapPaint() {
         dir.value,
         scrollWrapEl.value,
         getPalette(),
+        activeLoopRange.value,
       )
     }
   })
@@ -490,7 +600,15 @@ function layoutOverview(fast = false) {
     drawHoverOverlay(hoverCanvasEl.value, chart, hoverTarget, layout, ppm.value, palette)
   }
   if (minimapEl.value && minimapCache) {
-    drawMinimap(minimapEl.value, minimapCache, chart, dir.value, scrollWrap, palette)
+    drawMinimap(
+      minimapEl.value,
+      minimapCache,
+      chart,
+      dir.value,
+      scrollWrap,
+      palette,
+      activeLoopRange.value,
+    )
   }
 }
 
@@ -709,13 +827,19 @@ function manualPress(laneIdx: number) {
   const lane = chart?.lanes[laneIdx]
   if (!lane) return
 
+  // 按当前曲速倍率折算真实反应窗口（保证 0.5× 慢练时依然是 ±45/90/160ms 真实手感）
+  const rateScale = clamp(play.rate, 0.25, 2)
+  const wGood = JUDGE_GOOD * rateScale
+  const wGreat = JUDGE_GREAT * rateScale
+  const wPerf = JUDGE_PERFECT * rateScale
+
   let best = null as (typeof lane.notes)[number] | null
   let bestD = Infinity
   for (const note of lane.notes) {
     if (note.state) continue
     const d = note.time - play.t
-    if (d < -JUDGE_GOOD) continue
-    if (d > JUDGE_GOOD) break
+    if (d < -wGood) continue
+    if (d > wGood) break
     if (Math.abs(d) < bestD) {
       bestD = Math.abs(d)
       best = note
@@ -726,11 +850,11 @@ function manualPress(laneIdx: number) {
   best.state = 'hit'
   let jd: 'PERFECT' | 'GREAT' | 'GOOD'
   let add: number
-  if (bestD <= JUDGE_PERFECT) {
+  if (bestD <= wPerf) {
     jd = 'PERFECT'
     play.judge.perfect++
     add = 1000
-  } else if (bestD <= JUDGE_GREAT) {
+  } else if (bestD <= wGreat) {
     jd = 'GREAT'
     play.judge.great++
     add = 700
@@ -749,10 +873,11 @@ function manualPress(laneIdx: number) {
 function checkManualMisses() {
   const chart = activeChart.value
   if (!chart) return
+  const wGood = JUDGE_GOOD * clamp(play.rate, 0.25, 2)
   for (let i = 0; i < chart.lanes.length; i++) {
     for (const note of chart.lanes[i]!.notes) {
       if (note.state) continue
-      if (play.t > note.time + JUDGE_GOOD) {
+      if (play.t > note.time + wGood) {
         note.state = 'miss'
         play.judge.miss++
         play.combo = 0
@@ -823,9 +948,22 @@ function loopPreview() {
       (!a.duration || a.currentTime < a.duration - 0.05)
 
     if (useAudioClock) {
+      applyAudioPlaybackRate(a)
       play.t = Math.min(a.currentTime + audioOffset.value / 1000, activeChart.value.totalTime)
     } else {
-      play.t += dt
+      // 无音频时按 play.rate 同步推进谱面时钟，保证慢速模式下落与节拍真正变慢
+      play.t += dt * play.rate
+    }
+
+    // A-B 小节区间循环：到达终点自动无缝跳回起点重练
+    const lr = activeLoopRange.value
+    if (lr && lr.tEnd > lr.tStart + 0.2 && play.t >= lr.tEnd) {
+      play.t = lr.tStart
+      resetLoopWindowNotes(lr.tStart, lr.tEnd)
+      syncAudio(true)
+      renderPreviewOnce()
+      previewRaf = requestAnimationFrame(loopPreview)
+      return
     }
 
     if (play.t >= activeChart.value.totalTime) {
@@ -974,6 +1112,10 @@ async function selectChart(index: number) {
     activeChart.value = chart
     fit.value = true
     hoverTarget = null
+    play.loopA = null
+    play.loopB = null
+    loopInputA.value = ''
+    loopInputB.value = ''
     mode.value = 'overview'
     resetPlayState()
     await nextTick()
@@ -1034,6 +1176,10 @@ function handleLocalBmsFiles(fileList: FileList | File[]) {
     activeChart.value = chart
     fit.value = true
     hoverTarget = null
+    play.loopA = null
+    play.loopB = null
+    loopInputA.value = ''
+    loopInputB.value = ''
     mode.value = 'overview'
     resetPlayState()
     void nextTick(() => {
@@ -1216,6 +1362,21 @@ watch([moyuTab, moyuActive], ([tab, active]) => {
   }
 })
 
+async function consumePendingBms() {
+  const target = pendingBmsFile.value
+  if (!target || !charts.value.length) return
+  const norm = target.toLowerCase()
+  const idx = charts.value.findIndex(
+    (c) => c.file.toLowerCase() === norm || c.file.toLowerCase().replace(/\.bms$/, '') === norm,
+  )
+  pendingBmsFile.value = null
+  if (idx >= 0) await selectChart(idx)
+}
+
+watch(pendingBmsFile, () => {
+  void consumePendingBms()
+})
+
 watch(filteredIndices, () => {
   if (listWrapEl.value) {
     listWrapEl.value.scrollTop = 0
@@ -1269,7 +1430,8 @@ onMounted(async () => {
     charts.value = payload.charts
     loadingIndex.value = false
     if (payload.charts.length > 0) {
-      await selectChart(0)
+      if (pendingBmsFile.value) await consumePendingBms()
+      else await selectChart(0)
     }
   } catch (err) {
     loadingIndex.value = false
@@ -1505,7 +1667,9 @@ onUnmounted(() => {
           <ArrowDownUp :size="12" />
           <span>{{ dir === 'up' ? '从下往上' : '从上往下' }}</span>
         </button>
-        <span v-if="chartMetaSummary" class="sub-stat">{{ chartMetaSummary.measures }} 小节</span>
+        <span v-if="chartMetaSummary" class="sub-stat">
+          {{ chartMetaSummary.measures }} 小节 · 峰值 {{ chartMetaSummary.peakNps }} 键/秒
+        </span>
       </div>
 
       <!-- 主画布舞台 -->
@@ -1580,17 +1744,36 @@ onUnmounted(() => {
             <span>键位</span>
           </button>
 
-          <div class="pill-seg small" aria-label="下落倍率">
-            <button
-              v-for="sp in [0.5, 1, 1.5, 2, 3]"
-              :key="sp"
-              type="button"
-              class="seg-btn"
-              :class="{ 'is-on': play.speed === sp }"
-              @click="play.speed = sp"
-            >
-              {{ sp }}×
-            </button>
+          <div class="ctl-group" title="曲速：音频与音符下落同步放慢/加快（变速不变调）">
+            <span class="ctl-tag">曲速</span>
+            <div class="pill-seg small" aria-label="曲速倍率">
+              <button
+                v-for="rt in [0.5, 0.75, 1, 1.25]"
+                :key="rt"
+                type="button"
+                class="seg-btn"
+                :class="{ 'is-on': play.rate === rt }"
+                @click="setPlaybackRate(rt)"
+              >
+                {{ rt }}×
+              </button>
+            </div>
+          </div>
+
+          <div class="ctl-group" title="流速：只拉开音符在屏幕上的纵向间距，看清密集谱">
+            <span class="ctl-tag">流速</span>
+            <div class="pill-seg small" aria-label="读谱流速">
+              <button
+                v-for="sp in [1, 1.5, 2, 2.5]"
+                :key="sp"
+                type="button"
+                class="seg-btn"
+                :class="{ 'is-on': play.speed === sp }"
+                @click="play.speed = sp"
+              >
+                {{ sp }}×
+              </button>
+            </div>
           </div>
 
           <input
@@ -1670,6 +1853,42 @@ onUnmounted(() => {
             />
             <span class="mono-val">{{ audioOffset }}ms</span>
           </label>
+
+          <!-- A-B 小节区间循环练谱器 -->
+          <div class="loop-box" title="A-B 小节区间无限循环单练">
+            <span class="ctl-tag">区间</span>
+            <button type="button" class="mini-btn" @click="markLoopPoint('A')">设A</button>
+            <input
+              v-model="loopInputA"
+              type="number"
+              min="1"
+              :max="activeChart?.measureCount || 999"
+              placeholder="A"
+              class="loop-input"
+              aria-label="循环起始小节"
+              @change="applyLoopInputs"
+            />
+            <span>~</span>
+            <input
+              v-model="loopInputB"
+              type="number"
+              min="1"
+              :max="activeChart?.measureCount || 999"
+              placeholder="B"
+              class="loop-input"
+              aria-label="循环结束小节"
+              @change="applyLoopInputs"
+            />
+            <button type="button" class="mini-btn" @click="markLoopPoint('B')">设B</button>
+            <button
+              v-if="activeLoopRange"
+              type="button"
+              class="mini-btn is-local"
+              @click="clearLoopRange"
+            >
+              清除 m.{{ activeLoopRange.a }}–{{ activeLoopRange.b }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2294,8 +2513,8 @@ onUnmounted(() => {
 }
 
 .minimap {
-  flex: 0 0 54px;
-  width: 54px;
+  flex: 0 0 64px;
+  width: 64px;
   height: 100%;
   cursor: pointer;
   display: block;
@@ -2375,6 +2594,42 @@ onUnmounted(() => {
 .mini-range {
   width: 68px;
   accent-color: var(--accent);
+}
+
+.ctl-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ctl-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+
+.loop-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.loop-input {
+  width: 44px;
+  padding: 2px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-align: center;
+  outline: none;
+}
+
+.loop-input:focus {
+  border-color: var(--accent);
 }
 
 /* ── 触摸 4 键 ──────────────────────────────────────────── */

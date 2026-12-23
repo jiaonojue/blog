@@ -46,3 +46,60 @@ export function installLinkRules(md, base = siteBase()) {
     return defaultLinkOpen(tokens, idx, options, env, self)
   }
 }
+
+function escapeAttr(val) {
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
+/**
+ * 文章内嵌短代码（A3）：
+ *   :::anime id="steins-gate"    或  :::anime steins-gate
+ *   :::bms file="26_oblivion.bms" 或  :::bms 26_oblivion.bms
+ * 支持单行写法，也兼容下一行带收尾 `:::` 的块写法。
+ * 构建期只吐出干净的挂载占位 div（不引入外链、不污染字数统计与 Pagefind），
+ * 浏览器端由 PostEmbeds.vue 用 Teleport 水合成交互卡片。
+ */
+export function installEmbedRules(md) {
+  md.block.ruler.before('fence', 'post_embed', (state, startLine, endLine, silent) => {
+    const start = state.bMarks[startLine] + state.tShift[startLine]
+    const max = state.eMarks[startLine]
+    const rawLine = state.src.slice(start, max).trim()
+    const m = rawLine.match(/^:::(anime|bms)\s+(.+?)(?:\s*:::\s*)?$/i)
+    if (!m) return false
+
+    const kind = m[1].toLowerCase()
+    const body = m[2].trim()
+    const kv = body.match(/^(?:id|file)\s*=\s*(?:"([^"]+)"|'([^']+)'|(\S+))/i)
+    const val = kv
+      ? (kv[1] ?? kv[2] ?? kv[3] ?? '').trim()
+      : body.replace(/^["']|["']$/g, '').trim()
+    if (!val) return false
+    if (silent) return true
+
+    let nextLine = startLine + 1
+    if (nextLine < endLine) {
+      const ns = state.bMarks[nextLine] + state.tShift[nextLine]
+      const ne = state.eMarks[nextLine]
+      if (state.src.slice(ns, ne).trim() === ':::') {
+        nextLine += 1
+      }
+    }
+
+    const token = state.push('post_embed', 'div', 0)
+    token.block = true
+    token.meta = { kind, val }
+    token.map = [startLine, nextLine]
+    state.line = nextLine
+    return true
+  })
+
+  md.renderer.rules.post_embed = (tokens, idx) => {
+    const { kind, val } = tokens[idx].meta
+    const attr = kind === 'anime' ? 'data-embed-anime' : 'data-embed-bms'
+    return `<div class="post-embed post-embed--${kind}" ${attr}="${escapeAttr(val)}" data-pagefind-ignore></div>\n`
+  }
+}

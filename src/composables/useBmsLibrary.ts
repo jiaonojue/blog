@@ -28,6 +28,13 @@ const parsedCache = new Map<string, BmsChart>()
 export const localAudioMap = ref<Map<string, File>>(new Map())
 export const localAudioCount = ref(0)
 
+/** 跨板块（如 Ctrl+K 命令面板、文章内嵌谱面卡）请求查谱台自动打开的目标文件名 */
+export const pendingBmsFile = ref<string | null>(null)
+
+export function requestOpenBmsChart(file: string): void {
+  pendingBmsFile.value = file.trim()
+}
+
 async function fetchBmsJson<T>(relPath: string): Promise<T> {
   // 本地开发期优先走 Vite 开发中间件直读 data-repo/bms/，线上直接走 withBase
   if (import.meta.env.DEV) {

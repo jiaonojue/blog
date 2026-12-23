@@ -20,6 +20,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import Colophon from '@/components/content/Colophon.vue'
 import MarginNotes from '@/components/content/MarginNotes.vue'
 import CodeCopy from '@/components/content/CodeCopy.vue'
+import PostEmbeds from '@/components/content/PostEmbeds.vue'
 
 const props = defineProps<{ year: string; slug: string }>()
 const route = useRoute()
@@ -220,6 +221,9 @@ onUnmounted(() => {
 
             <!-- 代码块右上角的「复制」按钮：脚本挂上去，不占正文结构 -->
             <CodeCopy v-if="!loading" target="#post-body" />
+
+            <!-- A3 文章内嵌番剧卡片与 4K 谱面预览（:::anime / :::bms） -->
+            <PostEmbeds v-if="!loading" target="#post-body" :html="bodyHtml" />
           </div>
 
           <!--

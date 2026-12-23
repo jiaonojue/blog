@@ -69,6 +69,7 @@ function includeAnimeItemRoutes(): string[] {
  */
 function devBmsDataPlugin(): Plugin {
   const bmsRoot = fileURLToPath(new URL('./data-repo/bms', import.meta.url))
+  const dataRoot = fileURLToPath(new URL('./data-repo/data', import.meta.url))
   return {
     name: 'dev-bms-data',
     apply: 'serve',
@@ -81,6 +82,20 @@ function devBmsDataPlugin(): Plugin {
         }
         const full = join(bmsRoot, rel)
         if (!full.startsWith(bmsRoot) || !existsSync(full)) {
+          next()
+          return
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.end(readFileSync(full))
+      })
+      server.middlewares.use('/__dev_data__', (req, res, next) => {
+        const rel = normalize((req.url || '/').split('?')[0] || '/').replace(/^[/\\]+/, '')
+        if (!rel || rel.includes('..')) {
+          next()
+          return
+        }
+        const full = join(dataRoot, rel)
+        if (!full.startsWith(dataRoot) || !existsSync(full)) {
           next()
           return
         }

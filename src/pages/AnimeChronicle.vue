@@ -13,14 +13,17 @@
  *   browse 模式（全库摘要），已加载的年份缓存继续生效。
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ChevronDown, Search, X } from '@lucide/vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Bookmark, ChevronDown, Search, X } from '@lucide/vue'
 import { loadAnimeIndex, loadBrowse, loadLatest, loadYear } from '@/composables/useAnimeChronicle'
+import { useBangumiSync, watchTypeLabel } from '@/composables/useBangumiSync'
 import { withBase } from '@/composables/useContent'
 import { useSeo } from '@/composables/useSeo'
 import { STATUS_LABEL, type AnimeCard, type AnimeIndex } from '@/types/anime'
 import TapeLabel from '@/components/ui/TapeLabel.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import RevealOnScroll from '@/components/motion/RevealOnScroll.vue'
+import WatchlistDrawer from '@/components/content/WatchlistDrawer.vue'
 import { useRhythmEntry } from '@/lib/rhythm/entry'
 
 useSeo({
@@ -29,6 +32,28 @@ useSeo({
 })
 
 /* ── 数据 ───────────────────────────────────────────────── */
+
+const route = useRoute()
+const router = useRouter()
+const { totalCount: watchlistCount, isConnected: bgmConnected, findEntry } = useBangumiSync()
+const drawerOpen = ref(false)
+
+watch(
+  () => route.query.watchlist,
+  (q) => {
+    if (q === '1') drawerOpen.value = true
+  },
+  { immediate: true },
+)
+
+function closeDrawer(): void {
+  drawerOpen.value = false
+  if (route.query.watchlist) {
+    const nextQuery = { ...route.query }
+    delete nextQuery.watchlist
+    void router.replace({ query: nextQuery })
+  }
+}
 
 const index = ref<AnimeIndex | null>(null)
 const latest = ref<AnimeCard[]>([])
@@ -494,6 +519,23 @@ const yearNow = new Date().getFullYear()
           清除筛选
         </button>
 
+        <button
+          type="button"
+          class="watchlist-trigger"
+          :class="{ connected: bgmConnected }"
+          @click="drawerOpen = true"
+        >
+          <Bookmark :size="13" :stroke-width="2" aria-hidden="true" />
+          <span>我的追番</span>
+          <span v-if="watchlistCount" class="wl-badge">{{ watchlistCount }}</span>
+          <span
+            v-if="bgmConnected"
+            class="bgm-dot"
+            title="已连接 Bangumi 同步"
+            aria-hidden="true"
+          />
+        </button>
+
         <p v-if="index" class="view-state">
           {{
             mode === 'latest'
@@ -537,6 +579,9 @@ const yearNow = new Date().getFullYear()
               />
               <span v-if="card.status === 'upcoming'" class="badge badge-upcoming">
                 {{ statusLabel.upcoming }}
+              </span>
+              <span v-else-if="findEntry(card.id)" class="badge badge-watch">
+                {{ watchTypeLabel(findEntry(card.id)!.type) }}
               </span>
               <span v-else-if="card.status === 'ongoing'" class="badge badge-ongoing">
                 {{ statusLabel.ongoing }}
@@ -602,6 +647,8 @@ const yearNow = new Date().getFullYear()
 
       <p v-if="loading" class="chron-state">正在翻年表……</p>
     </template>
+
+    <WatchlistDrawer :open="drawerOpen" @close="closeDrawer" />
   </div>
 </template>
 
@@ -1032,6 +1079,51 @@ const yearNow = new Date().getFullYear()
   text-align: center;
   font-size: 13.5px;
   color: var(--ink-soft);
+}
+
+.watchlist-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    border-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out);
+}
+
+.watchlist-trigger:hover,
+.watchlist-trigger.connected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.wl-badge {
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bgm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--local-ink);
+}
+
+.badge-watch {
+  background: color-mix(in srgb, var(--accent) 88%, var(--bg));
+  color: var(--bg);
 }
 
 @media (max-width: 899px) {

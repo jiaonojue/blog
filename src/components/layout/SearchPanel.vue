@@ -1,69 +1,81 @@
 <script setup lang="ts">
 /**
- * 站内搜索 —— 按 / 或点放大镜打开。
+ * 全能命令与跨库检索面板（D1）—— 按 / 或 Ctrl/Cmd + K 打开。
  *
- * 【它怎么工作】
- *   索引由 Pagefind 在构建时生成（npm run build 的最后一步），
- *   所以搜索完全在访客的浏览器里跑：
- *   没有后端、没有数据库、不向任何服务器发请求，也就不用花钱。
- *
- * 【为什么是懒加载】
- *   Pagefind 的 JS 和 wasm 加起来不小。只有真的按下搜索时才会去下载，
- *   平时逛页面完全不会碰到它——首屏速度不受影响。
- *
- * 【搜索范围】
- *   只搜得到构建时真实存在的页面。草稿（draft: true）不会进索引，
- *   因为它们的 HTML 压根没被生成。
+ * 【四路能力合一，零首屏开销】
+ *   1. 快捷命令（空输入或输入 > 前缀）：切日夜主题、进皇城 PK、口味报告、
+ *      追番同步、4K 查谱台、随机文章、摸鱼抽签；
+ *   2. 文章全文检索：Pagefind 静态索引（开发期自动回退匹配 posts 元数据）；
+ *   3. 9,312 部番剧检索：懒加载 browse.json，回车直达 /anime/:id；
+ *   4. 1,470 首 4K 谱面检索：懒加载 bms/index.json，回车自动跳转摸鱼查谱台并打开该谱。
+ *   同时保留隐藏入口：输入 lingjueding 回车进节奏地牢。
  */
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
-import { Search, X } from '@lucide/vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import {
+  BookOpen,
+  CalendarDays,
+  Command,
+  Dices,
+  Film,
+  Music2,
+  Search,
+  Sparkles,
+  Sun,
+  Swords,
+  Tv,
+  X,
+} from '@lucide/vue'
+import { posts, categoryLabel } from '@/composables/useContent'
+import { loadBrowse } from '@/composables/useAnimeChronicle'
+import { loadBmsIndex, requestOpenBmsChart } from '@/composables/useBmsLibrary'
+import { setMoyuTab } from '@/composables/useMoyuZone'
+import { resolvedTheme, settings } from '@/composables/useSettings'
 import { site } from '@/data/site.config'
 import { useRhythmEntry } from '@/lib/rhythm/entry'
 
-/**
- * 秘密入口：输入 lingjueding 回车进节奏地牢。
- * 判定逻辑在 src/lib/rhythm/entry.ts，三处搜索框共用一份。
- */
-const tryEnterRhythm = useRhythmEntry()
+type Scope = 'all' | 'post' | 'anime' | 'bms'
 
-function onEnter(): void {
-  if (tryEnterRhythm(query.value)) hide()
+interface PaletteItem {
+  id: string
+  kind: 'cmd' | 'post' | 'anime' | 'bms'
+  title: string
+  sub?: string
+  badge: string
+  run: () => void | Promise<void>
 }
 
-const open = ref(false)
-const query = ref('')
-const results = ref<{ url: string; title: string; excerpt: string }[]>([])
-const searching = ref(false)
-/** 有没有真的搜过（用来区分"还没输入"和"搜了但没结果"） */
-const searched = ref(false)
-const inputEl = ref<HTMLInputElement | null>(null)
-
-/** Pagefind 搜索返回的条目（只声明我们真的用到的字段） */
 interface PagefindResult {
   data: () => Promise<{ url: string; excerpt: string; meta: { title?: string } }>
 }
 
-/** Pagefind 模块的最小接口 */
 interface PagefindModule {
   init?: () => Promise<void>
   search: (q: string) => Promise<{ results: PagefindResult[] }>
 }
 
-/** Pagefind 的模块句柄，第一次搜索时才加载 */
+const router = useRouter()
+const tryEnterRhythm = useRhythmEntry()
+
+const open = ref(false)
+const query = ref('')
+const scope = ref<Scope>('all')
+const activeIdx = ref(0)
+const searching = ref(false)
+const searched = ref(false)
+const inputEl = ref<HTMLInputElement | null>(null)
+
+const postHits = ref<PaletteItem[]>([])
+const animeHits = ref<PaletteItem[]>([])
+const bmsHits = ref<PaletteItem[]>([])
+
 let pagefind: PagefindModule | null = null
+let pagefindBroken = false
+let seq = 0
+let timer: ReturnType<typeof setTimeout> | null = null
 
-let loadError = false
-
-/**
- * 懒加载 Pagefind。
- *
- * 【为什么用 /* @vite-ignore *\/ 和运行时拼路径】
- *   pagefind.js 不是 npm 依赖，是构建产物，躺在 dist/pagefind/ 里。
- *   用 import() 直接写字符串会被 Vite 当成要打包的模块，构建时找不到就报错。
- *   拼成变量再 import，Vite 就不管它了，交给浏览器去下载。
- */
 async function ensurePagefind(): Promise<PagefindModule | null> {
-  if (pagefind || loadError) return pagefind
+  if (pagefind || pagefindBroken) return pagefind
   const base = site.base.endsWith('/') ? site.base : `${site.base}/`
   try {
     const mod = (await import(/* @vite-ignore */ `${base}pagefind/pagefind.js`)) as PagefindModule
@@ -71,22 +83,232 @@ async function ensurePagefind(): Promise<PagefindModule | null> {
     pagefind = mod
     return mod
   } catch {
-    // 开发模式下没有构建产物，属于正常情况
-    loadError = true
+    pagefindBroken = true
     return null
   }
 }
 
-let seq = 0
+async function gotoMoyuTab(tabIdx: number) {
+  setMoyuTab(tabIdx)
+  if (router.currentRoute.value.path === '/') {
+    document.getElementById('moyu')?.scrollIntoView({ behavior: 'smooth' })
+  } else {
+    await router.push({ path: '/', hash: '#moyu' })
+    window.setTimeout(() => {
+      document.getElementById('moyu')?.scrollIntoView({ behavior: 'smooth' })
+    }, 180)
+  }
+}
 
-/** 输入后搜索（带 180ms 防抖，避免每敲一个字都搜一遍） */
-let timer: ReturnType<typeof setTimeout> | null = null
+/* ── 快捷命令列表 ───────────────────────────────────────── */
+
+const commands = computed<PaletteItem[]>(() => [
+  {
+    id: 'cmd-theme',
+    kind: 'cmd',
+    title: resolvedTheme.value === 'neon' ? '切换到日间暖纸主题' : '切换到夜间霓虹主题',
+    sub: '即时切换全站与节奏地牢配色',
+    badge: '指令',
+    run: () => {
+      settings.value.theme = resolvedTheme.value === 'neon' ? 'daylight' : 'neon'
+    },
+  },
+  {
+    id: 'cmd-bms',
+    kind: 'cmd',
+    title: '打开 4K BMS 查谱与游玩台',
+    sub: '1,470 张 DJMAX 谱面 · 慢速练谱与区间循环',
+    badge: '摸鱼',
+    run: () => gotoMoyuTab(6),
+  },
+  {
+    id: 'cmd-watchlist',
+    kind: 'cmd',
+    title: '我的追番单 & Bangumi 同步',
+    sub: '在看集数 +1 · 同步 Bangumi 收藏与进度',
+    badge: '番剧',
+    run: () => void router.push({ path: '/anime', query: { watchlist: '1' } }),
+  },
+  {
+    id: 'cmd-pk',
+    kind: 'cmd',
+    title: '番剧二选一皇城 PK 台',
+    sub: '用 Elo 天梯测出潜意识里的最爱神作',
+    badge: '工具',
+    run: () => void router.push({ path: '/tools', query: { tab: 'pk' } }),
+  },
+  {
+    id: 'cmd-taste',
+    kind: 'cmd',
+    title: '番剧口味基因报告 & 生涯九宫格',
+    sub: '七维偏好画像 + 一键导出同人志风九宫格海报',
+    badge: '工具',
+    run: () => void router.push({ path: '/tools', query: { tab: 'taste' } }),
+  },
+  {
+    id: 'cmd-scores',
+    kind: 'cmd',
+    title: '打开我的番剧评分表',
+    sub: '七维打分与 FLIP 排序',
+    badge: '工具',
+    run: () => void router.push({ path: '/tools', query: { tab: 'anime' } }),
+  },
+  {
+    id: 'cmd-gacha',
+    kind: 'cmd',
+    title: '来一发番剧抽签',
+    sub: '不知道补哪部？交给摸鱼抽签机',
+    badge: '摸鱼',
+    run: () => gotoMoyuTab(1),
+  },
+  {
+    id: 'cmd-random-post',
+    kind: 'cmd',
+    title: '随机翻开一篇文章',
+    sub: `从全站 ${posts.length} 篇文章里随手抽一話`,
+    badge: '文章',
+    run: () => {
+      if (!posts.length) return
+      const pick = posts[Math.floor(Math.random() * posts.length)]!
+      void router.push(pick.path)
+    },
+  },
+])
+
+const isCommandMode = computed(() => {
+  const q = query.value.trim()
+  return q === '' || q.startsWith('>')
+})
+
+const filteredCommands = computed(() => {
+  const raw = query.value.trim()
+  if (!raw) return commands.value
+  const kw = raw.replace(/^>\s*/, '').toLowerCase()
+  if (!kw) return commands.value
+  return commands.value.filter((c) =>
+    `${c.title} ${c.sub ?? ''} ${c.badge}`.toLowerCase().includes(kw),
+  )
+})
+
+const visibleItems = computed<PaletteItem[]>(() => {
+  if (isCommandMode.value) return filteredCommands.value
+  const out: PaletteItem[] = []
+  if (scope.value === 'all' || scope.value === 'post') out.push(...postHits.value)
+  if (scope.value === 'all' || scope.value === 'anime') out.push(...animeHits.value)
+  if (scope.value === 'all' || scope.value === 'bms') out.push(...bmsHits.value)
+  return out
+})
+
+watch(visibleItems, () => {
+  activeIdx.value = 0
+})
+
+/* ── 三路并行跨库检索 ───────────────────────────────────── */
+
+function searchPostsFallback(q: string): PaletteItem[] {
+  const low = q.toLowerCase()
+  return posts
+    .filter((p) => `${p.title} ${p.summary} ${p.tags.join(' ')}`.toLowerCase().includes(low))
+    .slice(0, 6)
+    .map((p) => ({
+      id: `post:${p.path}`,
+      kind: 'post',
+      title: p.title,
+      sub: p.summary,
+      badge: categoryLabel(p.category),
+      run: () => void router.push(p.path),
+    }))
+}
+
+async function searchPosts(q: string): Promise<PaletteItem[]> {
+  const pf = await ensurePagefind()
+  if (!pf) return searchPostsFallback(q)
+  try {
+    const res = await pf.search(q)
+    const top = await Promise.all(res.results.slice(0, 10).map((r) => r.data()))
+    const seen = new Set<string>()
+    const out: PaletteItem[] = []
+    const base = site.base.endsWith('/') ? site.base.slice(0, -1) : site.base
+    for (const d of top) {
+      const cleanUrl = d.url.replace(/\.html$/, '').replace(/\/index$/, '/')
+      if (seen.has(cleanUrl)) continue
+      seen.add(cleanUrl)
+      const routePath =
+        base && cleanUrl.startsWith(base) ? cleanUrl.slice(base.length) || '/' : cleanUrl
+      out.push({
+        id: `post:${cleanUrl}`,
+        kind: 'post',
+        title: d.meta.title?.trim() || '无标题',
+        sub: d.excerpt.replace(/<[^>]+>/g, ''),
+        badge: '文章',
+        run: () => void router.push(routePath),
+      })
+      if (out.length >= 6) break
+    }
+    return out.length ? out : searchPostsFallback(q)
+  } catch {
+    return searchPostsFallback(q)
+  }
+}
+
+async function searchAnime(q: string): Promise<PaletteItem[]> {
+  try {
+    const list = await loadBrowse()
+    const low = q.toLowerCase()
+    const matches: PaletteItem[] = []
+    for (const a of list) {
+      const hay = `${a.title} ${a.originalTitle} ${(a.aliases ?? []).join(' ')}`.toLowerCase()
+      if (!hay.includes(low)) continue
+      matches.push({
+        id: `anime:${a.id}`,
+        kind: 'anime',
+        title: a.title,
+        sub: `${a.year || '—'} · ${a.studio || a.tags.slice(0, 2).join(' / ') || '动漫年表'}${a.score10 ? ` · 评分 ${a.score10}` : ''}`,
+        badge: '番剧',
+        run: () => void router.push(`/anime/${a.id}`),
+      })
+      if (matches.length >= 6) break
+    }
+    return matches
+  } catch {
+    return []
+  }
+}
+
+async function searchBms(q: string): Promise<PaletteItem[]> {
+  try {
+    const idx = await loadBmsIndex()
+    const low = q.toLowerCase()
+    const matches: PaletteItem[] = []
+    for (const c of idx.charts) {
+      const hay = `${c.title} ${c.artist} ${c.file} ${c.diff}`.toLowerCase()
+      if (!hay.includes(low)) continue
+      matches.push({
+        id: `bms:${c.file}`,
+        kind: 'bms',
+        title: `${c.title} [${c.diff} ${c.level}★]`,
+        sub: `${c.artist || '—'} · BPM ${c.bpm} · ${c.notes} 键`,
+        badge: '4K谱',
+        run: async () => {
+          requestOpenBmsChart(c.file)
+          await gotoMoyuTab(6)
+        },
+      })
+      if (matches.length >= 6) break
+    }
+    return matches
+  } catch {
+    return []
+  }
+}
 
 function onInput() {
   if (timer) clearTimeout(timer)
   const q = query.value.trim()
-  if (!q) {
-    results.value = []
+  if (!q || q.startsWith('>')) {
+    postHits.value = []
+    animeHits.value = []
+    bmsHits.value = []
     searched.value = false
     searching.value = false
     return
@@ -97,54 +319,59 @@ function onInput() {
 
 async function runSearch(q: string) {
   const mySeq = ++seq
-  const pf = await ensurePagefind()
-  if (!pf) {
-    searching.value = false
-    searched.value = true
-    results.value = []
+  const [pRes, aRes, bRes] = await Promise.all([
+    scope.value === 'all' || scope.value === 'post' ? searchPosts(q) : Promise.resolve([]),
+    scope.value === 'all' || scope.value === 'anime' ? searchAnime(q) : Promise.resolve([]),
+    scope.value === 'all' || scope.value === 'bms' ? searchBms(q) : Promise.resolve([]),
+  ])
+  if (mySeq !== seq) return
+  postHits.value = pRes
+  animeHits.value = aRes
+  bmsHits.value = bRes
+  searched.value = true
+  searching.value = false
+}
+
+watch(scope, () => {
+  const q = query.value.trim()
+  if (q && !q.startsWith('>')) void runSearch(q)
+})
+
+function executeItem(item: PaletteItem | undefined) {
+  if (!item) return
+  hide()
+  void item.run()
+}
+
+function onInputKeydown(e: KeyboardEvent) {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault()
+    if (visibleItems.value.length) {
+      activeIdx.value = (activeIdx.value + 1) % visibleItems.value.length
+    }
     return
   }
-
-  try {
-    const res = await pf.search(q)
-    const top = await Promise.all(res.results.slice(0, 12).map((r) => r.data()))
-    // 搜索是异步的，用户可能已经改了输入——只认最后一次
-    if (mySeq !== seq) return
-
-    /*
-     * 按 URL 去重。
-     * Pagefind 会把一个页面切成多个片段，同一篇文章可能命中好几段，
-     * 直接列出来就会出现「同一篇出现三次」。保留第一次命中的那条
-     * （它通常是最相关的），后面的丢掉。
-     */
-    const seen = new Set<string>()
-    const rows: { url: string; title: string; excerpt: string }[] = []
-    for (const d of top) {
-      // Pagefind 给的 url 是 /posts/2026/xxx.html，去掉 .html 更接近站内链接习惯
-      const url = d.url.replace(/\.html$/, '').replace(/\/index$/, '/')
-      if (seen.has(url)) continue
-      seen.add(url)
-      rows.push({
-        url,
-        title: d.meta.title?.trim() || '无标题',
-        excerpt: d.excerpt,
-      })
-      if (rows.length >= 8) break
+  if (e.key === 'ArrowUp') {
+    e.preventDefault()
+    if (visibleItems.value.length) {
+      activeIdx.value =
+        (activeIdx.value - 1 + visibleItems.value.length) % visibleItems.value.length
     }
-
-    results.value = rows
-    searched.value = true
-  } catch {
-    results.value = []
-    searched.value = true
-  } finally {
-    if (mySeq === seq) searching.value = false
+    return
+  }
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    if (tryEnterRhythm(query.value)) {
+      hide()
+      return
+    }
+    executeItem(visibleItems.value[activeIdx.value])
   }
 }
 
-/** 打开搜索面板 */
 async function show() {
   open.value = true
+  activeIdx.value = 0
   await nextTick()
   inputEl.value?.focus()
 }
@@ -152,29 +379,31 @@ async function show() {
 function hide() {
   open.value = false
   query.value = ''
-  results.value = []
+  scope.value = 'all'
+  postHits.value = []
+  animeHits.value = []
+  bmsHits.value = []
   searched.value = false
+  searching.value = false
 }
 
-/** 全局快捷键：/ 或 Ctrl/Cmd + K */
 function onKeydown(e: KeyboardEvent) {
   const target = e.target as HTMLElement | null
-  const typing = target && /^(INPUT|TEXTAREA)$/.test(target.tagName)
+  const typing = target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
 
   if (e.key === 'Escape' && open.value) {
     hide()
     return
   }
 
-  if (typing) return
+  if (typing && !open.value) return
 
-  if (e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+  if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
     e.preventDefault()
     void show()
   }
 }
 
-/** 打开时锁住页面滚动，关上再放开 */
 watch(open, (v) => {
   if (typeof document === 'undefined') return
   document.body.style.overflow = v ? 'hidden' : ''
@@ -183,18 +412,35 @@ watch(open, (v) => {
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
+  if (timer) clearTimeout(timer)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
 })
 
-const hasQuery = computed(() => query.value.trim().length > 0)
+function iconOf(item: PaletteItem) {
+  if (item.kind === 'post') return BookOpen
+  if (item.kind === 'anime') return Film
+  if (item.kind === 'bms') return Music2
+  if (item.id === 'cmd-theme') return Sun
+  if (item.id === 'cmd-pk') return Swords
+  if (item.id === 'cmd-taste') return Sparkles
+  if (item.id === 'cmd-watchlist') return Tv
+  if (item.id === 'cmd-gacha') return Dices
+  if (item.id === 'cmd-bms') return Music2
+  if (item.id === 'cmd-scores') return CalendarDays
+  return Command
+}
 
 defineExpose({ show })
 </script>
 
 <template>
-  <!-- 触发按钮：放在导航里 -->
-  <button class="search-trigger" type="button" title="搜索（按 / 键）" @click="show">
-    <span class="sr-only">搜索站内文章</span>
+  <button
+    class="search-trigger"
+    type="button"
+    title="全能搜索与命令面板（按 / 或 Ctrl+K）"
+    @click="show"
+  >
+    <span class="sr-only">打开搜索与命令面板</span>
     <Search :size="17" :stroke-width="1.75" aria-hidden="true" />
   </button>
 
@@ -205,7 +451,7 @@ defineExpose({ show })
         class="finder-root no-print"
         role="dialog"
         aria-modal="true"
-        aria-label="站内搜索"
+        aria-label="全能搜索与命令面板"
       >
         <div class="finder-scrim" @click="hide" />
 
@@ -218,55 +464,92 @@ defineExpose({ show })
               v-model="query"
               class="finder-input"
               type="search"
-              placeholder="搜文章、番剧、备忘……"
+              placeholder="搜文章、9312 番剧、1470 首 4K 谱，或输 > 跑快捷指令…"
               autocomplete="off"
               spellcheck="false"
               @input="onInput"
-              @keydown.enter="onEnter"
+              @keydown="onInputKeydown"
             />
             <button class="finder-close" type="button" @click="hide">
-              <span class="sr-only">关闭搜索</span>
+              <span class="sr-only">关闭</span>
               <X :size="17" :stroke-width="1.75" aria-hidden="true" />
             </button>
           </div>
 
-          <!-- 结果 -->
+          <!-- 范围切换胶囊（搜索模式时出现） -->
+          <div v-if="!isCommandMode" class="finder-scopes" role="tablist" aria-label="检索范围">
+            <button
+              v-for="s in [
+                { key: 'all', label: '全部' },
+                { key: 'post', label: '文章' },
+                { key: 'anime', label: '番剧' },
+                { key: 'bms', label: '4K谱' },
+              ] as const"
+              :key="s.key"
+              type="button"
+              class="scope-pill"
+              :class="{ 'is-on': scope === s.key }"
+              @click="scope = s.key"
+            >
+              {{ s.label }}
+            </button>
+          </div>
+
+          <!-- 结果 / 命令列表 -->
           <div class="finder-body">
-            <!-- 还没输入：给几个提示，不留空 -->
-            <div v-if="!hasQuery" class="finder-hint">
+            <div v-if="searching" class="finder-hint">
+              <p class="hint-lead">正在翻阅文章、年表与谱库……</p>
+            </div>
+
+            <div v-else-if="!isCommandMode && searched && !visibleItems.length" class="finder-hint">
+              <p class="hint-lead">没找到「{{ query }}」。</p>
               <p class="hint-sub">
-                <kbd>/</kbd>
-                或
-                <kbd>Ctrl</kbd>
-                +
-                <kbd>K</kbd>
-                打开，
-                <kbd>Esc</kbd>
-                关闭。
+                换个关键词，或者输入
+                <code>&gt;</code>
+                看快捷指令。
               </p>
             </div>
 
-            <div v-else-if="searching" class="finder-hint">
-              <p class="hint-lead">翻页中……</p>
-            </div>
-
-            <div v-else-if="searched && !results.length" class="finder-hint">
-              <p class="hint-lead">没找到「{{ query }}」。</p>
-              <p class="hint-sub">换个词试试，或者少打两个字。</p>
-            </div>
-
-            <ul v-else class="finder-results">
-              <li v-for="r in results" :key="r.url">
-                <a :href="r.url" class="result-row" @click="hide">
-                  <span class="result-title">{{ r.title }}</span>
-                  <span class="result-excerpt" v-html="r.excerpt" />
-                </a>
-              </li>
-            </ul>
+            <template v-else>
+              <p v-if="isCommandMode" class="group-kicker">快捷指令 · 输入关键词即可跨库检索</p>
+              <ul class="finder-results">
+                <li v-for="(item, i) in visibleItems" :key="item.id">
+                  <button
+                    type="button"
+                    class="result-row"
+                    :class="{ 'is-active': i === activeIdx }"
+                    @mouseenter="activeIdx = i"
+                    @click="executeItem(item)"
+                  >
+                    <span class="result-ico" :class="`kind-${item.kind}`">
+                      <component :is="iconOf(item)" :size="15" :stroke-width="1.8" />
+                    </span>
+                    <span class="result-main">
+                      <span class="result-title">{{ item.title }}</span>
+                      <span v-if="item.sub" class="result-excerpt">{{ item.sub }}</span>
+                    </span>
+                    <span class="result-badge" :class="`kind-${item.kind}`">{{ item.badge }}</span>
+                  </button>
+                </li>
+              </ul>
+            </template>
           </div>
 
-          <footer v-if="hasQuery && results.length" class="finder-foot">
-            共 {{ results.length }} 条 · 索引在构建时生成
+          <footer class="finder-foot">
+            <span>
+              <kbd>↑</kbd>
+              <kbd>↓</kbd>
+              选择 ·
+              <kbd>Enter</kbd>
+              直达 ·
+              <kbd>&gt;</kbd>
+              指令 ·
+              <kbd>Esc</kbd>
+              关闭
+            </span>
+            <span v-if="!isCommandMode && visibleItems.length">
+              共 {{ visibleItems.length }} 条
+            </span>
           </footer>
         </div>
       </div>
@@ -275,7 +558,6 @@ defineExpose({ show })
 </template>
 
 <style scoped>
-/* ── 触发按钮 ───────────────────────────────────────────── */
 .search-trigger {
   display: grid;
   place-items: center;
@@ -293,29 +575,27 @@ defineExpose({ show })
   color: var(--accent);
 }
 
-/* ── 面板 ───────────────────────────────────────────────── */
 .finder-root {
   position: fixed;
   inset: 0;
   z-index: var(--z-drawer);
   display: grid;
-  /* 靠上而不是正中：搜索框应该出现在视线附近，不是屏幕几何中心 */
   align-items: start;
   justify-items: center;
-  padding: clamp(56px, 12vh, 120px) 16px 16px;
+  padding: clamp(48px, 10vh, 108px) 16px 16px;
 }
 
 .finder-scrim {
   position: absolute;
   inset: 0;
   background: color-mix(in srgb, var(--ink) 42%, transparent);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(4px);
 }
 
 .finder-box {
   position: relative;
-  width: min(620px, 100%);
-  max-height: min(70vh, 620px);
+  width: min(650px, 100%);
+  max-height: min(74vh, 640px);
   display: flex;
   flex-direction: column;
   border-radius: var(--r-card);
@@ -323,22 +603,21 @@ defineExpose({ show })
   background: var(--surface);
   box-shadow:
     var(--shadow-lift),
-    /* 右下角的纸角投影，和站里其它纸片一致 */ 6px 6px 0 -1px var(--ink);
+    6px 6px 0 -1px var(--ink);
   overflow: hidden;
 }
 
-/* ── 输入行 ─────────────────────────────────────────────── */
 .finder-field {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 15px 16px;
+  padding: 14px 16px;
   border-bottom: 1px dashed var(--line);
   flex: 0 0 auto;
 }
 
 .finder-icon {
-  color: var(--ink-soft);
+  color: var(--accent);
   flex: 0 0 auto;
 }
 
@@ -347,18 +626,16 @@ defineExpose({ show })
   min-width: 0;
   border: 0;
   background: transparent;
-  font-size: 16px;
-  /* 手机上 16px 才不会触发 iOS 自动放大 */
+  font-size: 15.5px;
   color: var(--ink);
   outline: none;
 }
 
 .finder-input::placeholder {
   color: var(--ink-soft);
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
-/* 去掉 Safari 的搜索框清除按钮，我们自己有一个 */
 .finder-input::-webkit-search-cancel-button {
   appearance: none;
 }
@@ -378,11 +655,44 @@ defineExpose({ show })
   color: var(--ink);
 }
 
-/* ── 主体 ───────────────────────────────────────────────── */
+.finder-scopes {
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-soft) 65%, transparent);
+}
+
+.scope-pill {
+  padding: 3px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.scope-pill.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
 .finder-body {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.group-kicker {
+  padding: 10px 16px 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
 }
 
 .finder-hint {
@@ -390,29 +700,14 @@ defineExpose({ show })
 }
 
 .hint-lead {
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 14.5px;
   color: var(--ink);
 }
 
 .hint-sub {
   margin-top: 8px;
   font-size: 12.5px;
-  line-height: 1.85;
   color: var(--ink-soft);
-}
-
-kbd {
-  display: inline-block;
-  min-width: 20px;
-  padding: 1px 5px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  background: var(--bg-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-align: center;
-  color: var(--ink);
 }
 
 .finder-results {
@@ -422,59 +717,120 @@ kbd {
 }
 
 .finder-results li + li {
-  border-top: 1px dashed var(--line);
+  margin-top: 2px;
 }
 
 .result-row {
-  display: grid;
-  gap: 5px;
-  padding: 12px 14px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
   border-radius: var(--r-input);
+  text-align: left;
   transition: background-color var(--t-fast) var(--ease-out);
 }
 
+.result-row.is-active,
 .result-row:hover {
   background: var(--accent-soft);
 }
 
+.result-ico {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+}
+
+.result-ico.kind-cmd {
+  color: var(--accent);
+}
+
+.result-ico.kind-anime {
+  color: var(--local-ink);
+  background: var(--local-soft);
+}
+
+.result-ico.kind-bms {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.result-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .result-title {
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 600;
-  line-height: 1.45;
   color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .result-excerpt {
-  font-size: 12.5px;
-  line-height: 1.7;
+  font-size: 11.5px;
   color: var(--ink-soft);
-  /* 摘要里 Pagefind 会插 <mark>，让它跟着主题走 */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Pagefind 的命中高亮是内联 <mark>，scoped 样式够不着，用 :deep */
-.result-excerpt :deep(mark) {
-  padding: 0 1px;
-  border-radius: 2px;
-  background: var(--accent-soft);
+.result-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+
+.result-badge.kind-anime {
+  color: var(--local-ink);
+  border-color: color-mix(in srgb, var(--local-ink) 40%, transparent);
+}
+
+.result-badge.kind-bms {
   color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .finder-foot {
   flex: 0 0 auto;
-  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
   border-top: 1px dashed var(--line);
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
 
-/* ── 出现动效 ───────────────────────────────────────────── */
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: center;
+  color: var(--ink);
+}
+
 .finder-enter-active,
 .finder-leave-active {
   transition: opacity var(--t-fast) var(--ease-out);

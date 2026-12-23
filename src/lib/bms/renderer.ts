@@ -322,9 +322,10 @@ export function drawMinimap(
   dir: BmsDirection,
   scrollWrap: HTMLElement,
   palette: BmsThemePalette,
+  loopRange?: { a: number; b: number } | null,
 ): void {
   const stageH = Math.max(1, minimap.clientHeight)
-  const W = Math.max(36, minimap.clientWidth || 54)
+  const W = Math.max(40, minimap.clientWidth || 64)
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const pw = Math.round(W * dpr)
   const ph = Math.max(1, Math.round(stageH * dpr))
@@ -350,9 +351,12 @@ export function drawMinimap(
         const bot = stageH - 10
         const H2 = Math.max(1, bot - top)
         const n = Math.max(1, chart.lanes.length)
-        const lw = Math.max(4, Math.floor((W - 14 - (n - 1) * 2) / n))
+        // 右侧预留 14px 给 NPS 按键密度波形曲线
+        const npsW = W >= 52 ? 14 : 0
+        const lanesAreaW = W - 12 - npsW
+        const lw = Math.max(3, Math.floor((lanesAreaW - (n - 1) * 2) / n))
         const gap = 2
-        const x0 = Math.round((W - (n * lw + (n - 1) * gap)) / 2)
+        const x0 = Math.round(6 + Math.max(0, (lanesAreaW - (n * lw + (n - 1) * gap)) / 2))
         const yOf = (tick: number) =>
           dir === 'up'
             ? top + (chart.measureCount - tick / TPM) * (H2 / chart.measureCount)
@@ -370,6 +374,36 @@ export function drawMinimap(
             g.fillRect(x, Math.min(y1, y2), lw, Math.max(1, Math.abs(y2 - y1) + 1))
           }
           g.globalAlpha = 1
+        }
+
+        // 右侧 NPS 密度波形曲线：爆发难点段一目了然
+        if (npsW > 0 && chart.npsCurve.length > 0 && chart.totalTime > 0) {
+          const baseRight = W - 5
+          const maxBarW = npsW - 2
+          g.beginPath()
+          const bins = chart.npsCurve
+          for (let s = 0; s < bins.length; s++) {
+            const tMid = Math.min(chart.totalTime, s + 0.5)
+            const tick = chart.tickAtTime(tMid)
+            const yy = clamp(yOf(tick), top, bot)
+            const ratio = clamp((bins[s] ?? 0) / Math.max(6, chart.peakNps), 0, 1)
+            const xPt = baseRight - ratio * maxBarW
+            if (s === 0) {
+              g.moveTo(baseRight, yy)
+              g.lineTo(xPt, yy)
+            } else {
+              g.lineTo(xPt, yy)
+            }
+            if (s === bins.length - 1) {
+              g.lineTo(baseRight, yy)
+            }
+          }
+          g.closePath()
+          g.fillStyle = withAlpha(palette.accent, 0.32)
+          g.fill()
+          g.strokeStyle = withAlpha(palette.accent, 0.85)
+          g.lineWidth = 1
+          g.stroke()
         }
       }
     }
@@ -390,6 +424,19 @@ export function drawMinimap(
   const top = 10
   const bot = stageH - 10
   const H2 = Math.max(1, bot - top)
+
+  // A-B 区间练谱高亮带
+  if (loopRange && loopRange.b > loopRange.a) {
+    const rA = clamp((loopRange.a - 1) / chart.measureCount, 0, 1)
+    const rB = clamp(loopRange.b / chart.measureCount, 0, 1)
+    const y1 = dir === 'up' ? top + (1 - rB) * H2 : top + rA * H2
+    const y2 = dir === 'up' ? top + (1 - rA) * H2 : top + rB * H2
+    mctx.fillStyle = withAlpha(palette.bpmMark, 0.2)
+    mctx.fillRect(3, y1, W - 6, Math.max(3, y2 - y1))
+    mctx.strokeStyle = withAlpha(palette.bpmMark, 0.9)
+    mctx.lineWidth = 1
+    mctx.strokeRect(3.5, y1 + 0.5, W - 7, Math.max(3, y2 - y1))
+  }
   const sh = scrollWrap.scrollHeight
   const ch = scrollWrap.clientHeight
   if (sh > ch + 2) {
@@ -698,7 +745,12 @@ export function drawPreviewFrame(
     pctx.textAlign = 'right'
     pctx.fillStyle = palette.bpmMark
     pctx.font = `600 11px ${palette.fontMono}`
-    pctx.fillText(`BPM ${fmtNum(chart.bpmAtTime(cur))}`, W - 14, 20)
+    const rateTag = play.rate !== 1 ? ` · 曲速 ${play.rate}×` : ''
+    const loopTag =
+      play.loopA !== null && play.loopB !== null && play.loopB >= play.loopA
+        ? ` · 区间 m.${play.loopA}–${play.loopB}`
+        : ''
+    pctx.fillText(`BPM ${fmtNum(chart.bpmAtTime(cur))}${rateTag}${loopTag}`, W - 14, 20)
   }
 
   pctx.textAlign = 'right'

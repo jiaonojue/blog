@@ -15,20 +15,80 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
+import { Bookmark, ExternalLink, Minus, Plus } from '@lucide/vue'
 import { site } from '@/data/site.config'
 import { loadAnimeItem } from '@/composables/useAnimeChronicle'
+import {
+  WATCH_TYPES,
+  loadBgmMap,
+  useBangumiSync,
+  type WatchType,
+} from '@/composables/useBangumiSync'
 import { withBase } from '@/composables/useContent'
 import { STATUS_LABEL, type AnimeItem } from '@/types/anime'
 import type { AnimeRow } from '@/composables/useAnimeLibrary'
 import AnimeRadar from '@/components/tools/AnimeRadar.vue'
 import BackButton from '@/components/ui/BackButton.vue'
 import TapeLabel from '@/components/ui/TapeLabel.vue'
+import WatchlistDrawer from '@/components/content/WatchlistDrawer.vue'
 
 const route = useRoute()
 
 const item = ref<AnimeItem | null>(null)
 const loading = ref(true)
 const error = ref(false)
+const mappedBgmId = ref<number | null>(null)
+const drawerOpen = ref(false)
+
+const {
+  isConnected: bgmConnected,
+  syncMessage,
+  syncError,
+  findEntry,
+  upsertEntry,
+  stepEpisode,
+  removeEntry,
+} = useBangumiSync()
+
+const watchEntry = computed(() =>
+  item.value ? findEntry(item.value.id, mappedBgmId.value ?? undefined) : null,
+)
+
+function setWatchStatus(type: WatchType): void {
+  if (!item.value) return
+  if (watchEntry.value && watchEntry.value.type === type) {
+    removeEntry(watchEntry.value.key)
+    return
+  }
+  upsertEntry({
+    id: item.value.id,
+    bgmId: mappedBgmId.value ?? undefined,
+    title: item.value.title,
+    originalTitle: item.value.originalTitle,
+    cover: item.value.cover,
+    year: item.value.year,
+    type,
+    epStatus: watchEntry.value?.epStatus ?? 0,
+  })
+}
+
+function bumpEpisode(delta: number): void {
+  if (!item.value) return
+  if (!watchEntry.value) {
+    upsertEntry({
+      id: item.value.id,
+      bgmId: mappedBgmId.value ?? undefined,
+      title: item.value.title,
+      originalTitle: item.value.originalTitle,
+      cover: item.value.cover,
+      year: item.value.year,
+      type: 3,
+      epStatus: Math.max(0, delta),
+    })
+    return
+  }
+  stepEpisode(watchEntry.value.key, delta)
+}
 
 /* SEO 用响应式 useHead 而不是 useSeo：详情页的标题/描述要等数据到了才有，
  * 而 useSeo 里的 useRoute()/useHead() 必须在 setup 同步上下文里调用，
@@ -58,9 +118,13 @@ function fetchItem(id: string) {
   loading.value = true
   error.value = false
   item.value = null
+  mappedBgmId.value = null
   loadAnimeItem(id)
     .then((data) => {
       item.value = data
+      void loadBgmMap().then((m) => {
+        mappedBgmId.value = m.byId[data.id] ?? null
+      })
     })
     .catch(() => {
       // 查无此 id：显示明确提示，而不是留一面白墙
@@ -143,6 +207,71 @@ const score10 = computed(() =>
           <span v-for="t in item.tags" :key="t" class="meta-chip meta-tag">{{ t }}</span>
         </div>
 
+        <!-- B4 快捷追番与 Bangumi 进度条 -->
+        <section class="watch-strip" aria-label="追番进度控制">
+          <div class="watch-row">
+            <span class="watch-label">
+              <Bookmark :size="13" :stroke-width="2" aria-hidden="true" />
+              追番状态
+            </span>
+            <div class="watch-pills">
+              <button
+                v-for="t in WATCH_TYPES"
+                :key="t.type"
+                type="button"
+                class="watch-pill"
+                :class="{ active: watchEntry?.type === t.type }"
+                @click="setWatchStatus(t.type)"
+              >
+                {{ t.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="watch-row">
+            <div class="watch-ep-box">
+              <button
+                type="button"
+                class="watch-ep-btn"
+                aria-label="已看话数减一"
+                :disabled="!watchEntry || watchEntry.epStatus <= 0"
+                @click="bumpEpisode(-1)"
+              >
+                <Minus :size="12" />
+              </button>
+              <span class="watch-ep-val">已看第 {{ watchEntry?.epStatus ?? 0 }} 话</span>
+              <button
+                type="button"
+                class="watch-ep-btn is-plus"
+                aria-label="已看话数加一"
+                @click="bumpEpisode(1)"
+              >
+                <Plus :size="12" />
+                <span>+1 话</span>
+              </button>
+            </div>
+
+            <div class="watch-links">
+              <a
+                v-if="mappedBgmId"
+                :href="`https://bgm.tv/subject/${mappedBgmId}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="watch-link"
+              >
+                Bangumi 条目
+                <ExternalLink :size="11" aria-hidden="true" />
+              </a>
+              <button type="button" class="watch-link is-btn" @click="drawerOpen = true">
+                {{ bgmConnected ? '管理追番 · 已连 Bangumi' : '追番清单 / 绑定 Bangumi' }}
+              </button>
+            </div>
+          </div>
+
+          <p v-if="syncMessage" class="watch-tip is-ok">{{ syncMessage }}</p>
+          <p v-else-if="syncError" class="watch-tip is-err">{{ syncError }}</p>
+        </section>
+
         <p class="item-summary">{{ item.summary }}</p>
 
         <p v-if="item.introduction" class="item-intro">{{ item.introduction }}</p>
@@ -162,6 +291,8 @@ const score10 = computed(() =>
         <p class="radar-hint">七维口径见工具箱的番剧评分表。</p>
       </aside>
     </article>
+
+    <WatchlistDrawer :open="drawerOpen" @close="drawerOpen = false" />
   </div>
 </template>
 
@@ -316,6 +447,144 @@ const score10 = computed(() =>
   font-size: 11px;
   color: var(--ink-soft);
   opacity: 0.8;
+}
+
+.watch-strip {
+  margin: 18px 0 4px;
+  padding: 13px 15px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.watch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.watch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.watch-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.watch-pill {
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.16s var(--ease-out),
+    background 0.16s var(--ease-out),
+    color 0.16s var(--ease-out);
+}
+
+.watch-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.watch-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.watch-ep-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.watch-ep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.watch-ep-btn.is-plus {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.watch-ep-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.watch-ep-val {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.watch-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.watch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--local-ink);
+  text-decoration: none;
+}
+
+.watch-link.is-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.watch-link:hover {
+  text-decoration: underline;
+}
+
+.watch-tip {
+  margin: 0;
+  font-size: 12px;
+}
+
+.watch-tip.is-ok {
+  color: var(--local-ink);
+}
+
+.watch-tip.is-err {
+  color: var(--accent);
 }
 
 @media (max-width: 1099px) {

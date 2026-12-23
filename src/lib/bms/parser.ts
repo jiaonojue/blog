@@ -254,6 +254,10 @@ export function parseBms(text: string, filename: string, meta?: BmsChartMeta): B
     const s = segAtTick(tick)
     return s.time + ((tick - s.tick) * 60) / (s.bpm * 48)
   }
+  const tickAtTime = (sec: number): number => {
+    const s = segAtTime(Math.max(0, sec))
+    return s.tick + (Math.max(0, sec - s.time) * s.bpm * 48) / 60
+  }
   const bpmAtTick = (tick: number): number => segAtTick(tick).bpm
   const bpmAtTime = (sec: number): number => segAtTime(sec).bpm
 
@@ -276,6 +280,18 @@ export function parseBms(text: string, filename: string, meta?: BmsChartMeta): B
     return { ch: rl.ch, notes }
   })
   timedNotes.sort((a, b) => a.t - b.t)
+
+  // 预计算每秒按键密度（NPS）曲线，用来在缩略图侧边画爆发段热力波形
+  const secBins = Math.max(1, Math.ceil(totalTime))
+  const npsCurve = new Array<number>(secBins).fill(0)
+  for (const item of timedNotes) {
+    const idx = clamp(Math.floor(item.t), 0, secBins - 1)
+    npsCurve[idx] = (npsCurve[idx] ?? 0) + 1
+  }
+  let peakNps = 1
+  for (const v of npsCurve) {
+    if (v > peakNps) peakNps = v
+  }
 
   const audio = meta?.audio || hdr.audioWav || ''
 
@@ -300,9 +316,12 @@ export function parseBms(text: string, filename: string, meta?: BmsChartMeta): B
     maxTick,
     totalTime,
     timedNotes,
+    npsCurve,
+    peakNps,
     rawText: text,
     meta,
     timeAtTick,
+    tickAtTime,
     bpmAtTick,
     bpmAtTime,
   }

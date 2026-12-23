@@ -45,6 +45,7 @@ import {
   Info,
   GraduationCap,
   Music2,
+  Swords,
   X,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
@@ -298,6 +299,7 @@ const NAV_ICONS = {
   note: StickyNote,
   manga: BookImage,
   music: Music2,
+  swords: Swords,
   scroll: ScrollText,
   info: Info,
   graduation: GraduationCap,
@@ -373,37 +375,59 @@ function leafPos(angleDeg: number, rx: number, ry: number): { tx: string; ty: st
 }
 
 /*
- * 常规扇叶：六片，角度在 46°—178° 之间均分。
- * 「板块」放在最左侧（178°），是这一轮新加的全站入口；
- * 其余五片保持原来的顺序，老用户的位置记忆不会乱。
+ * 三圈蜂窝星盘布局：
+ *   · 第一圈（R1=138px，80°..186°）：6 片常规功能，圆心距 ~51px，互不挤压
+ *   · 第二圈（R2=194px，86°..179°）：里模式前 4 片，大间隔展开
+ *   · 第三圈（R3=246px，插在第二圈缝隙角）：里模式其余扇叶（3+ 片），
+ *     蜂窝错位排布，任意两颗按钮间距 ≥54px，彻底告别拥挤重叠。
  */
+const R1 = 138
+const R2 = 194
+const R3 = 246
+
 const COMMON_LEAVES = [
-  { key: 'nav', label: '板块', angle: 178, icon: Compass, run: toggleNav },
-  { key: 'settings', label: '设置', angle: 152, icon: Settings, run: openSettings },
-  { key: 'theme', label: '主题', angle: 125, icon: Sun, run: toggleTheme },
-  { key: 'motion', label: '动效', angle: 99, icon: Sparkles, run: toggleMotion },
-  { key: 'changelog', label: '更新', angle: 72, icon: ScrollText, run: goChangelog },
-  { key: 'home', label: '首页', angle: 46, icon: Home, run: goHome },
+  { key: 'nav', label: '板块', angle: 186, icon: Compass, run: toggleNav },
+  { key: 'settings', label: '设置', angle: 164.8, icon: Settings, run: openSettings },
+  { key: 'theme', label: '主题', angle: 143.6, icon: Sun, run: toggleTheme },
+  { key: 'motion', label: '动效', angle: 122.4, icon: Sparkles, run: toggleMotion },
+  { key: 'changelog', label: '更新', angle: 101.2, icon: ScrollText, run: goChangelog },
+  { key: 'home', label: '首页', angle: 80, icon: Home, run: goHome },
 ] as const
 
-/* 里模式扇叶：角度插在内圈缝隙里（内圈 178…46），随附录页数均分。
- * 92~160° + 椭圆半径（横向收窄防出右缘），几何上与内圈错开不重叠 */
-const secretLeaves = computed(() =>
-  secretUnlocked.value
-    ? MOYU_TABS.map((tab, i) => ({
+const secretLeaves = computed(() => {
+  if (!secretUnlocked.value) return []
+  const total = MOYU_TABS.length
+  const ring2Count = Math.ceil(total / 2)
+  const ring3Count = total - ring2Count
+  return MOYU_TABS.map((tab, i) => {
+    if (i < ring2Count) {
+      const span = 93
+      const angle = ring2Count > 1 ? 86 + (i * span) / (ring2Count - 1) : 132
+      return {
         key: tab.key,
         label: tab.label,
-        pos: leafPos(94 + (i * 66) / (MOYU_TABS.length - 1), 148, 173),
-      }))
-    : [],
-)
-
-const R1 = 104
+        ring: 2 as const,
+        tabIndex: i,
+        pos: leafPos(angle, R2, R2),
+      }
+    }
+    const j = i - ring2Count
+    const span = 64
+    const angle = ring3Count > 1 ? 100 + (j * span) / (ring3Count - 1) : 132
+    return {
+      key: tab.key,
+      label: tab.label,
+      ring: 3 as const,
+      tabIndex: i,
+      pos: leafPos(angle, R3, R3),
+    }
+  })
+})
 
 const commonLeaves = COMMON_LEAVES.map((leaf, i) => ({
   ...leaf,
   pos: leafPos(leaf.angle, R1, R1),
-  stagger: i * 28,
+  stagger: i * 24,
 }))
 
 /* 主题扇叶图标跟着当前主题换 */
@@ -492,8 +516,12 @@ onUnmounted(() => {
       </div>
     </Transition>
 
-    <!-- 扇叶菜单（aria 用 role=menu 标注） -->
+    <!-- 扇叶菜单（三圈星盘轨道线 + 错位蜂窝扇叶） -->
     <div class="fab-leaves" role="menu" aria-label="小萝莉快捷菜单">
+      <span class="fab-orbit fab-orbit--r1" aria-hidden="true" />
+      <span v-if="secretUnlocked" class="fab-orbit fab-orbit--r2" aria-hidden="true" />
+      <span v-if="secretUnlocked" class="fab-orbit fab-orbit--r3" aria-hidden="true" />
+
       <button
         v-for="leaf in commonLeaves"
         :key="leaf.key"
@@ -521,14 +549,15 @@ onUnmounted(() => {
         type="button"
         role="menuitem"
         class="fab-leaf is-secret"
+        :class="`is-ring-${leaf.ring}`"
         :style="{
           '--tx': leaf.pos.tx,
           '--ty': leaf.pos.ty,
-          '--stagger': `${(i + commonLeaves.length) * 28}ms`,
+          '--stagger': `${(i + commonLeaves.length) * 22}ms`,
         }"
         :data-tip="`摸鱼 · ${leaf.label}`"
         :tabindex="open ? 0 : -1"
-        @click.stop="void gotoMoyu(i)"
+        @click.stop="void gotoMoyu(leaf.tabIndex)"
       >
         <component
           :is="moyuIcons[leaf.key as keyof typeof moyuIcons]"
@@ -583,7 +612,7 @@ onUnmounted(() => {
   height: 76px;
 }
 
-/* 手机：避开底部 Dock，贴在 Dock 上方右侧；扇叶整体收拢 0.8 防探出窄屏 */
+/* 手机：避开底部 Dock，贴在 Dock 上方右侧；三圈扇叶整体收拢 0.74 防探出 375px 窄屏 */
 @media (max-width: 767px) {
   .fab-root {
     right: 10px;
@@ -593,25 +622,66 @@ onUnmounted(() => {
   }
 
   .fab-leaves {
-    transform: scale(0.8);
+    transform: scale(0.74);
     transform-origin: 50% 50%;
   }
 }
 
-/* ── 扇叶层 ── */
+/* ── 扇叶层 & 星盘虚线轨 ── */
 .fab-leaves {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
+.fab-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 26%, var(--line));
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+  pointer-events: none;
+  /* 只露左上象限的扇弧，边缘渐隐不压画面 */
+  mask-image: conic-gradient(from 255deg at 50% 50%, black 0deg 125deg, transparent 145deg 360deg);
+  -webkit-mask-image: conic-gradient(
+    from 255deg at 50% 50%,
+    black 0deg 125deg,
+    transparent 145deg 360deg
+  );
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+
+.fab-orbit--r1 {
+  width: 276px;
+  height: 276px;
+}
+
+.fab-orbit--r2 {
+  width: 388px;
+  height: 388px;
+}
+
+.fab-orbit--r3 {
+  width: 492px;
+  height: 492px;
+}
+
+.fab-root.is-open .fab-orbit {
+  opacity: 0.72;
+  transform: translate(-50%, -50%) scale(1);
+}
+
 .fab-leaf {
   position: absolute;
   left: 50%;
   top: 50%;
-  margin: -23px 0 0 -23px;
-  width: 46px;
-  height: 46px;
+  margin: -22px 0 0 -22px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   align-content: center;
@@ -657,10 +727,13 @@ onUnmounted(() => {
 
 .fab-leaf.is-secret {
   color: var(--accent);
-  /* 略小于常规扇叶：两层同屏时留出间隙 */
-  width: 42px;
-  height: 42px;
-  margin: -21px 0 0 -21px;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+}
+
+.fab-leaf.is-ring-3 {
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
 }
 
 .leaf-name {

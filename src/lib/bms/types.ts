@@ -91,9 +91,13 @@ export interface BmsChart {
   maxTick: number
   totalTime: number
   timedNotes: BmsTimedNote[]
+  /** 每秒音符密度曲线（NPS），供缩略图热力波形与难点定位使用 */
+  npsCurve: number[]
+  peakNps: number
   rawText: string
   meta?: BmsChartMeta
   timeAtTick: (tick: number) => number
+  tickAtTime: (sec: number) => number
   bpmAtTick: (tick: number) => number
   bpmAtTime: (sec: number) => number
 }
@@ -139,7 +143,13 @@ export interface BmsLastJudge {
 export interface BmsPlayState {
   t: number
   playing: boolean
+  /** 读谱流速（Hi-Speed）：只拉开音符纵向视觉间距，不改曲速 */
   speed: number
+  /** 曲速倍率（Playback Rate）：音频与音符下落时间同步放慢/加快（变速不变调） */
+  rate: number
+  /** A-B 区间循环练谱的小节范围（1 起，null 表示未开启） */
+  loopA: number | null
+  loopB: number | null
   combo: number
   maxCombo: number
   flash: number[]

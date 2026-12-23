@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, onMounted, watch } from 'vue'
 import type { Component } from 'vue'
 import { useRoute } from 'vue-router'
 import { tools } from '@/composables/useContent'
@@ -16,6 +16,11 @@ import MarkdownReader from '@/components/tools/MarkdownReader.vue'
 import DocxToPdf from '@/components/tools/DocxToPdf.vue'
 import ImageCompressor from '@/components/tools/ImageCompressor.vue'
 import EmbeddedSite from '@/components/tools/EmbeddedSite.vue'
+
+const AnimeArena = defineAsyncComponent(() => import('@/components/tools/AnimeArena.vue'))
+const AnimeTasteReport = defineAsyncComponent(
+  () => import('@/components/tools/AnimeTasteReport.vue'),
+)
 import { embeddedSites } from '@/data/site.config'
 import {
   ExternalLink,
@@ -24,6 +29,8 @@ import {
   Code2,
   Coffee,
   Star,
+  Swords,
+  Sparkles,
   FileText,
   FileType2,
   Image as ImageIcon,
@@ -75,6 +82,8 @@ function iconFor(tool: Tool) {
  */
 const LOCAL_TABS = [
   { key: 'anime', label: '番剧评分表', icon: Star },
+  { key: 'pk', label: '番剧 PK 台', icon: Swords },
+  { key: 'taste', label: '口味与九宫格', icon: Sparkles },
   { key: 'md', label: 'Markdown 阅读', icon: FileText },
   { key: 'docx', label: 'Word 转 PDF', icon: FileType2 },
   { key: 'image', label: '图片压缩', icon: ImageIcon },
@@ -189,7 +198,8 @@ onMounted(() => {
       <TapeLabel>toolbox</TapeLabel>
       <h1 data-vt-dst class="page-title t-display">工具箱</h1>
       <p class="page-desc">
-        上面四个是本地工具：文件不离开你的电脑，全部在浏览器里跑。下面是我日常在用的外部站点。
+        上面是本地工具（番剧评分、1v1 PK
+        台、口味九宫格与文档图片处理）：全部在浏览器里本地跑，数据不离开这台电脑。下面是我日常在用的外部站点。
       </p>
     </header>
 
@@ -255,6 +265,8 @@ onMounted(() => {
 
         <div class="tab-panel" role="tabpanel">
           <AnimeTable v-if="tab === 'anime'" />
+          <AnimeArena v-else-if="tab === 'pk' && visited.has('pk')" />
+          <AnimeTasteReport v-else-if="tab === 'taste' && visited.has('taste')" />
           <MarkdownReader v-else-if="tab === 'md' && visited.has('md')" />
           <DocxToPdf v-else-if="tab === 'docx' && visited.has('docx')" />
           <ImageCompressor v-else-if="tab === 'image' && visited.has('image')" />

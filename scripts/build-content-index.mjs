@@ -22,7 +22,7 @@ import matter from 'gray-matter'
 import MarkdownItAsync from 'markdown-it-async'
 import { fromAsyncCodeToHtml } from '@shikijs/markdown-it/async'
 import { createHighlighter } from 'shiki'
-import { installLinkRules } from './lib/site-links.mjs'
+import { installLinkRules, installEmbedRules } from './lib/site-links.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'content')
@@ -79,6 +79,8 @@ md.use(await fromAsyncCodeToHtml(highlight, { defaultLanguage: 'text', defaultCo
 
 /** 内链拼 base（md 里写短路径）、外链加 target/rel——规则与 studio 预览共用一份 */
 installLinkRules(md)
+/** 文章内嵌番剧卡片与 4K 谱面预览短代码（:::anime / :::bms） */
+installEmbedRules(md)
 
 /** 给所有标题加 id，文章页的侧边目录靠它跳转 */
 md.renderer.rules.heading_open = (tokens, idx, options, _env, self) => {

@@ -181,6 +181,29 @@ onUnmounted(() => {
 :global(.has-custom-cursor [data-cursor]) {
   cursor: none;
 }
+
+/*
+ * 原生全屏（requestFullscreen）会把目标元素抬进浏览器 Top Layer，
+ * 挂在 App 外壳里的 .cursor-dot / .cursor-ring 会被挡在全屏层底下；
+ * 必须在全屏态下自动恢复系统原生光标，否则查谱/阅读全屏会“找不到鼠标”。
+ */
+:global(:fullscreen),
+:global(:fullscreen *) {
+  cursor: auto !important;
+}
+
+:global(:fullscreen a),
+:global(:fullscreen button),
+:global(:fullscreen [role='button']),
+:global(:fullscreen select),
+:global(:fullscreen label) {
+  cursor: pointer !important;
+}
+
+:global(:fullscreen input),
+:global(:fullscreen textarea) {
+  cursor: text !important;
+}
 </style>
 
 <style>
