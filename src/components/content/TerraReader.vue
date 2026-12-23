@@ -78,6 +78,8 @@ interface TerraPrefs {
   lineHeight: number
   contentWidth: number
   splitRatio: number
+  /** 剧场模式对话框背景不透明度（0~100，默认 86） */
+  galBoxOpacity: number
 }
 
 interface TerraBookmark {
@@ -131,11 +133,12 @@ const prefs = reactive<TerraPrefs>({
   lineHeight: 1.75,
   contentWidth: 820,
   splitRatio: 50,
+  galBoxOpacity: 86,
 })
 
 const rootEl = ref<HTMLElement | null>(null)
 const scrollEl = ref<HTMLElement | null>(null)
-const { isFullscreen, toggleFullscreen } = useReaderFullscreen(rootEl)
+const { isFullscreen, toggleFullscreen } = useReaderFullscreen(rootEl, { portrait: false })
 
 const index = ref<TerraIndexPayload | null>(null)
 const loadingIndex = ref(true)
@@ -161,6 +164,7 @@ const galSecondShown = ref(false)
 const galShowSprites = ref(true)
 const galPlateOverrideIdx = ref<number | null>(null)
 const galAudioPanelOpen = ref(false)
+const galOpacityPanelOpen = ref(false)
 const galTypedLen = ref(9999)
 const terraAudio = useTerraAudio()
 let galTypeTimer = 0
@@ -518,18 +522,24 @@ function secondWords(item: TerraLineItem): string {
   return primaryLang.value === 'ja' ? item.z || '' : item.j || ''
 }
 
-const contentStyle = computed(() => ({
-  '--terra-max-w': `${prefs.contentWidth}px`,
-  '--terra-font-size': `${prefs.fontSize}px`,
-  '--terra-lh': String(prefs.lineHeight),
-  '--terra-split': `${prefs.splitRatio}%`,
-  '--terra-font':
-    prefs.font === 'serif'
-      ? 'var(--font-quote)'
-      : prefs.font === 'mono'
-        ? 'var(--font-mono)'
-        : 'var(--font-body)',
-}))
+const contentStyle = computed(() => {
+  const alpha = Math.max(0, Math.min(100, Math.round(prefs.galBoxOpacity ?? 86)))
+  const blurPx = alpha <= 4 ? 0 : Math.round((alpha / 100) * 14)
+  return {
+    '--terra-max-w': `${prefs.contentWidth}px`,
+    '--terra-font-size': `${prefs.fontSize}px`,
+    '--terra-lh': String(prefs.lineHeight),
+    '--terra-split': `${prefs.splitRatio}%`,
+    '--terra-gal-alpha': `${alpha}%`,
+    '--terra-gal-blur': `${blurPx}px`,
+    '--terra-font':
+      prefs.font === 'serif'
+        ? 'var(--font-quote)'
+        : prefs.font === 'mono'
+          ? 'var(--font-mono)'
+          : 'var(--font-body)',
+  }
+})
 
 /* ── Galgame 剧场引擎：背景插画追溯、逐字打字机、Auto 与回退 ── */
 
@@ -1019,6 +1029,7 @@ function setViewMode(mode: ViewMode): void {
     stopGalAuto()
     clearGalTimers()
     galAudioPanelOpen.value = false
+    galOpacityPanelOpen.value = false
     terraAudio.stopAll(220)
     void nextTick(() => onReaderScroll())
   }
@@ -1034,6 +1045,8 @@ watch(
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     if (lightboxSrc.value) lightboxSrc.value = ''
+    else if (galAudioPanelOpen.value) galAudioPanelOpen.value = false
+    else if (galOpacityPanelOpen.value) galOpacityPanelOpen.value = false
     else if (galLogOpen.value) galLogOpen.value = false
     else if (galHideUi.value) galHideUi.value = false
     else if (catalogOpen.value) catalogOpen.value = false
@@ -1074,6 +1087,9 @@ function onKeydown(e: KeyboardEvent): void {
   } else if (e.key === 'm' || e.key === 'M') {
     e.preventDefault()
     toggleGalAudio()
+  } else if (e.key === 'f' || e.key === 'F') {
+    e.preventDefault()
+    void toggleFullscreen()
   }
 }
 
@@ -1082,6 +1098,16 @@ function toggleGalAudio(): void {
   terraAudio.syncState({ bgm: st.bgm, loops: st.loops })
   terraAudio.toggleEnabled()
   if (!terraAudio.enabled.value) galAudioPanelOpen.value = false
+}
+
+function toggleGalAudioPanel(): void {
+  galAudioPanelOpen.value = !galAudioPanelOpen.value
+  if (galAudioPanelOpen.value) galOpacityPanelOpen.value = false
+}
+
+function toggleGalOpacityPanel(): void {
+  galOpacityPanelOpen.value = !galOpacityPanelOpen.value
+  if (galOpacityPanelOpen.value) galAudioPanelOpen.value = false
 }
 
 watch(pendingTerraTarget, (target) => {
@@ -1127,7 +1153,10 @@ onUnmounted(() => {
   <div
     ref="rootEl"
     class="terra-reader"
-    :class="[`paper-${prefs.paper}`, { 'is-fullscreen': isFullscreen }]"
+    :class="[
+      `paper-${prefs.paper}`,
+      { 'is-fullscreen': isFullscreen, 'is-galgame': prefs.viewMode === 'galgame' },
+    ]"
     :style="contentStyle"
   >
     <!-- ══ 顶部工具栏（泰拉文库三区骨架） ══ -->
@@ -1325,6 +1354,11 @@ onUnmounted(() => {
         <span>宽度 {{ prefs.contentWidth }}px</span>
         <input v-model.number="prefs.contentWidth" type="range" min="540" max="1140" step="20" />
       </label>
+
+      <label class="set-slider">
+        <span>框不透明 {{ prefs.galBoxOpacity }}%</span>
+        <input v-model.number="prefs.galBoxOpacity" type="range" min="0" max="100" step="2" />
+      </label>
     </div>
 
     <!-- ══ Galgame 视觉小说剧场舞台 ══ -->
@@ -1411,7 +1445,7 @@ onUnmounted(() => {
                 class="gal-pill"
                 :class="{ active: galAudioPanelOpen }"
                 title="调节 BGM 与音效音量"
-                @click="galAudioPanelOpen = !galAudioPanelOpen"
+                @click="toggleGalAudioPanel"
               >
                 <SlidersHorizontal :size="12" aria-hidden="true" />
               </button>
@@ -1483,6 +1517,49 @@ onUnmounted(() => {
             >
               <span>{{ galShowSprites ? '立绘开' : '立绘关' }}</span>
             </button>
+            <div class="gal-audio-wrap">
+              <button
+                type="button"
+                class="gal-pill"
+                :class="{ active: galOpacityPanelOpen }"
+                title="自定义对话框背景不透明度（0%~100%）"
+                @click="toggleGalOpacityPanel"
+              >
+                <span>透明 {{ prefs.galBoxOpacity }}%</span>
+              </button>
+
+              <div v-if="galOpacityPanelOpen" class="gal-audio-popover">
+                <label class="gal-vol-row">
+                  <span>框不透明 {{ prefs.galBoxOpacity }}%</span>
+                  <input
+                    v-model.number="prefs.galBoxOpacity"
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="2"
+                  />
+                </label>
+                <div class="gal-alpha-presets">
+                  <button
+                    v-for="preset in [
+                      { label: '全透', val: 0 },
+                      { label: '通透', val: 30 },
+                      { label: '轻纱', val: 60 },
+                      { label: '默认', val: 86 },
+                      { label: '实底', val: 100 },
+                    ]"
+                    :key="preset.val"
+                    type="button"
+                    class="gal-preset-chip"
+                    :class="{ active: prefs.galBoxOpacity === preset.val }"
+                    @click="prefs.galBoxOpacity = preset.val"
+                  >
+                    {{ preset.label }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <button
               type="button"
               class="gal-pill"
@@ -1493,6 +1570,16 @@ onUnmounted(() => {
               <span>纯赏CG</span>
             </button>
             <button
+              v-if="isFullscreen"
+              type="button"
+              class="gal-pill"
+              title="全屏内打开剧情目录"
+              @click="catalogOpen = true"
+            >
+              <List :size="12" aria-hidden="true" />
+              <span>目录</span>
+            </button>
+            <button
               v-if="galCurrentLine"
               type="button"
               class="gal-pill"
@@ -1501,6 +1588,17 @@ onUnmounted(() => {
               @click="toggleBookmark(galCurrentLine, galIndex)"
             >
               <Bookmark :size="12" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="gal-pill"
+              :class="{ active: isFullscreen }"
+              :title="isFullscreen ? '退出全屏（快捷键 F / Esc）' : '沉浸式全屏剧场（快捷键 F）'"
+              @click="toggleFullscreen"
+            >
+              <Minimize2 v-if="isFullscreen" :size="12" aria-hidden="true" />
+              <Maximize2 v-else :size="12" aria-hidden="true" />
+              <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
             </button>
           </div>
         </div>
@@ -1527,7 +1625,13 @@ onUnmounted(() => {
 
         <!-- 底部磨砂 Galgame 对话框 -->
         <div v-else-if="galCurrentLine" class="gal-dialog-wrap">
-          <div class="gal-dialog-box" :class="{ 'is-narration': !galSpeakers.main }">
+          <div
+            class="gal-dialog-box"
+            :class="{
+              'is-narration': !galSpeakers.main,
+              'is-glass-light': prefs.galBoxOpacity < 55,
+            }"
+          >
             <!-- 左上悬浮角色名牌 -->
             <div v-if="galSpeakers.main" class="gal-nameplate">
               <strong>{{ galSpeakers.main }}</strong>
@@ -2097,6 +2201,34 @@ onUnmounted(() => {
   max-height: none;
   border-radius: 0;
   border: none;
+}
+
+.terra-reader.is-fullscreen.is-galgame .terra-bar,
+.terra-reader.is-fullscreen.is-galgame .settings-strip {
+  display: none;
+}
+
+.terra-reader.is-fullscreen.is-galgame .gal-sprite-slot {
+  height: min(92%, 860px);
+}
+
+.terra-reader.is-fullscreen.is-galgame .gal-sprite-img {
+  max-width: min(46vw, 620px);
+}
+
+.terra-reader.is-fullscreen.is-galgame .gal-dialog-wrap {
+  width: min(1040px, calc(100% - 48px));
+  margin-bottom: 24px;
+}
+
+:global(html.has-custom-cursor .terra-reader.is-fullscreen) {
+  cursor: auto !important;
+}
+
+:global(html.has-custom-cursor .terra-reader.is-fullscreen button),
+:global(html.has-custom-cursor .terra-reader.is-fullscreen input),
+:global(html.has-custom-cursor .terra-reader.is-fullscreen .gal-stage) {
+  cursor: pointer !important;
 }
 
 /* ── 顶部控制条 ── */
@@ -3316,6 +3448,35 @@ onUnmounted(() => {
   cursor: pointer;
 }
 
+.gal-alpha-presets {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.gal-preset-chip {
+  flex: 1;
+  padding: 3px 0;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: transparent;
+  color: var(--t-soft);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.gal-preset-chip:hover,
+.gal-preset-chip.active {
+  border-color: var(--t-accent);
+  background: var(--t-accent);
+  color: var(--accent-ink);
+}
+
 .gal-counter {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -3437,14 +3598,34 @@ onUnmounted(() => {
   min-height: 134px;
   max-height: min(44vh, 270px);
   border-radius: var(--r-card);
-  border: 1.5px solid color-mix(in srgb, var(--t-accent) 42%, var(--t-line));
-  background: color-mix(in srgb, var(--t-bg) 86%, transparent);
-  backdrop-filter: blur(14px);
+  border: 1.5px solid
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--t-accent) 42%, var(--t-line)) var(--terra-gal-alpha, 86%),
+      transparent
+    );
+  background: color-mix(in srgb, var(--t-bg) var(--terra-gal-alpha, 86%), transparent);
+  backdrop-filter: blur(var(--terra-gal-blur, 14px));
   box-shadow: var(--shadow-lift);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 9px;
+  transition:
+    background 0.16s var(--ease-out),
+    border-color 0.16s var(--ease-out);
+}
+
+.gal-dialog-box.is-glass-light {
+  box-shadow: none;
+}
+
+.gal-dialog-box.is-glass-light .gal-primary-line,
+.gal-dialog-box.is-glass-light .gal-second-line,
+.gal-dialog-box.is-glass-light .gal-next-indicator {
+  text-shadow:
+    0 1px 4px color-mix(in srgb, var(--reader-night) 92%, transparent),
+    0 0 12px color-mix(in srgb, var(--reader-night) 80%, transparent);
 }
 
 .gal-dialog-box.is-narration {

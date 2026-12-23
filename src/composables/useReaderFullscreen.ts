@@ -15,7 +15,10 @@ function readerOrientation(): ReaderScreenOrientation | null {
  * 阅读器的标准全屏与竖屏锁定。
  * 浏览器不支持或拒绝锁屏时保留普通全屏，不用 CSS 旋转代替。
  */
-export function useReaderFullscreen(readerEl: Ref<HTMLElement | null>) {
+export function useReaderFullscreen(
+  readerEl: Ref<HTMLElement | null>,
+  options?: { portrait?: boolean },
+) {
   const isFullscreen = ref(false)
   let orientationLocked = false
   let unmounted = false
@@ -87,7 +90,7 @@ export function useReaderFullscreen(readerEl: Ref<HTMLElement | null>) {
     /* 只有标准全屏真的落到本组件上，才尝试锁定方向 */
     if (document.fullscreenElement !== el) return
     syncFullscreen()
-    void lockPortrait()
+    if (options?.portrait !== false) void lockPortrait()
   }
 
   onMounted(() => {
