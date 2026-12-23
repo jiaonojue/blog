@@ -280,26 +280,51 @@ def parse_chapter_list(ncx_text: str) -> list[tuple[str, str]]:
     return out
 
 
+def parse_people_cards(people_text: str) -> list[tuple[str, str, str]]:
+    """解析 people.xhtml，提取 (img_src, zh_name, ja_name) 角色立绘映射。"""
+    out: list[tuple[str, str, str]] = []
+    for m in re.finditer(r'<div\s+class="card\s+person"[^>]*>(.*?)</div>', people_text, re.S):
+        block = m.group(1)
+        im = re.search(r'<img[^>]+src="([^"]+)"', block)
+        if not im:
+            continue
+        src = im.group(1).strip()
+        zm = re.search(r'<span[^>]*class="[^"]*cast-name[^"]*zh[^"]*"[^>]*>(.*?)</span>', block, re.S)
+        jm = re.search(r'<span[^>]*class="[^"]*cast-name[^"]*ja[^"]*"[^>]*>(.*?)</span>', block, re.S)
+        zh = clean_text(zm.group(1)) if zm else ""
+        ja = clean_text(jm.group(1)) if jm else ""
+        if src and (zh or ja):
+            out.append((src, zh, ja))
+    return out
+
+
 def convert_to_webp(task: tuple[str, bytes, int, Path]) -> tuple[str, int]:
-    """压缩单张图片到 WebP。"""
-    img_hash, raw_bytes, max_w, out_path = task
+    """压缩单张图片到 WebP（自动保留立绘 PNG 的 RGBA 透明通道）。"""
+    img_hash, raw_bytes, max_dim, out_path = task
     if out_path.exists():
         return img_hash, out_path.stat().st_size
     try:
         with Image.open(io.BytesIO(raw_bytes)) as im:
-            if im.mode not in ("RGB", "RGBA"):
-                im = im.convert("RGB")
+            has_alpha = im.mode in ("RGBA", "LA") or (
+                im.mode == "P" and "transparency" in im.info
+            )
+            im = im.convert("RGBA" if has_alpha else "RGB")
             w, h = im.size
-            if w > max_w:
-                nh = max(1, round(h * max_w / w))
-                im = im.resize((max_w, nh), Image.Resampling.LANCZOS)
+            if has_alpha:
+                # 透明立绘按高度限制（保留清晰全身/半身比例）
+                if h > max_dim:
+                    nw = max(1, round(w * max_dim / h))
+                    im = im.resize((nw, max_dim), Image.Resampling.LANCZOS)
+            else:
+                if w > max_dim:
+                    nh = max(1, round(h * max_dim / w))
+                    im = im.resize((max_dim, nh), Image.Resampling.LANCZOS)
             buf = io.BytesIO()
-            im.save(buf, format="WEBP", quality=76, method=4)
+            im.save(buf, format="WEBP", quality=78 if has_alpha else 76, method=4)
             data = buf.getvalue()
             out_path.write_bytes(data)
             return img_hash, len(data)
     except Exception:
-        # 兜底直接写原图（几乎不会触发）
         out_path.write_bytes(raw_bytes)
         return img_hash, len(raw_bytes)
 
@@ -328,6 +353,7 @@ def main() -> None:
 
     # hash -> (raw_bytes, max_w)
     pending_images: dict[str, tuple[bytes, int]] = {}
+    global_cast: dict[str, str] = {}
     index_books: list[dict[str, Any]] = []
     total_chapters = 0
     total_lines = 0
@@ -378,8 +404,26 @@ def main() -> None:
 
             cover_file = register_img("cover.jpg", 480) or register_img("cover.png", 480) or ""
 
+            # 提取本卷 people.xhtml 角色透明立绘映射
+            book_cast: dict[str, str] = {}
+            people_name = next((n for n in names if n.endswith("people.xhtml")), None)
+            if people_name:
+                people_text = zf.read(people_name).decode("utf-8", errors="replace")
+                for src, zh_name, ja_name in parse_people_cards(people_text):
+                    sprite = register_img(src, 860)
+                    if not sprite:
+                        continue
+                    if zh_name:
+                        book_cast[zh_name] = sprite
+                        global_cast.setdefault(zh_name, sprite)
+                    if ja_name:
+                        book_cast[ja_name] = sprite
+                        global_cast.setdefault(ja_name, sprite)
+
             chapters_payload: list[dict[str, Any]] = []
             chapters_meta: list[dict[str, Any]] = []
+            book_plates: list[str] = []
+            seen_plates: set[str] = set()
 
             for c_idx, (src, fallback_label) in enumerate(chap_refs):
                 full_c = prefix + src
@@ -401,6 +445,9 @@ def main() -> None:
                         if mapped:
                             it["img"] = mapped
                             img_count += 1
+                            if mapped not in seen_plates:
+                                seen_plates.add(mapped)
+                                book_plates.append(mapped)
                         else:
                             del it["img"]
 
@@ -437,6 +484,8 @@ def main() -> None:
                 "titleZh": title_zh,
                 "titleJa": title_ja,
                 "cover": f"img/{cover_file}" if cover_file else "",
+                "cast": book_cast,
+                "plates": book_plates,
                 "chapters": chapters_payload,
             }
             (books_dir / f"{book_id}.json").write_text(
@@ -487,15 +536,21 @@ def main() -> None:
         json.dumps(index_payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
+    (OUT_ROOT / "cast.json").write_text(
+        json.dumps(global_cast, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     books_bytes = sum(p.stat().st_size for p in books_dir.glob("*.json"))
     idx_bytes = (OUT_ROOT / "index.json").stat().st_size
-    total_mb = (books_bytes + idx_bytes + total_img_bytes) / 1024 / 1024
+    cast_bytes = (OUT_ROOT / "cast.json").stat().st_size
+    total_mb = (books_bytes + idx_bytes + cast_bytes + total_img_bytes) / 1024 / 1024
     print(
         f"[terra] 全部完成！\n"
         f"  index.json : {idx_bytes / 1024:.1f} KB\n"
+        f"  cast.json  : {cast_bytes / 1024:.1f} KB ({len(global_cast)} 个中/日角色名映射)\n"
         f"  books/*.json: {books_bytes / 1024 / 1024:.2f} MB ({len(index_books)} 卷)\n"
-        f"  img/*.webp  : {total_img_bytes / 1024 / 1024:.2f} MB ({len(pending_images)} 张去重图片)\n"
+        f"  img/*.webp  : {total_img_bytes / 1024 / 1024:.2f} MB ({len(pending_images)} 张去重图片含透明立绘)\n"
         f"  总体积      : {total_mb:.2f} MB → {OUT_ROOT}"
     )
 

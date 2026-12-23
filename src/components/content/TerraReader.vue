@@ -39,6 +39,7 @@ import {
 } from '@lucide/vue'
 import {
   loadTerraBook,
+  loadTerraCast,
   loadTerraIndex,
   pendingTerraTarget,
   terraAssetUrl,
@@ -144,11 +145,14 @@ const bookmarksOpen = ref(false)
 const lightboxSrc = ref('')
 
 /* ── Galgame 剧场模式状态 ─────────────────────────────────── */
+const globalCast = ref<Record<string, string>>({})
 const galIndex = ref(0)
 const galHideUi = ref(false)
 const galAuto = ref(false)
 const galLogOpen = ref(false)
 const galSecondShown = ref(false)
+const galShowSprites = ref(true)
+const galPlateOverrideIdx = ref<number | null>(null)
 const galTypedLen = ref(9999)
 let galTypeTimer = 0
 let galAutoTimer = 0
@@ -272,6 +276,7 @@ async function openBookChapter(
     galIndex.value = 0
     galHideUi.value = false
     galLogOpen.value = false
+    galPlateOverrideIdx.value = null
     stopGalAuto()
     revealedLines.value = new Set()
     catalogOpen.value = false
@@ -311,6 +316,7 @@ function stepChapter(delta: number): void {
   galIndex.value = 0
   galHideUi.value = false
   galLogOpen.value = false
+  galPlateOverrideIdx.value = null
   stopGalAuto()
   revealedLines.value = new Set()
   const chap = book.chapters[next]
@@ -524,8 +530,19 @@ const galCurrentLine = computed<TerraLineItem | null>(() =>
   galCurrent.value && galCurrent.value.t === 'l' ? galCurrent.value : null,
 )
 
-/** 当前场景背景图：从当前句往前找最近的一张插画；若尚无插画则用卷封面打底 */
+/**
+ * 当前场景背景图（解决“切到无插画小节就只剩封面”的问题）：
+ *   1. 若用户手动点了「换景 CG」，优先展示所选本卷插画；
+ *   2. 本节从当前句往前找最近的一张剧情插画；
+ *   3. 本节尚无插画时，跨节往前延续本卷上一节的最后一张场景 CG；
+ *   4. 若前面小节均无插画，则取本卷首张插画；最后才退回模糊卷封面。
+ */
 const galBackdrop = computed<{ src: string; isCover: boolean }>(() => {
+  const book = activeBook.value
+  const plates = book?.plates ?? []
+  if (galPlateOverrideIdx.value !== null && plates[galPlateOverrideIdx.value]) {
+    return { src: terraAssetUrl(`img/${plates[galPlateOverrideIdx.value]}`), isCover: false }
+  }
   const items = galItems.value
   for (let i = Math.min(galIndex.value, items.length - 1); i >= 0; i--) {
     const it = items[i]
@@ -533,10 +550,110 @@ const galBackdrop = computed<{ src: string; isCover: boolean }>(() => {
       return { src: terraAssetUrl(`img/${it.img}`), isCover: false }
     }
   }
-  if (activeBook.value?.cover) {
-    return { src: terraAssetUrl(activeBook.value.cover), isCover: true }
+  if (book) {
+    for (let c = activeChapterIdx.value - 1; c >= 0; c--) {
+      const ch = book.chapters[c]
+      if (!ch) continue
+      for (let i = ch.items.length - 1; i >= 0; i--) {
+        const it = ch.items[i]
+        if (it && it.t === 'l' && it.img) {
+          return { src: terraAssetUrl(`img/${it.img}`), isCover: false }
+        }
+      }
+    }
+  }
+  if (plates[0]) {
+    return { src: terraAssetUrl(`img/${plates[0]}`), isCover: false }
+  }
+  if (book?.cover) {
+    return { src: terraAssetUrl(book.cover), isCover: true }
   }
   return { src: '', isCover: true }
+})
+
+function cycleGalPlate(): void {
+  const plates = activeBook.value?.plates ?? []
+  if (!plates.length) return
+  if (galPlateOverrideIdx.value === null) {
+    galPlateOverrideIdx.value = 0
+  } else {
+    galPlateOverrideIdx.value = (galPlateOverrideIdx.value + 1) % plates.length
+  }
+}
+
+/** 角色透明立绘解析：优先本卷专属服装立绘（book.cast），兜底全库 1,260 位角色（cast.json） */
+function resolveSprite(zh?: string, ja?: string): string {
+  const bookCast = activeBook.value?.cast
+  const candidates = [zh, ja].map((s) => (s || '').trim()).filter(Boolean)
+  for (const name of candidates) {
+    const hit = bookCast?.[name] ?? globalCast.value[name]
+    if (hit) return terraAssetUrl(`img/${hit}`)
+  }
+  return ''
+}
+
+interface GalActor {
+  key: string
+  name: string
+  src: string
+  speaking: boolean
+}
+
+/**
+ * 剧场中层透明立绘排位：
+ *   - 追踪最近最多 2 位拥有立绘的登场角色，模拟正统 Galgame / 明日方舟双人同屏对话；
+ *   - 当前正在说话的角色高亮略放大，另一位听众柔暗退至一侧；
+ *   - 遇到纯旁白时，台上角色整体微暗，突出背景 CG 与叙事。
+ */
+const galActors = computed<GalActor[]>(() => {
+  if (!galShowSprites.value) return []
+  const items = galItems.value
+  if (!items.length) return []
+
+  const speakerOf = (idx: number): { name: string; src: string } | null => {
+    const cur = items[idx]
+    if (!cur || cur.t !== 'l') return null
+    if (cur.nz || cur.nj) {
+      const src = resolveSprite(cur.nz, cur.nj)
+      return src ? { name: cur.nz || cur.nj || '', src } : null
+    }
+    if (cur.r) {
+      for (let j = idx - 1; j >= 0; j--) {
+        const p = items[j]
+        if (!p || p.t !== 'l') break
+        if (p.nz || p.nj) {
+          const src = resolveSprite(p.nz, p.nj)
+          return src ? { name: p.nz || p.nj || '', src } : null
+        }
+        if (!p.r) break
+      }
+    }
+    return null
+  }
+
+  const curIdx = Math.min(galIndex.value, items.length - 1)
+  const activeSpk = speakerOf(curIdx)
+
+  const seen: GalActor[] = []
+  const seenSrc = new Set<string>()
+  const lookback = Math.max(0, curIdx - 12)
+  for (let i = curIdx; i >= lookback && seen.length < 2; i--) {
+    const spk = speakerOf(i)
+    if (!spk || seenSrc.has(spk.src)) continue
+    seenSrc.add(spk.src)
+    seen.push({
+      key: spk.src,
+      name: spk.name,
+      src: spk.src,
+      speaking: Boolean(activeSpk && activeSpk.src === spk.src),
+    })
+  }
+
+  // 固定左右稳定顺序，避免两人一来一回时左右疯狂瞬移
+  if (seen.length === 2) {
+    seen.sort((a, b) => a.key.localeCompare(b.key))
+  }
+  return seen
 })
 
 /** 当前发言人（若当前句为 repeat 连续发言，自动沿用上一位发言人名牌，符合 VN 习惯） */
@@ -646,6 +763,11 @@ function startGalTypewriter(): void {
 function galGoto(nextIdx: number): void {
   if (!galItems.value.length) return
   galIndex.value = Math.max(0, Math.min(galItems.value.length - 1, nextIdx))
+  // 若新句子自身带有新剧情插画，自动取消手动换景覆盖，跟随剧情切 CG
+  const cur = galItems.value[galIndex.value]
+  if (cur && cur.t === 'l' && cur.img) {
+    galPlateOverrideIdx.value = null
+  }
   galLogOpen.value = false
   syncGalProgress()
   startGalTypewriter()
@@ -789,6 +911,9 @@ watch(pendingTerraTarget, (target) => {
 onMounted(async () => {
   loadLocalState()
   window.addEventListener('keydown', onKeydown)
+  void loadTerraCast().then((c) => {
+    globalCast.value = c
+  })
   try {
     const idx = await loadTerraIndex()
     index.value = idx
@@ -1047,6 +1172,25 @@ onUnmounted(() => {
           <div class="gal-bg-vignette" />
         </div>
 
+        <!-- 中层：角色透明立绘舞台（位于背景 CG 之上、文字对话框之下） -->
+        <div
+          v-if="galActors.length"
+          class="gal-sprite-stage"
+          :class="{ 'is-dual': galActors.length === 2 }"
+          aria-hidden="true"
+        >
+          <TransitionGroup name="sprite-pop">
+            <div
+              v-for="actor in galActors"
+              :key="actor.key"
+              class="gal-sprite-slot"
+              :class="{ 'is-speaking': actor.speaking, 'is-dim': !actor.speaking }"
+            >
+              <img :src="actor.src" :alt="actor.name" class="gal-sprite-img" draggable="false" />
+            </div>
+          </TransitionGroup>
+        </div>
+
         <!-- 顶部极简浮层信息条 -->
         <div class="gal-hud-top" @click.stop>
           <div class="gal-scene-tag">
@@ -1076,6 +1220,25 @@ onUnmounted(() => {
             >
               <History :size="12" aria-hidden="true" />
               <span>历史</span>
+            </button>
+            <button
+              v-if="activeBook.plates && activeBook.plates.length > 1"
+              type="button"
+              class="gal-pill"
+              title="切换本卷其他场景插画背景"
+              @click="cycleGalPlate"
+            >
+              <ImageIcon :size="12" aria-hidden="true" />
+              <span>换背景</span>
+            </button>
+            <button
+              type="button"
+              class="gal-pill"
+              :class="{ active: galShowSprites }"
+              title="显示 / 隐藏人物立绘"
+              @click="galShowSprites = !galShowSprites"
+            >
+              <span>{{ galShowSprites ? '立绘开' : '立绘关' }}</span>
             </button>
             <button
               type="button"
@@ -2744,6 +2907,72 @@ onUnmounted(() => {
   opacity: 0;
 }
 
+/* ── 中层人物透明立绘（背景之上、对话框之下） ── */
+.gal-sprite-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(20px, 6vw, 110px);
+  padding: 28px 24px 0;
+  overflow: hidden;
+}
+
+.gal-sprite-slot {
+  position: relative;
+  height: min(88%, 590px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform-origin: bottom center;
+  transition:
+    transform 0.32s var(--ease-out),
+    filter 0.32s var(--ease-out),
+    opacity 0.32s var(--ease-out);
+}
+
+.gal-sprite-slot.is-speaking {
+  z-index: 2;
+  transform: translateY(0) scale(1.03);
+  filter: drop-shadow(0 12px 26px color-mix(in srgb, var(--reader-night) 65%, transparent));
+}
+
+.gal-sprite-slot.is-dim {
+  z-index: 1;
+  transform: translateY(10px) scale(0.94);
+  filter: brightness(0.62) saturate(0.85)
+    drop-shadow(0 8px 18px color-mix(in srgb, var(--reader-night) 55%, transparent));
+}
+
+.gal-sprite-img {
+  height: 100%;
+  width: auto;
+  max-width: min(44vw, 440px);
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+}
+
+.gal-sprite-stage.is-dual .gal-sprite-img {
+  max-width: min(40vw, 390px);
+}
+
+.sprite-pop-enter-active,
+.sprite-pop-leave-active {
+  transition:
+    opacity 0.28s var(--ease-out),
+    transform 0.28s var(--ease-out);
+}
+
+.sprite-pop-enter-from,
+.sprite-pop-leave-to {
+  opacity: 0;
+  transform: translateY(18px) scale(0.95);
+}
+
 .gal-hud-top {
   position: absolute;
   top: 12px;
@@ -2892,14 +3121,15 @@ onUnmounted(() => {
   position: relative;
   z-index: 6;
   width: min(920px, calc(100% - 28px));
-  margin: 0 auto 18px;
+  margin: 0 auto 12px;
   transition: opacity 0.25s var(--ease-out);
 }
 
 .gal-dialog-box {
   position: relative;
-  padding: 22px 24px 14px;
-  min-height: 162px;
+  padding: 20px 22px 11px;
+  min-height: 134px;
+  max-height: min(44vh, 270px);
   border-radius: var(--r-card);
   border: 1.5px solid color-mix(in srgb, var(--t-accent) 42%, var(--t-line));
   background: color-mix(in srgb, var(--t-bg) 86%, transparent);
@@ -2908,7 +3138,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
+  gap: 9px;
 }
 
 .gal-dialog-box.is-narration {
@@ -2918,18 +3148,18 @@ onUnmounted(() => {
 
 .gal-nameplate {
   position: absolute;
-  top: -17px;
+  top: -16px;
   left: 20px;
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 4px 16px;
+  padding: 3px 15px;
   border-radius: var(--r-pill);
   border: 1px solid var(--t-accent);
   background: var(--t-accent);
   color: var(--accent-ink);
   box-shadow: var(--shadow);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .gal-nameplate strong {
@@ -2945,8 +3175,9 @@ onUnmounted(() => {
 .gal-text-area {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding-top: 4px;
+  gap: 6px;
+  padding-top: 2px;
+  overflow-y: auto;
 }
 
 .gal-text-area.gal-layout-side {

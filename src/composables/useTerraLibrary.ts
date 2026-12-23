@@ -95,10 +95,15 @@ export interface TerraBookPayload {
   titleZh: string
   titleJa: string
   cover: string
+  /** 本卷专属角色名（中/日） -> 透明立绘 WebP 文件名 */
+  cast?: Record<string, string>
+  /** 本卷全部剧情 CG 插画文件名清单 */
+  plates?: string[]
   chapters: TerraChapter[]
 }
 
 const indexCache = new Map<string, Promise<TerraIndexPayload>>()
+const castCache = new Map<string, Promise<Record<string, string>>>()
 const bookCache = new Map<string, Promise<TerraBookPayload>>()
 
 /** 跨组件深链（如 Ctrl+K 命令面板）请求打开指定卷/节 */
@@ -162,5 +167,16 @@ export function loadTerraBook(bookId: string): Promise<TerraBookPayload> {
     throw err
   })
   bookCache.set(bookId, p)
+  return p
+}
+
+export function loadTerraCast(): Promise<Record<string, string>> {
+  const cached = castCache.get('cast')
+  if (cached) return cached
+  const p = fetchTerraJson<Record<string, string>>('cast.json').catch(() => {
+    castCache.delete('cast')
+    return {} as Record<string, string>
+  })
+  castCache.set('cast', p)
   return p
 }
