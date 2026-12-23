@@ -12,8 +12,10 @@
  *   3. 再叠一层极细的噪点（和站里其它纸片一致）
  *   三者叠加，背景只是"有颜色"，不会干扰阅读。
  */
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { backgroundFor } from '@/composables/useBackground'
+import { subscribeScrollProgress } from '@/composables/useScrollDamp'
+import { motionEnabled } from '@/composables/useSettings'
 
 const props = withDefaults(
   defineProps<{
@@ -24,6 +26,22 @@ const props = withDefaults(
   }>(),
   { strength: 1 },
 )
+
+const imgEl = ref<HTMLDivElement | null>(null)
+let stopScroll: (() => void) | null = null
+
+onMounted(() => {
+  stopScroll = subscribeScrollProgress((p) => {
+    const el = imgEl.value
+    if (!el) return
+    el.style.translate = motionEnabled.value ? `0 ${(p * -22).toFixed(2)}px` : 'none'
+  })
+})
+
+onUnmounted(() => {
+  stopScroll?.()
+  stopScroll = null
+})
 
 const style = computed(() => {
   const url = props.seed ? backgroundFor(props.seed) : ''
@@ -36,7 +54,7 @@ const style = computed(() => {
 
 <template>
   <div v-if="seed" class="page-bg no-print" aria-hidden="true">
-    <div class="page-bg-img" :style="style" />
+    <div ref="imgEl" class="page-bg-img" :style="style" />
     <div class="page-bg-veil page-bg-veil--dim" aria-hidden="true" />
     <div class="page-bg-veil" aria-hidden="true" />
   </div>
@@ -62,11 +80,9 @@ const style = computed(() => {
   /* 极慢的呼吸位移，让页面"活着"，但几乎察觉不到 */
   animation: bg-drift 42s ease-in-out infinite alternate;
   /*
-   * 视差：用独立的 translate 属性，和上面的 transform 动画叠加。
-   * --scroll-p 是全站共用的阻尼进度（useScrollDamp 写入 <html>），
-   * 背景层只走 22px，卡片走正常滚动——眼睛读到的是"远的东西慢"。
+   * 视差位移由 subscribeScrollProgress 直接写入本元素的 style.translate，
+   * 仅本层合成，不再通过 <html> 的 CSS 变量触发整棵 DOM 树重算。
    */
-  translate: 0 calc(var(--scroll-p, 0) * -22px);
   will-change: transform, translate;
 }
 

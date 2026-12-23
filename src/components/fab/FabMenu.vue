@@ -44,6 +44,7 @@ import {
   BarChart3,
   Info,
   GraduationCap,
+  Music2,
   X,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
@@ -234,6 +235,8 @@ const moyuIcons = {
   quiz: Gamepad2,
   chronicle: CalendarDays,
   notes: StickyNote,
+  manga: BookImage,
+  bms: Music2,
 } as const
 
 function scrollToMoyu(): void {
@@ -294,6 +297,7 @@ const NAV_ICONS = {
   calendar: CalendarDays,
   note: StickyNote,
   manga: BookImage,
+  music: Music2,
   scroll: ScrollText,
   info: Info,
   graduation: GraduationCap,

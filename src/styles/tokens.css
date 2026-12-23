@@ -258,6 +258,23 @@
    */
   --local-ink: #2f8a68;
   --local-soft: #e4f4ec;
+
+  /* ── 查谱器（4K BMS）：与樱粉暖纸协调的四轨与判定色 ──── */
+  --bms-stage: #fbf4ee;
+  --bms-stage-top: #f7ece3;
+  --bms-stage-bot: #f2e4d8;
+  --bms-bpm: #c47d1e;
+  --bms-lane-1: #e44b7f;
+  --bms-lane-2: #2488b8;
+  --bms-lane-3: #cc8322;
+  --bms-lane-4: #7b55cc;
+  --bms-diff-nm: #2488b8;
+  --bms-diff-hd: #2f8a68;
+  --bms-diff-mx: #d9467a;
+  --bms-judge-perfect: #cc8322;
+  --bms-judge-great: #2f8a68;
+  --bms-judge-good: #2488b8;
+  --bms-judge-miss: #c93c56;
 }
 
 /* ── Neon：赛博霓虹（第二主题 / 暗色） ──────────────────────── */
@@ -290,6 +307,23 @@
   /* 本地工具：暗底上把绿提亮，否则和深紫底糊在一起 */
   --local-ink: #6ee7b0;
   --local-soft: #12312a;
+
+  /* ── 查谱器（4K BMS）：霓虹暗底色板 ────────────────── */
+  --bms-stage: #110f1d;
+  --bms-stage-top: #1a1530;
+  --bms-stage-bot: #0a0912;
+  --bms-bpm: #ffc46b;
+  --bms-lane-1: #ff6fa3;
+  --bms-lane-2: #6cd4ff;
+  --bms-lane-3: #ffc46b;
+  --bms-lane-4: #b894ff;
+  --bms-diff-nm: #6cd4ff;
+  --bms-diff-hd: #6ee7b0;
+  --bms-diff-mx: #ff6fa3;
+  --bms-judge-perfect: #ffc46b;
+  --bms-judge-great: #6ee7b0;
+  --bms-judge-good: #6cd4ff;
+  --bms-judge-miss: #ff6b8a;
 }
 
 /* ── 摸鱼分区：滑到首页底部时自动进入的暗场 ──────────────────
@@ -332,6 +366,23 @@
   /* 摸鱼分区是暗场，本地工具同样要提亮 */
   --local-ink: #6ee7b0;
   --local-soft: #12312a;
+
+  /* ── 查谱器（4K BMS）：摸鱼暗场深紫黑 + 樱粉系四轨色 ── */
+  --bms-stage: #12101e;
+  --bms-stage-top: #1c1730;
+  --bms-stage-bot: #0b0914;
+  --bms-bpm: #ffc46b;
+  --bms-lane-1: #ff6fa3;
+  --bms-lane-2: #6cd4ff;
+  --bms-lane-3: #ffc46b;
+  --bms-lane-4: #b894ff;
+  --bms-diff-nm: #6cd4ff;
+  --bms-diff-hd: #6ee7b0;
+  --bms-diff-mx: #ff6fa3;
+  --bms-judge-perfect: #ffc46b;
+  --bms-judge-great: #6ee7b0;
+  --bms-judge-good: #6cd4ff;
+  --bms-judge-miss: #ff6b8a;
 }
 
 /* ── 节奏地牢：隐藏页 /rhythm 专用的暗场地牢色 ────────────────

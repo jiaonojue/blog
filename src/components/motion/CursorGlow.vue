@@ -7,7 +7,7 @@
  * 不再和光标、临近感应各开一条循环互相抢帧。
  */
 import { ref, onMounted, onUnmounted } from 'vue'
-import { damp, hasFinePointer, subscribeFrame } from '@/composables/useMotion'
+import { CURSOR_BASE, damp, hasFinePointer, subscribeFrame } from '@/composables/useMotion'
 
 const el = ref<HTMLDivElement | null>(null)
 let x = -999
@@ -24,8 +24,8 @@ function onMove(e: PointerEvent) {
 
 /** 每帧只做一次 transform 写入；追上目标就返回 false 让调度器停帧 */
 function tick(_now: number, dt: number): boolean {
-  x = damp(x, targetX, dt)
-  y = damp(y, targetY, dt)
+  x = damp(x, targetX, dt, CURSOR_BASE)
+  y = damp(y, targetY, dt, CURSOR_BASE)
   if (el.value) {
     el.value.style.transform = `translate3d(${x - 160}px, ${y - 160}px, 0)`
   }

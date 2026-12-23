@@ -101,6 +101,8 @@ SCAN_SUFFIXES = {
 }
 # 这些目录里的文件是自动生成的，字都是别处来的，扫了等于重复
 SKIP_DIRS = {"generated", "node_modules"}
+# 9312 条番剧索引（3.4MB）含大量生僻日文汉字，不应塞进首屏字体子集
+SKIP_FILES = {"anime-item-meta.json"}
 
 
 def collect_chars() -> set[str]:
@@ -120,6 +122,8 @@ def collect_chars() -> set[str]:
             for dirpath, dirnames, filenames in os.walk(path):
                 dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
                 for name in filenames:
+                    if name in SKIP_FILES:
+                        continue
                     if Path(name).suffix in SCAN_SUFFIXES:
                         files.append(Path(dirpath) / name)
 

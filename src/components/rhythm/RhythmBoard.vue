@@ -28,6 +28,8 @@ const props = defineProps<{
   breakingId: string | null
   /** 玩家面前的敌人 id（可攻击高亮） */
   targetId: string | null
+  /** 节拍瞬间：地板微微呼应鼓点 */
+  beatPulse?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -69,9 +71,18 @@ const liveEnemies = computed(() => props.enemies.filter((e) => !props.cleared.in
 /** 玩家是否在楼梯上 */
 const onStairNow = computed(() => onStair(props.player, props.floor))
 
-/** 某个立绘的定位样式 */
+/** 静态格子定位（地面/墙/楼梯永不移动） */
 function place(x: number, y: number): Record<string, string> {
   return cellPercent(x, y, props.floor.w, props.floor.h)
+}
+
+/** 移动单位定位：全部走 GPU transform，平滑踩拍过渡且零布局重排 */
+function placeMove(x: number, y: number, zIndex?: number): Record<string, string | number> {
+  const style: Record<string, string | number> = {
+    transform: `translate3d(${x * 100}%, ${y * 100}%, 0)`,
+  }
+  if (zIndex !== undefined) style.zIndex = zIndex
+  return style
 }
 
 /**
@@ -133,6 +144,7 @@ const stairDir = computed(() => {
 <template>
   <div
     class="board"
+    :class="{ 'is-beat': beatPulse }"
     :style="{
       '--cols': floor.w,
       '--rows': floor.h,
@@ -177,7 +189,7 @@ const stairDir = computed(() => {
     <span
       class="player-halo"
       :class="{ 'is-lit': onStairNow }"
-      :style="place(player.x, player.y)"
+      :style="placeMove(player.x, player.y)"
       aria-hidden="true"
     />
 
@@ -186,7 +198,7 @@ const stairDir = computed(() => {
       v-for="e in liveEnemies"
       :key="e.id"
       class="occupant"
-      :style="{ ...place(e.cx, e.cy), zIndex: rowZ(e.cy) }"
+      :style="placeMove(e.cx, e.cy, rowZ(e.cy))"
     >
       <RhythmStandee
         :slug="e.id"
@@ -199,10 +211,7 @@ const stairDir = computed(() => {
     </div>
 
     <!-- 玩家（画在最上面） -->
-    <div
-      class="occupant occupant--player"
-      :style="{ ...place(player.x, player.y), zIndex: 40 + player.y }"
-    >
+    <div class="occupant occupant--player" :style="placeMove(player.x, player.y, 40 + player.y)">
       <RhythmStandee slug="player" label="你" :form="form" size="player" :marked="true" />
     </div>
 
@@ -210,7 +219,7 @@ const stairDir = computed(() => {
     <span
       class="facing-mark"
       :class="`facing-mark--${player.facing}`"
-      :style="place(player.x, player.y)"
+      :style="placeMove(player.x, player.y)"
       aria-hidden="true"
     />
 
@@ -266,30 +275,43 @@ const stairDir = computed(() => {
   background: var(--rhythm-floor-alt);
 }
 
+/* 节拍落点：棋盘交错格轻轻亮一拍，带来节奏地牢的鼓点律动 */
+.board.is-beat .cell.is-alt {
+  background: color-mix(in srgb, var(--rhythm-floor-alt) 84%, var(--rhythm-torch) 16%);
+}
+
 /* 邻近格：淡淡的苔光，提示"这里可以走" */
 .cell.is-adjacent {
-  background: color-mix(in srgb, var(--rhythm-floor) 84%, var(--rhythm-moss) 16%);
+  background: color-mix(in srgb, var(--rhythm-floor) 82%, var(--rhythm-moss) 18%);
   cursor: pointer;
 }
 
 .cell.is-adjacent:hover {
-  background: color-mix(in srgb, var(--rhythm-floor) 68%, var(--rhythm-moss) 32%);
+  background: color-mix(in srgb, var(--rhythm-floor) 64%, var(--rhythm-moss) 36%);
 }
 
-/* ── 墙 ────────────────────────────────────────────────── */
+/* ── 墙：更有立体感的斜切地牢石块 ──────────────────────── */
 .cell.is-wall {
-  background: var(--rhythm-wall);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--rhythm-wall-hi) 46%, var(--rhythm-wall)),
+    var(--rhythm-wall) 58%,
+    color-mix(in srgb, var(--bg) 52%, var(--rhythm-wall))
+  );
   box-shadow:
-    inset 0 2px 0 var(--rhythm-wall-hi),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+    inset 0 2px 0 color-mix(in srgb, var(--rhythm-wall-hi) 72%, transparent),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05);
   cursor: default;
 }
 
 .wall-brick {
-  width: 70%;
-  height: 60%;
-  border-top: 1px solid rgba(0, 0, 0, 0.35);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  width: 68%;
+  height: 52%;
+  border-radius: 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.42);
+  background: rgba(0, 0, 0, 0.14);
 }
 
 /* ── 楼梯 ──────────────────────────────────────────────── */
@@ -349,33 +371,41 @@ const stairDir = computed(() => {
 /* ── 玩家脚下的光圈 ────────────────────────────────────── */
 .player-halo {
   position: absolute;
+  left: 0;
+  top: 0;
   width: calc(100% / var(--cols));
   height: calc(100% / var(--rows));
   pointer-events: none;
   z-index: 2;
+  will-change: transform;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .player-halo::after {
   content: '';
   position: absolute;
-  inset: 18%;
+  inset: 8%;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--rhythm-moss-soft), transparent 70%);
-  opacity: 0.9;
+  background: radial-gradient(circle, var(--rhythm-moss-soft) 0%, transparent 72%);
+  opacity: 0.95;
 }
 
 .player-halo.is-lit::after {
-  background: radial-gradient(circle, var(--rhythm-torch-soft), transparent 70%);
+  background: radial-gradient(circle, var(--rhythm-torch-soft) 0%, transparent 72%);
   opacity: 1;
 }
 
-/* ── 占位容器 ──────────────────────────────────────────── */
+/* ── 占位容器：纯 GPU transform 走格过渡，踩拍顺滑不瞬移 ──── */
 .occupant {
   position: absolute;
+  left: 0;
+  top: 0;
   width: calc(100% / var(--cols));
   height: calc(100% / var(--rows));
   z-index: 4;
   pointer-events: none;
+  will-change: transform;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .occupant--player {
@@ -385,10 +415,14 @@ const stairDir = computed(() => {
 /* ── 朝向小箭头 ────────────────────────────────────────── */
 .facing-mark {
   position: absolute;
+  left: 0;
+  top: 0;
   width: calc(100% / var(--cols));
   height: calc(100% / var(--rows));
-  z-index: 9;
+  z-index: 60;
   pointer-events: none;
+  will-change: transform;
+  transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .facing-mark::after {
@@ -396,8 +430,9 @@ const stairDir = computed(() => {
   position: absolute;
   width: 0;
   height: 0;
-  border: 4px solid transparent;
-  opacity: 0.5;
+  border: 5px solid transparent;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px var(--rhythm-moss));
 }
 
 .facing-mark--up::after {
@@ -452,9 +487,21 @@ const stairDir = computed(() => {
   animation: none;
 }
 
+[data-motion='off'] .occupant,
+[data-motion='off'] .player-halo,
+[data-motion='off'] .facing-mark {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stair-glow {
     animation: none;
+  }
+
+  .occupant,
+  .player-halo,
+  .facing-mark {
+    transition: none;
   }
 }
 </style>

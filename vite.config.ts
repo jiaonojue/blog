@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
-import { defineConfig } from 'vite'
+import { join, normalize } from 'node:path'
+import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 // 站点部署在 GitHub Pages 的项目仓库下，路径形如 https://<用户名>.github.io/blog/
@@ -62,9 +63,37 @@ function includeAnimeItemRoutes(): string[] {
   }
 }
 
+/**
+ * 开发期直读 data-repo/bms/ 的轻量中间件（仅 vite serve 生效，不进生产包）。
+ * 本地还没把 data-repo/bms 推上 blog-data 仓库时，npm run dev 也能立刻看到 1470 张谱面。
+ */
+function devBmsDataPlugin(): Plugin {
+  const bmsRoot = fileURLToPath(new URL('./data-repo/bms', import.meta.url))
+  return {
+    name: 'dev-bms-data',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__dev_bms__', (req, res, next) => {
+        const rel = normalize((req.url || '/').split('?')[0] || '/').replace(/^[/\\]+/, '')
+        if (!rel || rel.includes('..')) {
+          next()
+          return
+        }
+        const full = join(bmsRoot, rel)
+        if (!full.startsWith(bmsRoot) || !existsSync(full)) {
+          next()
+          return
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.end(readFileSync(full))
+      })
+    },
+  }
+}
+
 export default defineConfig({
   base: BASE,
-  plugins: [vue()],
+  plugins: [vue(), devBmsDataPlugin()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -73,7 +102,8 @@ export default defineConfig({
   build: {
     // 首屏 JS 预算 130KB（gzip），超过就报警
     chunkSizeWarningLimit: 500,
-    cssCodeSplit: false,
+    // 按路由与懒加载组件拆分 CSS，首页不再背负工具箱/摸鱼/地牢/查谱的全部样式
+    cssCodeSplit: true,
   },
   ssgOptions: {
     script: 'async',

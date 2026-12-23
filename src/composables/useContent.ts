@@ -101,6 +101,7 @@ const DATA_REPO_PREFIXES = [
   '/images/rhythm/',
   '/novels/',
   '/manga/',
+  '/bms/',
 ] as const
 
 /**

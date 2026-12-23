@@ -117,7 +117,7 @@ async function moveDock(side: DockSide) {
       },
       { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)', opacity: 1 },
     ],
-    { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+    { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
   )
 }
 
@@ -682,10 +682,16 @@ button.dock-link {
     min-height: 44px;
     border-radius: var(--r-pill);
     font-size: 13px;
+    white-space: nowrap;
     color: var(--ink-soft);
     transition:
       color var(--t-fast) var(--ease-out),
       background-color var(--t-fast) var(--ease-out);
+  }
+
+  /* 附录 7 栏在 375px 窄屏适当收字号，避免两个字折行 */
+  .dock-mobile-row:last-child .dock-mobile-link {
+    font-size: clamp(10.5px, 2.9vw, 12.5px);
   }
 
   /* 附录栏目在底部是 <button>，清掉默认字体与内边距 */

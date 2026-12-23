@@ -13,6 +13,9 @@
  */
 export const SPRING_BASE = 0.0016
 
+/** 指针外环与光斑的更紧致阻尼：跟手不发飘（~120ms 收敛） */
+export const CURSOR_BASE = 0.00018
+
 /** 帧间隔上限：切回后台标签页时 dt 可能非常大，截断避免一瞬间跳到终点 */
 export const MAX_FRAME_MS = 48
 

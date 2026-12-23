@@ -51,6 +51,23 @@ export const site = {
   },
 
   /**
+   * 4K BMS 查谱音频双仓分片（方案 A1）。
+   *
+   * 【为什么拆成两个独立音频仓】
+   *   536 首原版 .ogg 合计约 981 MB，塞进主站或 blog-data 会突破 GitHub Pages
+   *   1 GB 软上限。按字节均分成 blog-audio-a（268 首 / ~490 MB）与
+   *   blog-audio-b（268 首 / ~490 MB），谱面本身的 30 个分片（~10 MB）仍住 blog-data。
+   *   即使还没推音频仓，页面内也支持「挂音频目录」离线零延迟直读本机 audio/。
+   */
+  bmsAudio: {
+    enabled: true,
+    shards: {
+      a: 'https://jiaonojue.github.io/blog-audio-a/audio',
+      b: 'https://jiaonojue.github.io/blog-audio-b/audio',
+    },
+  },
+
+  /**
    * 功能开关。
    * 这是"默认值"，访客还能在设置面板里自己改（主题、动效那些）。
    * 想让某项彻底消失，就把对应组件从页面里删掉。
@@ -88,7 +105,7 @@ export type NavKey = NavItem['key']
  *
  * 【以后加了新页面 / 新板块，改这里】
  *   group 决定它落在哪一栏；path + hash 决定跳转位置；
- *   moyuTab 是摸鱼分区的页签下标（0 读本 / 1 抽签 / 2 猜番 / 3 年表 / 4 便条 / 5 漫画）。
+ *   moyuTab 是摸鱼分区的页签下标（0 读本 / 1 抽签 / 2 猜番 / 3 年表 / 4 便条 / 5 漫画 / 6 查谱）。
  *   icon 用字符串，FabMenu 里有一张图标映射表——这里不 import 组件，
  *   配置文件保持纯数据。
  *
@@ -218,6 +235,15 @@ export const siteSections: readonly SiteSection[] = [
     hash: 'moyu',
     moyuTab: 5,
     icon: 'manga',
+  },
+  {
+    key: 'bms',
+    label: '查谱',
+    group: '附录',
+    path: '/',
+    hash: 'moyu',
+    moyuTab: 6,
+    icon: 'music',
   },
   { key: 'anime', label: '动漫年表', group: '页面', path: '/anime', icon: 'calendar' },
   { key: 'scores', label: '我的评分表', group: '页面', path: '/tools', icon: 'chart' },

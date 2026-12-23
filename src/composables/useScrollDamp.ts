@@ -31,13 +31,21 @@ let progressTarget = 0
 let progressValue = 0
 let progressRaf = 0
 let progressLast = 0
+const progressListeners = new Set<(p: number) => void>()
 
-/** 一份进度写两处：ref 给组件读，CSS 变量给背景层做视差 */
+/** 订阅阻尼后的全局滚动进度（0~1），只通知关心视差的节点，不再写 <html> 全局变量 */
+export function subscribeScrollProgress(cb: (p: number) => void): () => void {
+  progressListeners.add(cb)
+  cb(progressValue)
+  return () => {
+    progressListeners.delete(cb)
+  }
+}
+
+/** 一份进度只写 ref 和已注册回调，避免每帧改 <html> 变量引发全 DOM 树样式失效 */
 function writeProgress(): void {
   scrollProgress.value = progressValue
-  if (typeof document !== 'undefined') {
-    document.documentElement.style.setProperty('--scroll-p', progressValue.toFixed(4))
-  }
+  for (const cb of progressListeners) cb(progressValue)
 }
 
 function readProgress(): void {

@@ -217,9 +217,18 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   inset: 0;
   z-index: var(--z-noise);
   pointer-events: none;
-  opacity: var(--noise-opacity);
-  /* 用 SVG feTurbulence 生成噪点，不需要图片文件 */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  contain: strict;
+  opacity: calc(var(--noise-opacity) * 1.4);
+  /* 纯 CSS 双频微点纸纹，替代运行期 SVG feTurbulence 滤镜，合成开销几乎为零 */
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--ink) 32%, transparent) 0.5px, transparent 0.5px),
+    radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 0.5px, transparent 0.5px);
+  background-size:
+    5px 5px,
+    7px 7px;
+  background-position:
+    0 0,
+    2px 3px;
 }
 
 /* ── 转场：drift（默认）───────────────────────────────────

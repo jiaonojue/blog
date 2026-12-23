@@ -24,31 +24,31 @@
  *   看起来就是"各动各的、不丝滑"。统一节奏后一起起步、一起收尾。
  */
 ::view-transition-old(root) {
-  animation: 300ms var(--ease-out) both vt-old;
+  animation: 220ms var(--ease-out) both vt-old;
 }
 
 ::view-transition-new(root) {
-  animation: 420ms var(--ease-out) both vt-new;
+  animation: 300ms var(--ease-out) both vt-new;
 }
 
 @keyframes vt-old {
   to {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 
 @keyframes vt-new {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
 }
 
 /* 共享元素：和页面同一节奏，用收敛过冲的曲线让它稳稳落地 */
 ::view-transition-group(vt-src) {
-  animation-duration: 420ms;
-  animation-timing-function: cubic-bezier(0.32, 1.08, 0.48, 1);
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.28, 1.06, 0.44, 1);
 }
 
 /*

@@ -1,6 +1,6 @@
 {
   "name": "blog",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "private": true,
   "type": "module",
   "description": "个人博客：番剧感想、技术备忘与随笔",
@@ -33,6 +33,7 @@
     "fonts": "node scripts/run-py.mjs scripts/subset-font.py",
     "novel": "node scripts/novel.mjs",
     "novel:images": "node scripts/run-py.mjs scripts/optimize-novel-images.py",
+    "bms:build": "node scripts/build-bms-data.mjs",
     "new:post": "node scripts/new-post.mjs",
     "studio": "node scripts/studio.mjs"
   },

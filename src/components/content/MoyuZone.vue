@@ -45,6 +45,7 @@ const AnimeChronicleCard = defineAsyncComponent(
 )
 const NoteBoard = defineAsyncComponent(() => import('@/components/content/NoteBoard.vue'))
 const MangaReader = defineAsyncComponent(() => import('@/components/content/MangaReader.vue'))
+const BmsViewer = defineAsyncComponent(() => import('@/components/content/BmsViewer.vue'))
 
 const root = ref<HTMLElement | null>(null)
 /** 滚到附近了吗。false 时整区不挂载内容 */
@@ -134,11 +135,11 @@ const trackStyle = computed(() => ({
 }))
 
 function onKey(e: KeyboardEvent) {
-  // 只在附录占着视口时接管左右键
-  if (!moyuActive.value) return
+  // 只在附录占着视口时接管左右键；查谱页自己的 ←/→ 用来切歌，不抢
+  if (!moyuActive.value || moyuTab.value === 6) return
   const target = e.target as HTMLElement | null
-  // 阅读器、输入框自己要用方向键，别抢
-  if (target && target.closest('.reader, input, textarea, select')) return
+  // 阅读器、查谱台、输入框自己要用方向键，别抢
+  if (target && target.closest('.reader, .bms-viewer, input, textarea, select')) return
   if (e.key === 'ArrowRight') {
     e.preventDefault()
     stepMoyu(1)
@@ -149,6 +150,7 @@ function onKey(e: KeyboardEvent) {
 }
 
 let observer: IntersectionObserver | null = null
+let zoneObserver: IntersectionObserver | null = null
 let fallback = 0
 let scrollRaf = 0
 
@@ -180,16 +182,9 @@ function onScroll() {
 }
 
 /*
- * 轮询兜底。
- *
- * 【为什么除了 scroll 事件还要轮询】
- *   scroll 事件只在"用户或浏览器真的滚了"时触发。
- *   路由跳转、锚点定位、以及某些内嵌浏览器里的程序化滚动
- *   都不一定会派发它。轮询 300ms 读一次 getBoundingClientRect，
- *   开销可以忽略（一次布局查询），但能保证状态永远跟得上画面。
+ * 进出摸鱼分区只靠 scroll / resize / hashchange 的按帧节流检测，
+ * 移除过去的 300ms 永驻 setInterval，静止阅读时不再反复触发同步布局。
  */
-let pollTimer = 0
-
 onMounted(() => {
   const node = root.value
   if (!node) return
@@ -215,13 +210,18 @@ onMounted(() => {
     observer.observe(node)
   }
 
-  // 进没进这一区：滚动、滚轮、触摸、尺寸变化都算一次
+  // 进没进这一区：IntersectionObserver（接住锚点直达/程序滚动）+ 滚动/尺寸按帧节流，零定时器轮询
   syncActive()
+  zoneObserver = new IntersectionObserver(
+    () => {
+      syncActive()
+    },
+    { threshold: [0, 0.15, 0.35, 0.5, 0.75] },
+  )
+  zoneObserver.observe(node)
   window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll)
-  window.addEventListener('wheel', onScroll, { passive: true })
-  window.addEventListener('touchmove', onScroll, { passive: true })
-  pollTimer = window.setInterval(syncActive, 300)
+  window.addEventListener('resize', onScroll, { passive: true })
+  window.addEventListener('hashchange', onScroll)
 
   /*
    * 兜底：观察器要是不回调，用户滚到这里会看到一片空白。
@@ -242,31 +242,36 @@ onMounted(() => {
  *   它们都不在这个组件里。只有挂在根元素上，才能一处生效、全站跟着变。
  *   tokens.css 里 [data-zone='moyu'] 那一组变量会覆盖当前主题的配色。
  */
-watch(moyuActive, (on) => {
-  if (typeof document === 'undefined') return
-  if (on) document.documentElement.dataset.zone = 'moyu'
-  else delete document.documentElement.dataset.zone
-})
+watch(
+  moyuActive,
+  (on) => {
+    if (typeof document === 'undefined') return
+    if (on) document.documentElement.dataset.zone = 'moyu'
+    else delete document.documentElement.dataset.zone
+  },
+  { immediate: true },
+)
 
 onUnmounted(() => {
   observer?.disconnect()
   observer = null
+  zoneObserver?.disconnect()
+  zoneObserver = null
   window.clearTimeout(fallback)
-  window.clearInterval(pollTimer)
   if (scrollRaf) cancelAnimationFrame(scrollRaf)
   scrollRaf = 0
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onScroll)
-  window.removeEventListener('wheel', onScroll)
-  window.removeEventListener('touchmove', onScroll)
+  window.removeEventListener('hashchange', onScroll)
   moyuActive.value = false
   if (typeof document !== 'undefined') delete document.documentElement.dataset.zone
   window.removeEventListener('keydown', onKey)
 })
 
-/** 切页时把焦点留在这一区，键盘用户不会掉出去 */
+/** 切页时把焦点留在这一区，键盘用户不会掉出去，同时同步一次暗场状态 */
 watch(moyuTab, () => {
   root.value?.scrollIntoView({ block: 'nearest', behavior: 'auto' })
+  onScroll()
 })
 </script>
 
@@ -352,6 +357,10 @@ watch(moyuTab, () => {
             </div>
             <div class="stage-page">
               <div v-if="shouldMountTab(5)" class="page-fill"><MangaReader /></div>
+              <span v-else class="moyu-skeleton short" aria-hidden="true" />
+            </div>
+            <div class="stage-page">
+              <div v-if="shouldMountTab(6)" class="page-fill"><BmsViewer /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
           </div>
@@ -455,37 +464,42 @@ watch(moyuTab, () => {
  * 一团偏粉、在上方偏右；一团偏紫、在左下。
  * 都用 radial-gradient，边缘自然散掉，不需要图片。
  */
+/*
+ * 两团软光直接用平滑径向渐变绘制，不再挂 filter: blur(70px)，
+ * 观感一致但省掉两大块 46vw 的 GPU 高斯模糊开销。
+ */
 .moyu-glow {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
 }
 
 .moyu-glow--a {
-  top: -12%;
-  right: -6%;
-  width: 46vw;
-  height: 46vw;
-  max-width: 620px;
-  max-height: 620px;
+  top: -18%;
+  right: -10%;
+  width: 56vw;
+  height: 56vw;
+  max-width: 740px;
+  max-height: 740px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--accent) 34%, transparent) 0%,
-    transparent 68%
+    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 10%, transparent) 38%,
+    transparent 70%
   );
 }
 
 .moyu-glow--b {
-  bottom: -18%;
-  left: -10%;
-  width: 40vw;
-  height: 40vw;
-  max-width: 520px;
-  max-height: 520px;
+  bottom: -24%;
+  left: -14%;
+  width: 50vw;
+  height: 50vw;
+  max-width: 640px;
+  max-height: 640px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, #7b5cff 30%, transparent) 0%,
-    transparent 70%
+    color-mix(in srgb, #7b5cff 24%, transparent) 0%,
+    color-mix(in srgb, #7b5cff 9%, transparent) 38%,
+    transparent 72%
   );
 }
 

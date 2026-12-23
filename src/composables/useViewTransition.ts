@@ -103,7 +103,7 @@ let sourceEl: HTMLElement | null = null
  */
 function settleDom(): Promise<void> {
   return new Promise((resolve) => {
-    window.setTimeout(resolve, 32)
+    window.setTimeout(resolve, 0)
   })
 }
 

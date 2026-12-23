@@ -42,19 +42,17 @@ html {
    *   那些浏览器里这些变量不是颜色类型，transition 对它们无效，
    *   行为退回原来的瞬间切换——不会坏，只是没有这段过渡。
    */
+  /*
+   * 只对核心的 5 个背景/墨色/边框/强调色做 @property 插值，时长收紧到 340ms：
+   * 相比过去同时插值 12 个变量 520ms，进入摸鱼区与切换主题时明显更轻快、不掉帧。
+   */
   transition:
-    --bg 520ms var(--ease-in-out),
-    --bg-soft 520ms var(--ease-in-out),
-    --surface 520ms var(--ease-in-out),
-    --ink 520ms var(--ease-in-out),
-    --ink-soft 520ms var(--ease-in-out),
-    --line 520ms var(--ease-in-out),
-    --accent 520ms var(--ease-in-out),
-    --accent-soft 520ms var(--ease-in-out),
-    --stamp-ink 520ms var(--ease-in-out),
-    --veil-to 520ms var(--ease-in-out),
-    --glow-color 520ms var(--ease-in-out),
-    background-color 520ms var(--ease-in-out);
+    --bg 340ms var(--ease-out),
+    --surface 340ms var(--ease-out),
+    --ink 340ms var(--ease-out),
+    --line 340ms var(--ease-out),
+    --accent 340ms var(--ease-out),
+    background-color 340ms var(--ease-out);
 }
 
 /*

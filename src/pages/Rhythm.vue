@@ -664,7 +664,7 @@ const beatWindow = BEAT_WINDOW_MS
           @exit="exitGame"
         />
 
-        <div class="board-wrap" :class="{ 'is-miss': missFlash }">
+        <div class="board-wrap" :class="{ 'is-miss': missFlash, 'is-shake': Boolean(breakingId) }">
           <RhythmBoard
             :floor="floor"
             :player="player"
@@ -673,6 +673,7 @@ const beatWindow = BEAT_WINDOW_MS
             :form="form"
             :breaking-id="breakingId"
             :target-id="targetId"
+            :beat-pulse="beatPulse"
             @cell="onCellClick"
           />
         </div>
@@ -935,6 +936,26 @@ const beatWindow = BEAT_WINDOW_MS
 
 .board-wrap.is-miss {
   transform: scale(0.994);
+}
+
+.board-wrap.is-shake {
+  animation: board-hit-shake 220ms var(--ease-out);
+}
+
+@keyframes board-hit-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-4px, 2px, 0);
+  }
+  55% {
+    transform: translate3d(4px, -2px, 0);
+  }
+  80% {
+    transform: translate3d(-2px, 1px, 0);
+  }
 }
 
 /* ── 暂停 / 楼层遮罩 ─────────────────────────────────── */

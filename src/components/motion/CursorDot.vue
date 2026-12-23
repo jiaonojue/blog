@@ -15,7 +15,7 @@
  *   触屏 / 动效关闭时不挂载（由 App.vue 的 v-if 控制）。
  */
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { damp, subscribeFrame } from '@/composables/useMotion'
+import { CURSOR_BASE, damp, subscribeFrame } from '@/composables/useMotion'
 import { readCursorKind, CURSOR_GLYPH, type CursorKind } from '@/composables/useCursorSemantics'
 
 const dot = ref<HTMLDivElement | null>(null)
@@ -45,16 +45,15 @@ function onMove(e: PointerEvent) {
 
 /** 追上目标就停帧，鼠标静止时不再每帧空转 */
 function tick(_now: number, dt: number): boolean {
-  rx = damp(rx, tx, dt)
-  ry = damp(ry, ty, dt)
+  rx = damp(rx, tx, dt, CURSOR_BASE)
+  ry = damp(ry, ty, dt, CURSOR_BASE)
   if (ring.value) {
-    // 徽章固定大小居中；普通状态跟随并轻微放大
+    // 徽章固定大小居中；普通状态跟随并轻微放大（透明度由 CSS 类过渡接管，避免与内联 style 打架）
     const size = isBadge.value ? 26 : 24
-    const s = isBadge.value ? 1 : isHot.value ? 1.7 : 1
+    const s = isBadge.value ? 1 : isHot.value ? 1.55 : 1
     ring.value.style.transform = `translate3d(${rx - size / 2}px, ${ry - size / 2}px, 0) scale(${s})`
-    ring.value.style.opacity = isBadge.value ? '0.95' : isHot.value ? '0.75' : '0.4'
   }
-  return !(Math.abs(rx - tx) < 0.3 && Math.abs(ry - ty) < 0.3)
+  return !(Math.abs(rx - tx) < 0.25 && Math.abs(ry - ty) < 0.25)
 }
 
 function onClick(e: PointerEvent) {
@@ -133,8 +132,13 @@ onUnmounted(() => {
     background-color var(--t-fast) var(--ease-out);
 }
 
+.cursor-ring.is-hot {
+  opacity: 0.78;
+}
+
 /* 语义徽章：实心小牌 + 图标，光标一进可复制/可放大的地方就换牌 */
 .cursor-ring.is-badge {
+  opacity: 0.96;
   border-radius: 8px;
   background: var(--accent);
   border-color: var(--accent);

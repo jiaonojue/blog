@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-07 21:52:09
+updated: 2026-12-23 14:00:00
 ---
 
 # 更新记录
@@ -7,6 +7,52 @@ updated: 2026-12-07 21:52:09
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.15.0] — 2026-12-23 14:00:00
+
+把 DJMAX RESPECT 全部 4K BMS 查谱与下落游玩能力整合进摸鱼分区第 7 页「查谱」。
+536 首音频合计 981 MB，直接塞进数据仓库会撞上 GitHub Pages 的 1 GB 上限，
+所以采用「谱面分片进 `blog-data` + 音频按字节均分双音频仓（方案 A1）」架构。
+
+### 新增
+
+- **摸鱼分区第 7 页「查谱」（`BmsViewer.vue` + `src/lib/bms/`）**：
+  - 按全站同人志视觉体系重做 UI，全部配色（含 Canvas 四轨、判定线、结算卡）从
+    `tokens.css` 语义令牌读取，自动贴合摸鱼暗场与 Daylight / Neon 主题
+  - 虚拟滚动曲库（1470 张谱面按曲名/曲师/文件名检索，按 NM/HD/MX 与 1–15★ 筛选）、
+    全谱总览（缩放、从上往下/从下往上切换、悬停独立叠加层、离屏缓存缩略图）、
+    下落预览与手动游玩（键盘 / 手柄 / 触控 4 键、键位冲突自动交换、结算面板）、
+    一键全屏、拖拽本地 `.bms` / 音频文件
+  - 查谱长条图 PNG 导出：优先联网调用 `APbot.top` 接口，离线或超时自动回退本地绘制
+  - 严格遵守不自动播放红线：进入下落模式默认静音待机，由用户主动点「播放」或按空格开始；
+    切走页签、滑出摸鱼区或卸载时立即停帧静音
+- **1 GB 超限解法（方案 A1 双音频仓 + 本地目录挂接）**：
+  - 新增 `scripts/build-bms-data.mjs`（`npm run bms:build`）：把 1470 张谱面打成 30 个分片
+    写入 `data-repo/bms/`（索引 314 KB，按需加载），并按字节均分 536 首 `.ogg` 至
+    `blog-audio-a`（268 首 / 490.27 MB）与 `blog-audio-b`（268 首 / 490.49 MB），
+    附 `--stage-audio` 一键生成可直接推送的双仓库目录
+  - 内置「挂音频目录」功能（File System Access API + 目录选择器回退），可直接挂载本机
+    `audio/` 目录零延迟离线游玩
+- **全站联动与体验修复**：
+  - `useMoyuZone.ts`、`MoyuZone.vue`、`NavDock.vue`、`FabMenu.vue`（同步补全漫画里模式图标）、
+    `site.config.ts`、`useContent.ts` 同步接入第 7 页；摸鱼区键盘翻页在查谱页让位，
+    避免方向键切歌误翻摸鱼页签
+  - `vite.config.ts` 新增仅开发期生效的 `/__dev_bms__/` 中间件，本地尚未推送 `blog-data` 时
+    `npm run dev` 即可直接读取 `data-repo/bms/`
+  - 顺手修复原查看器 3 处细节：兼容标准 BMS 频道 03/08 变速、预览右上角改用时间二分查精确 BPM、
+    移出轨道只隐藏悬停层不重绘整张大画布
+- **全站动效丝滑化与性能治理**：
+  - `useScrollDamp.ts` + `PageBackdrop.vue`：移除每帧往 `<html>` 写 `--scroll-p` 引发的全树样式失效，改为仅更新背景图自身合成层
+  - `base.css`：精简 `@property` 全局过渡至 5 个核心变量（340ms）
+  - `App.vue` + `MoyuZone.vue`：纯 CSS 微点纸纹替代全屏 SVG `feTurbulence` 滤镜；摸鱼光晕去掉 `blur(70px)` 改纯软渐变；移除 300ms 永驻布局轮询
+  - `useViewTransition.ts` + `fx.css` + `NavDock.vue` + `CursorDot.vue`：去掉 32ms 死等、收紧切页/顶栏 FLIP 节奏，调紧指针跟随阻尼并消除内联 opacity 过渡冲突
+  - `vite.config.ts` 开启 `cssCodeSplit: true` 实现按需拆分 CSS，清理零引用死代码 `AnimeTable.vue` 与根目录空文件 `[args...]`
+- **节奏地牢（`/rhythm`）与 4K 音游轨道视觉重做**：
+  - 节奏地牢立绘从铺满整格的方块拼贴重做为**战棋徽章棋子**（圆章 / 像素切角卡，聚焦面部 `center 22%`，玩家荧光苔光环、可攻击敌人火把脉冲环，完整露出石砖格线）
+  - 角色移动升级为纯 GPU `transform` 110ms 平滑过渡，新增节拍脉动地板、斜向斩击光弧与命中棋盘微震，去掉立绘名字牌 `backdrop-filter`
+  - 4K BMS 下落轨道新增二分定位的随谱小节/拍线、渐变按键光柱、判定命中光环与放射火花及立体音符高光边
 
 ---
 
