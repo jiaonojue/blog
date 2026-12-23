@@ -55,6 +55,9 @@ import {
 } from '@/lib/rhythm'
 import { createRhythmAudio, type RhythmAudio } from '@/lib/rhythm/audio'
 import type { RhythmForm } from '@/lib/rhythm/art'
+import TapeLabel from '@/components/ui/TapeLabel.vue'
+import { resolvedTheme, settings } from '@/composables/useSettings'
+import { ArrowLeft, Moon, Sun, Volume2, VolumeX } from '@lucide/vue'
 import RhythmBoard from '@/components/rhythm/RhythmBoard.vue'
 import RhythmHud from '@/components/rhythm/RhythmHud.vue'
 
@@ -500,13 +503,15 @@ function onKeydown(e: KeyboardEvent): void {
  * 生命周期
  * ──────────────────────────────────────────────────────────── */
 
+function toggleSiteTheme(): void {
+  settings.value.theme = resolvedTheme.value === 'neon' ? 'daylight' : 'neon'
+}
+
 onMounted(() => {
   checkDesktop()
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', checkDesktop)
-  // 整页挂上的瞬间就把地牢色挂到 <html> 上
-  document.documentElement.dataset.zone = 'rhythm'
-  // 音频引擎在构造时没有 AudioContext，这里只是把静音状态同步好
+  // 跟随主站当前主题（Daylight 暖纸 / Neon 霓虹），不再强行劫持成独立地牢色
   audio.setMuted(save.muted)
 
   // 只换名字，保留敌人当前坐标；年表加载失败时继续使用板块名
@@ -526,7 +531,6 @@ onUnmounted(() => {
   window.removeEventListener('resize', checkDesktop)
   clock.destroy()
   audio.destroy()
-  delete document.documentElement.dataset.zone
 })
 
 /* ────────────────────────────────────────────────────────────
@@ -560,54 +564,57 @@ const beatWindow = BEAT_WINDOW_MS
       <!-- ── 标题画面 ── -->
       <Transition name="rhythm-fade">
         <section v-if="scene === 'title'" class="scene scene--title">
-          <p class="title-kicker">rhythm dungeon · 回声记录</p>
-          <h1 class="title-main">节奏地牢</h1>
-          <p class="title-sub">
-            踩在拍子上走，撞上它就是攻击。
-            <br />
-            击破一个板块，就走进那个板块。
-          </p>
+          <div class="title-card">
+            <TapeLabel>BONUS · 回声记录</TapeLabel>
+            <p class="title-kicker">rhythm dungeon</p>
+            <h1 class="title-main">节奏地牢</h1>
+            <p class="title-sub">
+              踩在拍子上走，撞上它就是攻击。
+              <br />
+              击破一个板块，就走进那个板块。
+            </p>
 
-          <div class="title-actions">
-            <button
-              v-if="hasSave"
-              type="button"
-              class="rhythm-btn rhythm-btn--primary"
-              @click="continueGame"
-            >
-              继续 · 第 {{ save.floor }} 层
-            </button>
-            <button
-              type="button"
-              class="rhythm-btn"
-              :class="{ 'rhythm-btn--primary': !hasSave }"
-              @click="startGame"
-            >
-              {{ hasSave ? '从头开始' : '开始游戏' }}
-            </button>
+            <div class="title-actions">
+              <button
+                v-if="hasSave"
+                type="button"
+                class="rhythm-btn rhythm-btn--primary"
+                @click="continueGame"
+              >
+                继续 · 第 {{ save.floor }} 层
+              </button>
+              <button
+                type="button"
+                class="rhythm-btn"
+                :class="{ 'rhythm-btn--primary': !hasSave }"
+                @click="startGame"
+              >
+                {{ hasSave ? '从头开始' : '开始游戏' }}
+              </button>
+            </div>
+
+            <ul class="title-keys">
+              <li>
+                <kbd>↑</kbd>
+                <kbd>↓</kbd>
+                <kbd>←</kbd>
+                <kbd>→</kbd>
+                /
+                <kbd>WASD</kbd>
+                移动
+              </li>
+              <li>
+                <kbd>Esc</kbd>
+                冻结
+              </li>
+              <li>
+                <kbd>M</kbd>
+                静音
+              </li>
+            </ul>
+
+            <p class="title-foot">进入时会播放合成的节拍声，可随时静音。</p>
           </div>
-
-          <ul class="title-keys">
-            <li>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
-              <kbd>←</kbd>
-              <kbd>→</kbd>
-              /
-              <kbd>WASD</kbd>
-              移动
-            </li>
-            <li>
-              <kbd>Esc</kbd>
-              冻结
-            </li>
-            <li>
-              <kbd>M</kbd>
-              静音
-            </li>
-          </ul>
-
-          <p class="title-foot">进入时会播放合成的节拍声，可随时静音。</p>
         </section>
       </Transition>
 
@@ -729,21 +736,35 @@ const beatWindow = BEAT_WINDOW_MS
         </section>
       </Transition>
 
-      <!-- 离开页面的小通道：任何时候都能走 -->
+      <!-- 离开页面的小通道与主题/声音开关（标题页） -->
       <button v-if="scene === 'title'" type="button" class="corner-exit" @click="exitGame">
-        回到首页
+        <ArrowLeft :size="13" />
+        <span>回到首页</span>
       </button>
 
-      <!-- 声音开关（标题页也要有） -->
-      <button
-        v-if="scene === 'title'"
-        type="button"
-        class="corner-sound"
-        :title="save.muted ? '当前静音' : '当前有声'"
-        @click="toggleMute"
-      >
-        {{ save.muted ? '静默' : '有声' }}
-      </button>
+      <div v-if="scene === 'title'" class="corner-tools">
+        <button
+          type="button"
+          class="corner-sound"
+          :title="resolvedTheme === 'neon' ? '切换到日间暖纸' : '切换到夜间霓虹'"
+          @click="toggleSiteTheme"
+        >
+          <Sun v-if="resolvedTheme === 'neon'" :size="13" />
+          <Moon v-else :size="13" />
+          <span>{{ resolvedTheme === 'neon' ? '日间' : '夜间' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="corner-sound"
+          :title="save.muted ? '当前静音' : '当前有声'"
+          @click="toggleMute"
+        >
+          <VolumeX v-if="save.muted" :size="13" />
+          <Volume2 v-else :size="13" />
+          <span>{{ save.muted ? '静默' : '有声' }}</span>
+        </button>
+      </div>
     </template>
   </div>
 </template>
@@ -751,16 +772,19 @@ const beatWindow = BEAT_WINDOW_MS
 <style scoped>
 .rhythm-page {
   position: relative;
-  /* 这一页没有导航条（App.vue 里 app-main--bare 去掉了上边距），铺满整屏 */
+  /* 透出主站的 PageBackdrop 插画氛围 + 一层极淡的同人志樱粉微光 */
   min-height: 100dvh;
   border-radius: 0;
-  padding: 20px clamp(12px, 2.4vw, 28px) 28px;
-  background:
-    radial-gradient(circle at 50% -10%, var(--rhythm-wall-hi), transparent 60%), var(--bg);
+  padding: 20px clamp(12px, 2.4vw, 28px) 24px;
+  background: radial-gradient(
+    ellipse 70% 42% at 50% -6%,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 65%
+  );
   overflow: hidden;
 }
 
-/* ── 节拍呼吸：四周一圈暖光随拍亮起 ──────────────────── */
+/* ── 节拍呼吸：四周一圈樱粉微光随拍亮起 ────────────────── */
 .beat-veil {
   position: absolute;
   inset: 0;
@@ -771,7 +795,7 @@ const beatWindow = BEAT_WINDOW_MS
 }
 
 .beat-veil.is-pulse {
-  box-shadow: inset 0 0 0 2px var(--rhythm-torch-soft);
+  box-shadow: inset 0 0 0 3px var(--rhythm-torch-soft);
 }
 
 /* ── 通用场景容器 ────────────────────────────────────── */
@@ -787,30 +811,43 @@ const beatWindow = BEAT_WINDOW_MS
   justify-items: center;
   align-content: center;
   gap: 14px;
-  min-height: calc(100dvh - 160px);
+  min-height: calc(100dvh - 80px);
   text-align: center;
 }
 
-/* ── 标题 ─────────────────────────────────────────────── */
+/* ── 标题：同人志扉页纸卡 ─────────────────────────────── */
+.title-card {
+  width: min(520px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px 32px 30px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(12px) saturate(1.25);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  box-shadow: var(--shadow-lift);
+}
+
 .title-kicker {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.32em;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--rhythm-torch);
-  opacity: 0.8;
+  color: var(--accent);
 }
 
 .title-main {
   font-family: var(--font-display);
-  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  font-size: clamp(2.4rem, 6vw, 3.8rem);
   line-height: 1.1;
   color: var(--ink);
-  text-shadow: 0 0 40px var(--rhythm-torch-soft);
 }
 
 .title-sub {
-  font-size: 14px;
+  font-family: var(--font-quote);
+  font-size: 14.5px;
   line-height: 1.95;
   color: var(--ink-soft);
 }
@@ -820,27 +857,28 @@ const beatWindow = BEAT_WINDOW_MS
   gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .title-keys {
   display: flex;
-  gap: 18px;
+  gap: 16px;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: 11.5px;
   color: var(--ink-soft);
 }
 
 .title-foot {
   margin-top: 2px;
-  font-size: 11px;
+  font-family: var(--font-quote);
+  font-size: 11.5px;
   color: var(--ink-soft);
-  opacity: 0.7;
+  opacity: 0.78;
 }
 
-/* ── 按钮 ─────────────────────────────────────────────── */
+/* ── 按钮：沿用主站樱粉胶囊 ────────────────────────────── */
 .rhythm-btn {
   padding: 10px 24px;
   border-radius: var(--r-pill);
@@ -851,23 +889,24 @@ const beatWindow = BEAT_WINDOW_MS
   transition:
     transform var(--t-fast) var(--ease-spring),
     border-color var(--t-fast) var(--ease-out),
-    background-color var(--t-fast) var(--ease-out);
+    background-color var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
 }
 
 .rhythm-btn:hover {
   transform: translateY(-2px);
-  border-color: var(--rhythm-moss);
+  border-color: var(--accent);
 }
 
 .rhythm-btn--primary {
-  border-color: var(--rhythm-torch);
-  background: var(--rhythm-torch);
-  color: #1a1008;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .rhythm-btn--primary:hover {
-  border-color: var(--accent);
-  background: var(--accent);
+  filter: brightness(1.06);
   color: var(--accent-ink);
 }
 
@@ -1039,31 +1078,44 @@ const beatWindow = BEAT_WINDOW_MS
 }
 
 /* ── 角落按钮 ─────────────────────────────────────────── */
+.corner-tools {
+  position: absolute;
+  bottom: 16px;
+  right: 18px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
 .corner-exit,
 .corner-sound {
-  position: absolute;
-  bottom: 14px;
-  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(10px);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-soft);
-  z-index: 5;
-  transition: color var(--t-fast) var(--ease-out);
+  transition:
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
 }
 
 .corner-exit {
-  left: 16px;
-}
-
-.corner-sound {
-  right: 16px;
+  position: absolute;
+  bottom: 16px;
+  left: 18px;
+  z-index: 5;
 }
 
 .corner-exit:hover,
 .corner-sound:hover {
-  color: var(--rhythm-torch);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* ── 窄屏提示 ─────────────────────────────────────────── */

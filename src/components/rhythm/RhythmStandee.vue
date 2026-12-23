@@ -89,30 +89,34 @@ const isPixel = computed(() => props.form === 'pixel')
   z-index: 3;
 }
 
-/* ── 底座阴影 ───────────────────────────────────────────── */
+/* ── 底座阴影（跟随双主题，日间柔暖影、夜间深影）─────────── */
 .token-shadow {
   position: absolute;
-  bottom: 8%;
+  bottom: 7%;
   left: 16%;
   right: 16%;
   height: 18%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, transparent 72%);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--ink) 34%, transparent) 0%,
+    transparent 72%
+  );
   pointer-events: none;
 }
 
-/* ── 战棋徽章框：缩进格内留出石砖边框 ──────────────────── */
+/* ── 战棋徽章框：同人志徽章质感，日间暖纸白边 / 夜间霓虹边 ── */
 .token-frame {
   position: relative;
   width: 78%;
   height: 78%;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--rhythm-wall-hi) 76%, var(--ink) 24%);
-  background: var(--rhythm-floor);
+  border: 2px solid color-mix(in srgb, var(--line) 60%, var(--ink-soft) 40%);
+  background: var(--surface);
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.58),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    0 4px 10px color-mix(in srgb, var(--ink) 20%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--surface) 60%, transparent);
   transform-origin: center 70%;
   animation: token-breathe 3.2s var(--ease-in-out) infinite;
   transition:
@@ -121,7 +125,7 @@ const isPixel = computed(() => props.form === 'pixel')
     border-radius var(--t-fast) var(--ease-out);
 }
 
-/* 玩家棋子略大一圈，配荧光苔双光环，一眼辨认 */
+/* 玩家棋子略大一圈，配站点主色系青绿光环，一眼辨认 */
 .standee--player .token-frame {
   width: 84%;
   height: 84%;
@@ -129,8 +133,8 @@ const isPixel = computed(() => props.form === 'pixel')
   border-color: var(--rhythm-moss);
   box-shadow:
     0 0 0 3px var(--rhythm-moss-soft),
-    0 0 14px color-mix(in srgb, var(--rhythm-moss) 55%, transparent),
-    0 4px 12px rgba(0, 0, 0, 0.65);
+    0 0 14px color-mix(in srgb, var(--rhythm-moss) 42%, transparent),
+    0 4px 12px color-mix(in srgb, var(--ink) 24%, transparent);
   animation-duration: 2.2s;
 }
 
@@ -139,15 +143,15 @@ const isPixel = computed(() => props.form === 'pixel')
   border-radius: 16%;
   border-style: solid;
   box-shadow:
-    0 3px 0 rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
+    0 3px 0 color-mix(in srgb, var(--ink) 28%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--surface) 45%, transparent);
 }
 
 .standee--player.is-pixel .token-frame {
   box-shadow:
     0 0 0 2px var(--rhythm-moss-soft),
-    0 3px 0 rgba(0, 0, 0, 0.65),
-    0 0 12px color-mix(in srgb, var(--rhythm-moss) 48%, transparent);
+    0 3px 0 color-mix(in srgb, var(--ink) 28%, transparent),
+    0 0 12px color-mix(in srgb, var(--rhythm-moss) 38%, transparent);
 }
 
 /* ── 角色肖像：统一聚焦面部上方（center 22%） ──────────── */
@@ -172,8 +176,12 @@ const isPixel = computed(() => props.form === 'pixel')
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 45%, transparent 58%, rgba(8, 7, 14, 0.42) 100%),
-    linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, transparent 42%);
+    radial-gradient(
+      circle at 50% 45%,
+      transparent 60%,
+      color-mix(in srgb, var(--ink) 22%, transparent) 100%
+    ),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, transparent 42%);
 }
 
 @keyframes token-breathe {
@@ -186,7 +194,7 @@ const isPixel = computed(() => props.form === 'pixel')
   }
 }
 
-/* ── 名字牌（高对比暗底胶囊，浅色立绘下沿同样清晰可读）──── */
+/* ── 名字牌（跟随主站表面色，日间白纸黑字、夜间深紫白字）── */
 .standee-name {
   position: absolute;
   bottom: 1px;
@@ -198,16 +206,16 @@ const isPixel = computed(() => props.form === 'pixel')
   text-overflow: ellipsis;
   padding: 1px 6px;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rhythm-wall-hi) 65%, transparent);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.72);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 18%, transparent);
   font-family: var(--font-mono);
   font-size: 9.5px;
   letter-spacing: 0.03em;
   line-height: 1.45;
   white-space: nowrap;
   color: var(--ink);
-  opacity: 0.86;
+  opacity: 0.9;
   transition:
     opacity var(--t-fast) var(--ease-out),
     border-color var(--t-fast) var(--ease-out),

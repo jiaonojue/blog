@@ -1,16 +1,15 @@
 <script setup lang="ts">
 /**
- * 地牢 HUD —— 楼层、进度、连击、节拍条，以及几个开关。
+ * 节奏地牢 HUD —— 融入「回声记录」同人志磨砂胶囊体系的顶栏。
  *
- * 【为什么节拍条用 ref 直接改 CSS 变量，而不绑一个响应式 phase】
- *   节拍进度每帧都在变。如果做成 ref，Vue 每秒要重渲染 60 次这个组件，
- *   连带里面的数字、按钮都跟着 diff 一遍——纯属浪费。
- *   直接 setProperty('--p', ...) 只让浏览器重算一个变量，代价小得多。
+ * 节拍条沿用 ref 直接写 CSS 变量 --p，每帧零 Vue 重渲染。
  */
 import { ref } from 'vue'
+import { Gamepad2, Grid2x2, LogOut, Moon, Palette, Pause, Sun, Volume2, VolumeX } from '@lucide/vue'
 import { BPM_OPTIONS } from '@/lib/rhythm/clock'
 import { COMBO_LABEL, comboLevel } from '@/lib/rhythm/combo'
 import type { RhythmForm } from '@/lib/rhythm/art'
+import { resolvedTheme, settings } from '@/composables/useSettings'
 
 const props = defineProps<{
   floorName: string
@@ -35,25 +34,21 @@ const emit = defineEmits<{
   (e: 'exit'): void
 }>()
 
-/**
- * 节拍条的根元素，外面拿它设 --p。
- * 【为什么用 active index 而不是纯 CSS 算】
- *   CSS 里 calc 出不支持自定义属性的逐块比较（没有 clamp 里的三参用法），
- *   与其猜浏览器支持，不如这边算一次 setAttribute。四块而已，成本极低。
- */
 const barEl = ref<HTMLElement | null>(null)
 
-/** 给外层的节拍驱动用：把 0~1 的进度写进 CSS 变量 + 点亮对应垫子 */
 function setPhase(p: number): void {
   const el = barEl.value
   if (!el) return
   el.style.setProperty('--p', p.toFixed(4))
-  // 四块垫子，当前落在哪一块就点亮它
   const idx = Math.min(3, Math.floor(p * 4))
   const pads = el.querySelectorAll<HTMLElement>('.beat-pad')
   pads.forEach((pad, i) => {
     pad.classList.toggle('is-on', i === idx)
   })
+}
+
+function toggleSiteTheme(): void {
+  settings.value.theme = resolvedTheme.value === 'neon' ? 'daylight' : 'neon'
 }
 
 defineExpose({ setPhase })
@@ -62,22 +57,23 @@ const level = () => comboLevel(props.combo)
 </script>
 
 <template>
-  <div class="hud">
-    <!-- 左：楼层 -->
+  <header class="hud">
+    <!-- 左：楼层章节号（与站内同人志章节排版同源） -->
     <div class="hud-side hud-side--left">
       <p class="hud-kicker">
-        {{ floorNo > lastFloor ? `floor ${floorNo} · ∞` : `floor ${floorNo} / ${lastFloor}` }}
+        {{ floorNo > lastFloor ? `chapter ${floorNo} · ∞` : `chapter ${floorNo} / ${lastFloor}` }}
       </p>
-      <p class="hud-floor">{{ floorName }}</p>
-      <p class="hud-count">
-        已击破
-        <b>{{ cleared }}</b>
-        <span class="hud-slash">/</span>
-        {{ total }}
-      </p>
+      <div class="hud-title-row">
+        <p class="hud-floor">{{ floorName }}</p>
+        <span class="hud-count">
+          <b>{{ cleared }}</b>
+          <span class="hud-slash">/</span>
+          {{ total }}
+        </span>
+      </div>
     </div>
 
-    <!-- 中：节拍条 + 连击 -->
+    <!-- 中：樱粉节拍条 + 连击 -->
     <div class="hud-center">
       <div ref="barEl" class="beat-bar" aria-hidden="true">
         <span class="beat-fill" />
@@ -93,55 +89,76 @@ const level = () => comboLevel(props.combo)
             <b>{{ combo }}</b>
             <span class="combo-label">{{ COMBO_LABEL[level()] }}</span>
           </template>
-          <template v-else>踩在拍上</template>
+          <template v-else>踩在拍子上</template>
         </span>
         <span class="hud-best">最高 {{ best }}</span>
         <span class="hud-bpm">{{ bpm }} BPM</span>
       </div>
     </div>
 
-    <!-- 右：开关 -->
+    <!-- 右：与主站一致的胶囊控件组 -->
     <div class="hud-side hud-side--right">
       <div class="hud-buttons">
         <button
           type="button"
-          class="hud-btn hud-btn--wide"
-          :title="form === 'illust' ? '切换到像素立绘' : '切换到插画立绘'"
+          class="hud-pill"
+          :title="form === 'illust' ? '切换到像素立牌' : '切换到插画立牌'"
           @click="emit('toggle-form')"
         >
-          {{ form === 'illust' ? '插画' : '像素' }}
+          <Palette v-if="form === 'illust'" :size="13" />
+          <Grid2x2 v-else :size="13" />
+          <span>{{ form === 'illust' ? '插画' : '像素' }}</span>
         </button>
 
         <button
           type="button"
-          class="hud-btn hud-btn--wide"
+          class="hud-pill"
           :class="{ 'is-on': pureGame }"
-          :title="pureGame ? '纯游戏已开启：击破后留在地牢' : '开启纯游戏：击破后不跳转'"
+          :title="pureGame ? '纯玩已开：击破不跳转' : '开启纯玩：击破后留在地牢'"
           :aria-pressed="pureGame"
           @click="emit('toggle-pure')"
         >
-          纯玩
+          <Gamepad2 :size="13" />
+          <span>纯玩</span>
         </button>
 
         <button
           type="button"
-          class="hud-btn"
+          class="hud-ico"
           :title="muted ? '取消静音（M）' : '静音（M）'"
           :aria-pressed="muted"
           @click="emit('toggle-mute')"
         >
-          {{ muted ? '静' : '响' }}
+          <VolumeX v-if="muted" :size="14" />
+          <Volume2 v-else :size="14" />
         </button>
 
-        <button type="button" class="hud-btn" title="暂停（Esc）" @click="emit('pause')">停</button>
+        <button
+          type="button"
+          class="hud-ico"
+          :title="resolvedTheme === 'neon' ? '切换到日间暖纸主题' : '切换到夜间霓虹主题'"
+          @click="toggleSiteTheme"
+        >
+          <Sun v-if="resolvedTheme === 'neon'" :size="14" />
+          <Moon v-else :size="14" />
+        </button>
 
-        <button type="button" class="hud-btn hud-btn--exit" title="离开地牢" @click="emit('exit')">
-          离
+        <button type="button" class="hud-ico" title="暂停（Esc）" @click="emit('pause')">
+          <Pause :size="14" />
+        </button>
+
+        <button
+          type="button"
+          class="hud-ico hud-ico--exit"
+          title="离开返回主站"
+          @click="emit('exit')"
+        >
+          <LogOut :size="14" />
         </button>
       </div>
 
-      <!-- BPM：三档直接摆在 HUD 上，比塞进设置面板少两次点击 -->
-      <div class="hud-bpm-row" role="group" aria-label="节拍速度">
+      <!-- BPM 胶囊分段切换（与摸鱼页签同款样式） -->
+      <div class="hud-bpm-seg" role="group" aria-label="节拍速度">
         <button
           v-for="b in BPM_OPTIONS"
           :key="b"
@@ -154,48 +171,60 @@ const level = () => comboLevel(props.combo)
         </button>
       </div>
     </div>
-  </div>
+  </header>
 </template>
 
 <style scoped>
 .hud {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(220px, 1.6fr) minmax(150px, 1fr);
-  gap: 18px;
-  align-items: start;
-  padding: 12px 16px 14px;
+  grid-template-columns: minmax(170px, 1fr) minmax(220px, 1.45fr) minmax(240px, 1.15fr);
+  gap: 16px;
+  align-items: center;
+  padding: 11px 16px;
   border-radius: var(--r-card);
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: var(--shadow);
 }
 
 /* ── 左 ────────────────────────────────────────────────── */
 .hud-kicker {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--accent);
+}
+
+.hud-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .hud-floor {
-  margin-top: 2px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.25;
   color: var(--ink);
 }
 
 .hud-count {
-  margin-top: 4px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-soft) 85%, transparent);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--ink-soft);
 }
 
 .hud-count b {
-  color: var(--rhythm-torch);
-  font-size: 13px;
+  color: var(--accent);
+  font-size: 11.5px;
 }
 
 .hud-slash {
@@ -206,85 +235,80 @@ const level = () => comboLevel(props.combo)
 /* ── 中 ────────────────────────────────────────────────── */
 .hud-center {
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .beat-bar {
   position: relative;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  height: 12px;
+  gap: 6px;
+  height: 10px;
   --p: 0;
 }
 
-/* 一条随拍填充的底线：让"离下一拍还有多久"看得见 */
 .beat-fill {
   position: absolute;
   left: 0;
-  bottom: 0;
+  bottom: -4px;
   height: 2px;
   width: calc(var(--p) * 100%);
-  background: var(--rhythm-torch);
+  background: var(--accent);
   opacity: 0.55;
-  border-radius: 1px;
+  border-radius: var(--r-pill);
 }
 
 .beat-pad {
-  border-radius: 3px;
-  background: var(--rhythm-grid);
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition: background-color 90ms linear;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg-soft) 90%, var(--line));
+  border: 1px solid var(--line);
+  transition: background-color 80ms linear;
 }
 
-/*
- * 当前拍所在的那一块垫子点亮，其余压暗。
- * 切换由 setPhase() 直接切 class，硬切不做渐变——
- * 打拍子要的是"顿"感，渐变会拖成一根加载条。
- */
 .beat-pad.is-on {
-  background: var(--rhythm-torch);
-  box-shadow: inset 0 0 0 1px var(--rhythm-torch);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .hud-stats {
   display: flex;
   align-items: baseline;
   gap: 12px;
+  padding-top: 2px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-soft);
 }
 
 .combo {
-  letter-spacing: 0.08em;
+  font-family: var(--font-quote);
+  letter-spacing: 0.04em;
 }
 
 .combo b {
   margin-right: 4px;
-  font-size: 18px;
+  font-family: var(--font-mono);
+  font-size: 17px;
   color: var(--ink);
 }
 
-/* 连击等级越高，颜色越"烫" */
 .combo--1 b {
-  color: var(--rhythm-moss);
+  color: var(--local-ink);
 }
 .combo--2 b {
-  color: var(--rhythm-torch);
-}
-.combo--3 b {
   color: var(--accent);
 }
-
 .combo--3 b {
-  text-shadow: 0 0 12px var(--rhythm-torch);
+  color: var(--stamp-ink);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .combo-label {
   margin-left: 2px;
+  font-family: var(--font-mono);
   font-size: 10px;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
 }
 
 .hud-best {
@@ -293,83 +317,98 @@ const level = () => comboLevel(props.combo)
 
 /* ── 右 ────────────────────────────────────────────────── */
 .hud-side--right {
-  display: grid;
-  justify-items: end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
 }
 
 .hud-buttons {
   display: flex;
+  align-items: center;
   gap: 5px;
 }
 
-.hud-btn {
-  display: grid;
-  place-items: center;
-  min-width: 30px;
-  height: 26px;
-  padding: 0 6px;
+.hud-pill,
+.hud-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
-  background: var(--bg-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--bg-soft) 84%, transparent);
   color: var(--ink-soft);
+  font-size: 11.5px;
   transition:
     border-color var(--t-fast) var(--ease-out),
     color var(--t-fast) var(--ease-out),
     background-color var(--t-fast) var(--ease-out);
 }
 
-.hud-btn:hover {
-  border-color: var(--rhythm-moss);
+.hud-pill {
+  padding: 0 10px;
+}
+
+.hud-ico {
+  width: 28px;
+}
+
+.hud-pill:hover,
+.hud-ico:hover {
+  border-color: var(--accent);
   color: var(--ink);
 }
 
-.hud-btn.is-on {
-  border-color: var(--rhythm-moss);
-  color: var(--rhythm-moss);
+.hud-pill.is-on {
+  border-color: var(--local-ink);
+  background: var(--local-soft);
+  color: var(--local-ink);
 }
 
-.hud-btn--wide {
-  min-width: 46px;
+.hud-ico--exit:hover {
+  border-color: var(--stamp-ink);
+  color: var(--stamp-ink);
 }
 
-.hud-btn--exit:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.hud-bpm-row {
-  display: flex;
-  gap: 4px;
+.hud-bpm-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-soft) 85%, transparent);
 }
 
 .bpm-chip {
-  padding: 1px 7px;
+  padding: 2px 9px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--ink-soft);
   transition:
-    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
     color var(--t-fast) var(--ease-out);
 }
 
-.bpm-chip.is-on {
-  border-color: var(--rhythm-torch);
-  color: var(--rhythm-torch);
+.bpm-chip:hover {
+  color: var(--ink);
 }
 
-@media (max-width: 1000px) {
+.bpm-chip.is-on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (max-width: 1040px) {
   .hud {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr auto;
   }
 
   .hud-center {
     grid-column: 1 / -1;
-    order: -1;
+    order: 3;
   }
 }
 </style>

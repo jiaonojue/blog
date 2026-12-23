@@ -231,25 +231,16 @@ const stairDir = computed(() => {
 <style scoped>
 .board {
   position: relative;
-  /*
-   * 【为什么宽不写 100%】
-   *   地图是 13:9，按宽度铺满时高度会撑出视口，最下面一行永远看不见。
-   *   这里改成"宽度 = min(容器宽, 容器高 × 宽高比)"：
-   *   横屏宽裕时由高度决定，窄屏时由宽度决定，两种情况都完整落在一屏里。
-   *   100cqh 读的是 .board-wrap 的高度（那边声明了 container-type: size）。
-   */
   width: min(100%, calc(100cqh * var(--ar)));
   aspect-ratio: var(--ratio);
-  /* 深色石底，格子以外的边也算石头 */
   background: var(--rhythm-wall);
-  border-radius: var(--r-input);
-  /* 地牢是往下沉的，用内阴影把边缘压暗，像从井口看下去 */
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  /* 跟随主站卡片阴影体系：日间温润浮纸，夜间深邃霓虹 */
   box-shadow:
-    inset 0 0 0 2px var(--rhythm-wall-hi),
-    inset 0 0 60px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(0, 0, 0, 0.6);
+    var(--shadow-lift),
+    inset 0 0 0 2px color-mix(in srgb, var(--rhythm-wall-hi) 85%, transparent);
   overflow: hidden;
-  /* 立绘的头会伸到上一格，允许溢出到棋盘边缘外一点点更自然 */
   isolation: isolate;
 }
 
@@ -290,28 +281,26 @@ const stairDir = computed(() => {
   background: color-mix(in srgb, var(--rhythm-floor) 64%, var(--rhythm-moss) 36%);
 }
 
-/* ── 墙：更有立体感的斜切地牢石块 ──────────────────────── */
+/* ── 墙：柔和浮雕块（日间和纸压纹 / 夜间深紫石砖）──────── */
 .cell.is-wall {
   background: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--rhythm-wall-hi) 46%, var(--rhythm-wall)),
-    var(--rhythm-wall) 58%,
-    color-mix(in srgb, var(--bg) 52%, var(--rhythm-wall))
+    var(--rhythm-wall-hi),
+    var(--rhythm-wall) 64%,
+    color-mix(in srgb, var(--line) 65%, var(--rhythm-wall))
   );
   box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--rhythm-wall-hi) 72%, transparent),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.55),
-    inset 1px 0 0 rgba(255, 255, 255, 0.05);
+    inset 0 1.5px 0 color-mix(in srgb, var(--surface) 55%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, var(--ink) 14%, transparent);
   cursor: default;
 }
 
 .wall-brick {
-  width: 68%;
-  height: 52%;
-  border-radius: 3px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.42);
-  background: rgba(0, 0, 0, 0.14);
+  width: 64%;
+  height: 46%;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  background: color-mix(in srgb, var(--bg) 22%, transparent);
 }
 
 /* ── 楼梯 ──────────────────────────────────────────────── */
@@ -472,14 +461,14 @@ const stairDir = computed(() => {
   position: absolute;
   right: 10px;
   bottom: 8px;
-  padding: 2px 9px;
+  padding: 2px 10px;
   border-radius: var(--r-pill);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  border: 1px solid var(--rhythm-grid);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.05em;
-  color: var(--rhythm-torch);
+  color: var(--accent);
   pointer-events: none;
 }
 
