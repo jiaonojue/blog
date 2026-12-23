@@ -1,6 +1,265 @@
 {
   "posts": [
     {
+      "title": "4K 全谱 BMS 音游引擎：谱面解析、同步变速与实时判定",
+      "date": "2026-12-24 00:00:00",
+      "slug": "bms-4k-rhythm-engine",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "BMS",
+        "音游",
+        "Canvas",
+        "WebAudio"
+      ],
+      "summary": "把一个独立的 4K 下落式 BMS 音游整进静态博客，既要查谱预览、联网导出，又要 60fps 游玩与「音画同步慢速练习」。这篇带你读懂 BMS 谱面结构、Canvas 渲染循环与双仓音频托管。",
+      "closing": "音游的核心不是炫酷特效，而是「时间轴唯一真源」——所有音符位置都必须向音频时钟看齐。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "音游与节奏地牢",
+      "tutorialOrder": 1,
+      "minutes": 3,
+      "chars": 1227,
+      "sections": 6,
+      "path": "/posts/2026/bms-4k-rhythm-engine"
+    },
+    {
+      "title": "顶栏、悬浮球与 120fps 动效性能调优实战",
+      "date": "2026-12-24 00:00:00",
+      "slug": "motion-nav-fab-perf",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "性能",
+        "动画",
+        "GPU"
+      ],
+      "summary": "为什么同样是「顶栏滑到底部」和「滚动收缩」，改对 CSS 就能从掉帧卡顿变成 120fps 丝滑？这篇拆解浏览器渲染管线、NavDock GPU 重构、三环悬浮球几何算法与重绘隔离技巧。",
+      "closing": "流畅的秘诀不是少做动效，而是只让 GPU 干它最擅长的 transform 和 opacity。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "设计系统与动效",
+      "tutorialOrder": 2,
+      "minutes": 3,
+      "chars": 1435,
+      "sections": 6,
+      "path": "/posts/2026/motion-nav-fab-perf"
+    },
+    {
+      "title": "读本、漫画与便签墙：离线阅读器、全屏兜底与 ntfy 互动",
+      "date": "2026-12-24 00:00:00",
+      "slug": "readers-and-noteboard",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "阅读器",
+        "漫画",
+        "ntfy",
+        "全屏"
+      ],
+      "summary": "摸鱼分区里的轻小说读本、条漫/翻页漫画阅读器，以及纯静态站竟然能实时留言的便签墙是怎么实现的？这篇一次讲清三大基础组件与跨端全屏 composable 的封装技巧。",
+      "closing": "优秀的工具组件应该像乐高积木——写好一个全屏 composable，全站四个阅读器直接共用。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "摸鱼分区引擎",
+      "tutorialOrder": 2,
+      "minutes": 3,
+      "chars": 1347,
+      "sections": 4,
+      "path": "/posts/2026/readers-and-noteboard"
+    },
+    {
+      "title": "番剧生态与 Bangumi 同步：年表、星图与本地工具箱",
+      "date": "2026-12-24 00:00:00",
+      "slug": "anime-features-and-bangumi",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "番剧",
+        "Bangumi",
+        "工具箱"
+      ],
+      "summary": "9312 条番剧数据落盘之后，前台怎么把它玩出花？这篇串讲年表、宇宙星图、口味雷达、PK 竞技场、Bangumi 个人追番实时同步，以及纯浏览器零上传的 PDF/DOCX/Markdown 工具箱。",
+      "closing": "静态站也能做出动态应用的体验——秘密在于「静态公开库 + 客户端私有状态 + 跨域直连 API」。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "番剧与互动工具",
+      "tutorialOrder": 2,
+      "minutes": 3,
+      "chars": 1332,
+      "sections": 4,
+      "path": "/posts/2026/anime-features-and-bangumi"
+    },
+    {
+      "title": "节奏地牢实战：无漂移时钟、严判防狂点与无尽地图生成",
+      "date": "2026-12-24 00:00:00",
+      "slug": "rhythm-dungeon-guide",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "节奏地牢",
+        "游戏引擎",
+        "算法"
+      ],
+      "summary": "把整站导航做成一款《节奏地牢》彩蛋小游戏（/rhythm），核心技术都在纯函数层 src/lib/rhythm/ 里。这篇拆解无漂移锚点时钟、严判防狂点锁定、回合敌人 AI 与无尽地图生成器。",
+      "closing": "先把游戏核心写成不碰 DOM 的纯函数，Vue 就只剩下「把状态画出来」这一件轻松事。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "音游与节奏地牢",
+      "tutorialOrder": 2,
+      "minutes": 3,
+      "chars": 1261,
+      "sections": 5,
+      "path": "/posts/2026/rhythm-dungeon-guide"
+    },
+    {
+      "title": "零成本无限扩容：GitHub Organization 13 仓自动分片架构",
+      "date": "2026-12-24 00:00:00",
+      "slug": "multi-repo-assets-hosting",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "架构",
+        "GitHubPages",
+        "分片",
+        "运维"
+      ],
+      "summary": "当个人静态博客装进番剧封面、4K 音游音频、明日方舟全套立绘和蔚蓝档案 785 套 Spine 模型，总素材超过 5 GB 时，怎么做到 0 服务器费用、主站毫秒构建、且 100% 脱离第三方外链？",
+      "closing": "把资产和代码彻底解耦，并交给一份路由表寻址——你的纯静态博客就拥有了接近无限的免费云存储。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "多仓托管与扩展",
+      "tutorialOrder": 1,
+      "minutes": 3,
+      "chars": 1364,
+      "sections": 5,
+      "path": "/posts/2026/multi-repo-assets-hosting"
+    },
+    {
+      "title": "明日方舟双语 AVG 剧场：EPUB 对齐、三槽差分立绘与多轨音频",
+      "date": "2026-12-24 00:00:00",
+      "slug": "arknights-avg-theater",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "明日方舟",
+        "Galgame",
+        "音频引擎",
+        "Python"
+      ],
+      "summary": "如何把本地中日双语 EPUB 升级成「逐句切背景、左中右三槽位喜怒哀乐立绘差分、前奏接循环 BGM 与 29722 处剧情音效」的官服级 AVG 剧场？这篇拆解数据对齐脚本与前端渲染引擎。",
+      "closing": "真正让剧场活起来的不是一张图，而是把 29 万句双语文本与官服舞台指令严丝合缝地咬合在一起。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "二次元动态剧场",
+      "tutorialOrder": 1,
+      "minutes": 3,
+      "chars": 1409,
+      "sections": 5,
+      "path": "/posts/2026/arknights-avg-theater"
+    },
+    {
+      "title": "摸鱼分区架构：9 页横向轨道、懒挂载与暗场切换",
+      "date": "2026-12-24 00:00:00",
+      "slug": "moyu-zone-architecture",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "摸鱼分区",
+        "Vue",
+        "懒加载"
+      ],
+      "summary": "首页滚到底之后，9 个完全不同的应用（读本、抽签、猜番、年表、便签、漫画、4K 查谱、明日方舟、蔚蓝档案）是怎么塞进同一屏且绝不拖慢首屏的？这篇拆解 MoyuZone 的核心工程设计。",
+      "closing": "让重型功能互不打架的诀窍只有六个字：按需挂载、隔离作用域。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "摸鱼分区引擎",
+      "tutorialOrder": 1,
+      "minutes": 3,
+      "chars": 1355,
+      "sections": 5,
+      "path": "/posts/2026/moyu-zone-architecture"
+    },
+    {
+      "title": "全站安全红线与性能排查清单（讲师总结篇）",
+      "date": "2026-12-24 00:00:00",
+      "slug": "security-and-ops-checklist",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "安全",
+        "性能",
+        "规范",
+        "总结"
+      ],
+      "summary": "恭喜你走完从零建站到多仓动态剧场的完整课表！最后一课把整站最值钱的 7 条工程红线与上线前 60 秒自检清单交给你，照着守住它们，站点扩到 100 个功能也不会崩。",
+      "closing": "写功能一时爽，守住红线才能一直爽——工程质量是靠自动化门禁护出来的，不是靠记忆力。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "多仓托管与扩展",
+      "tutorialOrder": 3,
+      "minutes": 3,
+      "chars": 1242,
+      "sections": 4,
+      "path": "/posts/2026/security-and-ops-checklist"
+    },
+    {
+      "title": "视觉系统与设计令牌：tokens.css 如何驱动全站换肤",
+      "date": "2026-12-24 00:00:00",
+      "slug": "theme-tokens-and-ui",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "CSS",
+        "设计系统",
+        "主题"
+      ],
+      "summary": "为什么这个站切换「日间暖纸」「夜间霓虹」甚至滑入「摸鱼暗场」时，全站上百个组件能同时变色却绝不漏网？这篇讲透设计令牌（Design Tokens）与零硬编码规范。",
+      "closing": "颜色不在组件里写死，换肤才是一行变量的事，而不是全局查找替换的灾难。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "设计系统与动效",
+      "tutorialOrder": 1,
+      "minutes": 3,
+      "chars": 1608,
+      "sections": 5,
+      "path": "/posts/2026/theme-tokens-and-ui"
+    },
+    {
+      "title": "蔚蓝档案 Spine 4.2 全剧情剧场：PixiJS 懒加载与全量编译管道",
+      "date": "2026-12-24 00:00:00",
+      "slug": "blue-archive-spine-theater",
+      "year": "2026",
+      "category": "tech",
+      "tags": [
+        "教程",
+        "蔚蓝档案",
+        "Spine",
+        "PixiJS",
+        "Python"
+      ],
+      "summary": "在静态博客里完整复刻蔚蓝档案推剧情体验（481 篇章 · 3412 节全分类 + 5 槽位 Spine 4.2 骨骼动画 + 多分支选项 + 三轨音配），同时保持首页主包零增长！这篇是全站技术含金量最高的一课。",
+      "closing": "重型渲染引擎并不可怕，只要把它关进异步懒加载 chunk，首页永远轻如鸿毛。",
+      "draft": false,
+      "sample": false,
+      "tutorialGroup": "二次元动态剧场",
+      "tutorialOrder": 2,
+      "minutes": 4,
+      "chars": 1663,
+      "sections": 4,
+      "path": "/posts/2026/blue-archive-spine-theater"
+    },
+    {
       "title": "电脑版 Studio：第一次上手",
       "date": "2026-12-07 00:00:00",
       "slug": "studio-desktop",
@@ -59,7 +318,7 @@
       "closing": "数据管道的价值在「可重跑」：源头坏了，修好管道比修数据便宜。",
       "draft": false,
       "sample": false,
-      "tutorialGroup": "番剧数据",
+      "tutorialGroup": "番剧与互动工具",
       "tutorialOrder": 1,
       "minutes": 3,
       "chars": 1163,
@@ -89,7 +348,7 @@
       "path": "/posts/2026/changelog-now-about"
     },
     {
-      "title": "看懂这个项目的文件夹",
+      "title": "看懂这个项目的文件夹与多仓全景",
       "date": "2026-12-07 00:00:00",
       "slug": "repo-tour",
       "year": "2026",
@@ -97,17 +356,18 @@
       "tags": [
         "教程",
         "建站",
-        "目录"
+        "目录",
+        "架构"
       ],
-      "summary": "这个项目其实是两个 git 仓库：主仓库放网页，数据仓库放番剧和封面。这篇把每个文件夹是干什么的、哪些能改、哪些千万别碰，一次讲清楚。看完你就能定位「想改 X 该去动 Y」。",
-      "closing": "目录结构读懂了，剩下的全是往里放东西。",
+      "summary": "这个站已经从早期的单数据仓演进为「1 个主站代码仓 + 13 个自有静态资产仓」架构。这篇用一张全景图和速查表，把每个文件夹是干什么的、哪些能改、哪些千万别碰讲清楚。",
+      "closing": "目录结构读懂了，改站就像查字典——想改什么，5 秒定位到文件。",
       "draft": false,
       "sample": false,
       "tutorialGroup": "起步",
       "tutorialOrder": 2,
-      "minutes": 6,
-      "chars": 2738,
-      "sections": 9,
+      "minutes": 5,
+      "chars": 2377,
+      "sections": 4,
       "path": "/posts/2026/repo-tour"
     },
     {
@@ -192,8 +452,8 @@
       "closing": "加板块是体力活，难的不是写，是记全。所以有了这篇。",
       "draft": false,
       "sample": false,
-      "tutorialGroup": "加板块",
-      "tutorialOrder": 1,
+      "tutorialGroup": "多仓托管与扩展",
+      "tutorialOrder": 2,
       "minutes": 4,
       "chars": 1993,
       "sections": 4,
@@ -349,7 +609,7 @@
       "tutorialGroup": "起步",
       "tutorialOrder": 1,
       "minutes": 12,
-      "chars": 4003,
+      "chars": 4097,
       "sections": 11,
       "path": "/posts/2026/how-to-build-this-site"
     },
@@ -883,10 +1143,129 @@
   },
   "changelog": {
     "html": "<p>格式大致遵循 <a href=\"https://keepachangelog.com/zh-CN/1.1.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Keep a Changelog</a>。\n版本号是日期式的：<code>0.x</code> 阶段一天可能改好几次，所以每条都记到时分秒，\n取的是该版本那次提交的本地时间（<code>git log --format='%ai'</code>）。</p>\n",
-    "updated": "2026-12-23 16:00:00",
+    "updated": "2026-12-24 00:55:00",
     "entries": [
       {
         "chapter": 1,
+        "version": "0.23.0",
+        "date": "2026-12-24 00:55:00",
+        "lead": "<p>全面重构并补齐「建站教程」（<code>/tutorials</code>）全模块实战课表：从原来的 5 组 14 篇扩展至 <strong>9 大专题 · 25 篇</strong>，覆盖本站全部核心模块，统一为「一句话定位 + 架构图 + 关键代码拆解 + 实战踩坑 + 改哪里速查表」讲师风格。</p>\n<ul>\n<li><strong>刷新优化原有基础课</strong>：重写 <a href=\"/blog/posts/2026/repo-tour\">看懂这个项目的文件夹与多仓全景</a>（同步主仓 + <code>jiaonojue-assets</code> 13 仓与全部新模块目录），并为开篇教程补充 30 秒路线导读；</li>\n<li><strong>全新补齐 11 篇全站核心模块完整教程</strong>：\n<ul>\n<li>设计系统与动效：<code>tokens.css</code> 双主题设计令牌、顶栏/悬浮球 120fps GPU 性能调优实战；</li>\n<li>番剧与互动工具：番剧星图/雷达/竞技场、Bangumi 客户端实时同步与零上传工具箱；</li>\n<li>摸鱼分区引擎：9 页横向轨道与三级懒加载架构、读本/漫画/便签墙（<code>ntfy.sh</code>）与跨端全屏兜底；</li>\n<li>音游与节奏地牢：4K BMS 音画同步变速引擎、节奏地牢无漂移时钟与严判防狂点算法；</li>\n<li>二次元动态剧场：明日方舟双语 AVG 官服剧本对齐与多轨音频、蔚蓝档案 PixiJS + Spine 4.2 懒加载与全量编译管道；</li>\n<li>多仓托管与扩展：GitHub Organization 13 仓自动分片架构（<code>shards.json</code> + Vite 直读中间件）、全站安全红线与性能排查总结清单；</li>\n</ul>\n</li>\n<li><strong>课表页面体验升级（<code>Tutorials.vue</code>）</strong>：新增顶部 9 专题快捷跳转胶囊导航条与精确锚点留白。</li>\n</ul>\n<hr>\n",
+        "groups": []
+      },
+      {
+        "chapter": 2,
+        "version": "0.22.2",
+        "date": "2026-12-24 00:44:00",
+        "lead": "<p>根治顶部导航栏移动/收缩掉帧卡顿，完成全站与全部自托管资源仓隐私安全体检，并顺手清理硬编码色值与文档本机路径脱敏。</p>\n<ul>\n<li><strong>顶栏与横向滑动 GPU 合成重构（<code>NavDock.vue</code> + <code>MoyuZone.vue</code> + <code>PageBackdrop.vue</code>）</strong>：\n<ul>\n<li>将导航栏进出摸鱼区时的 <code>transition: top</code> 重排动画改为纯 GPU <code>transform: translate3d(0, calc(100dvh - 88px), 0)</code> + <code>will-change: transform</code> + <code>contain: layout style</code>；</li>\n<li>将滚动过 90px 时的 <code>height / padding / font-size / box-shadow</code> 布局收缩改为纯 GPU <code>transform: scale(0.94)</code>（rAF 按帧节流 + <code>110px / 50px</code> 迟滞防抖），彻底消除滚动触发文字重排与模糊重栅格化掉帧；</li>\n<li>精简顶栏 <code>backdrop-filter</code> 模糊半径（14px+saturate → 10px），移动端底部 9 栏摸鱼入口改为单行平滑横滑不再挤压；<code>MoyuZone</code> 轨道升级 <code>translate3d</code> + <code>contain: layout style</code>，<code>PageBackdrop</code> 加上 <code>contain: strict</code> 隔离；</li>\n</ul>\n</li>\n<li><strong>全站代码卫生与隐私脱敏</strong>：清理 <code>MoyuZone.vue</code> 与 <code>NoteBoard.vue</code> 遗留的硬编码色值改走 <code>tokens.css</code>，并将 <code>CHANGELOG.md</code> 与 <code>docs/anime-pipeline.md</code> 中的本机用户路径脱敏为 <code>&lt;本地文档目录&gt;</code>。</li>\n</ul>\n<hr>\n",
+        "groups": []
+      },
+      {
+        "chapter": 3,
+        "version": "0.22.1",
+        "date": "2026-12-24 00:28:00",
+        "lead": "<p>补齐蔚蓝档案 126 首 <code>.ogg</code> 新 BGM 与全量日配语音，升级「节奏地牢」为严格卡拍判定，并为「明日方舟」「蔚蓝档案」两套全屏剧场新增顶/底栏小组件 2 秒自动隐退。</p>\n<ul>\n<li><strong>蔚蓝档案音频补全</strong>：直连补抓 126 首 <code>.ogg</code> 格式新 BGM（BGM 覆盖率由 56.8% 提升至 <strong>94.1%</strong>，318/338）及 15 条去 <code>_gl</code> 后缀日配语音（官方日配语音达到 <strong>100%</strong>，305/305），并过滤无效 <code>sfx: 999</code> 停音占位；</li>\n<li><strong>节奏地牢严格卡拍（<code>clock.ts</code> + <code>Rhythm.vue</code> + <code>RhythmHud.vue</code>）</strong>：\n<ul>\n<li>新增 <code>judgeInput()</code> 严判（误差 ≤ <code>min(120ms, 单拍×24%)</code>，屏蔽键盘长按连发，且每拍仅限一次有效移动/攻击）；</li>\n<li>任何偏早/偏晚脱拍或狂点连按均直接拦截不移动、立即断连并触发拍锁（持续狂点自动顺延锁定至下一拍），HUD 同步弹出 <code>PERFECT / GOOD / 偏早·脱拍 / 偏晚·脱拍 / 狂点锁定</code> 实时判定提示；</li>\n</ul>\n</li>\n<li><strong>双剧场全屏小组件 2 秒自动隐退（<code>TerraReader.vue</code> + <code>KivotosReader.vue</code>）</strong>：\n<ul>\n<li>进入全屏后顶栏按钮条（及明日方舟全屏底栏进度条）在无操作 <strong>2 秒</strong>后自动平滑淡出隐退，不再遮挡人物立绘与面部；</li>\n<li>悬停控件或展开音量/透明度/目录/历史浮层时自动暂停倒计时，鼠标微移或手机轻触顶部唤醒手柄/顶底边缘即可随时重新唤出，点中下部画面推台词不反复弹出遮挡。</li>\n</ul>\n</li>\n</ul>\n<hr>\n",
+        "groups": []
+      },
+      {
+        "chapter": 4,
+        "version": "0.22.0",
+        "date": "2026-12-24 00:08:00",
+        "lead": "<p>在摸鱼分区新增第 9 页 <strong>「蔚蓝档案」全剧情 2D 动态剧场</strong>（<code>KivotosReader.vue</code> + <code>KivotosSpineStage.vue</code>），完整复刻游戏内 Spine 4.2 骨骼动画推剧情体验，且 100% 静态素材自托管于自有 <code>jiaonojue-assets</code> 组织仓库（零外链依赖）。</p>\n",
+        "groups": [
+          {
+            "label": "升级亮点",
+            "html": "<ul>\n<li><strong>全 6 大分类全量双语剧情（481 篇章 · 3,412 节）</strong>：\n<ul>\n<li>完整覆盖 <strong>主线剧情</strong>（序章、Vol.1～Vol.6、Vol.F 最终篇、Vol.EX，743 节）、<strong>活动剧情</strong>（1,044 节）、<strong>社团支线</strong>（65 节）、<strong>迷你剧情</strong>（46 节）、<strong>学生羁绊 / MomoTalk</strong>（1,158 节）与 <strong>特别/其他剧情</strong>（356 节）；</li>\n<li>官方文本经简繁与蔚蓝档案术语校准输出自然简体中文，保留官方日文原文，支持剧场内「中/日」「仅中」「仅日」实时切换、自定义「老师」称呼（<code>[USERNAME]</code>）以及真实多分支选肢（<code>[s1]/[s2]</code> 分支跳转）</li>\n</ul>\n</li>\n<li><strong>按需懒加载 PixiJS v7 + Spine 4.2 动态舞台（首页零负担）</strong>：\n<ul>\n<li>独立异步 chunk 加载 <code>pixi.js@^7.4.3</code> + <code>@esotericsoftware/spine-pixi-v7</code>，首页主包体积零增长；</li>\n<li>完整还原游戏内 <strong>5 槽位 Spine 4.2 骨骼立绘</strong>（待机呼吸/眨眼 + 独立表情轨道 <code>01~99</code>、说话人焦点高亮/压暗、剪影与全息通讯滤镜、跳跃/晃动/靠近动作与头顶情绪气泡），兼容静态场景背景、弹窗 CG、Spine L2D 动态背景及震屏/推镜特效</li>\n</ul>\n</li>\n<li><strong>三轨音频引擎 + 对话框透明度与全屏剧场</strong>：\n<ul>\n<li><code>useKivotosAudio.ts</code> 同步驱动 BGM 无缝循环与淡入淡出、剧情音效与官方日配语音，严格遵守本站永不自动播音规范（默认静音，点顶部声音开关或按 <code>M</code> 键解锁）；</li>\n<li>同步配备 <strong>0%～100% 对话框不透明度调节</strong>（含五档预设）、<strong>沉浸式全屏剧场（快捷键 <code>F</code>）</strong>、桌面端零裁切布局与手机竖屏自适应单行 HUD</li>\n</ul>\n</li>\n<li><strong>100% 本地落盘与 6 仓自动分片自托管</strong>：\n<ul>\n<li>全量素材落盘 <code>E:\\blog-assets\\</code> 并自动按单仓 ≤ 640 MB 拆分为 6 个自有仓库托管至 <code>jiaonojue-assets</code>：<code>blog-kivotos</code>（48.4 MB 剧本与路由）、<code>blog-kivotos-bg</code>（231.4 MB，2,931 张背景/弹窗/头像 WebP）、<code>blog-kivotos-spine-a/b/c</code>（1.69 GB，785 套完整 Spine 4.2 模型）、<code>blog-kivotos-audio</code>（469.4 MB，1,293 条官方 BGM/音效/日配语音），通过 <code>shards.json</code> 动态寻址，线上零第三方外链</li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 5,
+        "version": "0.21.2",
+        "date": "2026-12-23 22:25:00",
+        "lead": "<p>修复「明日方舟」Galgame 剧场模式桌面端对话框下缘裁切、单表情 NPC 立绘漏解析及立绘偶发消失问题，并补全手机竖屏响应式适配。</p>\n<ul>\n<li><strong>修复桌面端对话框底部裁切</strong>：将 <code>.terra-reader</code> 高度改为 <code>100%</code>（严格贴合 <code>MoyuZone</code> 的 <code>.stage-clip</code>，不再溢出 60~120px 导致底部按钮被裁），并微调非全屏对话框紧凑尺寸，确保双语正文与 <code>&lt; 上一句 / 点击继续</code> 完整露出；</li>\n<li><strong>补全单表情 NPC 立绘与防消失兜底</strong>：\n<ul>\n<li><code>enrich-terra-scripts.py</code> 补全 <code>avg_npc_xxx#1$1 → avg_npc_xxx$1</code> 命名回退规则并修复无 <code>slot/name</code> 的 <code>[charslot(duration=...)]</code> 清场逻辑；</li>\n<li>切卷/切节自动清空 <code>brokenAvgUrls</code>，非旁白对白行若官方槽位为空自动回退本地 <code>cast</code> 立绘，背景图异常自动回退卷内插画或封面；</li>\n</ul>\n</li>\n<li><strong>手机端完整响应式适配</strong>：<code>MoyuZone</code> 移动端 <code>.stage-clip</code> 扩高至 <code>clamp(500px, 74dvh, 680px)</code>；<code>TerraReader</code> 顶部工具栏与剧场 HUD 改为单行横滑不遮挡立绘，音量/透明度浮层提升至 <code>.gal-hud-top</code> 子级避免横滑裁切，同步优化立绘比例、对话框字号与安全区底边距。</li>\n</ul>\n<hr>\n",
+        "groups": []
+      },
+      {
+        "chapter": 6,
+        "version": "0.21.1",
+        "date": "2026-12-23 22:05:00",
+        "lead": "<p>为「明日方舟」Galgame 剧场模式新增<strong>对话框背景不透明度自定义调节</strong>（<code>0% ~ 100%</code>）与<strong>沉浸式全屏剧场</strong>。</p>\n<ul>\n<li>剧场顶栏新增「透明 XX%」快捷浮层（含 0~100% 滑块与「全透 / 通透 / 轻纱 / 默认 / 实底」五档一键预设），排版设置条同步支持调节并自动持久化至 <code>localStorage</code>；</li>\n<li>低透明度（<code>&lt; 55%</code>）下自动平滑减弱毛玻璃模糊与边框，并为台词补足高对比文字描边阴影，兼顾清晰赏图与护眼阅读；</li>\n<li>剧场顶栏新增「全屏 / 退出全屏」按钮（快捷键 <code>F</code>）：进入全屏后自动隐藏顶部工具栏并按视口比例放大立绘与对话框，全屏内提供快捷「目录」按钮，且恢复原生鼠标光标可见（<code>useReaderFullscreen</code> 新增可选 <code>portrait: false</code> 避免横屏剧场被强锁竖屏）。</li>\n</ul>\n<hr>\n",
+        "groups": []
+      },
+      {
+        "chapter": 7,
+        "version": "0.21.0",
+        "date": "2026-12-23 20:30:00",
+        "lead": "<p>将「明日方舟」Galgame 剧场模式的所有官方视觉与音频素材<strong>100% 落盘本地并迁回自有 <code>jiaonojue-assets</code> 组织仓库</strong>，\n同时上线完整官服剧本驱动的 <strong>BGM（前奏接无缝循环 + 淡入淡出）与剧情音效/环境音引擎</strong>。</p>\n",
+        "groups": [
+          {
+            "label": "升级亮点",
+            "html": "<ul>\n<li><strong>全量素材本地化与自有仓库托管（零外链依赖）</strong>：\n<ul>\n<li>全部 89 卷实际用到的 <strong>900 张场景背景 + 1,253 张全屏 CG + 7,761 张透明差分立绘</strong> 转为高清 WebP 存入本地 <code>E:\\blog-assets\\</code> 并托管至自有仓库 <code>jiaonojue-assets/blog-terra-bg</code> 与 <code>blog-terra-ch</code>；</li>\n<li>全部 89 卷实际用到的 <strong>1,931 条原版 BGM 与剧情音效 MP3</strong> 存入本地并托管至自有仓库 <code>jiaonojue-assets/blog-terra-audio</code>，线上彻底移除所有第三方仓库外链</li>\n</ul>\n</li>\n<li><strong>官服 AVG 剧场音频引擎（<code>useTerraAudio.ts</code> + <code>TerraReader.vue</code>）</strong>：\n<ul>\n<li>逐句注入 <strong>8,474 处 BGM 切换点</strong>（前奏 <code>intro</code> → 无缝循环 <code>loop</code>、交叉淡入淡出、<code>musicvolume</code> 实时调音、<code>stopmusic</code> 停曲）与 <strong>29,722 处剧情音效/环境音触发点</strong>（脚步、无线电、爆炸等一次性音效 + 雨声/警报等多通道环境循环）；</li>\n<li>严格遵守本站永不自动播音规范：进入剧场默认静音，点击顶部「静音 / 声音开」（或按 <code>M</code> 键）即可解锁播放，附独立 BGM/音效音量调节浮层与当前曲目显示；离开剧场自动平滑停播</li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 8,
+        "version": "0.20.0",
+        "date": "2026-12-23 20:05:00",
+        "lead": "<p>将摸鱼分区第 8 页「明日方舟」Galgame 剧场模式全面升级为 <strong>官方 AVG 引擎级演出</strong>：\n逐句对齐国服全部 5,942 份官方剧情拆包脚本（<code>Kengxxiao/ArknightsGameData</code>），\n99.7% 章节获得精确的逐句场景背景、全屏 CG 与左/中/右三槽位喜怒哀乐表情差分。</p>\n",
+        "groups": [
+          {
+            "label": "升级亮点",
+            "html": "<ul>\n<li><strong>官方脚本逐句对齐引擎（<code>scripts/terra/enrich-terra-scripts.py</code>）</strong>：\n<ul>\n<li>成功将 89 卷中 <strong>1,562 / 1,567 节（99.7%）</strong>、<strong>286,422 / 290,077 句（98.7%）</strong> 中日双语台词\n与官方 <code>.txt</code> 脚本逐句对齐，并增量编码注入每句的 <code>bg</code>（场景背景）、<code>cg</code>（全屏剧情 CG）与\n<code>ch</code>（左/中/右三槽位角色差分立绘与原生焦点）；</li>\n<li>所有贴图路径在构建期经 <code>ArknightsAssets/ArknightsAssets2</code> 17,155 张真实贴图树校验，\n直连官方开源贴图库（零占用主站与 <code>blog-terra</code> 仓库空间）</li>\n</ul>\n</li>\n<li><strong>三槽位表情差分 + 静默预加载（<code>TerraReader.vue</code> + <code>useTerraLibrary.ts</code>）</strong>：\n<ul>\n<li>剧场模式逐句实时切换官方街道/走廊/房间/战场背景与角色喜怒哀乐表情差分（如 <code>#1~#12</code>），\n同角色换表情原地平滑替换不跳动，并支持最多三人同屏站位；</li>\n<li>切句时静默预加载接下来 3 句的新背景与表情差分，实现点击推句零闪烁切换；外链异常时自动回退本地 WebP 立绘兜底</li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 9,
+        "version": "0.19.1",
+        "date": "2026-12-23 19:50:00",
+        "lead": "<p>升级「明日方舟」Galgame 剧场模式为真正的三层视觉小说舞台，补齐全部角色透明立绘与跨节场景 CG 延续。</p>\n",
+        "groups": [
+          {
+            "label": "新增与修复",
+            "html": "<ul>\n<li><strong>提取全部角色透明立绘（<code>scripts/terra/build-terra-repo.py</code> → <code>jiaonojue-assets/blog-terra</code>）</strong>：\n<ul>\n<li>新增 <code>people.xhtml</code> 解析，跨 89 卷提取并去重 1,327 张高清透明 <code>RGBA</code> WebP 立绘与 2,467 个中/日角色名映射\n（每卷保留当期服装 <code>cast</code>，并生成全库兜底 <code>cast.json</code> 与本卷插画清单 <code>plates</code>）</li>\n</ul>\n</li>\n<li><strong>真·三层 Galgame 演出舞台（<code>TerraReader.vue</code>）</strong>：\n<ul>\n<li><strong>背景 CG 跨节延续</strong>：切到无插画小节时自动往前延续本卷上一节的真实场景 CG（不再回退模糊封面），\n顶部 HUD 新增「换背景」按钮可随时切赏本卷全部 CG</li>\n<li><strong>中层双人透明立绘</strong>：角色立绘稳稳站在背景 CG 之上、对话框之下，双人对话时自动同屏排位\n（发言人高亮微放大，听众柔暗退至一侧），并支持「立绘开/关」一键切换</li>\n<li><strong>对话框防裁边</strong>：优化底部磨砂对话框高度与内边距，长双语台词完整显示不贴底裁切</li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 10,
+        "version": "0.19.0",
+        "date": "2026-12-23 19:15:00",
+        "lead": "<p>将全部 4 个静态资源仓库（<code>blog-data</code> / <code>blog-audio-a</code> / <code>blog-audio-b</code> / <code>blog-terra</code>）\n统一迁入独立 GitHub 组织 <code>jiaonojue-assets</code> 让个人主页保持整洁，同时为摸鱼分区第 8 页\n「明日方舟」新增 <strong>Galgame 视觉小说剧场模式</strong>。</p>\n",
+        "groups": [
+          {
+            "label": "新增与变更",
+            "html": "<ul>\n<li><strong>「明日方舟」Galgame 剧场模式（<code>TerraReader.vue</code>）</strong>：\n<ul>\n<li>顶部新增「文档 / 剧场」一键切换，也支持在文档模式任意一句悬停点击直接从该句切入剧场；</li>\n<li>全幅动态背景层自动追溯并呈现当前场景剧情插画（淡入淡出过渡，无插画时以卷封面景深打底）；</li>\n<li>底部磨砂对话框配左上悬浮双语角色名牌、逐字打字机浮现效果（遵守动效开关）、点击画面或按\n<code>Space / Enter / →</code> 推下一句、<code>←</code> 回退、遇博士回应 <code>①②③</code> 弹出居中经典 Galgame 选项条；</li>\n<li>完整配备「自动播放（Auto，快捷键 <code>A</code>）」「本节对话历史回顾（Log，快捷键 <code>L</code>，点任意句回跳）」\n「纯赏 CG 隐藏 UI（快捷键 <code>H</code>）」与句级书签收藏，并全面兼容双语对照与点句展开译文</li>\n</ul>\n</li>\n<li><strong>静态资源仓迁移至 <code>jiaonojue-assets</code> 组织（<code>site.config.ts</code>）</strong>：\n<ul>\n<li>全站数据、4K 音频双分片与明日方舟文库统一指向 <code>https://jiaonojue-assets.github.io/...</code>，\n个人 GitHub 主页只留主项目 <code>blog</code></li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 11,
+        "version": "0.18.0",
+        "date": "2026-12-23 18:45:00",
+        "lead": "<p>参考泰拉文库（<code>arknights.klusure.com</code>），在摸鱼分区新增第 8 页 <strong>「明日方舟」</strong>\n中日双语剧情对照阅读器，并将 89 本本地 <code>[中上日下]</code> EPUB（原始 1.32 GB）提取去重压缩后\n独立托管到新建静态资源仓 <code>jiaonojue/blog-terra</code>（总计 133.6 MB，零字节占主站与 <code>blog-data</code>）。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>独立双语剧情资源仓 <code>jiaonojue/blog-terra</code>（<code>scripts/terra/build-terra-repo.py</code>）</strong>：\n<ul>\n<li>将 89 本本地明日方舟 <code>[中上日下]</code> EPUB（主线剧情 18 卷 + 活动剧情 51 卷 + 故事集 20 卷，\n共 1,567 节、306,374 条对白与旁白）解析为按卷分片的结构化双语 JSON（63.5 MB）</li>\n<li>4,033 张原始插画与封面经跨卷内容哈希去重后精简为 1,348 张，批量转为高画质 WebP（69.8 MB），\n总体积较原始 EPUB 缩小近 10 倍，单卷按需拉取、卷内切节零网络延迟</li>\n</ul>\n</li>\n<li><strong>摸鱼分区第 8 页「明日方舟」双语对照阅读器（<code>TerraReader.vue</code> + <code>useTerraLibrary.ts</code>）</strong>：\n<ul>\n<li><strong>双语对照全家桶</strong>：支持「中上日下」「日上中下」「左右并排」「仅中文」「仅日文」五态切换、\n一键互换语言，以及「隐藏对照译文 · 点句展开」防剧透/学日语模式</li>\n<li><strong>可视化拖拽调宽</strong>：正文右缘 <code>⋮</code> 手柄无极调宽（540–1140 px），左右并排模式中线支持拖动手柄\n自由调整双栏宽度比例（30%–70%）</li>\n<li><strong>同人志主题深度融合</strong>：所有配色走 <code>tokens.css</code>，提供「跟随全站 / 书卷暖纸 / 终端档案」三套\n纸面外观与「黑体 / 文楷书卷 / 等宽档案」字体切换，支持一键「纯文摸鱼 / 图文并茂」与插图放大灯箱</li>\n<li><strong>目录、分支与收藏</strong>：三分类手风琴目录（含实时筛选与顶部续读横幅）、博士回应选项点击锚点跳转、\n句级双语收藏夹与复制、底部实时阅读进度与专注全屏阅读；同步接入右下角三圈悬浮菜单与 <code>Ctrl+K</code> 命令面板</li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 12,
+        "version": "0.17.0",
+        "date": "2026-12-23 16:30:00",
+        "lead": "<p>一口气落地 E3 / F2 / F3 / F4 / H1 / H2 六大创意互动功能，把 9,312 部动漫年表、\nBangumi 同步追番、4K 音游谱面与同人志书本仪式感彻底串联起来，全模块零新增依赖、\n纯懒加载分片。</p>\n",
+        "groups": [
+          {
+            "label": "新增",
+            "html": "<ul>\n<li><strong>H1 同人志集章护照（<code>useStampBook.ts</code> + <code>StampBookModal.vue</code> + <code>StampToast.vue</code>）</strong>：\n<ul>\n<li>全站 14 枚朱红印泥隐藏印章，串联文章既読、里模式解锁、命令面板、节奏地牢、4K 查谱、\n番剧 PK、九宫格、追番、星图、Bingo、时空机、年度总结与手账剪贴簿；首次访问自动静默回溯\n本机历史足迹，支持导出纪念页 PNG</li>\n</ul>\n</li>\n<li><strong>E3 二次元制作社星图（<code>AnimeGalaxy.vue</code>，<code>/tools?tab=galaxy</code>）</strong>：\n<ul>\n<li>纯 Canvas 2D 按需绘制 9,312 部作品组成的 24 大制作社星系团 + 外环独立星带，\n自动联动评分表与 B4 追番清单点亮已看星辰；支持拖拽平移、滚轮缩放、制作社制霸榜飞跃聚焦与点星直达档案</li>\n</ul>\n</li>\n<li><strong>F2 二次元浓度 5×5 番剧 Bingo（<code>AnimeBingo.vue</code>，<code>/tools?tab=bingo</code>）</strong>：\n<ul>\n<li>内置站主高分 Top 25 / 黄金十年 / 近年热门 / 名社巡礼 / 经典老番 / 9,312 盲盒 6 套题面，\n支持一键自动勾选我的追番与评分表、12 条连线判定与高清战绩图 PNG 导出</li>\n</ul>\n</li>\n<li><strong>F3 新番时空机 · 那年的电视指南（<code>AnimeTimeMachine.vue</code>，<code>/tools?tab=timemachine</code>）</strong>：\n<ul>\n<li>1995–2026 年份拨盘按需加载当年新番特刊、活跃制作社与题材热度，支持「穿越先追三部」并一键装入追番清单</li>\n</ul>\n</li>\n<li><strong>F4 Bangumi 在看周历 &amp; 年度观影总结（<code>AnimeAnnualReport.vue</code>，<code>/tools?tab=annual</code>）</strong>：\n<ul>\n<li>顶部直连 B4 追番清单一键 <code>+1 话</code> 回推 Bangumi；下方统计总话数、折合时长、最常相遇制作社与年份，\n支持导出同人志封底风年度年鉴 PNG</li>\n</ul>\n</li>\n<li><strong>H2 同人志手账剪贴簿（<code>DoujinScrapbook.vue</code>，<code>/tools?tab=scrapbook</code>）</strong>：\n<ul>\n<li>自由拼贴画板：可拖拽/缩放/旋转番剧拍立得、博客金句便签、和纸胶带、朱红印章与 4K BMS 曲目票根，\n实时保存在本地并支持导出 <code>1440×1920</code> 高清手账 PNG</li>\n</ul>\n</li>\n</ul>\n<hr>\n"
+          }
+        ]
+      },
+      {
+        "chapter": 13,
         "version": "0.16.0",
         "date": "2026-12-23 16:00:00",
         "lead": "<p>集中落地 A3 / B1 / B2 / B4 / C2 / D1 六大新功能与交互体验修复：文章内嵌卡片、\n番剧皇城 PK 台、口味基因报告与九宫格海报、Kazumi 同款 Bangumi 双向追番同步、\n4K 查谱真慢速变速与区间循环、全站三源命令面板，以及全屏光标与悬浮菜单三圈星盘优化。</p>\n",
@@ -902,7 +1281,7 @@
         ]
       },
       {
-        "chapter": 2,
+        "chapter": 14,
         "version": "0.15.1",
         "date": "2026-12-23 15:10:00",
         "lead": "<p>将「节奏地牢」（<code>/rhythm</code>）前端彻底融入主站「回声记录」的同人志双主题体系，\n不再使用脱离站点的独立暗黑橙绿地牢色。</p>\n",
@@ -914,7 +1293,7 @@
         ]
       },
       {
-        "chapter": 3,
+        "chapter": 15,
         "version": "0.15.0",
         "date": "2026-12-23 14:00:00",
         "lead": "<p>把 DJMAX RESPECT 全部 4K BMS 查谱与下落游玩能力整合进摸鱼分区第 7 页「查谱」。\n536 首音频合计 981 MB，直接塞进数据仓库会撞上 GitHub Pages 的 1 GB 上限，\n所以采用「谱面分片进 <code>blog-data</code> + 音频按字节均分双音频仓（方案 A1）」架构。</p>\n",
@@ -926,7 +1305,7 @@
         ]
       },
       {
-        "chapter": 4,
+        "chapter": 16,
         "version": "0.14.2",
         "date": "2026-12-07 21:52:09",
         "lead": "<p>0.14.1 把立绘换回原图铺满格后，截图暴露了新问题：每格都是一块浅色方块，\n九张连起来像拼贴墙，格线被图片完全盖住，人物也因为贴着整块背景而显得小。\n这版只做一件事——把格子边缘压暗，让格线回来、让人物重新浮出来。</p>\n",
@@ -942,7 +1321,7 @@
         ]
       },
       {
-        "chapter": 5,
+        "chapter": 17,
         "version": "0.14.1",
         "date": "2026-12-07 20:22:28",
         "lead": "<p>节奏地牢的立绘推倒重来。上一版为了让每张图都&quot;干净&quot;，逐张手工抠了透明底，\n但成品边缘毛、半透明残留、发丝和衣服轮廓都被啃掉一圈，放大看质量明显不行。\n站主的判断很直接：别抠了，人物也跑出格子了——尤其自己操作的那个角色，\n往哪走都像偏半格。这版把抠图整条流程拆掉，改成&quot;原图铺满格&quot;。</p>\n",
@@ -966,7 +1345,7 @@
         ]
       },
       {
-        "chapter": 6,
+        "chapter": 18,
         "version": "0.14.0",
         "date": "2026-12-07 14:46:17",
         "lead": "<p>把教程课表当产品验收了一遍：假设一个只会 Python 的小白从第一篇读起，\n能不能照着复刻这个站？结论是骨架完整，但有三类缺口——板块没覆盖全、\n细节随版本漂移、还藏着一个上线以来没人点破的链接 bug。这版一次修完。</p>\n",
@@ -986,7 +1365,7 @@
         ]
       },
       {
-        "chapter": 7,
+        "chapter": 19,
         "version": "0.13.0",
         "date": "2026-12-07 13:12:57",
         "lead": "<p>新增 <strong>Studio「新建板块」页签</strong>：把「加一个板块要动六个文件」这件事\n变成一张表单。填板块标识和显示名，先生成预览，点「确认写入」才落盘。</p>\n",
@@ -1006,7 +1385,7 @@
         ]
       },
       {
-        "chapter": 8,
+        "chapter": 20,
         "version": "0.12.0",
         "date": "2026-12-07 11:52:00",
         "lead": "<p>新增<strong>建站教程板块 <code>/tutorials</code></strong>：一份能照着复现这个站的课表。\n受众写明是「只会 Python 的人」，每篇先给类比再落到真实文件。</p>\n",
@@ -1030,7 +1409,7 @@
         ]
       },
       {
-        "chapter": 9,
+        "chapter": 21,
         "version": "0.11.1",
         "date": "2026-12-07 10:58:00",
         "lead": "<p>全站十二个路由、文章 / 番剧详情页逐项过了一遍，桌面 Studio 六个页签\n全功能实测。这一版是查出来的四个真 bug 的修复，核心问题是<strong>保存动作\n污染文件</strong>：有的多出字段，有的整篇重排格式。</p>\n",
@@ -1046,7 +1425,7 @@
         ]
       },
       {
-        "chapter": 10,
+        "chapter": 22,
         "version": "0.11.0",
         "date": "2026-12-07 01:35:00",
         "lead": "<p>这一版多了一个<strong>装在手机上的 Studio</strong>：不是网页套壳，是一个 70KB 的\nAndroid 原生壳，网页资源全在包里，没网也能写稿。要跑构建、发布的时候\n连上电脑上的 Studio；人在外面电脑没开，就只推文章 <code>.md</code> 到 GitHub，\n让 Actions 自己构建。\n顺带把 Studio 的服务端改成能局域网访问（默认仍然只听 127.0.0.1），\n否则手机连不上。</p>\n",
@@ -1074,7 +1453,7 @@
         ]
       },
       {
-        "chapter": 11,
+        "chapter": 23,
         "version": "0.10.4",
         "date": "2026-12-06 23:40:00",
         "lead": "<p>这一版是<strong>把 Studio 的六个页签逐个点了一遍之后，改掉的那些「一点就出事」的地方</strong>。\n功能都在，问题出在出错时的表现：改到一半切走、删不掉的文章、\n自动填错的年份——这些都不会报错，只是安静地把活儿弄坏。</p>\n",
@@ -1094,7 +1473,7 @@
         ]
       },
       {
-        "chapter": 12,
+        "chapter": 24,
         "version": "0.10.3",
         "date": "2026-12-06 22:20:00",
         "lead": "<p>这一版全是<strong>关于图的文字</strong>：三篇实测记录的原文上线，两篇把「怎么收图、\n怎么把图变成站上资源」写成可复用的操作手册。顺带修了两处在发布过程中\n暴露出来的构建与排版问题。</p>\n",
@@ -1118,7 +1497,7 @@
         ]
       },
       {
-        "chapter": 13,
+        "chapter": 25,
         "version": "0.10.2",
         "date": "2026-12-06 21:10:00",
         "lead": "<p>这一版的两个人：<strong>关于页那本账</strong>和 <strong>Studio 的导入键</strong>。\n前者让「这一册有多重」可以翻页看细账，后者让一份躺在本地的 txt 或 md\n点一下就变成站上的文章——不用先懂 frontmatter。</p>\n",
@@ -1142,7 +1521,7 @@
         ]
       },
       {
-        "chapter": 14,
+        "chapter": 26,
         "version": "0.10.1",
         "date": "2026-12-06 12:00:00",
         "lead": "<p>这一版把上一版欠的账还了：23 张立绘的透明蒙版<strong>逐张</strong>过了一遍。\n0.10.0 里那块「立绘带浅色方底」的说明现在可以划掉了——\n不是自动抠图，是每张单独看着改，把腿、脸、枕头、裙摆逐个救回来。\n顺带把地牢本身补了几处：脸放大到看得清是谁、三层通关后能一直往下走、\n想纯玩不跳转也可以。</p>\n",
@@ -1166,7 +1545,7 @@
         ]
       },
       {
-        "chapter": 15,
+        "chapter": 27,
         "version": "0.10.0",
         "date": "2026-12-05 23:40:00",
         "lead": "<p>这一版做的是<strong>一个藏起来的导航页</strong>：不放进菜单、不进 sitemap、搜索也搜不到，\n在任意一个搜索框里输入暗号才会出现。进去以后是一格一格的地牢，\n踩在拍子上走，撞上谁就去谁家——整个站点的板块，都在里面等着被打碎。</p>\n",
@@ -1190,7 +1569,7 @@
         ]
       },
       {
-        "chapter": 16,
+        "chapter": 28,
         "version": "0.9.0",
         "date": "2026-12-04 18:05:00",
         "lead": "<p>这一版把「怎么读」交还给读者：漫画和小说都能全屏、都能上下滑，读法记在本地下次照旧。\n右下角小圆连点五次解锁的里模式，现在也能在设置里重新上锁了。</p>\n",
@@ -1210,7 +1589,7 @@
         ]
       },
       {
-        "chapter": 17,
+        "chapter": 29,
         "version": "0.8.0",
         "date": "2026-12-04 14:47:00",
         "lead": "<p>这一版的主线：<strong>网站的家底搬家了</strong>。番剧数据、封面、小说、漫画全部住进独立的数据仓库（<code>blog-data</code>），主仓库只留网页本身——GitHub Pages 1GB 的限制从此不再悬在头上。摸鱼分区新添漫画板块，Studio 学会导入小说和漫画，双人巴士整套上架。</p>\n",
@@ -1234,7 +1613,7 @@
         ]
       },
       {
-        "chapter": 18,
+        "chapter": 30,
         "version": "0.7.0",
         "date": "2026-12-04 10:45:07",
         "lead": "<p>这一版的两条主线：右下角的小家伙学会带路了，评分表「加一部」不再瞎猜封面。顺带把教程和&quot;为什么&quot;补齐了。</p>\n",
@@ -1258,7 +1637,7 @@
         ]
       },
       {
-        "chapter": 19,
+        "chapter": 31,
         "version": "0.6.0",
         "date": "2026-12-04 03:00:00",
         "lead": "<p>简介补全之后，这一版把&quot;内容之外的维护&quot;也补齐了：标题、教程、编辑器，还有一段被截断的历史。</p>\n",
@@ -1278,7 +1657,7 @@
         ]
       },
       {
-        "chapter": 20,
+        "chapter": 32,
         "version": "0.5.9",
         "date": "2026-12-04 01:45:00",
         "lead": "<p>简介补全之后顺手做的一轮站点体检，修了五个实际问题和两处体验毛刺。</p>\n",
@@ -1298,7 +1677,7 @@
         ]
       },
       {
-        "chapter": 21,
+        "chapter": 33,
         "version": "0.5.8",
         "date": "2026-12-04 01:22:29",
         "lead": "",
@@ -1318,7 +1697,7 @@
         ]
       },
       {
-        "chapter": 22,
+        "chapter": 34,
         "version": "0.5.7",
         "date": "2026-12-02 23:52:26",
         "lead": "",
@@ -1334,7 +1713,7 @@
         ]
       },
       {
-        "chapter": 23,
+        "chapter": 35,
         "version": "0.5.6",
         "date": "2026-12-02 22:22:17",
         "lead": "<p>数据合规之后的一次例行维护：把机翻推进到第 17 批，顺手清掉三处一直报警的噪音。</p>\n",
@@ -1358,7 +1737,7 @@
         ]
       },
       {
-        "chapter": 24,
+        "chapter": 36,
         "version": "0.5.5",
         "date": "2026-12-02 20:13:24",
         "lead": "<p>这一版是<strong>数据合规修复</strong>。0.5.4 之后有一批番剧简介的写入方式偏离了 0.4.8 定下的规矩，\n本次全部纠正，并把机翻管道推进到第 16 批。</p>\n",
@@ -1382,7 +1761,7 @@
         ]
       },
       {
-        "chapter": 25,
+        "chapter": 37,
         "version": "0.5.4",
         "date": "2026-12-01 22:18:03",
         "lead": "<p>这一轮全部是&quot;用起来别扭&quot;的地方：年份点不到、长列表掉帧、便签板等半天、手机上要横着拖。</p>\n",
@@ -1402,7 +1781,7 @@
         ]
       },
       {
-        "chapter": 26,
+        "chapter": 38,
         "version": "0.5.3",
         "date": "2026-12-01 21:07:40",
         "lead": "",
@@ -1414,7 +1793,7 @@
         ]
       },
       {
-        "chapter": 27,
+        "chapter": 39,
         "version": "0.5.2",
         "date": "2026-12-01 20:50:23",
         "lead": "<p>针对&quot;首屏慢 / 年表入口出现慢&quot;的一轮性能优化，外加一批动效修复。</p>\n",
@@ -1430,7 +1809,7 @@
         ]
       },
       {
-        "chapter": 28,
+        "chapter": 40,
         "version": "0.5.1",
         "date": "2026-12-01 17:54:26",
         "lead": "<p>系统性补全 <strong>2001–2011、2016–2027</strong> 年日本动画年表，<code>items</code> 从 2233 条增至 <strong>9312 条</strong>。\n规则沿用既定约束：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不自拟；Bangumi <code>summary</code> 含假名或汉字占比不达标的判为日文拒收留空。</p>\n",
@@ -1450,7 +1829,7 @@
         ]
       },
       {
-        "chapter": 29,
+        "chapter": 41,
         "version": "0.5.0",
         "date": "2026-11-30 23:45:33",
         "lead": "<p>动漫年表补录 <strong>1997—1999</strong> 年间的日本动画，全库从 1826 条增至 <strong>2233 条</strong>。\n规则同上批：只收日本动画（<code>countryOfOrigin=JP</code>），标题优先中文译名，简介复制 Bangumi\n现成中文原文、不截断不概括；拿不到中文原文的一律留空，等站主确认来源。</p>\n",
@@ -1470,7 +1849,7 @@
         ]
       },
       {
-        "chapter": 30,
+        "chapter": 42,
         "version": "0.4.9",
         "date": "2026-11-30 20:18:05",
         "lead": "",
@@ -1482,7 +1861,7 @@
         ]
       },
       {
-        "chapter": 31,
+        "chapter": 43,
         "version": "0.4.8",
         "date": "2026-11-30 19:10:00",
         "lead": "<p>番剧数据全面转用<strong>现成中文原文</strong>：标题换成通行中文译名，简介直接复制 Bangumi 原文，\n不再由我概括。站主定下规矩——以后也这么做，做不到要等他确认。</p>\n",
@@ -1506,10 +1885,10 @@
         ]
       },
       {
-        "chapter": 32,
+        "chapter": 44,
         "version": "0.4.7",
         "date": "2026-11-30 14:30:00",
-        "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>C:\\Users\\jueding\\Documents\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
+        "lead": "<p>修复两条数据管道的联网问题。下载工具放在<strong>项目外</strong>的工具箱\n<code>&lt;本地文档目录&gt;\\anime-network-kit\\</code>（双击 <code>一键下载.bat</code>，教程见其 <code>README.md</code>），\n项目里只留经验文档与必需的 Actions workflow。</p>\n",
         "groups": [
           {
             "label": "新增",
@@ -1526,7 +1905,7 @@
         ]
       },
       {
-        "chapter": 33,
+        "chapter": 45,
         "version": "0.4.6",
         "date": "2026-11-30 11:55:00",
         "lead": "<p>站主指定新的番剧中文名数据源：<code>manami-project/anime-offline-database</code>。本次先把下载方式、\n对接流程和实测结果记进更新日志与管道手册；等下载链路通了，下次补中文名优先走这条管道。</p>\n",
@@ -1546,7 +1925,7 @@
         ]
       },
       {
-        "chapter": 34,
+        "chapter": 46,
         "version": "0.4.5",
         "date": "2026-11-30 10:42:00",
         "lead": "<p>2013—2015 年表入库 + 全库只留日本动画 + 一批交互与性能修正。</p>\n",
@@ -1566,7 +1945,7 @@
         ]
       },
       {
-        "chapter": 35,
+        "chapter": 47,
         "version": "0.4.4",
         "date": "2026-11-29 23:11:39",
         "lead": "<p>年表浏览自由度：选定年份后能自己决定一次看多少条，不再被 40 条截断。</p>\n",
@@ -1578,7 +1957,7 @@
         ]
       },
       {
-        "chapter": 36,
+        "chapter": 48,
         "version": "0.4.3",
         "date": "2026-11-29 22:21:06",
         "lead": "<p>2012 年整年入库：年表从 424 条扩到 788 条。</p>\n",
@@ -1594,7 +1973,7 @@
         ]
       },
       {
-        "chapter": 37,
+        "chapter": 49,
         "version": "0.4.2",
         "date": "2026-11-29 21:35:21",
         "lead": "<p>1995—1996 试入库完成：年表从 174 条扩到 424 条，文案管道跑通「直接复制」新流程。</p>\n",
@@ -1610,7 +1989,7 @@
         ]
       },
       {
-        "chapter": 38,
+        "chapter": 50,
         "version": "0.4.1",
         "date": "2026-11-29 20:20:11",
         "lead": "<p>年表归位为隐藏栏目，交接手册补上踩坑经验。</p>\n",
@@ -1622,7 +2001,7 @@
         ]
       },
       {
-        "chapter": 39,
+        "chapter": 51,
         "version": "0.4.0",
         "date": "2026-11-29 19:54:16",
         "lead": "<p>「十佳」谢幕，全站动漫 IP 资料库「动漫年表」登场。评分表的 174 条数据全部迁移进\n新的主数据系统——评分、别名、猜番提示、封面零丢失，此后评分表 / 抽签 / 猜番 /\n年表 / 文章引用共用同一份主数据，改一处全部同步。</p>\n",
@@ -1642,7 +2021,7 @@
         ]
       },
       {
-        "chapter": 40,
+        "chapter": 52,
         "version": "0.3.6",
         "date": "2026-11-29 15:36:50",
         "lead": "<p>右下角多了位常驻的小萝莉圆钮：点她展开径向快捷菜单，连点五下解锁&quot;里模式&quot;。\n十五张头像全部经二次筛选（非 NSFW、无具名角色、幼态可爱），素材登记在\n<code>public/art/CREDITS.md</code>。</p>\n",
@@ -1662,7 +2041,7 @@
         ]
       },
       {
-        "chapter": 41,
+        "chapter": 53,
         "version": "0.3.5",
         "date": "2026-11-29 11:56:31",
         "lead": "<p>番剧评分表从&quot;一张纯文本表&quot;变成&quot;个人藏品展厅&quot;：四种视图、统计看板、图表联动、\n行内编辑、右键标记、详情弹窗、碎片彩蛋和本地生成海报。全程零运行时第三方依赖，\n底表 <code>anime.json</code> 一个字没动——所有新标记都走本地叠加层。</p>\n",
@@ -1682,7 +2061,7 @@
         ]
       },
       {
-        "chapter": 42,
+        "chapter": 54,
         "version": "0.3.4",
         "date": "2026-11-29 11:04:04",
         "lead": "<p>番剧评分表、页面/顶栏转场、阅读器配色的一轮修复：评分列不再卡、右下角「现在看到」\n真的跟着滚动和筛选走、顶栏从中间整体飞到侧边而不是淡入淡出、阅读器默认深色。\n更新日志的时间也记到了时分秒，不再只写日期。</p>\n",
@@ -1694,7 +2073,7 @@
         ]
       },
       {
-        "chapter": 43,
+        "chapter": 55,
         "version": "0.3.3",
         "date": "2026-11-29 02:12:02",
         "lead": "<p>全站交互的一轮翻新：把&quot;点得到&quot;变成&quot;看得出会发生什么&quot;。所有动效都能在设置里关掉，\n也同时尊重系统的「减少动态效果」。</p>\n",
@@ -1714,7 +2093,7 @@
         ]
       },
       {
-        "chapter": 44,
+        "chapter": 56,
         "version": "0.3.2",
         "date": "2026-11-28 21:56:36",
         "lead": "<p>三个 bug 的修复，外加更新日志独立成页。</p>\n",
@@ -1730,7 +2109,7 @@
         ]
       },
       {
-        "chapter": 45,
+        "chapter": 57,
         "version": "0.3.1",
         "date": "2026-11-28 14:36:27",
         "lead": "<p>两轮反馈的改动合在一起：上一轮是&quot;便条真的能跨网络 / 阅读器能粘贴 / .doc 也能转&quot;，\n这一轮是&quot;猜番要有终点和夸夸 / 便条板别限条数&quot;。</p>\n",
@@ -1754,7 +2133,7 @@
         ]
       },
       {
-        "chapter": 46,
+        "chapter": 58,
         "version": "0.3.0",
         "date": "2026-11-28 04:08:03",
         "lead": "<p>一轮大改造：首页后面多出一整叠「附录」、能在线读书、多一件留言的玩具，\n外加按第四轮反馈修的三处观感。</p>\n",
@@ -1778,7 +2157,7 @@
         ]
       },
       {
-        "chapter": 47,
+        "chapter": 59,
         "version": "0.2.1",
         "date": "2026-11-27 12:54:53",
         "lead": "<p>按第三轮反馈收掉的几处&quot;突兀&quot;的地方，外加验收时发现的一个真实 bug。</p>\n",
@@ -1798,7 +2177,7 @@
         ]
       },
       {
-        "chapter": 48,
+        "chapter": 60,
         "version": "0.2.0",
         "date": "2026-11-27 10:22:24",
         "lead": "<p>按用户第二轮反馈做的一轮集中改造：删掉多余文案、给全站加背景插画、\n重做转场、补足动效、把工具箱做成四个真正能用的本地工具。</p>\n",
@@ -1822,7 +2201,7 @@
         ]
       },
       {
-        "chapter": 49,
+        "chapter": 61,
         "version": "0.1.0",
         "date": "2026-11-26 04:29:51",
         "lead": "<p>首个完整版本。从空目录到可以上线的静态博客。</p>\n",

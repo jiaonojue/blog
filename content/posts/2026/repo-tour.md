@@ -1,149 +1,125 @@
 ---
-title: 看懂这个项目的文件夹
+title: 看懂这个项目的文件夹与多仓全景
 date: 2026-12-07
 category: tech
-tags: [教程, 建站, 目录]
-summary: 这个项目其实是两个 git 仓库：主仓库放网页，数据仓库放番剧和封面。这篇把每个文件夹是干什么的、哪些能改、哪些千万别碰，一次讲清楚。看完你就能定位「想改 X 该去动 Y」。
-closing: 目录结构读懂了，剩下的全是往里放东西。
+tags: [教程, 建站, 目录, 架构]
+summary: 这个站已经从早期的单数据仓演进为「1 个主站代码仓 + 13 个自有静态资产仓」架构。这篇用一张全景图和速查表，把每个文件夹是干什么的、哪些能改、哪些千万别碰讲清楚。
+closing: 目录结构读懂了，改站就像查字典——想改什么，5 秒定位到文件。
 tutorialGroup: 起步
 tutorialOrder: 2
 ---
 
-上一篇[从零建这个站](/posts/2026/how-to-build-this-site)把项目跑起来了。这一篇带你把文件夹逐个看一遍——目标是：以后想改任何东西，你都能说出「这该去动哪个文件」。
+上一篇[从零建这个站](/posts/2026/how-to-build-this-site)把项目跑起来了。这一篇带你把整个工程的文件夹和仓库地图彻底看懂——目标很简单：**以后你想改任何功能，都能在 5 秒内说出该去动哪个文件。**
 
-先给一个 Python 类比：这个项目对你来说，就像你写过的一个 Python 工程——`src/` 是包目录，`scripts/` 是你放工具脚本的地方，`content/` 是你自己摆的数据文件。区别只有一个：Python 工程跑起来是个命令行程序，这个工程跑起来是一本书。
+> **一句话理解**：主仓 `myFirHtml` 只放「网页代码、文章和轻配置」（几十 MB），所有大体积图片、音游音频、剧场立绘和 Spine 模型全部托管在自有 GitHub 组织 `jiaonojue-assets` 的 13 个静态分片仓里。
 
-## 先记住最大的结构：两个仓库
+---
+
+## 一、先看最大的结构：主仓 + 自有资产组织
 
 ```text
-myFirHtml/          ← 主仓库（这个网页本身）
-└── data-repo/      ← 数据仓库（番剧、封面、小说，独立 git）
+jiaonojue/blog          ← 主仓库（本机 e:\myFirHtml），只放代码与文章
+jiaonojue-assets/       ← 自有资产组织（本机 E:\blog-assets\），全部零外链自托管：
+├── blog-data           ← 9312 条番剧 JSON、封面、小说、漫画、BMS 谱面索引
+├── blog-audio-a / b    ← 4K BMS 音游音频分片（每仓 ~500 MB）
+├── blog-terra          ← 明日方舟 89 卷双语剧本 JSON
+├── blog-terra-bg       ← 明日方舟 900 背景 + 1253 CG（WebP）
+├── blog-terra-ch       ← 明日方舟 7921 透明差分立绘（WebP）
+├── blog-terra-audio    ← 明日方舟 1931 条官方 BGM/音效（MP3）
+├── blog-kivotos        ← 蔚蓝档案 481 篇章 · 3412 节双语剧本 + shards.json 路由表
+├── blog-kivotos-bg     ← 蔚蓝档案 2931 张背景/弹窗/头像（WebP）
+├── blog-kivotos-spine-a/b/c ← 蔚蓝档案 785 套 Spine 4.2 骨骼模型分片
+└── blog-kivotos-audio  ← 蔚蓝档案 1293 条官方 BGM/音效/日配语音
 ```
 
-为什么拆两个？因为番剧资料有 **9312 条 JSON 和约 273MB 封面图**。GitHub 单文件限制 100MB，仓库总体积太大推送也慢。所以：
+为什么拆这么细？因为 GitHub Pages 建议单仓不超过 1 GB。把所有大资产按类型自动装箱到 **≤ 640 MB/仓**，既能 100% 免费白嫖 GitHub Pages 全球 CDN，又让主站日常 `git push` 永远秒级完成（详细架构见[零成本无限扩容：多仓分片架构](/posts/2026/multi-repo-assets-hosting)）。
 
-- **主仓库**只放网页代码和文章，几 MB；
-- **数据仓库**放番剧、封面、小说这些大文件，网页上线后从 `https://你的用户名.github.io/blog-data/` 远程加载（GitHub Pages 的规矩：`用户名.github.io/仓库名`）。
+---
 
-日常改文章、改页面都在主仓库；动番剧数据才进 `data-repo/`。它是独立的 git 仓库，有自己的提交记录。
+## 二、主仓库 `myFirHtml` 目录地图
 
-## content/ —— 你写的一切
+```text
+myFirHtml/
+├── content/            ← 你写的一切内容（文章、收藏、相册、工具、关于、Now）
+├── src/                ← Vue 3 + TypeScript 前端源码（下面拆开讲）
+├── scripts/            ← 构建、图片优化、番剧抓取、方舟/BA 数据管道脚本
+├── public/             ← 原样拷贝进站点的静态文件（站点背景图、图标等）
+├── studio/             ← 本地可视化编辑器（npm run studio）
+├── android/            ← Studio 手机端 APK 打包工程
+├── docs/               ← 运维与开发文档
+├── CHANGELOG.md        ← 全站版本更新日志（自动渲染到 /changelog）
+├── package.json        ← 依赖与快捷命令（等价于 Python 的 pyproject.toml）
+└── vite.config.ts      ← Vite 构建配置 + 本地开发资产代理中间件
+```
+
+### 1. `content/` —— 内容即数据
 
 ```text
 content/
-├── posts/2026/     文章，一年一个文件夹
-├── favorites/      收藏页，一部作品一个 md
-├── gallery/        相册页，一张图一个 md
-├── tools/          工具箱，一个工具一个 md
-├── about.md        关于页
-└── now.md          Now 页
+├── posts/2026/     ← 文章与全部建站教程（一个 .md = 一篇文章）
+├── favorites/      ← 收藏页（一部作品一个 .md）
+├── gallery/        ← 相册页（一张图一个 .md）
+├── tools/          ← 工具箱介绍条目
+├── about.md        ← 关于页
+└── now.md          ← Now 近况页
 ```
 
-Python 类比：`content/` 就是 `data/` 目录里的一堆 `.json` 配置——代码不写死任何内容，运行时读进来。区别是格式用 Markdown，因为正文要排版。
+每个 `.md` 文件开头都有一段 `---` 包裹的 **frontmatter**（相当于 Python 里的元信息字典）。构建脚本 `scripts/build-content-index.mjs` 会校验必填字段、用 Shiki 高亮代码块，再把结果输出到 `src/generated/`。
 
-每个 md 开头有一段 `---` 包着的 **frontmatter**（元信息），像 Python 类的 `__init__` 参数：
+### 2. `src/` —— 前端源码分层
 
-```markdown
+Python 类比：`src/` 就是你的核心包目录，代码里用 `@/xxx` 引用它（等价于 `from src import xxx`）。
+
+| 目录                  | 职责                                   | 核心代表文件                                                                                                                                            |
+| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pages/`              | 顶层路由页面（1 文件 = 1 页面）        | `Home.vue`、`Posts.vue`、`AnimeChronicle.vue`、`Rhythm.vue`、`Tutorials.vue`                                                                            |
+| `components/layout/`  | 全站骨架与导航                         | `NavDock.vue`（GPU 悬浮顶栏）、`PageBackdrop.vue`、`SearchPanel.vue`                                                                                    |
+| `components/content/` | 摸鱼分区 9 大核心模块与阅读器          | `MoyuZone.vue`、`BmsViewer.vue`、`TerraReader.vue`、`KivotosReader.vue`、`KivotosSpineStage.vue`、`NovelReader.vue`、`MangaReader.vue`、`NoteBoard.vue` |
+| `components/tools/`   | 番剧可视化与本地实用工具               | `AnimeGalaxy.vue`、`AnimeArena.vue`、`AnimeAnnualReport.vue`、`DocxToPdf.vue`                                                                           |
+| `components/rhythm/`  | 节奏地牢棋盘、立牌与 HUD               | `RhythmBoard.vue`、`RhythmHud.vue`、`RhythmStandee.vue`                                                                                                 |
+| `components/fab/`     | 右下角三环悬浮球菜单                   | `FabMenu.vue`                                                                                                                                           |
+| `composables/`        | 跨组件响应式状态与音频/数据引擎        | `useSettings.ts`、`useMoyuZone.ts`、`useTerraAudio.ts`、`useKivotosLibrary.ts`、`useBangumiSync.ts`、`useReaderFullscreen.ts`                           |
+| `lib/`                | **纯函数算法层**（不碰 DOM，最易测试） | `lib/rhythm/clock.ts`、`lib/bms/renderer.ts`、`lib/anime-match.mjs`                                                                                     |
+| `data/`               | 全局配置与远程资产基址                 | `site.config.ts`                                                                                                                                        |
+| `styles/`             | 全局设计令牌（**全站颜色唯一真源**）   | `tokens.css`、`base.css`、`prose.css`                                                                                                                   |
+| `router/`             | URL 到页面的映射表                     | `index.ts`                                                                                                                                              |
+| `generated/`          | 自动生成产物（**切勿手改**）           | `content.json`、`bodies.json`                                                                                                                           |
+
+### 3. `scripts/` —— 自动化流水线
+
+| 目录 / 脚本                               | 作用                                                   |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `build-content-index.mjs`                 | 编译 `content/` Markdown → `src/generated/`            |
+| `build-anime-data.mjs` + `scripts/anime/` | 番剧抓取、中文补全与派生索引生成                       |
+| `scripts/terra/`                          | 明日方舟 EPUB 解析、官服剧本对齐与音频同步             |
+| `scripts/kivotos/`                        | 蔚蓝档案全量剧本表拉取、简繁编译与 640 MB 自动分片装箱 |
+| `check-secrets.mjs` / `check-assets.mjs`  | 提交前密钥扫描与静态资源完整性校验                     |
+| `postbuild.mjs`                           | SSG 构建后生成 `sitemap.xml` 与 Pagefind 全站搜索索引  |
+
 ---
-title: 看懂这个项目的文件夹
-date: 2026-12-07
-category: tech
-summary: 一句话摘要，列表页显示用。
+
+## 三、千万别手改的目录
+
+| 目录               | 原因                                        |
+| ------------------ | ------------------------------------------- |
+| `node_modules/`    | 第三方依赖包，由 `npm install` 自动维护     |
+| `dist/`            | 生产构建产物，每次 `npm run build` 完整重写 |
+| `src/generated/`   | 内容构建索引，改了会被覆盖                  |
+| `.studio-backups/` | Studio 的自动安全备份，误操作时用来恢复     |
+
 ---
-```
 
-下面才是正文。构建脚本 `scripts/build-content-index.mjs` 读所有 md，检查必填字段（缺了直接报错，不会静默生成坏页面），渲染成 HTML 存进 `src/generated/`。
+## 四、改哪里 · 5 秒速查表
 
-## src/ —— 前端源码
+| 你想改什么                | 直接打开这个文件                                                       |
+| ------------------------- | ---------------------------------------------------------------------- |
+| 写一篇文章或教程          | `content/posts/2026/` 新建 `.md`（教程加 `tutorialGroup`）             |
+| 改站名、导航、资产仓 URL  | `src/data/site.config.ts`                                              |
+| 换全站主题主色 / 暗色背景 | `src/styles/tokens.css`                                                |
+| 调顶栏动画或摸鱼 9 页顺序 | `src/components/layout/NavDock.vue` / `src/composables/useMoyuZone.ts` |
+| 改节奏地牢判定窗口或关卡  | `src/lib/rhythm/clock.ts` / `src/lib/rhythm/floors.ts`                 |
+| 改 4K 音游谱面渲染或判定  | `src/components/content/BmsViewer.vue` / `src/lib/bms/renderer.ts`     |
+| 改方舟 / 蔚蓝档案剧场样式 | `src/components/content/TerraReader.vue` / `KivotosReader.vue`         |
+| 加一个全新页面板块        | 见[怎么加一个新板块](/posts/2026/new-section)                          |
 
-Python 类比：这就是你的包目录，别的文件用 `@/xxx` 引它（相当于 `from mypackage import xxx`）。
-
-| 目录           | 是什么                                                  | 类比                  |
-| -------------- | ------------------------------------------------------- | --------------------- |
-| `pages/`       | 页面。一个路由对应一个 `.vue` 文件                      | 每个 URL 一个处理函数 |
-| `components/`  | 组件。可复用的小部件（卡片、胶带标签、文章卡片）        | 可复用的类            |
-| `composables/` | 组合式函数。跨页面共享的逻辑（读内容、主题、阅读进度）  | 工具模块              |
-| `lib/`         | 纯函数层。不碰界面，只做计算（番剧匹配就在这）          | `utils.py`            |
-| `data/`        | 站点配置。站名、导航、FAB 板块入口都在 `site.config.ts` | `config.py`           |
-| `styles/`      | 设计令牌。**全站颜色只许写在这里**，页面只引用变量      | 常量表                |
-| `generated/`   | 构建产物。**不要手改**，每次构建重新生成                | `__pycache__/`        |
-| `router/`      | 路由表。URL 和页面的对应关系                            | URL 分发              |
-
-想加一个新页面？`src/router/index.ts` 顶部的注释写了三步：建 `.vue` → 加路由 → 加导航。
-
-## scripts/ —— 命令的实体
-
-`package.json` 里每条 `"npm run xxx"` 命令，背后都是这里的脚本：
-
-| 命令                  | 脚本                             | 干什么                        |
-| --------------------- | -------------------------------- | ----------------------------- |
-| `npm run dev`         | `build-content-index.mjs` + vite | 起本地预览（127.0.0.1:5178）  |
-| `npm run build`       | `postbuild.mjs` 等               | 构建整站 + sitemap + 搜索索引 |
-| `npm run check`       | 串联六道检查                     | 质量门禁（下一篇细讲）        |
-| `npm run images`      | `optimize-images.py`             | 缩图转 WebP（真的是 Python）  |
-| `npm run studio`      | `studio.mjs`                     | 本地可视编辑器（4318 端口）   |
-| `npm run anime:build` | `build-anime-data.mjs`           | 重建番剧派生数据              |
-
-Python 类比：`package.json` 的 `scripts` 段就是 `Makefile` 或者你项目的 `run.sh`——把常用命令起个短名。
-
-## public/ 与 data-repo/ —— 静态资源
-
-`public/` 里的文件**原样复制**进发布目录，路径即 URL：`public/art/posts/foo.webp` → 站上 `/art/posts/foo.webp`。Python 类比：跟 `.py` 同目录的资源文件，`open()` 时直接写相对路径。
-
-`data-repo/`（在项目根目录下，是独立 git 仓库）：
-
-```text
-data-repo/
-├── data/anime/items/   9312 条番剧 JSON，一条一个文件
-├── images/anime/       封面 WebP
-├── novels/             小说（读本页签）
-└── manga/              漫画
-```
-
-它的 JSON 有自己的排版惯例：**短数组写一行**（`"tags": ["音乐", "乐队"]`），超过 100 字符才换行。Studio 的保存功能会保持这个格式，但如果你手动改，别把数组拆成多行——不然每次保存都会产生无意义的格式差异。
-
-## studio/ 与 android/ —— 两个编辑器
-
-- `studio/`：本地可视编辑器的**前端页面**（纯 HTML+JS，无框架）。跑 `npm run studio` 后浏览器打开 `http://127.0.0.1:4318`，能点选着改文章、页面、番剧。
-- `android/`：把 Studio 装进手机的 **APK 构建工程**。`node android/build-apk.mjs` 出一个安装包；手机上离线写稿，回家同步。
-
-它们都只是「让你少打字」的工具，删掉也不影响站点本身。
-
-## docs/ —— 说明书
-
-| 文件                  | 讲什么                            |
-| --------------------- | --------------------------------- |
-| `README.md`           | 文档总目录，按「你想做什么」查    |
-| `EDITING.md`          | 日常改内容的完整手册（最常用）    |
-| `DEPLOY.md`           | 发布上线与回滚                    |
-| `ARCHITECTURE.md`     | 架构决策的来龙去脉                |
-| `studio.md`           | Studio 编辑器的功能与边界         |
-| `ART-SOURCING.md`     | 去哪找图、什么图能用、怎么登记    |
-| `anime-pipeline.md`   | 番剧数据的抓取管道                |
-| `anime-data-rules.md` | 番剧资料的收录规则（入库前裁决）  |
-| `how-it-works.md`     | 原理 → 代码对照，给想知道为什么的 |
-
-> `HANDOVER.md` 是站主写给未来自己的交接备忘，参考价值不大，可以跳过。
-
-## 千万别手改的目录
-
-| 目录               | 为什么                                                |
-| ------------------ | ----------------------------------------------------- |
-| `node_modules/`    | 依赖包，`npm install` 自己管理                        |
-| `dist/`            | 构建产物（含 `dist/pagefind` 搜索索引），每次构建重写 |
-| `src/generated/`   | 内容索引，每次构建重写                                |
-| `.studio-backups/` | Studio 的自动备份，出事时拿来手动恢复                 |
-
-## 改哪里 · 速查表
-
-| 你想                   | 去动                                                    |
-| ---------------------- | ------------------------------------------------------- |
-| 写一篇文章             | `content/posts/2026/` 新建 md（或用 Studio）            |
-| 改站名、导航、FAB 入口 | `src/data/site.config.ts`                               |
-| 加一个新页面           | `src/pages/` + `src/router/index.ts` + `site.config.ts` |
-| 换主色                 | `src/styles/tokens.css` 只改 `--accent` 两行            |
-| 加一部番剧             | Studio 番剧页签，或 `data-repo/data/anime/items/`       |
-| 换首页大图             | `public/art/bg/`（见 `docs/EDITING.md` 第 9 节）        |
-| 改构建流程             | `scripts/` 下对应脚本 + `package.json` 的 `scripts` 段  |
-
-下一篇[质量门禁](/posts/2026/quality-gate)讲 `npm run check`——你每次保存后那道自动检查在防什么。
+下一篇[质量门禁](/posts/2026/quality-gate)带你认识提交前的六道自动防线。

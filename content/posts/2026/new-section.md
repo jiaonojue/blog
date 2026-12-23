@@ -5,8 +5,8 @@ category: tech
 tags: [教程, 建站, 板块]
 summary: 想给站点添一个新页面？这篇拿刚上线的教程课表当例子，把六个要动的文件按顺序列一遍——包括那个最容易漏的坑：新导航项会默认出现在顶栏，除非你多改一行。懒得手改？文末还有 Studio 一键生成的捷径。
 closing: 加板块是体力活，难的不是写，是记全。所以有了这篇。
-tutorialGroup: 加板块
-tutorialOrder: 1
+tutorialGroup: 多仓托管与扩展
+tutorialOrder: 2
 ---
 
 这套站加一个新板块要动六个文件。不难，但**容易漏**——漏一个，板块就是「存在但不可达」或「可达但搜索引擎不知道」。这篇拿 `/tutorials`（本站的教程课表）当活例子，它 2026-12-07 刚照着这个流程上线。
@@ -61,8 +61,8 @@ title: 怎么加一个新板块
 date: 2026-12-07
 category: tech
 summary: 一句话摘要。
-tutorialGroup: 加板块
-tutorialOrder: 1
+tutorialGroup: 多仓托管与扩展
+tutorialOrder: 2
 ---
 ```
 

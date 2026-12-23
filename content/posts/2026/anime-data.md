@@ -5,7 +5,7 @@ category: tech
 tags: [教程, 番剧, 数据]
 summary: 年表页那些年份轴、评分表、详情页，背后是同一个 JSON 库。这篇讲它的结构：原始数据怎么抓、派生文件怎么生成、匹配层在哪，以及日常改一条数据有哪几条路。
 closing: 数据管道的价值在「可重跑」：源头坏了，修好管道比修数据便宜。
-tutorialGroup: 番剧数据
+tutorialGroup: 番剧与互动工具
 tutorialOrder: 1
 ---
 

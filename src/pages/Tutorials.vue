@@ -29,15 +29,38 @@ useSeo({
  * 组顺序：课表从「把站跑起来」开始，按学习路径排。
  * 前言里出现没登记过的组名时排在最后，不会丢。
  */
-const GROUP_ORDER = ['起步', '写作与发布', '图片管道', '番剧数据', '加板块'] as const
+const GROUP_ORDER = [
+  '起步',
+  '设计系统与动效',
+  '写作与发布',
+  '图片管道',
+  '番剧与互动工具',
+  '摸鱼分区引擎',
+  '音游与节奏地牢',
+  '二次元动态剧场',
+  '多仓托管与扩展',
+] as const
 
 /** 每组一句话的定位，写在组标题下面 */
 const GROUP_DESC: Record<string, string> = {
-  起步: '从空文件夹到能跑、能检查、能上线的站。',
-  写作与发布: '日常往站上加内容的每一条路，包括电脑和手机上的编辑器。',
-  图片管道: '从一张原图到页面上的封面，中间的每一步。',
-  番剧数据: '九千多条番剧数据从哪来、放哪、怎么改。',
-  加板块: '想给站点添一个新板块时，要动哪几个文件。',
+  起步: '从空文件夹到能跑、能检查、能上线，再看懂主仓与 13 个资产仓全景。',
+  设计系统与动效: '零硬编码双主题令牌 tokens.css，以及顶栏 120fps GPU 合成与悬浮球调优。',
+  写作与发布: '日常往站上加内容的每一条路，包括电脑和手机上的 Studio 编辑器。',
+  图片管道: '从一张原图到页面上的高清 WebP 封面，中间的每一步规范。',
+  番剧与互动工具: '9312 条番剧资料库、星图/雷达/竞技场、Bangumi 实时同步与零上传工具箱。',
+  摸鱼分区引擎: '首页 9 页横向轨道、三级懒加载、暗场切换、小说/漫画阅读器与便签墙。',
+  音游与节奏地牢: '4K 全谱 BMS 同步变速音游引擎，以及无漂移严格卡拍节奏地牢实战。',
+  二次元动态剧场: '明日方舟双语 AVG 官服级演出，与蔚蓝档案 PixiJS + Spine 4.2 全剧情剧场。',
+  多仓托管与扩展: 'GitHub Organization 零成本 13 仓自动分片架构、加新板块六步法与安全红线总纲。',
+}
+
+function groupAnchorId(name: string): string {
+  return `tg-${GROUP_ORDER.indexOf(name as (typeof GROUP_ORDER)[number])}`
+}
+
+function scrollToGroup(name: string): void {
+  const el = document.getElementById(groupAnchorId(name))
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 /** 组里没写 tutorialOrder 的篇目按日期从老到新排：老文章当先修课 */
@@ -73,10 +96,24 @@ const total = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
       <TapeLabel>课表 · tutorials</TapeLabel>
       <h1 data-vt-dst class="page-title t-display"><GlowTitle text="建站教程" /></h1>
       <p class="page-desc">
-        这个站的每一块都是怎么搭出来的，按学习的顺序排成课表。 写给只会 Python
-        的人：每个概念先给类比，再落到真实的文件。 全 {{ total }} 篇、{{ groups.length }}
-        组，照着做就能复现。
+        这个站的每一块都是怎么搭出来的，按从零起步到旗舰模块的顺序排成完整课表。写给只会 Python
+        的人：每个概念先给类比，再落到真实的文件与踩坑经验。全 {{ total }} 篇、{{ groups.length }}
+        个模块专题，照着做就能复现整座站点。
       </p>
+
+      <nav v-if="groups.length > 1" class="t-jump-bar" aria-label="教程专题快速跳转">
+        <button
+          v-for="(g, gi) in groups"
+          :key="g.name"
+          type="button"
+          class="t-jump-pill"
+          @click="scrollToGroup(g.name)"
+        >
+          <span class="t-jump-idx">{{ String(gi + 1).padStart(2, '0') }}</span>
+          <span>{{ g.name }}</span>
+          <span class="t-jump-cnt">{{ g.items.length }}</span>
+        </button>
+      </nav>
     </header>
 
     <EmptyState
@@ -85,7 +122,12 @@ const total = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
       desc="给任意文章的 frontmatter 加一行 tutorialGroup: 起步，它就会出现在这里。"
     />
 
-    <section v-for="group in groups" :key="group.name" class="t-group">
+    <section
+      v-for="group in groups"
+      :id="groupAnchorId(group.name)"
+      :key="group.name"
+      class="t-group"
+    >
       <div class="t-group-head">
         <h2 class="t-group-name">{{ group.name }}</h2>
         <span class="t-group-count">{{ group.items.length }} 篇</span>
@@ -144,10 +186,53 @@ const total = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
   line-height: 1.9;
 }
 
+.t-jump-bar {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.t-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.t-jump-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.t-jump-idx {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--accent);
+}
+
+.t-jump-cnt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.65;
+}
+
 /* ── 组：课表的一章 ─────────────────────────────────────── */
 .t-group {
   padding: 26px 0;
   border-bottom: 1px dashed var(--line);
+  scroll-margin-top: 84px;
 }
 
 .t-group:last-of-type {

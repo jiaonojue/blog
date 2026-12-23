@@ -13,6 +13,8 @@ tutorialOrder: 1
 
 整篇按四步走：**跑起来 → 有内容 → 有页面 → 能上线**。不追求一次讲完所有细节，只保证每一步都能验证。
 
+> **30 秒看懂整套课表路线**：本课把骨架搭起来后，后续按「[目录与多仓全景](/posts/2026/repo-tour) → [视觉设计令牌](/posts/2026/theme-tokens-and-ui) → [顶栏 GPU 调优](/posts/2026/motion-nav-fab-perf) → [摸鱼 9 页引擎](/posts/2026/moyu-zone-architecture) → [4K 音游](/posts/2026/bms-4k-rhythm-engine) / [节奏地牢](/posts/2026/rhythm-dungeon-guide) → [方舟](/posts/2026/arknights-avg-theater) / [蔚蓝档案动态剧场](/posts/2026/blue-archive-spine-theater) → [13 仓零成本托管](/posts/2026/multi-repo-assets-hosting)」一路打通全站！
+
 ---
 
 ## 0. 先看成品是什么
