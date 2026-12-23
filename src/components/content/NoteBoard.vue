@@ -764,8 +764,8 @@ watch(unlocked, (on) => {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: color-mix(in srgb, #000 55%, transparent);
-  color: #fff;
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+  color: var(--accent-ink);
 }
 
 .compose-row {

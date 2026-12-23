@@ -67,6 +67,7 @@ const style = computed(() => {
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
 }
 
 .page-bg-img {

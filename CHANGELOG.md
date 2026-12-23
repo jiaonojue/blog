@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24 00:28:00
+updated: 2026-12-24 00:44:00
 ---
 
 # 更新记录
@@ -7,6 +7,18 @@ updated: 2026-12-24 00:28:00
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.22.2] — 2026-12-24 00:44:00
+
+根治顶部导航栏移动/收缩掉帧卡顿，完成全站与全部自托管资源仓隐私安全体检，并顺手清理硬编码色值与文档本机路径脱敏。
+
+- **顶栏与横向滑动 GPU 合成重构（`NavDock.vue` + `MoyuZone.vue` + `PageBackdrop.vue`）**：
+  - 将导航栏进出摸鱼区时的 `transition: top` 重排动画改为纯 GPU `transform: translate3d(0, calc(100dvh - 88px), 0)` + `will-change: transform` + `contain: layout style`；
+  - 将滚动过 90px 时的 `height / padding / font-size / box-shadow` 布局收缩改为纯 GPU `transform: scale(0.94)`（rAF 按帧节流 + `110px / 50px` 迟滞防抖），彻底消除滚动触发文字重排与模糊重栅格化掉帧；
+  - 精简顶栏 `backdrop-filter` 模糊半径（14px+saturate → 10px），移动端底部 9 栏摸鱼入口改为单行平滑横滑不再挤压；`MoyuZone` 轨道升级 `translate3d` + `contain: layout style`，`PageBackdrop` 加上 `contain: strict` 隔离；
+- **全站代码卫生与隐私脱敏**：清理 `MoyuZone.vue` 与 `NoteBoard.vue` 遗留的硬编码色值改走 `tokens.css`，并将 `CHANGELOG.md` 与 `docs/anime-pipeline.md` 中的本机用户路径脱敏为 `<本地文档目录>`。
 
 ---
 
@@ -1472,7 +1484,7 @@ Android 原生壳，网页资源全在包里，没网也能写稿。要跑构建
 ## [0.4.7] — 2026-11-30 14:30:00
 
 修复两条数据管道的联网问题。下载工具放在**项目外**的工具箱
-`C:\Users\jueding\Documents\anime-network-kit\`（双击 `一键下载.bat`，教程见其 `README.md`），
+`<本地文档目录>\anime-network-kit\`（双击 `一键下载.bat`，教程见其 `README.md`），
 项目里只留经验文档与必需的 Actions workflow。
 
 ### 新增

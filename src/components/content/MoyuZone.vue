@@ -133,7 +133,7 @@ const pagePct = computed(() => 100 / MOYU_TABS.length)
 const trackStyle = computed(() => ({
   '--page-pct': `${pagePct.value}%`,
   '--track-w': `${MOYU_TABS.length * 100}%`,
-  transform: `translateX(-${moyuTab.value * pagePct.value}%)`,
+  transform: `translate3d(-${moyuTab.value * pagePct.value}%, 0, 0)`,
 }))
 
 function onKey(e: KeyboardEvent) {
@@ -511,8 +511,8 @@ watch(moyuTab, () => {
   max-height: 640px;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, #7b5cff 24%, transparent) 0%,
-    color-mix(in srgb, #7b5cff 9%, transparent) 38%,
+    color-mix(in srgb, var(--local-ink) 24%, transparent) 0%,
+    color-mix(in srgb, var(--local-ink) 9%, transparent) 38%,
     transparent 72%
   );
 }
@@ -697,7 +697,8 @@ watch(moyuTab, () => {
   display: flex;
   width: var(--track-w, 500%);
   height: 100%;
-  transition: transform 420ms var(--ease-out);
+  will-change: transform;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .stage-page {
@@ -707,6 +708,7 @@ watch(moyuTab, () => {
   /* 高度也从轨道继承：不然里面的 height:100% 会退化成 auto */
   height: 100%;
   padding-inline: 4px;
+  contain: layout style;
 }
 
 /* 五块内容高度不一，统一拉齐到这一屏的高度 */

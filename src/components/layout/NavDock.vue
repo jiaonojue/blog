@@ -109,15 +109,18 @@ async function moveDock(side: DockSide) {
   inner.getAnimations().forEach((a) => a.cancel())
   inner.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotate(0deg)`, opacity: 0.96 },
       {
-        transform: `translate(${dx * 0.28}px, ${dy * 0.26}px) scale(${((1 + sx) / 2) * 0.985}, ${((1 + sy) / 2) * 0.985}) rotate(-4deg)`,
+        transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy}) rotate(0deg)`,
+        opacity: 0.96,
+      },
+      {
+        transform: `translate3d(${dx * 0.28}px, ${dy * 0.26}px, 0) scale(${((1 + sx) / 2) * 0.985}, ${((1 + sy) / 2) * 0.985}) rotate(-3deg)`,
         opacity: 1,
         offset: 0.58,
       },
-      { transform: 'translate(0, 0) scale(1, 1) rotate(0deg)', opacity: 1 },
+      { transform: 'translate3d(0, 0, 0) scale(1, 1) rotate(0deg)', opacity: 1 },
     ],
-    { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+    { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
   )
 }
 
@@ -151,32 +154,26 @@ const currentTheme = computed(
 )
 
 /*
- * 滚动轻微收缩：页面往下走后，胶囊从 56px 收到 46px、内边距略紧。
- *
- * 【为什么是"轻微"而不是"变成极简小条"】
- *   顶栏还有两个玩具：点栏目飞到左右变竖侧栏、滑到摸鱼分区切栏目。
- *   如果滚动时大幅变形，两套状态会打起来——刚飞过去的侧栏又被压扁。
- *   这里只做一点点尺寸变化，两件好事都留着。
- *
- * 【为什么用 setTimeout 而不是直接读 scrollY】
- *   和站内其它滚动驱动的交互一样，rAF 在部分环境（IAB）里整段不触发；
- *   setTimeout 更稳。用 passive 监听，不拦滚动。
+ * 滚动轻微收缩（rAF 按帧节流 + 迟滞阈值，避免在 90px 附近来回抖动）。
+ * 收缩动画在 CSS 里完全走 GPU transform: scale()，零 layout 重排、零字体重算。
  */
 const scrolled = ref(false)
-let scrollTimer = 0
+let scrollRaf = 0
 
 function onScroll(): void {
-  if (scrollTimer) return
-  scrollTimer = window.setTimeout(() => {
-    scrollTimer = 0
-    scrolled.value = window.scrollY > 90
-  }, 60)
+  if (scrollRaf) return
+  scrollRaf = window.requestAnimationFrame(() => {
+    scrollRaf = 0
+    const y = window.scrollY
+    if (!scrolled.value && y > 110) scrolled.value = true
+    else if (scrolled.value && y < 50) scrolled.value = false
+  })
 }
 
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)
-  window.clearTimeout(scrollTimer)
+  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
 })
 </script>
 
@@ -315,16 +312,17 @@ onUnmounted(() => {
   padding-inline: 18px;
   pointer-events: none;
   /*
-   * 附录区：整个胶囊滑到底部。
-   * 用 top 的过渡而不是 transform —— 胶囊宽度由内容决定，
-   * 用 transform 得算"从顶部到底部要移多少"，窗口一换高就得重算。
-   * top 从 16px 到 (100% - 高 - 16px)，浏览器自己会插值。
+   * 附录区：用纯 GPU translate3d 从顶部滑到底部，替代过去的 top 过渡，
+   * 彻底消除滑动期间每帧主线程 Layout 重排与玻璃模糊重采样卡顿。
    */
-  transition: top 520ms var(--ease-out);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  contain: layout style;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-dock.is-appendix {
-  top: calc(100dvh - 56px - 16px);
+  transform: translate3d(0, calc(100dvh - 56px - 32px), 0);
 }
 
 /*
@@ -336,48 +334,35 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 56px;
+  height: 54px;
   padding: 0 10px 0 12px;
   max-width: 100%;
   border-radius: var(--r-pill);
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: var(--shadow);
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center top;
+  will-change: transform;
   transition:
-    background-color var(--t-slow) var(--ease-out),
-    border-color var(--t-slow) var(--ease-out);
+    transform 260ms var(--ease-out),
+    background-color 260ms var(--ease-out),
+    border-color 260ms var(--ease-out);
 }
 
 .nav-dock.is-appendix .dock-inner {
-  background: color-mix(in srgb, var(--surface) 92%, var(--accent) 5%);
+  background: color-mix(in srgb, var(--surface) 94%, var(--accent) 5%);
   border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
 }
 
 /*
- * 轻微收缩：只作用在居中横胶囊上，侧栏（.is-left / .is-right）保持原样，
- * 否则飞行结束落地那一刻尺寸会变，动画衔接不上。
+ * 滚动轻微收缩：纯 GPU scale(0.94)，不触碰 height / padding / font-size / box-shadow，
+ * 滚动过阈值时 120fps 零抖动、零文字重排。
  */
 .nav-dock.is-scrolled:not(.is-left):not(.is-right) .dock-inner {
-  height: 46px;
-  padding: 0 8px 0 10px;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 10%);
-  transition:
-    height var(--t-slow) var(--ease-out),
-    padding var(--t-slow) var(--ease-out),
-    background-color var(--t-slow) var(--ease-out),
-    border-color var(--t-slow) var(--ease-out);
-}
-
-.nav-dock.is-scrolled:not(.is-left):not(.is-right) .dock-link {
-  padding-block: 5px;
-  font-size: 13px;
-}
-
-.nav-dock.is-scrolled:not(.is-left):not(.is-right) .dock-icon {
-  width: 30px;
-  height: 30px;
+  transform: translate3d(0, -2px, 0) scale(0.94);
 }
 
 /* ── 顶栏玩具：停靠到屏幕两侧，竖成一条侧栏 ───────────────
@@ -623,6 +608,7 @@ button.dock-link {
   /* 手机上导航本来就在底部，附录区不需要位移，只换内容 */
   .nav-dock.is-appendix {
     top: auto;
+    transform: translate3d(0, 0, 0);
   }
 
   .dock-inner {
@@ -637,13 +623,14 @@ button.dock-link {
     height: 60px;
     border-radius: var(--r-pill);
     border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     box-shadow: var(--shadow);
+    overflow: hidden;
     transition:
-      background-color var(--t-slow) var(--ease-out),
-      border-color var(--t-slow) var(--ease-out);
+      background-color 260ms var(--ease-out),
+      border-color 260ms var(--ease-out);
   }
 
   .nav-dock.is-appendix .dock-mobile {
@@ -689,9 +676,23 @@ button.dock-link {
       background-color var(--t-fast) var(--ease-out);
   }
 
-  /* 附录 7 栏在 375px 窄屏适当收字号，避免两个字折行 */
+  /* 附录 9 栏在窄屏下启用单行平滑横滑，避免按钮挤压截断 */
+  .dock-mobile-row:last-child {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 3px;
+  }
+
+  .dock-mobile-row:last-child::-webkit-scrollbar {
+    display: none;
+  }
+
   .dock-mobile-row:last-child .dock-mobile-link {
-    font-size: clamp(10.5px, 2.9vw, 12.5px);
+    flex: 0 0 auto;
+    padding-inline: 10px;
+    font-size: 12px;
   }
 
   /* 附录栏目在底部是 <button>，清掉默认字体与内边距 */

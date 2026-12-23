@@ -55,7 +55,7 @@
 
 数据文件不在仓库主分支，在 releases（`latest` 永远指向最新版，也有 `2026-27` 这类周版本）。
 
-**下载工具在项目外的工具箱里**：`C:\Users\jueding\Documents\anime-network-kit\`（双击 `一键下载.bat`
+**下载工具在项目外的工具箱里**：`<本地文档目录>\anime-network-kit\`（双击 `一键下载.bat`
 选 `[2]` / `[3]`，或命令行 `node fetch-manami.mjs` / `--full`）。那份脚本多链路自动回退
 （官方直连 → `ghproxy.net` → `gcore.jsdelivr.net`），所有请求带 `--noproxy '*'` 和 `-4`，
 **开不开 Steam++ 都能用**；详细教程见工具箱的 `README.md`。
@@ -229,7 +229,7 @@ function isChineseText(s) {
 
 ### 抓取流程
 
-**抓取工具在项目外的工具箱里**：`C:\Users\jueding\Documents\anime-network-kit\`（双击 `一键下载.bat`
+**抓取工具在项目外的工具箱里**：`<本地文档目录>\anime-network-kit\`（双击 `一键下载.bat`
 选 `[4]`，或命令行 `node fetch-bgm.mjs --ids 2,1313`）。那份脚本双通道自动选择，
 所有请求带 `--noproxy '*'`，开不开 Steam++ 都能用；详细教程见工具箱的 `README.md`。
 
