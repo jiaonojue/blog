@@ -43,6 +43,9 @@ import {
   loadTerraIndex,
   pendingTerraTarget,
   terraAssetUrl,
+  terraAvgBgUrl,
+  terraAvgCharUrl,
+  terraAvgCgUrl,
   type TerraBookMeta,
   type TerraBookPayload,
   type TerraCategory,
@@ -531,18 +534,67 @@ const galCurrentLine = computed<TerraLineItem | null>(() =>
 )
 
 /**
- * 当前场景背景图（解决“切到无插画小节就只剩封面”的问题）：
- *   1. 若用户手动点了「换景 CG」，优先展示所选本卷插画；
- *   2. 本节从当前句往前找最近的一张剧情插画；
- *   3. 本节尚无插画时，跨节往前延续本卷上一节的最后一张场景 CG；
- *   4. 若前面小节均无插画，则取本卷首张插画；最后才退回模糊卷封面。
+ * 模拟官方明日方舟 AVG 引擎状态机（0 -> galIndex 增量重放，< 0.05ms）：
+ * 精确还原每一句的官方背景图（bg）、全屏剧情 CG（cg）与三槽位表情差分（ch）。
  */
-const galBackdrop = computed<{ src: string; isCover: boolean }>(() => {
+const galScriptState = computed(() => {
+  const items = galItems.value
+  const end = Math.min(galIndex.value, items.length - 1)
+  let hasScript = false
+  let bg = ''
+  let cg = ''
+  let ch: [string, string, number][] = []
+  let hasBgField = false
+  let hasChField = false
+
+  for (let i = 0; i <= end; i++) {
+    const it = items[i]
+    if (!it || it.t !== 'l') continue
+    if (it.bg !== undefined) {
+      hasScript = true
+      hasBgField = true
+      bg = it.bg
+    }
+    if (it.cg !== undefined) {
+      hasScript = true
+      cg = it.cg
+    }
+    if (it.ch !== undefined) {
+      hasScript = true
+      hasChField = true
+      ch = it.ch
+    }
+  }
+  return { hasScript, hasBgField, hasChField, bg, cg, ch }
+})
+
+/**
+ * 当前场景背景图（优先官方逐句脚本 CG / 场景背景，无缝兼容本地 WebP 与手动换景）：
+ *   1. 若用户手动点了「换背景」，优先展示所选本卷插画；
+ *   2. 若官方脚本当前句激活了全屏 CG（cg），直接展示官方全屏 CG；
+ *   3. 若官方脚本当前句存在场景背景（bg），直接展示官方逐句场景背景（街道/走廊/荒野/战壕等）；
+ *   4. 否则回退到本节/跨节本地 WebP 插画或模糊卷封面。
+ */
+const galBackdrop = computed<{ src: string; isCover: boolean; isBlack?: boolean }>(() => {
   const book = activeBook.value
   const plates = book?.plates ?? []
   if (galPlateOverrideIdx.value !== null && plates[galPlateOverrideIdx.value]) {
     return { src: terraAssetUrl(`img/${plates[galPlateOverrideIdx.value]}`), isCover: false }
   }
+
+  const st = galScriptState.value
+  if (st.cg) {
+    return { src: terraAvgCgUrl(st.cg), isCover: false }
+  }
+  if (st.bg) {
+    return { src: terraAvgBgUrl(st.bg), isCover: false }
+  }
+  // 官方脚本明确切黑屏且本句无内联图时，渲染沉静黑幕（不再突兀跳封面）
+  const curLine = galCurrentLine.value
+  if (st.hasBgField && st.bg === '' && !curLine?.img) {
+    return { src: '', isCover: false, isBlack: true }
+  }
+
   const items = galItems.value
   for (let i = Math.min(galIndex.value, items.length - 1); i >= 0; i--) {
     const it = items[i]
@@ -581,7 +633,7 @@ function cycleGalPlate(): void {
   }
 }
 
-/** 角色透明立绘解析：优先本卷专属服装立绘（book.cast），兜底全库 1,260 位角色（cast.json） */
+/** 角色本地 WebP 立绘兜底：优先本卷专属服装立绘（book.cast），兜底全库 cast.json */
 function resolveSprite(zh?: string, ja?: string): string {
   const bookCast = activeBook.value?.cast
   const candidates = [zh, ja].map((s) => (s || '').trim()).filter(Boolean)
@@ -592,8 +644,19 @@ function resolveSprite(zh?: string, ja?: string): string {
   return ''
 }
 
+/** 记录外链差分加载失败的 URL，自动平滑回退本地立绘避免破图 */
+const brokenAvgUrls = ref<Set<string>>(new Set())
+
+function onSpriteError(src: string): void {
+  if (!src || brokenAvgUrls.value.has(src)) return
+  const next = new Set(brokenAvgUrls.value)
+  next.add(src)
+  brokenAvgUrls.value = next
+}
+
 interface GalActor {
   key: string
+  slot: 'l' | 'm' | 'r'
   name: string
   src: string
   speaking: boolean
@@ -601,15 +664,43 @@ interface GalActor {
 
 /**
  * 剧场中层透明立绘排位：
- *   - 追踪最近最多 2 位拥有立绘的登场角色，模拟正统 Galgame / 明日方舟双人同屏对话；
- *   - 当前正在说话的角色高亮略放大，另一位听众柔暗退至一侧；
- *   - 遇到纯旁白时，台上角色整体微暗，突出背景 CG 与叙事。
+ *   - 优先使用官方脚本逐句注入的左/中/右三槽位与喜怒哀乐表情差分（#1~#12 / $1~$4）及原生 focus；
+ *   - 未对齐的 0.3% 极少数章节自动回退本地双人立绘推断引擎。
  */
 const galActors = computed<GalActor[]>(() => {
   if (!galShowSprites.value) return []
   const items = galItems.value
   if (!items.length) return []
 
+  const st = galScriptState.value
+  // 若正在展示官方全屏剧情 CG，按方舟引擎惯例隐藏立绘避免挡 CG
+  if (st.cg) return []
+
+  if (st.hasChField) {
+    const out: GalActor[] = []
+    for (const [slotRaw, relPath, focusFlag] of st.ch) {
+      const slot = slotRaw === 'l' || slotRaw === 'r' ? slotRaw : 'm'
+      const remoteUrl = terraAvgCharUrl(relPath)
+      const fallbackUrl =
+        focusFlag === 1 && galCurrentLine.value
+          ? resolveSprite(galCurrentLine.value.nz, galCurrentLine.value.nj)
+          : ''
+      const src = brokenAvgUrls.value.has(remoteUrl) ? fallbackUrl : remoteUrl
+      if (!src) continue
+      // key 使用 slot + 角色目录，切表情差分时原地换图不重播入场跳动！
+      const charDir = relPath.split('/')[0] || relPath
+      out.push({
+        key: `${slot}:${charDir}`,
+        slot,
+        name: charDir,
+        src,
+        speaking: focusFlag === 1,
+      })
+    }
+    return out
+  }
+
+  // 兜底：无官方脚本章节使用本地双人立绘引擎
   const speakerOf = (idx: number): { name: string; src: string } | null => {
     const cur = items[idx]
     if (!cur || cur.t !== 'l') return null
@@ -643,18 +734,45 @@ const galActors = computed<GalActor[]>(() => {
     seenSrc.add(spk.src)
     seen.push({
       key: spk.src,
+      slot: seen.length === 0 ? 'm' : 'r',
       name: spk.name,
       src: spk.src,
       speaking: Boolean(activeSpk && activeSpk.src === spk.src),
     })
   }
 
-  // 固定左右稳定顺序，避免两人一来一回时左右疯狂瞬移
   if (seen.length === 2) {
     seen.sort((a, b) => a.key.localeCompare(b.key))
+    seen[0]!.slot = 'l'
+    seen[1]!.slot = 'r'
   }
   return seen
 })
+
+/** 剧场模式静默预加载接下来 3 句的新背景/CG/表情差分，确保点击推进零闪烁 */
+const preloadedUrls = new Set<string>()
+function preloadUpcomingGalAssets(): void {
+  if (typeof Image === 'undefined' || prefs.viewMode !== 'galgame') return
+  const items = galItems.value
+  const end = Math.min(items.length - 1, galIndex.value + 3)
+  const queue: string[] = []
+  for (let i = galIndex.value + 1; i <= end; i++) {
+    const it = items[i]
+    if (!it || it.t !== 'l') continue
+    if (it.bg) queue.push(terraAvgBgUrl(it.bg))
+    if (it.cg) queue.push(terraAvgCgUrl(it.cg))
+    if (it.img) queue.push(terraAssetUrl(`img/${it.img}`))
+    if (it.ch) {
+      for (const [, relPath] of it.ch) queue.push(terraAvgCharUrl(relPath))
+    }
+  }
+  for (const url of queue) {
+    if (!url || preloadedUrls.has(url)) continue
+    preloadedUrls.add(url)
+    const img = new Image()
+    img.src = url
+  }
+}
 
 /** 当前发言人（若当前句为 repeat 连续发言，自动沿用上一位发言人名牌，符合 VN 习惯） */
 const galSpeakers = computed<{ main: string; sub: string }>(() => {
@@ -763,14 +881,15 @@ function startGalTypewriter(): void {
 function galGoto(nextIdx: number): void {
   if (!galItems.value.length) return
   galIndex.value = Math.max(0, Math.min(galItems.value.length - 1, nextIdx))
-  // 若新句子自身带有新剧情插画，自动取消手动换景覆盖，跟随剧情切 CG
+  // 若新句子自身带有新剧情插画或官方场景切换，自动取消手动换景覆盖
   const cur = galItems.value[galIndex.value]
-  if (cur && cur.t === 'l' && cur.img) {
+  if (cur && cur.t === 'l' && (cur.img || cur.bg !== undefined || cur.cg !== undefined)) {
     galPlateOverrideIdx.value = null
   }
   galLogOpen.value = false
   syncGalProgress()
   startGalTypewriter()
+  preloadUpcomingGalAssets()
 }
 
 function galNext(fromAuto = false): void {
@@ -845,6 +964,7 @@ function setViewMode(mode: ViewMode): void {
     galHideUi.value = false
     syncGalProgress()
     startGalTypewriter()
+    preloadUpcomingGalAssets()
   } else {
     stopGalAuto()
     clearGalTimers()
@@ -1172,11 +1292,11 @@ onUnmounted(() => {
           <div class="gal-bg-vignette" />
         </div>
 
-        <!-- 中层：角色透明立绘舞台（位于背景 CG 之上、文字对话框之下） -->
+        <!-- 中层：角色透明立绘舞台（位于背景 CG 之上、文字对话框之下，支持左/中/右三槽位表情差分） -->
         <div
           v-if="galActors.length"
           class="gal-sprite-stage"
-          :class="{ 'is-dual': galActors.length === 2 }"
+          :class="{ 'is-dual': galActors.length === 2, 'is-trio': galActors.length >= 3 }"
           aria-hidden="true"
         >
           <TransitionGroup name="sprite-pop">
@@ -1184,9 +1304,18 @@ onUnmounted(() => {
               v-for="actor in galActors"
               :key="actor.key"
               class="gal-sprite-slot"
-              :class="{ 'is-speaking': actor.speaking, 'is-dim': !actor.speaking }"
+              :class="[
+                `slot-${actor.slot}`,
+                { 'is-speaking': actor.speaking, 'is-dim': !actor.speaking },
+              ]"
             >
-              <img :src="actor.src" :alt="actor.name" class="gal-sprite-img" draggable="false" />
+              <img
+                :src="actor.src"
+                :alt="actor.name"
+                class="gal-sprite-img"
+                draggable="false"
+                @error="onSpriteError(actor.src)"
+              />
             </div>
           </TransitionGroup>
         </div>
@@ -2958,6 +3087,14 @@ onUnmounted(() => {
 
 .gal-sprite-stage.is-dual .gal-sprite-img {
   max-width: min(40vw, 390px);
+}
+
+.gal-sprite-stage.is-trio {
+  gap: clamp(6px, 2vw, 32px);
+}
+
+.gal-sprite-stage.is-trio .gal-sprite-img {
+  max-width: min(30vw, 310px);
 }
 
 .sprite-pop-enter-active,

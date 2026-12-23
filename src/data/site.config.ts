@@ -74,6 +74,8 @@ export const site = {
   terra: {
     enabled: true,
     url: 'https://jiaonojue-assets.github.io/blog-terra',
+    /** 官方 AVG 场景背景、CG 与 14,175 张表情差分立绘外链根地址（零占主站与资源仓空间） */
+    avgBase: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/avg',
   },
 
   /**

@@ -61,6 +61,12 @@ export interface TerraLineItem {
   s?: number
   /** WebP 图片文件名（不含 img/ 前缀） */
   img?: string
+  /** 官方脚本增量字段：当前句切换的场景背景图（"" 表示切黑屏） */
+  bg?: string
+  /** 官方脚本增量字段：当前句切换的全屏剧情 CG（"" 表示关闭 CG 露出背景） */
+  cg?: string
+  /** 官方脚本增量字段：三槽位角色差分立绘 [["l"|"m"|"r", "folder/sprite.png", 1|0], ...] */
+  ch?: [string, string, number][]
 }
 
 export interface TerraOptionChoice {
@@ -127,6 +133,30 @@ export function terraAssetUrl(relPath: string): string {
     return `/__dev_terra__/${clean}`
   }
   return `${remoteBase()}/${clean}`
+}
+
+function encodeRelPath(relPath: string): string {
+  return relPath
+    .replace(/^\/+/, '')
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/')
+}
+
+function avgBase(): string {
+  return site.terra.avgBase.replace(/\/+$/, '')
+}
+
+export function terraAvgBgUrl(file: string): string {
+  return file ? `${avgBase()}/backgrounds/${encodeRelPath(file)}` : ''
+}
+
+export function terraAvgCgUrl(file: string): string {
+  return file ? `${avgBase()}/images/${encodeRelPath(file)}` : ''
+}
+
+export function terraAvgCharUrl(relPath: string): string {
+  return relPath ? `${avgBase()}/characters/${encodeRelPath(relPath)}` : ''
 }
 
 async function fetchTerraJson<T>(relPath: string): Promise<T> {
