@@ -30,6 +30,7 @@ import { posts, categoryLabel } from '@/composables/useContent'
 import { loadBrowse } from '@/composables/useAnimeChronicle'
 import { loadBmsIndex, requestOpenBmsChart } from '@/composables/useBmsLibrary'
 import { setMoyuTab } from '@/composables/useMoyuZone'
+import { openStampBook, totalStamps, unlockStamp, unlockedCount } from '@/composables/useStampBook'
 import { resolvedTheme, settings } from '@/composables/useSettings'
 import { site } from '@/data/site.config'
 import { useRhythmEntry } from '@/lib/rhythm/entry'
@@ -144,6 +145,54 @@ const commands = computed<PaletteItem[]>(() => [
     sub: '七维偏好画像 + 一键导出同人志风九宫格海报',
     badge: '工具',
     run: () => void router.push({ path: '/tools', query: { tab: 'taste' } }),
+  },
+  {
+    id: 'cmd-galaxy',
+    kind: 'cmd',
+    title: '二次元制作社星图（9,312 部宇宙）',
+    sub: '缩放漫游 24 大制作社星系 · 自动点亮已看番剧',
+    badge: '星图',
+    run: () => void router.push({ path: '/tools', query: { tab: 'galaxy' } }),
+  },
+  {
+    id: 'cmd-bingo',
+    kind: 'cmd',
+    title: '二次元浓度 5×5 番剧 Bingo',
+    sub: '自动勾选追番与评分表 · 连线盖章并导出战绩图',
+    badge: '玩法',
+    run: () => void router.push({ path: '/tools', query: { tab: 'bingo' } }),
+  },
+  {
+    id: 'cmd-timemachine',
+    kind: 'cmd',
+    title: '新番时空机 · 那年的电视指南',
+    sub: '拨动 1995–2026 年份特刊 · 挑选穿越必追三部',
+    badge: '时空',
+    run: () => void router.push({ path: '/tools', query: { tab: 'timemachine' } }),
+  },
+  {
+    id: 'cmd-annual',
+    kind: 'cmd',
+    title: 'Bangumi 在看周历 & 年度观影总结',
+    sub: '实时 +1 话同步 · 导出同人志封底年鉴 PNG',
+    badge: '年鉴',
+    run: () => void router.push({ path: '/tools', query: { tab: 'annual' } }),
+  },
+  {
+    id: 'cmd-scrapbook',
+    kind: 'cmd',
+    title: '同人志手账剪贴簿（自由拼贴）',
+    sub: '番剧拍立得 / 文章便签 / 胶带印章 / 4K 曲票自由排版',
+    badge: '手账',
+    run: () => void router.push({ path: '/tools', query: { tab: 'scrapbook' } }),
+  },
+  {
+    id: 'cmd-stamps',
+    kind: 'cmd',
+    title: `打开同人志集章护照（${unlockedCount.value} / ${totalStamps}）`,
+    sub: '查看全站 14 枚隐藏印章与收集线索 · 导出纪念页',
+    badge: '印章',
+    run: () => openStampBook(),
   },
   {
     id: 'cmd-scores',
@@ -372,6 +421,7 @@ function onInputKeydown(e: KeyboardEvent) {
 async function show() {
   open.value = true
   activeIdx.value = 0
+  unlockStamp('omni-search')
   await nextTick()
   inputEl.value?.focus()
 }

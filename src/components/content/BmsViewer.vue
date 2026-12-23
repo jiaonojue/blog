@@ -33,6 +33,7 @@ import {
   X,
 } from '@lucide/vue'
 import { moyuActive, moyuTab } from '@/composables/useMoyuZone'
+import { unlockStamp } from '@/composables/useStampBook'
 import {
   loadBmsIndex,
   loadParsedChart,
@@ -1047,6 +1048,7 @@ function switchMode(next: BmsViewMode) {
   if (mode.value === next) return
   mode.value = next
   if (next === 'preview') {
+    unlockStamp('bms-first')
     stopPreviewLoop()
     play.manual = false
     resetPlayState()

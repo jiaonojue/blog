@@ -11,6 +11,7 @@ import { computed, onMounted, ref } from 'vue'
 import { Download, Grid3x3, Search, Shuffle, Sparkles, Wand2, X } from '@lucide/vue'
 import { DIMENSIONS, coverUrl, loadAnimeList, type AnimeEntry } from '@/composables/useAnimeList'
 import { loadBrowse } from '@/composables/useAnimeChronicle'
+import { unlockStamp } from '@/composables/useStampBook'
 import { withBase } from '@/composables/useContent'
 import type { AnimeCard } from '@/types/anime'
 
@@ -478,6 +479,7 @@ async function exportPoster(): Promise<void> {
     a.click()
     URL.revokeObjectURL(url)
     exportMsg.value = '海报已下载！'
+    unlockStamp('grid9-author')
   } catch (err) {
     exportMsg.value = err instanceof Error ? err.message : '导出失败，请重试'
   } finally {

@@ -10,6 +10,7 @@
  */
 import { computed, ref } from 'vue'
 import { withBase } from '@/composables/useContent'
+import { unlockStamp } from '@/composables/useStampBook'
 
 /** Bangumi 收藏状态枚举：1 想看 / 2 看过 / 3 在看 / 4 搁置 / 5 抛弃 */
 export type WatchType = 1 | 2 | 3 | 4 | 5
@@ -474,6 +475,7 @@ export function useBangumiSync() {
       watchlistMap.value = next
       persistList()
       syncMessage.value = `已从 Bangumi 同步 ${imported} 部动画记录`
+      if (imported > 0) unlockStamp('watchlist-add')
       return imported
     } catch (err) {
       syncError.value = err instanceof Error ? `拉取失败（${err.message}）` : '从 Bangumi 拉取失败'
@@ -517,6 +519,7 @@ export function useBangumiSync() {
     }
     watchlistMap.value = { ...watchlistMap.value, [key]: entry }
     persistList()
+    unlockStamp('watchlist-add')
 
     if (config.value.token && config.value.autoSync) {
       void pushEntry(entry)

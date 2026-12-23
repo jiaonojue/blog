@@ -17,6 +17,7 @@
  */
 import { ref, computed } from 'vue'
 import { posts } from '@/composables/useContent'
+import { unlockStamp } from '@/composables/useStampBook'
 
 /** 正文前面的前置页数（封面、扉页、目次……）：只占页码，不占正文 */
 const FRONT_MATTER = 6
@@ -87,6 +88,8 @@ export function markRead(path: string): void {
   } catch {
     /* 隐私模式下写不进去，本轮会话里仍然显示印记 */
   }
+  unlockStamp('first-read')
+  if (next.length >= 5) unlockStamp('bookworm')
 }
 
 /** 读完了多少篇（只算现在还存在的文章，删掉的旧文不计数） */

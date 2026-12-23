@@ -21,13 +21,29 @@ const AnimeArena = defineAsyncComponent(() => import('@/components/tools/AnimeAr
 const AnimeTasteReport = defineAsyncComponent(
   () => import('@/components/tools/AnimeTasteReport.vue'),
 )
+const AnimeGalaxy = defineAsyncComponent(() => import('@/components/tools/AnimeGalaxy.vue'))
+const AnimeBingo = defineAsyncComponent(() => import('@/components/tools/AnimeBingo.vue'))
+const AnimeTimeMachine = defineAsyncComponent(
+  () => import('@/components/tools/AnimeTimeMachine.vue'),
+)
+const AnimeAnnualReport = defineAsyncComponent(
+  () => import('@/components/tools/AnimeAnnualReport.vue'),
+)
+const DoujinScrapbook = defineAsyncComponent(() => import('@/components/tools/DoujinScrapbook.vue'))
 import { embeddedSites } from '@/data/site.config'
+import { openStampBook, totalStamps, unlockedCount } from '@/composables/useStampBook'
 import {
+  Award,
+  CalendarDays,
+  Clock,
+  Compass,
   ExternalLink,
+  Grid3x3,
   PenTool,
   Palette,
   Code2,
   Coffee,
+  Scissors,
   Star,
   Swords,
   Sparkles,
@@ -84,6 +100,11 @@ const LOCAL_TABS = [
   { key: 'anime', label: '番剧评分表', icon: Star },
   { key: 'pk', label: '番剧 PK 台', icon: Swords },
   { key: 'taste', label: '口味与九宫格', icon: Sparkles },
+  { key: 'galaxy', label: '二次元星图', icon: Compass },
+  { key: 'bingo', label: '番剧 Bingo', icon: Grid3x3 },
+  { key: 'timemachine', label: '新番时空机', icon: Clock },
+  { key: 'annual', label: '年度看番总结', icon: CalendarDays },
+  { key: 'scrapbook', label: '手账剪贴簿', icon: Scissors },
   { key: 'md', label: 'Markdown 阅读', icon: FileText },
   { key: 'docx', label: 'Word 转 PDF', icon: FileType2 },
   { key: 'image', label: '图片压缩', icon: ImageIcon },
@@ -260,6 +281,10 @@ onMounted(() => {
             <strong>{{ shellInfo.label }}</strong>
             <span>{{ shellInfo.sub }}</span>
           </div>
+          <button type="button" class="shell-passport" @click="openStampBook">
+            <Award :size="13" aria-hidden="true" />
+            <span>集章护照 {{ unlockedCount }}/{{ totalStamps }}</span>
+          </button>
           <RouterLink to="/" class="shell-back">返回首页 ↗</RouterLink>
         </header>
 
@@ -267,6 +292,11 @@ onMounted(() => {
           <AnimeTable v-if="tab === 'anime'" />
           <AnimeArena v-else-if="tab === 'pk' && visited.has('pk')" />
           <AnimeTasteReport v-else-if="tab === 'taste' && visited.has('taste')" />
+          <AnimeGalaxy v-else-if="tab === 'galaxy' && visited.has('galaxy')" />
+          <AnimeBingo v-else-if="tab === 'bingo' && visited.has('bingo')" />
+          <AnimeTimeMachine v-else-if="tab === 'timemachine' && visited.has('timemachine')" />
+          <AnimeAnnualReport v-else-if="tab === 'annual' && visited.has('annual')" />
+          <DoujinScrapbook v-else-if="tab === 'scrapbook' && visited.has('scrapbook')" />
           <MarkdownReader v-else-if="tab === 'md' && visited.has('md')" />
           <DocxToPdf v-else-if="tab === 'docx' && visited.has('docx')" />
           <ImageCompressor v-else-if="tab === 'image' && visited.has('image')" />
@@ -442,8 +472,34 @@ onMounted(() => {
   opacity: 0.85;
 }
 
-.shell-back {
+.shell-passport {
   margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--stamp-ink) 45%, var(--line));
+  background: var(--surface);
+  color: var(--stamp-ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.shell-passport:hover {
+  background: var(--stamp-ink);
+  border-color: var(--stamp-ink);
+  color: var(--accent-ink);
+}
+
+.shell-back {
   font-size: 11.5px;
   color: var(--ink-soft);
   white-space: nowrap;

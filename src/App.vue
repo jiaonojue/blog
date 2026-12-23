@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, defineAsyncComponent, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import NavDock from '@/components/layout/NavDock.vue'
 import SiteFooter from '@/components/layout/SiteFooter.vue'
@@ -13,11 +13,15 @@ import FollowTip from '@/components/motion/FollowTip.vue'
 import { settings, motionEnabled } from '@/composables/useSettings'
 import { supportsViewTransition } from '@/composables/useViewTransition'
 import { initReadMarks } from '@/composables/useBook'
+import { initStampBook, stampBookOpen } from '@/composables/useStampBook'
 import { activeBackdrop, setBackdrop } from '@/composables/useBackground'
 import { installScrollProgress } from '@/composables/useScrollDamp'
 import { site } from '@/data/site.config'
 import InteractionObserver from '@/components/motion/InteractionObserver.vue'
 import FabMenu from '@/components/fab/FabMenu.vue'
+import StampToast from '@/components/content/StampToast.vue'
+
+const StampBookModal = defineAsyncComponent(() => import('@/components/content/StampBookModal.vue'))
 
 const route = useRoute()
 const settingsOpen = ref(false)
@@ -108,6 +112,7 @@ onMounted(() => {
   // 既読记录只能在浏览器里读：预渲染时 localStorage 不存在，
   // 提前读会让人工渲染的 HTML 和客户端首帧对不上，Vue 会报水合不一致。
   initReadMarks()
+  initStampBook()
   installScrollProgress()
   window.addEventListener('keydown', onKeydown)
 })
@@ -169,6 +174,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <InteractionObserver v-if="!isRhythm" />
     <!-- 右下角小萝莉径向菜单：设置快捷操作 + 里模式摸鱼跳转 -->
     <FabMenu v-if="!isRhythm" @open-settings="settingsOpen = true" />
+    <!-- H1 同人志集章护照：新印章轻提示 + 按需加载的集章册弹层 -->
+    <StampToast />
+    <StampBookModal v-if="stampBookOpen" />
   </div>
 </template>
 

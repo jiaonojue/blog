@@ -20,6 +20,7 @@ import {
   Undo2,
 } from '@lucide/vue'
 import { coverUrl, loadAnimeList, type AnimeEntry } from '@/composables/useAnimeList'
+import { unlockStamp } from '@/composables/useStampBook'
 
 const STORAGE_KEY = 'site:anime:elo:v1'
 const BASE_ELO = 1500
@@ -144,6 +145,7 @@ function choose(side: 'left' | 'right'): void {
     [loser.name]: { elo: prevL.elo - delta, wins: prevL.wins, losses: prevL.losses + 1 },
   }
   rounds.value += 1
+  if (rounds.value >= 5) unlockStamp('pk-judge')
   history.value = [
     ...history.value.slice(-39),
     { winner: winner.name, loser: loser.name, prevW, prevL },

@@ -57,6 +57,7 @@ import { createRhythmAudio, type RhythmAudio } from '@/lib/rhythm/audio'
 import type { RhythmForm } from '@/lib/rhythm/art'
 import TapeLabel from '@/components/ui/TapeLabel.vue'
 import { resolvedTheme, settings } from '@/composables/useSettings'
+import { unlockStamp } from '@/composables/useStampBook'
 import { ArrowLeft, Moon, Sun, Volume2, VolumeX } from '@lucide/vue'
 import RhythmBoard from '@/components/rhythm/RhythmBoard.vue'
 import RhythmHud from '@/components/rhythm/RhythmHud.vue'
@@ -508,6 +509,7 @@ function toggleSiteTheme(): void {
 }
 
 onMounted(() => {
+  unlockStamp('rhythm-enter')
   checkDesktop()
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', checkDesktop)

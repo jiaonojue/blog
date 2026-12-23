@@ -44,11 +44,16 @@ import {
   BarChart3,
   Info,
   GraduationCap,
+  Award,
+  Clock,
+  Grid3x3,
   Music2,
+  Scissors,
   Swords,
   X,
 } from '@lucide/vue'
 import { settings, resolvedTheme, motionEnabled } from '@/composables/useSettings'
+import { openStampBook, unlockStamp } from '@/composables/useStampBook'
 import { MOYU_TABS, setMoyuTab } from '@/composables/useMoyuZone'
 import { site, siteSections, type SiteSection } from '@/data/site.config'
 
@@ -143,6 +148,7 @@ function onTapAvatar(): void {
       /* 写不进去就只对本次会话生效 */
     }
     secretJustUnlocked.value = true
+    unlockStamp('ura-mode')
     window.clearTimeout(toastTimer)
     toastTimer = window.setTimeout(() => {
       secretJustUnlocked.value = false
@@ -300,6 +306,11 @@ const NAV_ICONS = {
   manga: BookImage,
   music: Music2,
   swords: Swords,
+  compass: Compass,
+  grid: Grid3x3,
+  clock: Clock,
+  scissors: Scissors,
+  award: Award,
   scroll: ScrollText,
   info: Info,
   graduation: GraduationCap,
@@ -337,6 +348,10 @@ function scrollToHash(hash: string): boolean {
 
 async function goSection(s: SiteSection): Promise<void> {
   closeAll()
+  if (s.key === 'stamps') {
+    openStampBook()
+    return
+  }
   if (s.moyuTab !== undefined) setMoyuTab(s.moyuTab)
 
   // 首页内部：直接滚，最省事也不会丢状态
