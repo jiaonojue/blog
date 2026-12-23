@@ -83,6 +83,17 @@ export const site = {
   },
 
   /**
+   * 蔚蓝档案全剧情 Spine 2D 动态剧场自有资源仓群（主线 + 活动 + 社团支线 + 迷你 + 学生羁绊）：
+   *   · url     : 索引、映射表、分片路由表 shards.json 与全部剧情脚本（jiaonojue-assets/blog-kivotos）
+   *   · orgBase : 分片素材仓根域名（自动按 shards.json 路由至 blog-kivotos-bg / spine-* / audio-*）
+   */
+  kivotos: {
+    enabled: true,
+    url: 'https://jiaonojue-assets.github.io/blog-kivotos',
+    orgBase: 'https://jiaonojue-assets.github.io',
+  },
+
+  /**
    * 功能开关。
    * 这是"默认值"，访客还能在设置面板里自己改（主题、动效那些）。
    * 想让某项彻底消失，就把对应组件从页面里删掉。
@@ -268,6 +279,15 @@ export const siteSections: readonly SiteSection[] = [
     hash: 'moyu',
     moyuTab: 7,
     icon: 'languages',
+  },
+  {
+    key: 'kivotos',
+    label: '蔚蓝档案',
+    group: '附录',
+    path: '/',
+    hash: 'moyu',
+    moyuTab: 8,
+    icon: 'sparkles',
   },
   { key: 'anime', label: '动漫年表', group: '页面', path: '/anime', icon: 'calendar' },
   { key: 'scores', label: '我的评分表', group: '页面', path: '/tools', icon: 'chart' },

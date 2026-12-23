@@ -246,6 +246,7 @@ const moyuIcons = {
   manga: BookImage,
   bms: Music2,
   arknights: Languages,
+  kivotos: Sparkles,
 } as const
 
 function scrollToMoyu(): void {
@@ -417,7 +418,7 @@ const secretLeaves = computed(() => {
   const ring2Count = Math.ceil(total / 2)
   const ring3Count = total - ring2Count
   return MOYU_TABS.map((tab, i) => {
-    const shortLabel = tab.key === 'arknights' ? '方舟' : tab.label
+    const shortLabel = tab.key === 'arknights' ? '方舟' : tab.key === 'kivotos' ? '档案' : tab.label
     if (i < ring2Count) {
       const span = 87
       const angle = ring2Count > 1 ? 86 + (i * span) / (ring2Count - 1) : 132

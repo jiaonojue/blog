@@ -74,6 +74,8 @@ function devBmsDataPlugin(): Plugin {
   const terraBgRoot = normalize('E:/blog-assets/blog-terra-bg')
   const terraChRoot = normalize('E:/blog-assets/blog-terra-ch')
   const terraAudioRoot = normalize('E:/blog-assets/blog-terra-audio')
+  const kivotosRoot = normalize('E:/blog-assets/blog-kivotos')
+  const assetsVaultRoot = normalize('E:/blog-assets')
 
   const serveStaticDir = (
     rootDir: string,
@@ -102,11 +104,19 @@ function devBmsDataPlugin(): Plugin {
       ? 'image/webp'
       : low.endsWith('.mp3')
         ? 'audio/mpeg'
-        : low.endsWith('.jpg') || low.endsWith('.jpeg')
-          ? 'image/jpeg'
-          : low.endsWith('.png')
-            ? 'image/png'
-            : 'application/json; charset=utf-8'
+        : low.endsWith('.ogg')
+          ? 'audio/ogg'
+          : low.endsWith('.wav')
+            ? 'audio/wav'
+            : low.endsWith('.skel')
+              ? 'application/octet-stream'
+              : low.endsWith('.atlas')
+                ? 'text/plain; charset=utf-8'
+                : low.endsWith('.jpg') || low.endsWith('.jpeg')
+                  ? 'image/jpeg'
+                  : low.endsWith('.png')
+                    ? 'image/png'
+                    : 'application/json; charset=utf-8'
     res.setHeader('Content-Type', ctype)
     res.end(readFileSync(full))
   }
@@ -133,6 +143,23 @@ function devBmsDataPlugin(): Plugin {
       server.middlewares.use('/__dev_terra_audio__', (req, res, next) =>
         serveStaticDir(terraAudioRoot, req.url, res, next),
       )
+      server.middlewares.use('/__dev_kivotos__', (req, res, next) =>
+        serveStaticDir(kivotosRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_kivotos_shard__', (req, res, next) => {
+        const cleanUrl = (req.url || '/').replace(/^\/+/, '')
+        const slashIdx = cleanUrl.indexOf('/')
+        if (slashIdx <= 0) {
+          next()
+          return
+        }
+        const repoName = cleanUrl.slice(0, slashIdx)
+        if (!/^blog-kivotos-[a-z0-9-]+$/i.test(repoName)) {
+          next()
+          return
+        }
+        serveStaticDir(join(assetsVaultRoot, repoName), cleanUrl.slice(slashIdx), res, next)
+      })
     },
   }
 }
