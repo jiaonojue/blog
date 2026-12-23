@@ -151,7 +151,13 @@ class AssetResolver:
 
         if "#" in low:
             base, suffix = low.split("#", 1)
-            expr_num = suffix.split("$", 1)[0]
+            suffix_parts = suffix.split("$", 1)
+            expr_num = suffix_parts[0]
+            dollar = suffix_parts[1] if len(suffix_parts) > 1 else ""
+            if dollar and f"{base}${dollar}" in self.char_stem_map:
+                return self.char_stem_map[f"{base}${dollar}"]
+            if f"{base}$1" in self.char_stem_map:
+                return self.char_stem_map[f"{base}$1"]
             if f"{base}_{expr_num}" in self.char_stem_map:
                 return self.char_stem_map[f"{base}_{expr_num}"]
             if base.endswith("_1"):
@@ -170,7 +176,7 @@ class AssetResolver:
             if base in self.char_folder_first:
                 return self.char_folder_first[base]
 
-        for fb in (f"{low}#1$1", f"{low}#1", f"{low}_1"):
+        for fb in (f"{low}#1$1", f"{low}#1", f"{low}$1", f"{low}_1"):
             if fb in self.char_stem_map:
                 return self.char_stem_map[fb]
         if low in self.char_folder_first:
@@ -343,7 +349,7 @@ def parse_ak_script(txt: str, resolver: AssetResolver) -> list[dict[str, Any]]:
                             slots["m"] = p1
                         focus = "none" if attrs.get("focus") == "-1" else "m"
             elif cmd == "charslot":
-                if not attrs:
+                if not attrs or (not attrs.get("slot") and not attrs.get("name")):
                     slots.clear()
                     focus = "all"
                 else:

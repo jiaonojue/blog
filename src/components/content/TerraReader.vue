@@ -290,6 +290,8 @@ async function openBookChapter(
     galHideUi.value = false
     galLogOpen.value = false
     galPlateOverrideIdx.value = null
+    brokenAvgUrls.value = new Set()
+    brokenBgUrls.value = new Set()
     stopGalAuto()
     revealedLines.value = new Set()
     catalogOpen.value = false
@@ -331,6 +333,8 @@ function stepChapter(delta: number): void {
   galHideUi.value = false
   galLogOpen.value = false
   galPlateOverrideIdx.value = null
+  brokenAvgUrls.value = new Set()
+  brokenBgUrls.value = new Set()
   stopGalAuto()
   revealedLines.value = new Set()
   const chap = book.chapters[next]
@@ -641,10 +645,12 @@ const galBackdrop = computed<{ src: string; isCover: boolean; isBlack?: boolean 
 
   const st = galScriptState.value
   if (st.cg) {
-    return { src: terraAvgCgUrl(st.cg), isCover: false }
+    const cgUrl = terraAvgCgUrl(st.cg)
+    if (!brokenBgUrls.value.has(cgUrl)) return { src: cgUrl, isCover: false }
   }
   if (st.bg) {
-    return { src: terraAvgBgUrl(st.bg), isCover: false }
+    const bgUrl = terraAvgBgUrl(st.bg)
+    if (!brokenBgUrls.value.has(bgUrl)) return { src: bgUrl, isCover: false }
   }
   // 官方脚本明确切黑屏且本句无内联图时，渲染沉静黑幕（不再突兀跳封面）
   const curLine = galCurrentLine.value
@@ -701,14 +707,22 @@ function resolveSprite(zh?: string, ja?: string): string {
   return ''
 }
 
-/** 记录外链差分加载失败的 URL，自动平滑回退本地立绘避免破图 */
+/** 记录外链差分/背景加载失败的 URL，自动平滑回退本地素材避免破图 */
 const brokenAvgUrls = ref<Set<string>>(new Set())
+const brokenBgUrls = ref<Set<string>>(new Set())
 
 function onSpriteError(src: string): void {
   if (!src || brokenAvgUrls.value.has(src)) return
   const next = new Set(brokenAvgUrls.value)
   next.add(src)
   brokenAvgUrls.value = next
+}
+
+function onBgError(src: string): void {
+  if (!src || brokenBgUrls.value.has(src)) return
+  const next = new Set(brokenBgUrls.value)
+  next.add(src)
+  brokenBgUrls.value = next
 }
 
 interface GalActor {
@@ -753,6 +767,19 @@ const galActors = computed<GalActor[]>(() => {
         src,
         speaking: focusFlag === 1,
       })
+    }
+    // 非旁白对白行若官方槽位为空或全部加载失败，兜底调用本地 cast 立绘避免立绘莫名消失
+    if (!out.length && galCurrentLine.value && galSpeakers.value.main) {
+      const fb = resolveSprite(galSpeakers.value.main, galSpeakers.value.sub)
+      if (fb) {
+        out.push({
+          key: `fb:${fb}`,
+          slot: 'm',
+          name: galSpeakers.value.main,
+          src: fb,
+          speaking: true,
+        })
+      }
     }
     return out
   }
@@ -1384,6 +1411,7 @@ onUnmounted(() => {
               alt=""
               class="gal-bg-img"
               :class="{ 'is-cover-blur': galBackdrop.isCover }"
+              @error="onBgError(galBackdrop.src)"
             />
           </Transition>
           <div class="gal-bg-vignette" />
@@ -1449,33 +1477,6 @@ onUnmounted(() => {
               >
                 <SlidersHorizontal :size="12" aria-hidden="true" />
               </button>
-
-              <div v-if="galAudioPanelOpen && terraAudio.enabled.value" class="gal-audio-popover">
-                <p class="gal-audio-track">
-                  <span>当前 BGM：</span>
-                  <strong>{{ terraAudio.currentTrackLabel.value || '无配乐' }}</strong>
-                </p>
-                <label class="gal-vol-row">
-                  <span>BGM {{ Math.round(terraAudio.bgmVolume.value * 100) }}%</span>
-                  <input
-                    v-model.number="terraAudio.bgmVolume.value"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                  />
-                </label>
-                <label class="gal-vol-row">
-                  <span>音效 {{ Math.round(terraAudio.sfxVolume.value * 100) }}%</span>
-                  <input
-                    v-model.number="terraAudio.sfxVolume.value"
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                  />
-                </label>
-              </div>
             </div>
 
             <button
@@ -1527,37 +1528,6 @@ onUnmounted(() => {
               >
                 <span>透明 {{ prefs.galBoxOpacity }}%</span>
               </button>
-
-              <div v-if="galOpacityPanelOpen" class="gal-audio-popover">
-                <label class="gal-vol-row">
-                  <span>框不透明 {{ prefs.galBoxOpacity }}%</span>
-                  <input
-                    v-model.number="prefs.galBoxOpacity"
-                    type="range"
-                    min="0"
-                    max="100"
-                    step="2"
-                  />
-                </label>
-                <div class="gal-alpha-presets">
-                  <button
-                    v-for="preset in [
-                      { label: '全透', val: 0 },
-                      { label: '通透', val: 30 },
-                      { label: '轻纱', val: 60 },
-                      { label: '默认', val: 86 },
-                      { label: '实底', val: 100 },
-                    ]"
-                    :key="preset.val"
-                    type="button"
-                    class="gal-preset-chip"
-                    :class="{ active: prefs.galBoxOpacity === preset.val }"
-                    @click="prefs.galBoxOpacity = preset.val"
-                  >
-                    {{ preset.label }}
-                  </button>
-                </div>
-              </div>
             </div>
 
             <button
@@ -1600,6 +1570,59 @@ onUnmounted(() => {
               <Maximize2 v-else :size="12" aria-hidden="true" />
               <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
             </button>
+          </div>
+
+          <!-- 浮层提升到 .gal-hud-top 子级，防止手机端 .gal-hud-actions 横向滚动裁切 -->
+          <div v-if="galAudioPanelOpen && terraAudio.enabled.value" class="gal-audio-popover">
+            <p class="gal-audio-track">
+              <span>当前 BGM：</span>
+              <strong>{{ terraAudio.currentTrackLabel.value || '无配乐' }}</strong>
+            </p>
+            <label class="gal-vol-row">
+              <span>BGM {{ Math.round(terraAudio.bgmVolume.value * 100) }}%</span>
+              <input
+                v-model.number="terraAudio.bgmVolume.value"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+              />
+            </label>
+            <label class="gal-vol-row">
+              <span>音效 {{ Math.round(terraAudio.sfxVolume.value * 100) }}%</span>
+              <input
+                v-model.number="terraAudio.sfxVolume.value"
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+              />
+            </label>
+          </div>
+
+          <div v-if="galOpacityPanelOpen" class="gal-audio-popover">
+            <label class="gal-vol-row">
+              <span>框不透明 {{ prefs.galBoxOpacity }}%</span>
+              <input v-model.number="prefs.galBoxOpacity" type="range" min="0" max="100" step="2" />
+            </label>
+            <div class="gal-alpha-presets">
+              <button
+                v-for="preset in [
+                  { label: '全透', val: 0 },
+                  { label: '通透', val: 30 },
+                  { label: '轻纱', val: 60 },
+                  { label: '默认', val: 86 },
+                  { label: '实底', val: 100 },
+                ]"
+                :key="preset.val"
+                type="button"
+                class="gal-preset-chip"
+                :class="{ active: prefs.galBoxOpacity === preset.val }"
+                @click="prefs.galBoxOpacity = preset.val"
+              >
+                {{ preset.label }}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -2168,8 +2191,8 @@ onUnmounted(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: min(76vh, 720px);
-  min-height: 520px;
+  height: 100%;
+  min-height: 0;
   border-radius: var(--r-card);
   border: 1px solid var(--t-line);
   background: var(--t-bg);
@@ -2219,6 +2242,12 @@ onUnmounted(() => {
 .terra-reader.is-fullscreen.is-galgame .gal-dialog-wrap {
   width: min(1040px, calc(100% - 48px));
   margin-bottom: 24px;
+}
+
+.terra-reader.is-fullscreen.is-galgame .gal-dialog-box {
+  padding: 20px 22px 11px;
+  min-height: 140px;
+  max-height: min(44vh, 270px);
 }
 
 :global(html.has-custom-cursor .terra-reader.is-fullscreen) {
@@ -3228,6 +3257,7 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   overflow: hidden;
+  overflow: clip;
   cursor: pointer;
   user-select: none;
   display: flex;
@@ -3587,6 +3617,7 @@ onUnmounted(() => {
 .gal-dialog-wrap {
   position: relative;
   z-index: 6;
+  flex-shrink: 0;
   width: min(920px, calc(100% - 28px));
   margin: 0 auto 12px;
   transition: opacity 0.25s var(--ease-out);
@@ -3594,9 +3625,9 @@ onUnmounted(() => {
 
 .gal-dialog-box {
   position: relative;
-  padding: 20px 22px 11px;
-  min-height: 134px;
-  max-height: min(44vh, 270px);
+  padding: 16px 20px 10px;
+  min-height: 112px;
+  max-height: 196px;
   border-radius: var(--r-card);
   border: 1.5px solid
     color-mix(
@@ -3662,8 +3693,10 @@ onUnmounted(() => {
 .gal-text-area {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   padding-top: 2px;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -3835,14 +3868,132 @@ onUnmounted(() => {
 }
 
 @media (max-width: 720px) {
+  .terra-bar {
+    padding: 7px 10px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .bar-left {
+    flex-shrink: 0;
+  }
+
+  .bar-crumb {
+    display: none;
+  }
+
+  .bar-right {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bar-right::-webkit-scrollbar,
+  .gal-hud-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gal-hud-top {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gal-scene-tag {
+    padding: 3px 9px;
+    font-size: 11px;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .gal-hud-actions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 5px;
+    padding-bottom: 2px;
+  }
+
+  .gal-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .gal-audio-popover {
+    width: min(240px, calc(100% - 8px));
+    right: 0;
+    top: calc(100% + 6px);
+  }
+
+  .gal-sprite-stage {
+    padding: 64px 4px 128px;
+    gap: 2px;
+  }
+
+  .gal-sprite-slot {
+    height: min(92%, 340px);
+  }
+
+  .gal-sprite-img {
+    max-width: 78vw;
+  }
+
+  .gal-sprite-stage.is-dual .gal-sprite-img {
+    max-width: 49vw;
+  }
+
+  .gal-sprite-stage.is-trio .gal-sprite-img {
+    max-width: 34vw;
+  }
+
+  .gal-dialog-wrap {
+    width: calc(100% - 14px);
+    margin-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
   .gal-text-area.gal-layout-side {
     grid-template-columns: 1fr;
     gap: 6px;
   }
 
   .gal-dialog-box {
-    padding: 20px 15px 12px;
-    min-height: 146px;
+    padding: 15px 13px 8px;
+    min-height: 116px;
+    max-height: 210px;
+    gap: 6px;
+  }
+
+  .gal-nameplate {
+    top: -13px;
+    left: 12px;
+    padding: 2px 11px;
+    font-size: 12px;
+  }
+
+  .gal-primary-line {
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .gal-second-line {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .gal-choices-overlay {
+    width: calc(100% - 20px);
+    padding: 10px;
   }
 }
 </style>

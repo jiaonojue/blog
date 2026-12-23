@@ -846,6 +846,10 @@ watch(moyuTab, () => {
     align-items: flex-start;
   }
 
+  .stage-clip {
+    height: clamp(500px, 74dvh, 680px);
+  }
+
   .moyu-tabs {
     width: 100%;
     overflow-x: auto;
