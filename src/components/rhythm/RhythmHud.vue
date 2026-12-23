@@ -23,6 +23,7 @@ const props = defineProps<{
   bpm: number
   muted: boolean
   pureGame: boolean
+  judgment?: { text: string; kind: 'perfect' | 'good' | 'miss'; seq: number } | null
 }>()
 
 const emit = defineEmits<{
@@ -89,7 +90,17 @@ const level = () => comboLevel(props.combo)
             <b>{{ combo }}</b>
             <span class="combo-label">{{ COMBO_LABEL[level()] }}</span>
           </template>
-          <template v-else>踩在拍子上</template>
+          <template v-else>严判 · 踩准拍点</template>
+        </span>
+        <span
+          v-if="judgment"
+          :key="judgment.seq"
+          class="hud-judge"
+          :class="`is-${judgment.kind}`"
+          role="status"
+          aria-live="polite"
+        >
+          {{ judgment.text }}
         </span>
         <span class="hud-best">最高 {{ best }}</span>
         <span class="hud-bpm">{{ bpm }} BPM</span>
@@ -309,6 +320,45 @@ const level = () => comboLevel(props.combo)
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.1em;
+}
+
+.hud-judge {
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  animation: judge-pop 0.22s var(--ease-out);
+}
+
+.hud-judge.is-perfect {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
+
+.hud-judge.is-good {
+  background: color-mix(in srgb, var(--local-ink) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--local-ink) 45%, transparent);
+  color: var(--local-ink);
+}
+
+.hud-judge.is-miss {
+  background: color-mix(in srgb, var(--stamp-ink) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stamp-ink) 55%, transparent);
+  color: var(--stamp-ink);
+}
+
+@keyframes judge-pop {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .hud-best {

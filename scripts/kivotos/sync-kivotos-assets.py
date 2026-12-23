@@ -160,13 +160,20 @@ def sync_raw_audio(rel: str, urls: list[str]) -> tuple[str, int]:
     dst = POOL_ROOT / rel
     if dst.exists() and dst.stat().st_size > 0:
         return ("skip", dst.stat().st_size)
+    # 兼容之前已落盘的 .ogg 同名文件（如新 BGM 为 ogg）
+    if dst.suffix.lower() == ".mp3":
+        alt = dst.with_suffix(".ogg")
+        if alt.exists() and alt.stat().st_size > 0:
+            return ("skip", alt.stat().st_size)
     for u in urls:
         raw = fetch_cos(u)
         if raw:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            tmp = dst.with_suffix(dst.suffix + ".tmp")
+            ext = Path(urllib.parse.urlparse(u).path).suffix.lower()
+            real_dst = dst.with_suffix(ext) if ext in (".mp3", ".ogg", ".wav") else dst
+            real_dst.parent.mkdir(parents=True, exist_ok=True)
+            tmp = real_dst.with_suffix(real_dst.suffix + ".tmp")
             tmp.write_bytes(raw)
-            os.replace(tmp, dst)
+            os.replace(tmp, real_dst)
             return ("ok", len(raw))
     return ("miss", 0)
 
@@ -293,21 +300,22 @@ def main() -> None:
     sp_tasks = [(it["folder"], bool(it["spine42"])) for it in m["spines"]]
     run_batch("Spine 4.2 骨骼模型", sp_tasks, sync_spine_folder)
 
-    # 3. 音频：BGM MP3 + SFX WAV + 日配语音 MP3
+    # 3. 音频：BGM (MP3 优先，新曲自动回退 OGG) + SFX WAV + 日配语音 MP3 (兼容去掉 _gl 后缀)
     au_tasks = []
     for it in m["bgms"]:
-        au_tasks.append((it["rel"], [f"{BASE_MAIN}/{enc_url_path(it['raw'])}.mp3"]))
+        enc_b = enc_url_path(it["raw"])
+        au_tasks.append((it["rel"], [f"{BASE_MAIN}/{enc_b}.mp3", f"{BASE_MAIN}/{enc_b}.ogg"]))
     for it in m["sfx"]:
+        if it["raw"] == "999":
+            continue
         au_tasks.append((it["rel"], [f"{BASE_MAIN}/Audio/Sound/{urllib.parse.quote(it['raw'])}.wav"]))
     for it in m["voices"]:
         raw_v = it["raw"].replace("Audio/VOC_JP/", "Audio/VoiceJp/Character_voice/")
-        au_tasks.append((
-            it["rel"],
-            [
-                f"{BASE_MAIN}/{enc_url_path(raw_v)}.mp3",
-                f"{BASE_MAIN}/Audio/VoiceJp/{enc_url_path(it['raw'])}.mp3",
-            ],
-        ))
+        cands = [f"{BASE_MAIN}/{enc_url_path(raw_v)}.mp3"]
+        if raw_v.lower().endswith("_gl"):
+            cands.append(f"{BASE_MAIN}/{enc_url_path(raw_v[:-3])}.mp3")
+        cands.append(f"{BASE_MAIN}/Audio/VoiceJp/{enc_url_path(it['raw'])}.mp3")
+        au_tasks.append((it["rel"], cands))
     run_batch("BGM/音效/日配语音", au_tasks, sync_raw_audio)
 
     # 4. 按 <= 640 MB/仓自动原子分片装箱 + 生成 shards.json
@@ -329,10 +337,37 @@ def main() -> None:
     sp_repos = pack_into_shards("blog-kivotos-spine", sp_units, shard_map)
 
     au_units = []
+    ogg_bgm_rewrites: dict[str, str] = {}
     for group_key in ("bgms", "sfx", "voices"):
         for it in m[group_key]:
-            au_units.append((it["rel"], [POOL_ROOT / it["rel"]]))
+            rel_p = it["rel"]
+            fp = POOL_ROOT / rel_p
+            if not fp.exists() and rel_p.endswith(".mp3"):
+                alt_rel = rel_p[:-4] + ".ogg"
+                alt_fp = POOL_ROOT / alt_rel
+                if alt_fp.exists():
+                    ogg_bgm_rewrites[rel_p] = alt_rel
+                    rel_p = alt_rel
+                    fp = alt_fp
+            au_units.append((rel_p, [fp]))
     au_repos = pack_into_shards("blog-kivotos-audio", au_units, shard_map)
+
+    # 若部分 BGM 实际落盘为 .ogg，同步更新 blog-kivotos/tables.json 中的路径后缀
+    tables_path = KIVOTOS_DATA_ROOT / "tables.json"
+    if ogg_bgm_rewrites and tables_path.exists():
+        t_data = json.loads(tables_path.read_text(encoding="utf-8"))
+        changed = 0
+        for bid, entry in (t_data.get("bgms") or {}).items():
+            old_p = entry.get("p")
+            if old_p in ogg_bgm_rewrites:
+                entry["p"] = ogg_bgm_rewrites[old_p]
+                changed += 1
+        if changed:
+            tables_path.write_text(
+                json.dumps(t_data, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            print(f"[kivo-sync] 已同步更新 tables.json 中 {changed} 首 .ogg BGM 路径。", flush=True)
 
     all_repos = bg_repos + sp_repos + au_repos
     shards_payload = {

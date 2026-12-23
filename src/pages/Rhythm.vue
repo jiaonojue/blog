@@ -205,32 +205,83 @@ function tickBeat(beat: number): void {
 
 /** 错拍时的"顿"提示 */
 const missFlash = ref(false)
+/** 实时节奏判定反馈（传给 HUD 显示 PERFECT / GOOD / 脱拍 / 别连按） */
+const judgment = ref<{ text: string; kind: 'perfect' | 'good' | 'miss'; seq: number } | null>(null)
+let judgeTimer = 0
+let judgeSeq = 0
+
+/** 严格卡拍防连按状态：每拍仅限 1 次有效移动，脱拍或狂点会锁定当前拍并在狂点时顺延惩罚 */
+let lastActedBeat = -1
+let lockedUntilBeat = -1
+let lastMissAt = 0
+
+function resetStrictBeatGuards(): void {
+  lastActedBeat = -1
+  lockedUntilBeat = -1
+  lastMissAt = 0
+  judgment.value = null
+  window.clearTimeout(judgeTimer)
+}
+
+function showJudgment(text: string, kind: 'perfect' | 'good' | 'miss'): void {
+  judgment.value = { text, kind, seq: ++judgeSeq }
+  window.clearTimeout(judgeTimer)
+  judgeTimer = window.setTimeout(() => {
+    judgment.value = null
+  }, 560)
+}
+
+function triggerStrictMiss(reason: string, beatToLock: number): void {
+  const nowMs = performance.now()
+  const beatDuration = 60000 / Math.max(60, save.bpm)
+  // 狂点惩罚：若距上次脱拍不足 0.7 拍仍继续连按，把锁顺延到下一拍，杜绝“靠手速盲点撞拍”
+  const isMashing = nowMs - lastMissAt < beatDuration * 0.7
+  lastMissAt = nowMs
+  const lockTarget = isMashing ? beatToLock + 1 : beatToLock
+  lockedUntilBeat = Math.max(lockedUntilBeat, lockTarget)
+
+  combo.value = comboMiss(combo.value)
+  audio.miss()
+  showJudgment(isMashing ? '狂点锁定 · 停一拍' : reason, 'miss')
+  missFlash.value = true
+  window.setTimeout(() => {
+    missFlash.value = false
+  }, 180)
+}
 
 /**
- * 朝一个方向行动。
+ * 朝一个方向行动（严格卡拍判定）。
  *
- * 【为什么错拍不冻结操作，只是不计数】
- *   这是导航页不是音游。想走的时候走不了会让人以为页面坏了。
- *   规则是：踩点 = 顺滑行动 + 连击；错拍 = 也能行动，但不加连击 + 一声闷响。
+ * 只有单次按键准确落在当前拍点窗口内、且该拍尚未行动或被脱拍锁定，
+ * 才允许移动或攻击；任何脱拍、提前抢拍、重复连按都会被直接拦截并断连。
  */
 function act(dir: 'up' | 'down' | 'left' | 'right'): void {
   if (scene.value !== 'play') return
   // 击破动画期间冻结输入，否则可以边碎边跳第二次
   if (breakingId.value) return
 
-  const onBeat = clock.isOnBeat()
+  const judge = clock.judgeInput()
 
-  if (onBeat) {
-    combo.value = comboHit(combo.value)
-    audio.hit()
-  } else {
-    combo.value = comboMiss(combo.value)
-    audio.miss()
-    missFlash.value = true
-    window.setTimeout(() => {
-      missFlash.value = false
-    }, 160)
+  if (!judge.hit) {
+    const reason = judge.offsetMs < 0 ? '偏早 · 脱拍' : '偏晚 · 脱拍'
+    triggerStrictMiss(reason, judge.nearestBeat)
+    return
   }
+
+  if (judge.nearestBeat <= lastActedBeat) {
+    triggerStrictMiss('每拍一步 · 别连按', judge.nearestBeat)
+    return
+  }
+
+  if (judge.nearestBeat <= lockedUntilBeat) {
+    triggerStrictMiss('脱拍锁定 · 等下一拍', judge.nearestBeat)
+    return
+  }
+
+  lastActedBeat = judge.nearestBeat
+  combo.value = comboHit(combo.value)
+  audio.hit()
+  showJudgment(judge.quality === 'perfect' ? 'PERFECT' : 'GOOD', judge.quality)
 
   const fr = floor.value
   /*
@@ -340,6 +391,7 @@ function enterFloor(nextDef: FloorDef): void {
   audio.start(clock.toNext() / 1000)
   audio.setBpm(save.bpm)
   lastBeatSeen = 0
+  resetStrictBeatGuards()
 }
 
 /** 通关页自愿进入无尽；LAST_FLOOR 会随手写地图数量自动后移 */
@@ -381,6 +433,7 @@ function startGame(): void {
   clock.start()
   clock.setBpm(save.bpm)
   lastBeatSeen = 0
+  resetStrictBeatGuards()
 
   /*
    * 音频必须在用户手势里初始化，所以放在这里（不是 onMounted）。
@@ -434,6 +487,7 @@ function resumeGame(): void {
   clock.resume()
   audio.resume(clock.toNext() / 1000)
   lastBeatSeen = clock.snapshot().beat
+  resetStrictBeatGuards()
 }
 
 /** 关闭首次规则 */
@@ -445,6 +499,7 @@ function dismissIntro(): void {
   clock.resume()
   audio.resume(clock.toNext() / 1000)
   lastBeatSeen = clock.snapshot().beat
+  resetStrictBeatGuards()
 }
 
 /** 离开地牢：回首页 */
@@ -468,6 +523,7 @@ function restart(): void {
   audio.start(clock.toNext() / 1000)
   audio.setBpm(save.bpm)
   lastBeatSeen = 0
+  resetStrictBeatGuards()
   persist()
 }
 
@@ -493,8 +549,9 @@ function onKeydown(e: KeyboardEvent): void {
   const dir = dirFromKey(e.key)
   if (!dir) return
 
-  // 方向键在页面上会滚动，必须吃掉
+  // 方向键在页面上会滚动，必须吃掉；同时屏蔽长按自动连发，严判只接受独立敲击
   e.preventDefault()
+  if (e.repeat) return
 
   if (scene.value !== 'play') return
   act(dir)
@@ -529,6 +586,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   cancelAnimationFrame(rafId)
+  window.clearTimeout(judgeTimer)
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('resize', checkDesktop)
   clock.destroy()
@@ -627,8 +685,10 @@ const beatWindow = BEAT_WINDOW_MS
             <p class="intro-kicker">怎么玩</p>
             <ol class="intro-list">
               <li>
-                <b>跟着节拍走。</b>
-                节拍窗口 ±{{ beatWindow }}ms。踩准了行动更顺、连击增长；错拍也能走，只是没有连击。
+                <b>严格踩在节拍上走。</b>
+                节拍严判窗口 ±{{
+                  beatWindow
+                }}ms，且每拍仅限一步。只有踩准拍点才会移动或攻击；脱拍或狂点会被直接拦截并断连。
               </li>
               <li>
                 <b>撞上去就是攻击。</b>
@@ -665,6 +725,7 @@ const beatWindow = BEAT_WINDOW_MS
           :bpm="save.bpm"
           :muted="save.muted"
           :pure-game="save.pureGame"
+          :judgment="judgment"
           @toggle-form="setForm(form === 'illust' ? 'pixel' : 'illust')"
           @toggle-mute="toggleMute"
           @toggle-pure="togglePureGame"

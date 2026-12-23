@@ -29,6 +29,18 @@ export function beatMs(bpm: number): number {
   return 60000 / bpm
 }
 
+/** 严格节拍判定结果 */
+export interface BeatJudgment {
+  /** 是否踩在有效拍点窗口内 */
+  hit: boolean
+  /** 距离最近的拍号（用于「每拍限动一次」防连按锁） */
+  nearestBeat: number
+  /** 相对最近拍点的偏差毫秒（负数偏早，正数偏晚） */
+  offsetMs: number
+  /** 判定等级 */
+  quality: 'perfect' | 'good' | 'miss'
+}
+
 /**
  * 节拍时钟。
  *
@@ -36,7 +48,8 @@ export function beatMs(bpm: number): number {
  *   const clock = createBeatClock(120)
  *   clock.start()
  *   clock.now()        // 当前拍与进度
- *   clock.hit()        // 这次输入踩点了吗
+ *   clock.isOnBeat()   // 这次输入踩点了吗
+ *   clock.judgeInput() // 严格卡拍判定（含拍号与偏差）
  *   clock.pause()      // Esc 冻结
  *   clock.resume()
  */
@@ -53,6 +66,8 @@ export interface BeatClock {
   snapshot(): BeatSnapshot
   /** 这次输入是否落在节拍窗口内 */
   isOnBeat(): boolean
+  /** 严格判定当前输入：返回是否命中、最近拍号、毫秒偏差与评级 */
+  judgeInput(): BeatJudgment
   /** 距离下一拍还有多少毫秒（用来给 UI 做倒计时条） */
   toNext(): number
   /** 改 BPM：保持当前拍号，从下一拍起用新速度 */
@@ -126,8 +141,30 @@ export function createBeatClock(bpm: number = DEFAULT_BPM): BeatClock {
       const ms = beatMs(currentBpm)
       const total = walked()
       const inBeat = total - Math.floor(total / ms) * ms
-      // 落在拍点前后 BEAT_WINDOW_MS 之内都算踩上
-      return inBeat <= BEAT_WINDOW_MS || ms - inBeat <= BEAT_WINDOW_MS
+      const strictWin = Math.min(BEAT_WINDOW_MS, Math.round(ms * 0.24))
+      return inBeat <= strictWin || ms - inBeat <= strictWin
+    },
+
+    judgeInput(): BeatJudgment {
+      if (!started || paused) {
+        return { hit: false, nearestBeat: -1, offsetMs: 0, quality: 'miss' }
+      }
+      const ms = beatMs(currentBpm)
+      const total = walked()
+      const beatFloat = total / ms
+      const nearestBeat = Math.round(beatFloat)
+      const offsetMs = Math.round((beatFloat - nearestBeat) * ms)
+      const absErr = Math.abs(offsetMs)
+      // 严判窗口：不超过 ±120ms 且不超过单拍时长的 24%（150 BPM 时约 ±96ms），杜绝相邻拍窗口重叠
+      const strictWin = Math.min(BEAT_WINDOW_MS, Math.round(ms * 0.24))
+      const perfectWin = Math.min(55, Math.round(strictWin * 0.48))
+      if (absErr <= perfectWin) {
+        return { hit: true, nearestBeat, offsetMs, quality: 'perfect' }
+      }
+      if (absErr <= strictWin) {
+        return { hit: true, nearestBeat, offsetMs, quality: 'good' }
+      }
+      return { hit: false, nearestBeat, offsetMs, quality: 'miss' }
     },
 
     toNext() {

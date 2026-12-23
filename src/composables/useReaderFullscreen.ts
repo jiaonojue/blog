@@ -20,6 +20,7 @@ export function useReaderFullscreen(
   options?: { portrait?: boolean },
 ) {
   const isFullscreen = ref(false)
+  let fallbackActive = false
   let orientationLocked = false
   let unmounted = false
 
@@ -38,8 +39,18 @@ export function useReaderFullscreen(
 
   function syncFullscreen() {
     if (typeof document === 'undefined') return
-    isFullscreen.value = document.fullscreenElement === readerEl.value
+    const nativeActive = document.fullscreenElement === readerEl.value
+    if (nativeActive) fallbackActive = false
+    isFullscreen.value = nativeActive || fallbackActive
     if (!isFullscreen.value) unlockPortrait()
+  }
+
+  function onFallbackEsc(e: KeyboardEvent) {
+    if (fallbackActive && e.key === 'Escape') {
+      e.preventDefault()
+      fallbackActive = false
+      syncFullscreen()
+    }
   }
 
   async function lockPortrait() {
@@ -62,7 +73,13 @@ export function useReaderFullscreen(
   }
 
   async function exitFullscreen() {
-    if (typeof document === 'undefined' || document.fullscreenElement !== readerEl.value) return
+    if (typeof document === 'undefined') return
+    if (fallbackActive) {
+      fallbackActive = false
+      syncFullscreen()
+      return
+    }
+    if (document.fullscreenElement !== readerEl.value) return
     try {
       await document.exitFullscreen()
       syncFullscreen()
@@ -73,34 +90,51 @@ export function useReaderFullscreen(
 
   async function toggleFullscreen() {
     if (typeof document === 'undefined') return
-    if (document.fullscreenElement === readerEl.value) {
+    if (fallbackActive || document.fullscreenElement === readerEl.value) {
       await exitFullscreen()
       return
     }
 
     const el = readerEl.value
-    if (!el || typeof el.requestFullscreen !== 'function') return
-    try {
-      await el.requestFullscreen()
-    } catch {
-      /* 浏览器拒了（权限、嵌入限制）就当没按 */
+    if (!el) return
+
+    let nativeOk = false
+    if (typeof el.requestFullscreen === 'function') {
+      try {
+        await Promise.race([
+          el.requestFullscreen(),
+          new Promise<never>((_, reject) =>
+            window.setTimeout(() => reject(new Error('fullscreen-timeout')), 350),
+          ),
+        ])
+        nativeOk = document.fullscreenElement === el
+      } catch {
+        nativeOk = false
+      }
+    }
+
+    if (nativeOk) {
+      syncFullscreen()
+      if (options?.portrait !== false) void lockPortrait()
       return
     }
 
-    /* 只有标准全屏真的落到本组件上，才尝试锁定方向 */
-    if (document.fullscreenElement !== el) return
+    /* 原生 Fullscreen API 不可用或被拒（如 iOS Safari / 嵌入 WebView）时，自动降级为 CSS 视口全屏 */
+    fallbackActive = true
     syncFullscreen()
-    if (options?.portrait !== false) void lockPortrait()
   }
 
   onMounted(() => {
     document.addEventListener('fullscreenchange', syncFullscreen)
+    window.addEventListener('keydown', onFallbackEsc)
     syncFullscreen()
   })
 
   onUnmounted(() => {
     unmounted = true
+    fallbackActive = false
     document.removeEventListener('fullscreenchange', syncFullscreen)
+    window.removeEventListener('keydown', onFallbackEsc)
     unlockPortrait()
   })
 

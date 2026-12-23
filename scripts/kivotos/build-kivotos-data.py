@@ -278,7 +278,7 @@ def compile_episode_script(
             cur_bgm = bgm_id
             if bgm_id != 999 and str(bgm_id) in bgms_by_id:
                 used_bgms.add(bgm_id)
-        if sound:
+        if sound and sound != "999":
             pending_se = sound
             used_sfx.add(sound)
         if popup:

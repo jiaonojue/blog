@@ -1130,12 +1130,121 @@ function toggleGalAudio(): void {
 function toggleGalAudioPanel(): void {
   galAudioPanelOpen.value = !galAudioPanelOpen.value
   if (galAudioPanelOpen.value) galOpacityPanelOpen.value = false
+  wakeFsHud()
 }
 
 function toggleGalOpacityPanel(): void {
   galOpacityPanelOpen.value = !galOpacityPanelOpen.value
   if (galOpacityPanelOpen.value) galAudioPanelOpen.value = false
+  wakeFsHud()
 }
+
+/* ── 全屏模式下顶/底栏小组件 2 秒无操作自动隐退 ── */
+const fsHudVisible = ref(true)
+const fsHudHovered = ref(false)
+let fsHudTimer = 0
+let lastFsPointerX = -1
+let lastFsPointerY = -1
+
+const fsHudPinned = computed(
+  () =>
+    galAudioPanelOpen.value ||
+    galOpacityPanelOpen.value ||
+    galLogOpen.value ||
+    catalogOpen.value ||
+    bookmarksOpen.value,
+)
+
+function clearFsHudTimer(): void {
+  if (fsHudTimer) {
+    window.clearTimeout(fsHudTimer)
+    fsHudTimer = 0
+  }
+}
+
+function scheduleFsHudHide(): void {
+  clearFsHudTimer()
+  if (!isFullscreen.value) {
+    fsHudVisible.value = true
+    return
+  }
+  if (fsHudPinned.value || fsHudHovered.value) {
+    fsHudVisible.value = true
+    return
+  }
+  fsHudTimer = window.setTimeout(() => {
+    fsHudTimer = 0
+    if (isFullscreen.value && !fsHudPinned.value && !fsHudHovered.value) {
+      fsHudVisible.value = false
+    }
+  }, 2000)
+}
+
+function wakeFsHud(): void {
+  if (!isFullscreen.value) return
+  fsHudVisible.value = true
+  scheduleFsHudHide()
+}
+
+function onFsHudHover(entering: boolean): void {
+  fsHudHovered.value = entering
+  if (!isFullscreen.value) return
+  if (entering) {
+    clearFsHudTimer()
+    fsHudVisible.value = true
+  } else {
+    scheduleFsHudHide()
+  }
+}
+
+function onFsStagePointerMove(e: PointerEvent): void {
+  if (!isFullscreen.value || e.pointerType !== 'mouse') return
+  const dx = Math.abs(e.clientX - lastFsPointerX)
+  const dy = Math.abs(e.clientY - lastFsPointerY)
+  if (lastFsPointerX >= 0 && dx < 4 && dy < 4) return
+  lastFsPointerX = e.clientX
+  lastFsPointerY = e.clientY
+  wakeFsHud()
+}
+
+function onGalStageClick(e: MouseEvent): void {
+  if (isFullscreen.value && !fsHudVisible.value && !galHideUi.value) {
+    const el = e.currentTarget as HTMLElement | null
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      const ratioY = (e.clientY - rect.top) / Math.max(1, rect.height)
+      // 全屏隐藏态下轻触顶缘 16% 或底缘 12% 唤醒工具栏，点画面中下部正常推台词不挡脸
+      if (ratioY <= 0.16 || ratioY >= 0.88) {
+        wakeFsHud()
+        return
+      }
+    }
+  }
+  galNext()
+}
+
+watch(isFullscreen, (fs) => {
+  fsHudHovered.value = false
+  lastFsPointerX = -1
+  lastFsPointerY = -1
+  if (fs) {
+    fsHudVisible.value = true
+    scheduleFsHudHide()
+  } else {
+    clearFsHudTimer()
+    fsHudVisible.value = true
+  }
+})
+
+watch(fsHudPinned, (pinned) => {
+  if (!isFullscreen.value) return
+  if (pinned) {
+    clearFsHudTimer()
+    fsHudVisible.value = true
+  } else {
+    scheduleFsHudHide()
+  }
+})
 
 watch(pendingTerraTarget, (target) => {
   if (!target || !index.value) return
@@ -1171,6 +1280,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   clearGalTimers()
+  clearFsHudTimer()
   terraAudio.stopAll(0)
   window.removeEventListener('keydown', onKeydown)
 })
@@ -1393,7 +1503,8 @@ onUnmounted(() => {
       v-if="prefs.viewMode === 'galgame'"
       class="gal-stage"
       :class="{ 'is-ui-hidden': galHideUi }"
-      @click="galNext()"
+      @click="onGalStageClick"
+      @pointermove="onFsStagePointerMove"
     >
       <p v-if="loadingIndex" class="terra-state">正在调阅明日方舟双语档案索引……</p>
       <p v-else-if="indexError" class="terra-state is-err">{{ indexError }}</p>
@@ -1445,8 +1556,24 @@ onUnmounted(() => {
           </TransitionGroup>
         </div>
 
-        <!-- 顶部极简浮层信息条 -->
-        <div class="gal-hud-top" @click.stop>
+        <!-- 全屏隐藏态顶部极淡唤醒手柄（移动端/触摸屏可点顶部唤出） -->
+        <button
+          v-if="isFullscreen && !fsHudVisible && !galHideUi"
+          type="button"
+          class="fs-wake-pill"
+          aria-label="展开全屏控制栏"
+          @click.stop="wakeFsHud"
+        />
+
+        <!-- 顶部极简浮层信息条（全屏无操作 2 秒后自动隐退） -->
+        <div
+          class="gal-hud-top"
+          :class="{ 'is-fs-hidden': isFullscreen && !fsHudVisible }"
+          @click.stop="wakeFsHud"
+          @pointerdown="wakeFsHud"
+          @mouseenter="onFsHudHover(true)"
+          @mouseleave="onFsHudHover(false)"
+        >
           <div class="gal-scene-tag">
             <span class="gal-vol">{{ activeBook.titleZh }}</span>
             <span>·</span>
@@ -1968,8 +2095,14 @@ onUnmounted(() => {
       </article>
     </div>
 
-    <!-- ══ 底部细条状态栏 ══ -->
-    <footer class="terra-foot">
+    <!-- ══ 底部细条状态栏（全屏无操作 2 秒后自动隐退） ══ -->
+    <footer
+      class="terra-foot"
+      :class="{ 'is-fs-hidden': isFullscreen && !fsHudVisible }"
+      @pointerdown="wakeFsHud"
+      @mouseenter="onFsHudHover(true)"
+      @mouseleave="onFsHudHover(false)"
+    >
       <div class="foot-progress">
         <span class="pct-num">{{ scrollPct }}%</span>
         <div class="pct-track">
@@ -2220,10 +2353,14 @@ onUnmounted(() => {
 }
 
 .terra-reader.is-fullscreen {
-  height: 100dvh;
+  height: 100%;
   max-height: none;
   border-radius: 0;
   border: none;
+}
+
+.terra-reader:fullscreen {
+  height: 100dvh;
 }
 
 .terra-reader.is-fullscreen.is-galgame .terra-bar,
@@ -2248,6 +2385,61 @@ onUnmounted(() => {
   padding: 20px 22px 11px;
   min-height: 140px;
   max-height: min(44vh, 270px);
+}
+
+.terra-reader.is-fullscreen.is-galgame .gal-hud-top {
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease;
+}
+
+.terra-reader.is-fullscreen.is-galgame .gal-hud-top.is-fs-hidden {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+}
+
+.terra-reader.is-fullscreen.is-galgame .terra-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 26;
+  background: color-mix(in srgb, var(--t-surface) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease;
+}
+
+.terra-reader.is-fullscreen.is-galgame .terra-foot.is-fs-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+.fs-wake-pill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: 44px;
+  height: 5px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent-ink) 32%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    width 0.2s ease;
+}
+
+.fs-wake-pill:hover {
+  width: 60px;
+  background: color-mix(in srgb, var(--t-accent) 75%, transparent);
 }
 
 :global(html.has-custom-cursor .terra-reader.is-fullscreen) {

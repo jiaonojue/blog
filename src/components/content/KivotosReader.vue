@@ -556,6 +556,108 @@ function onKeydown(e: KeyboardEvent): void {
   }
 }
 
+/* ── 全屏模式下顶栏小组件 2 秒无操作自动隐退 ── */
+const fsHudVisible = ref(true)
+const fsHudHovered = ref(false)
+let fsHudTimer = 0
+let lastFsPointerX = -1
+let lastFsPointerY = -1
+
+const fsHudPinned = computed(
+  () => audioPanelOpen.value || opacityPanelOpen.value || logOpen.value || catalogOpen.value,
+)
+
+function clearFsHudTimer(): void {
+  if (fsHudTimer) {
+    window.clearTimeout(fsHudTimer)
+    fsHudTimer = 0
+  }
+}
+
+function scheduleFsHudHide(): void {
+  clearFsHudTimer()
+  if (!isFullscreen.value) {
+    fsHudVisible.value = true
+    return
+  }
+  if (fsHudPinned.value || fsHudHovered.value) {
+    fsHudVisible.value = true
+    return
+  }
+  fsHudTimer = window.setTimeout(() => {
+    fsHudTimer = 0
+    if (isFullscreen.value && !fsHudPinned.value && !fsHudHovered.value) {
+      fsHudVisible.value = false
+    }
+  }, 2000)
+}
+
+function wakeFsHud(): void {
+  if (!isFullscreen.value) return
+  fsHudVisible.value = true
+  scheduleFsHudHide()
+}
+
+function onFsHudHover(entering: boolean): void {
+  fsHudHovered.value = entering
+  if (!isFullscreen.value) return
+  if (entering) {
+    clearFsHudTimer()
+    fsHudVisible.value = true
+  } else {
+    scheduleFsHudHide()
+  }
+}
+
+function onFsStagePointerMove(e: PointerEvent): void {
+  if (!isFullscreen.value || e.pointerType !== 'mouse') return
+  const dx = Math.abs(e.clientX - lastFsPointerX)
+  const dy = Math.abs(e.clientY - lastFsPointerY)
+  if (lastFsPointerX >= 0 && dx < 4 && dy < 4) return
+  lastFsPointerX = e.clientX
+  lastFsPointerY = e.clientY
+  wakeFsHud()
+}
+
+function onKivoStageClick(e: MouseEvent): void {
+  if (isFullscreen.value && !fsHudVisible.value && !hideUi.value) {
+    const el = e.currentTarget as HTMLElement | null
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      const ratioY = (e.clientY - rect.top) / Math.max(1, rect.height)
+      // 全屏隐藏态下轻触顶缘 16% 唤醒工具栏，点画面中下部正常推台词不挡脸
+      if (ratioY <= 0.16) {
+        wakeFsHud()
+        return
+      }
+    }
+  }
+  nextStep()
+}
+
+watch(isFullscreen, (fs) => {
+  fsHudHovered.value = false
+  lastFsPointerX = -1
+  lastFsPointerY = -1
+  if (fs) {
+    fsHudVisible.value = true
+    scheduleFsHudHide()
+  } else {
+    clearFsHudTimer()
+    fsHudVisible.value = true
+  }
+})
+
+watch(fsHudPinned, (pinned) => {
+  if (!isFullscreen.value) return
+  if (pinned) {
+    clearFsHudTimer()
+    fsHudVisible.value = true
+  } else {
+    scheduleFsHudHide()
+  }
+})
+
 onMounted(async () => {
   loadLocal()
   updateMobileFlag()
@@ -584,6 +686,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   clearTimers()
+  clearFsHudTimer()
   audio.stopAll(0)
   window.removeEventListener('resize', updateMobileFlag)
   window.removeEventListener('keydown', onKeydown)
@@ -658,7 +761,12 @@ onUnmounted(() => {
     </header>
 
     <!-- 剧场主舞台 -->
-    <div class="kivo-stage" :class="{ 'is-ui-hidden': hideUi }" @click="nextStep()">
+    <div
+      class="kivo-stage"
+      :class="{ 'is-ui-hidden': hideUi, 'is-fs-hud-hidden': isFullscreen && !fsHudVisible }"
+      @click="onKivoStageClick"
+      @pointermove="onFsStagePointerMove"
+    >
       <p v-if="loadingIndex" class="kivo-state">正在调阅基沃托斯全剧情档案……</p>
       <p v-else-if="indexError" class="kivo-state is-err">{{ indexError }}</p>
       <p v-else-if="loadingStory" class="kivo-state">正在切入夏莱剧场……</p>
@@ -678,8 +786,24 @@ onUnmounted(() => {
           :is-fullscreen="isFullscreen"
         />
 
-        <!-- 顶部浮层 HUD -->
-        <div class="kivo-hud-top" @click.stop>
+        <!-- 全屏隐藏态顶部极淡唤醒手柄（移动端/触摸屏可点顶部唤出） -->
+        <button
+          v-if="isFullscreen && !fsHudVisible && !hideUi"
+          type="button"
+          class="fs-wake-pill"
+          aria-label="展开全屏控制栏"
+          @click.stop="wakeFsHud"
+        />
+
+        <!-- 顶部浮层 HUD（全屏无操作 2 秒后自动隐退） -->
+        <div
+          class="kivo-hud-top"
+          :class="{ 'is-fs-hidden': isFullscreen && !fsHudVisible }"
+          @click.stop="wakeFsHud"
+          @pointerdown="wakeFsHud"
+          @mouseenter="onFsHudHover(true)"
+          @mouseleave="onFsHudHover(false)"
+        >
           <div class="kivo-scene-tag">
             <Sparkles :size="11" class="kivo-tag-icon" aria-hidden="true" />
             <span class="kivo-vol">{{ activeGroup.titleZh }}</span>
@@ -1163,10 +1287,14 @@ onUnmounted(() => {
 }
 
 .kivotos-reader.is-fullscreen {
-  height: 100dvh;
+  height: 100%;
   max-height: none;
   border-radius: 0;
   border: none;
+}
+
+.kivotos-reader:fullscreen {
+  height: 100dvh;
 }
 
 .kivotos-reader.is-fullscreen .kivo-bar {
@@ -1182,6 +1310,49 @@ onUnmounted(() => {
   padding: 20px 22px 11px;
   min-height: 138px;
   max-height: min(44vh, 270px);
+}
+
+.kivotos-reader.is-fullscreen .kivo-hud-top {
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s ease;
+}
+
+.kivotos-reader.is-fullscreen .kivo-hud-top.is-fs-hidden {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+}
+
+.kivotos-reader.is-fullscreen .kivo-stage.is-fs-hud-hidden .kivo-place-banner {
+  top: 14px;
+}
+
+.kivotos-reader.is-fullscreen .kivo-place-banner {
+  transition: top 0.32s ease;
+}
+
+.fs-wake-pill {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: 44px;
+  height: 5px;
+  padding: 0;
+  border: none;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent-ink) 32%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    width 0.2s ease;
+}
+
+.fs-wake-pill:hover {
+  width: 60px;
+  background: color-mix(in srgb, var(--t-accent) 75%, transparent);
 }
 
 :global(html.has-custom-cursor .kivotos-reader.is-fullscreen) {
