@@ -47,7 +47,7 @@ export const site = {
    */
   dataRepo: {
     enabled: true,
-    url: 'https://jiaonojue.github.io/blog-data',
+    url: 'https://jiaonojue-assets.github.io/blog-data',
   },
 
   /**
@@ -62,8 +62,8 @@ export const site = {
   bmsAudio: {
     enabled: true,
     shards: {
-      a: 'https://jiaonojue.github.io/blog-audio-a/audio',
-      b: 'https://jiaonojue.github.io/blog-audio-b/audio',
+      a: 'https://jiaonojue-assets.github.io/blog-audio-a/audio',
+      b: 'https://jiaonojue-assets.github.io/blog-audio-b/audio',
     },
   },
 
@@ -73,7 +73,7 @@ export const site = {
    */
   terra: {
     enabled: true,
-    url: 'https://jiaonojue.github.io/blog-terra',
+    url: 'https://jiaonojue-assets.github.io/blog-terra',
   },
 
   /**

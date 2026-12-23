@@ -21,13 +21,17 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clapperboard,
   Copy,
   Eye,
   EyeOff,
+  History,
   Image as ImageIcon,
   List,
   Maximize2,
   Minimize2,
+  Pause,
+  Play,
   Search,
   Settings2,
   Trash2,
@@ -43,15 +47,19 @@ import {
   type TerraCategory,
   type TerraChapter,
   type TerraIndexPayload,
+  type TerraItem,
   type TerraLineItem,
 } from '@/composables/useTerraLibrary'
 import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
+import { motionEnabled } from '@/composables/useSettings'
 
+type ViewMode = 'doc' | 'galgame'
 type LayoutMode = 'zh-ja' | 'ja-zh' | 'side' | 'zh' | 'ja'
 type PaperTheme = 'site' | 'paper' | 'terminal'
 type FontChoice = 'body' | 'serif' | 'mono'
 
 interface TerraPrefs {
+  viewMode: ViewMode
   layout: LayoutMode
   sidePrimary: 'zh' | 'ja'
   hideSecond: boolean
@@ -104,6 +112,7 @@ const CAT_TABS: readonly { key: TerraCategory; label: string }[] = [
 ]
 
 const prefs = reactive<TerraPrefs>({
+  viewMode: 'doc',
   layout: 'zh-ja',
   sidePrimary: 'zh',
   hideSecond: false,
@@ -133,6 +142,16 @@ const catalogOpen = ref(false)
 const settingsOpen = ref(false)
 const bookmarksOpen = ref(false)
 const lightboxSrc = ref('')
+
+/* ── Galgame 剧场模式状态 ─────────────────────────────────── */
+const galIndex = ref(0)
+const galHideUi = ref(false)
+const galAuto = ref(false)
+const galLogOpen = ref(false)
+const galSecondShown = ref(false)
+const galTypedLen = ref(9999)
+let galTypeTimer = 0
+let galAutoTimer = 0
 
 const catalogCat = ref<TerraCategory>('main')
 const catalogQuery = ref('')
@@ -250,14 +269,27 @@ async function openBookChapter(
       if (found >= 0) cIdx = found
     }
     activeChapterIdx.value = cIdx
+    galIndex.value = 0
+    galHideUi.value = false
+    galLogOpen.value = false
+    stopGalAuto()
     revealedLines.value = new Set()
     catalogOpen.value = false
     bookmarksOpen.value = false
     const chap = book.chapters[cIdx]
-    if (chap) saveProgress(book, chap)
+    if (chap) {
+      saveProgress(book, chap)
+      if (scrollToLineId) {
+        const lineIdx = chap.items.findIndex((it) => it.t === 'l' && it.id === scrollToLineId)
+        if (lineIdx >= 0) galIndex.value = lineIdx
+      }
+    }
 
     await nextTick()
-    if (scrollToLineId) {
+    if (prefs.viewMode === 'galgame') {
+      startGalTypewriter()
+      syncGalProgress()
+    } else if (scrollToLineId) {
       jumpToLine(scrollToLineId)
     } else if (scrollEl.value) {
       scrollEl.value.scrollTop = 0
@@ -276,11 +308,18 @@ function stepChapter(delta: number): void {
   const next = activeChapterIdx.value + delta
   if (next < 0 || next >= book.chapters.length) return
   activeChapterIdx.value = next
+  galIndex.value = 0
+  galHideUi.value = false
+  galLogOpen.value = false
+  stopGalAuto()
   revealedLines.value = new Set()
   const chap = book.chapters[next]
   if (chap) saveProgress(book, chap)
   void nextTick(() => {
-    if (scrollEl.value) {
+    if (prefs.viewMode === 'galgame') {
+      startGalTypewriter()
+      syncGalProgress()
+    } else if (scrollEl.value) {
       scrollEl.value.scrollTop = 0
       scrollPct.value = 0
     }
@@ -475,12 +514,269 @@ const contentStyle = computed(() => ({
         : 'var(--font-body)',
 }))
 
+/* ── Galgame 剧场引擎：背景插画追溯、逐字打字机、Auto 与回退 ── */
+
+const galItems = computed<TerraItem[]>(() => activeChapter.value?.items ?? [])
+
+const galCurrent = computed<TerraItem | null>(() => galItems.value[galIndex.value] ?? null)
+
+const galCurrentLine = computed<TerraLineItem | null>(() =>
+  galCurrent.value && galCurrent.value.t === 'l' ? galCurrent.value : null,
+)
+
+/** 当前场景背景图：从当前句往前找最近的一张插画；若尚无插画则用卷封面打底 */
+const galBackdrop = computed<{ src: string; isCover: boolean }>(() => {
+  const items = galItems.value
+  for (let i = Math.min(galIndex.value, items.length - 1); i >= 0; i--) {
+    const it = items[i]
+    if (it && it.t === 'l' && it.img) {
+      return { src: terraAssetUrl(`img/${it.img}`), isCover: false }
+    }
+  }
+  if (activeBook.value?.cover) {
+    return { src: terraAssetUrl(activeBook.value.cover), isCover: true }
+  }
+  return { src: '', isCover: true }
+})
+
+/** 当前发言人（若当前句为 repeat 连续发言，自动沿用上一位发言人名牌，符合 VN 习惯） */
+const galSpeakers = computed<{ main: string; sub: string }>(() => {
+  const cur = galCurrentLine.value
+  if (!cur) return { main: '', sub: '' }
+  const directMain = primarySpeaker(cur)
+  if (directMain) {
+    return { main: directMain, sub: secondSpeaker(cur) }
+  }
+  if (cur.r) {
+    const items = galItems.value
+    for (let i = galIndex.value - 1; i >= 0; i--) {
+      const prev = items[i]
+      if (!prev || prev.t !== 'l') break
+      const pm = primarySpeaker(prev)
+      if (pm) return { main: pm, sub: secondSpeaker(prev) }
+      if (!prev.r) break
+    }
+  }
+  return { main: '', sub: '' }
+})
+
+const galPrimaryFull = computed(() =>
+  galCurrentLine.value ? primaryWords(galCurrentLine.value) : '',
+)
+const galSecondFull = computed(() =>
+  galCurrentLine.value ? secondWords(galCurrentLine.value) : '',
+)
+
+const galPrimaryShown = computed(() => {
+  const full = galPrimaryFull.value
+  if (galTypedLen.value >= full.length) return full
+  return full.slice(0, galTypedLen.value)
+})
+
+const galIsTyping = computed(
+  () => Boolean(galCurrentLine.value) && galTypedLen.value < galPrimaryFull.value.length,
+)
+
+const galAtEnd = computed(
+  () => galItems.value.length > 0 && galIndex.value >= galItems.value.length - 1,
+)
+
+const galLogEntries = computed(() =>
+  galItems.value
+    .slice(0, galIndex.value + 1)
+    .map((item, idx) => ({ item, idx }))
+    .filter((x): x is { item: TerraLineItem; idx: number } => x.item.t === 'l'),
+)
+
+function clearGalTimers(): void {
+  window.clearInterval(galTypeTimer)
+  window.clearTimeout(galAutoTimer)
+  galTypeTimer = 0
+  galAutoTimer = 0
+}
+
+function stopGalAuto(): void {
+  galAuto.value = false
+  window.clearTimeout(galAutoTimer)
+  galAutoTimer = 0
+}
+
+function syncGalProgress(): void {
+  const total = galItems.value.length
+  scrollPct.value =
+    total <= 1 ? 100 : Math.min(100, Math.round((galIndex.value / (total - 1)) * 100))
+}
+
+function scheduleGalAuto(): void {
+  window.clearTimeout(galAutoTimer)
+  if (!galAuto.value || prefs.viewMode !== 'galgame') return
+  if (galCurrent.value?.t === 'o' || galAtEnd.value) {
+    galAuto.value = false
+    return
+  }
+  const charCount = galPrimaryFull.value.length
+  const waitMs = Math.max(2000, Math.min(5200, 1400 + charCount * 55))
+  galAutoTimer = window.setTimeout(() => {
+    if (!galAuto.value) return
+    galNext(true)
+  }, waitMs)
+}
+
+function startGalTypewriter(): void {
+  clearGalTimers()
+  galSecondShown.value = !prefs.hideSecond
+  const full = galPrimaryFull.value
+  if (!motionEnabled.value || !full || galCurrent.value?.t !== 'l') {
+    galTypedLen.value = 9999
+    if (galAuto.value) scheduleGalAuto()
+    return
+  }
+  galTypedLen.value = 0
+  galTypeTimer = window.setInterval(() => {
+    galTypedLen.value += 2
+    if (galTypedLen.value >= full.length) {
+      galTypedLen.value = full.length
+      window.clearInterval(galTypeTimer)
+      galTypeTimer = 0
+      if (galAuto.value) scheduleGalAuto()
+    }
+  }, 24)
+}
+
+function galGoto(nextIdx: number): void {
+  if (!galItems.value.length) return
+  galIndex.value = Math.max(0, Math.min(galItems.value.length - 1, nextIdx))
+  galLogOpen.value = false
+  syncGalProgress()
+  startGalTypewriter()
+}
+
+function galNext(fromAuto = false): void {
+  if (galHideUi.value) {
+    galHideUi.value = false
+    return
+  }
+  if (!galItems.value.length) return
+  if (galCurrent.value?.t === 'o') return
+  // 正在打字时点一下先瞬间出全句
+  if (galIsTyping.value && !fromAuto) {
+    galTypedLen.value = galPrimaryFull.value.length
+    window.clearInterval(galTypeTimer)
+    galTypeTimer = 0
+    if (galAuto.value) scheduleGalAuto()
+    return
+  }
+  // 隐藏译文模式下：如果还没展开译文，点一下先看译文，再点才进下一句
+  if (
+    !fromAuto &&
+    isBilingual.value &&
+    prefs.hideSecond &&
+    galSecondFull.value &&
+    !galSecondShown.value
+  ) {
+    galSecondShown.value = true
+    return
+  }
+  if (galIndex.value < galItems.value.length - 1) {
+    galGoto(galIndex.value + 1)
+  } else if (activeBook.value && activeChapterIdx.value < activeBook.value.chapters.length - 1) {
+    stepChapter(1)
+  } else {
+    stopGalAuto()
+  }
+}
+
+function galPrev(): void {
+  stopGalAuto()
+  if (galIndex.value > 0) galGoto(galIndex.value - 1)
+}
+
+function galChooseOption(targetLineId?: string): void {
+  if (targetLineId) {
+    const idx = galItems.value.findIndex((it) => it.t === 'l' && it.id === targetLineId)
+    if (idx >= 0) {
+      galGoto(idx)
+      return
+    }
+  }
+  if (galIndex.value < galItems.value.length - 1) galGoto(galIndex.value + 1)
+}
+
+function toggleGalAuto(): void {
+  galAuto.value = !galAuto.value
+  if (galAuto.value && !galIsTyping.value) scheduleGalAuto()
+  else if (!galAuto.value) stopGalAuto()
+}
+
+function enterGalgameAt(idx?: number): void {
+  prefs.viewMode = 'galgame'
+  galHideUi.value = false
+  if (typeof idx === 'number') galIndex.value = idx
+  syncGalProgress()
+  startGalTypewriter()
+}
+
+function setViewMode(mode: ViewMode): void {
+  if (prefs.viewMode === mode) return
+  prefs.viewMode = mode
+  if (mode === 'galgame') {
+    galHideUi.value = false
+    syncGalProgress()
+    startGalTypewriter()
+  } else {
+    stopGalAuto()
+    clearGalTimers()
+    void nextTick(() => onReaderScroll())
+  }
+}
+
+watch(
+  () => prefs.hideSecond,
+  (hidden) => {
+    if (prefs.viewMode === 'galgame') galSecondShown.value = !hidden
+  },
+)
+
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     if (lightboxSrc.value) lightboxSrc.value = ''
+    else if (galLogOpen.value) galLogOpen.value = false
+    else if (galHideUi.value) galHideUi.value = false
     else if (catalogOpen.value) catalogOpen.value = false
     else if (settingsOpen.value) settingsOpen.value = false
     else if (bookmarksOpen.value) bookmarksOpen.value = false
+    return
+  }
+
+  // Galgame 剧场快捷键（仅在剧场模式、无弹层且不在输入框里响应）
+  if (
+    prefs.viewMode !== 'galgame' ||
+    catalogOpen.value ||
+    bookmarksOpen.value ||
+    galLogOpen.value ||
+    lightboxSrc.value
+  ) {
+    return
+  }
+  const tag = (e.target as HTMLElement | null)?.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+  if (e.metaKey || e.ctrlKey || e.altKey) return
+
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+    e.preventDefault()
+    galNext()
+  } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+    e.preventDefault()
+    galPrev()
+  } else if (e.key === 'h' || e.key === 'H') {
+    e.preventDefault()
+    galHideUi.value = !galHideUi.value
+  } else if (e.key === 'a' || e.key === 'A') {
+    e.preventDefault()
+    toggleGalAuto()
+  } else if (e.key === 'l' || e.key === 'L') {
+    e.preventDefault()
+    galLogOpen.value = !galLogOpen.value
   }
 }
 
@@ -514,6 +810,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  clearGalTimers()
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -549,6 +846,29 @@ onUnmounted(() => {
       </div>
 
       <div class="bar-right">
+        <!-- 阅读 / Galgame 剧场模式切换 -->
+        <div class="layout-group is-mode" role="group" aria-label="阅读与剧场模式切换">
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: prefs.viewMode === 'doc' }"
+            title="文档流双语对照阅读"
+            @click="setViewMode('doc')"
+          >
+            文档
+          </button>
+          <button
+            type="button"
+            class="seg-btn is-gal-btn"
+            :class="{ active: prefs.viewMode === 'galgame' }"
+            title="Galgame 剧场模式：CG 作背景，点击逐句推进"
+            @click="setViewMode('galgame')"
+          >
+            <Clapperboard :size="11" aria-hidden="true" />
+            剧场
+          </button>
+        </div>
+
         <!-- 双语布局胶囊 -->
         <div class="layout-group" role="group" aria-label="双语对照布局">
           <button
@@ -699,8 +1019,204 @@ onUnmounted(() => {
       </label>
     </div>
 
-    <!-- ══ 正文滚动阅读区 ══ -->
-    <div ref="scrollEl" class="terra-body" @scroll.passive="onReaderScroll">
+    <!-- ══ Galgame 视觉小说剧场舞台 ══ -->
+    <div
+      v-if="prefs.viewMode === 'galgame'"
+      class="gal-stage"
+      :class="{ 'is-ui-hidden': galHideUi }"
+      @click="galNext()"
+    >
+      <p v-if="loadingIndex" class="terra-state">正在调阅明日方舟双语档案索引……</p>
+      <p v-else-if="indexError" class="terra-state is-err">{{ indexError }}</p>
+      <p v-else-if="loadingBook" class="terra-state">正在切入场景……</p>
+      <p v-else-if="bookError" class="terra-state is-err">{{ bookError }}</p>
+
+      <template v-else-if="activeBook && activeChapter">
+        <!-- 全幅动态背景插画层（带平滑淡入淡出） -->
+        <div class="gal-bg-layer" aria-hidden="true">
+          <Transition name="cg-fade">
+            <img
+              v-if="galBackdrop.src"
+              :key="galBackdrop.src"
+              :src="galBackdrop.src"
+              alt=""
+              class="gal-bg-img"
+              :class="{ 'is-cover-blur': galBackdrop.isCover }"
+            />
+          </Transition>
+          <div class="gal-bg-vignette" />
+        </div>
+
+        <!-- 顶部极简浮层信息条 -->
+        <div class="gal-hud-top" @click.stop>
+          <div class="gal-scene-tag">
+            <span class="gal-vol">{{ activeBook.titleZh }}</span>
+            <span>·</span>
+            <span>{{ activeChapter.titleZh || activeChapter.titleJa }}</span>
+            <span class="gal-counter">{{ galIndex + 1 }} / {{ Math.max(1, galItems.length) }}</span>
+          </div>
+
+          <div class="gal-hud-actions">
+            <button
+              type="button"
+              class="gal-pill"
+              :class="{ active: galAuto }"
+              title="自动播放（快捷键 A）"
+              @click="toggleGalAuto"
+            >
+              <Pause v-if="galAuto" :size="12" aria-hidden="true" />
+              <Play v-else :size="12" aria-hidden="true" />
+              <span>{{ galAuto ? '暂停自动' : '自动' }}</span>
+            </button>
+            <button
+              type="button"
+              class="gal-pill"
+              title="查看本节对话历史（快捷键 L）"
+              @click="galLogOpen = true"
+            >
+              <History :size="12" aria-hidden="true" />
+              <span>历史</span>
+            </button>
+            <button
+              type="button"
+              class="gal-pill"
+              title="隐藏对话框纯赏背景插画（快捷键 H）"
+              @click="galHideUi = true"
+            >
+              <EyeOff :size="12" aria-hidden="true" />
+              <span>纯赏CG</span>
+            </button>
+            <button
+              v-if="galCurrentLine"
+              type="button"
+              class="gal-pill"
+              :class="{ active: isBookmarked(galCurrentLine, galIndex) }"
+              title="收藏当前双语句子"
+              @click="toggleBookmark(galCurrentLine, galIndex)"
+            >
+              <Bookmark :size="12" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <!-- 居中分支回应选项（经典 Galgame 长条选项） -->
+        <div v-if="galCurrent && galCurrent.t === 'o'" class="gal-choices-overlay" @click.stop>
+          <p class="gal-choices-kicker">请选择博士的回应</p>
+          <button
+            v-for="(opt, oIdx) in galCurrent.opts"
+            :key="oIdx"
+            type="button"
+            class="gal-choice-btn"
+            @click="galChooseOption(opt.to)"
+          >
+            <span class="gal-choice-num">{{ opt.n || `0${oIdx + 1}` }}</span>
+            <span class="gal-choice-texts">
+              <strong>{{ primaryLang === 'ja' ? opt.j || opt.z : opt.z || opt.j }}</strong>
+              <small v-if="isBilingual && !prefs.hideSecond">
+                {{ primaryLang === 'ja' ? opt.z : opt.j }}
+              </small>
+            </span>
+          </button>
+        </div>
+
+        <!-- 底部磨砂 Galgame 对话框 -->
+        <div v-else-if="galCurrentLine" class="gal-dialog-wrap">
+          <div class="gal-dialog-box" :class="{ 'is-narration': !galSpeakers.main }">
+            <!-- 左上悬浮角色名牌 -->
+            <div v-if="galSpeakers.main" class="gal-nameplate">
+              <strong>{{ galSpeakers.main }}</strong>
+              <span v-if="isBilingual && galSpeakers.sub && galSpeakers.sub !== galSpeakers.main">
+                / {{ galSpeakers.sub }}
+              </span>
+            </div>
+
+            <!-- 双语台词正文 -->
+            <div class="gal-text-area" :class="[`gal-layout-${prefs.layout}`]">
+              <p class="gal-primary-line">{{ galPrimaryShown }}</p>
+
+              <template v-if="isBilingual && galSecondFull">
+                <p v-if="galSecondShown" class="gal-second-line">{{ galSecondFull }}</p>
+                <span v-else class="gal-reveal-hint">再点一下展开对照译文</span>
+              </template>
+            </div>
+
+            <!-- 对话框底缘控制条 -->
+            <div class="gal-box-foot">
+              <div class="gal-foot-left" @click.stop>
+                <button
+                  type="button"
+                  class="gal-mini-btn"
+                  :disabled="galIndex <= 0"
+                  @click="galPrev"
+                >
+                  <ChevronLeft :size="12" />
+                  上一句
+                </button>
+                <button
+                  v-if="galAtEnd && activeChapterIdx < activeBook.chapters.length - 1"
+                  type="button"
+                  class="gal-mini-btn is-accent"
+                  @click="stepChapter(1)"
+                >
+                  进入下一节
+                  <ChevronRight :size="12" />
+                </button>
+              </div>
+
+              <span class="gal-next-indicator">
+                <template v-if="galAtEnd">本节完 · 点击进入下一节</template>
+                <template v-else>点击画面 / 空格继续</template>
+                <i class="gal-caret" aria-hidden="true">▼</i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 隐藏 UI 模式下的极淡恢复提示 -->
+        <span v-if="galHideUi" class="gal-restore-tip">点击任意处恢复对话框（H）</span>
+      </template>
+
+      <!-- 对话历史回顾弹层（Log） -->
+      <div v-if="galLogOpen" class="overlay-mask" @click.stop.self="galLogOpen = false">
+        <section class="log-dialog" role="dialog" aria-modal="true" aria-label="本节对话历史">
+          <header class="dlg-head">
+            <div>
+              <span class="dlg-kicker">DIALOGUE LOG</span>
+              <h3>本节对话回顾（点任意一句可回跳）</h3>
+            </div>
+            <button
+              type="button"
+              class="dlg-close"
+              aria-label="关闭历史回顾"
+              @click="galLogOpen = false"
+            >
+              <X :size="16" />
+            </button>
+          </header>
+          <div class="cat-list">
+            <button
+              v-for="row in galLogEntries"
+              :key="row.idx"
+              type="button"
+              class="log-row"
+              :class="{ current: row.idx === galIndex }"
+              @click="galGoto(row.idx)"
+            >
+              <span v-if="primarySpeaker(row.item)" class="log-speaker">
+                {{ primarySpeaker(row.item) }}
+              </span>
+              <span class="log-main">{{ primaryWords(row.item) }}</span>
+              <small v-if="isBilingual && secondWords(row.item)" class="log-sub">
+                {{ secondWords(row.item) }}
+              </small>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ══ 正文滚动阅读区（文档模式） ══ -->
+    <div v-else ref="scrollEl" class="terra-body" @scroll.passive="onReaderScroll">
       <p v-if="loadingIndex" class="terra-state">正在调阅明日方舟双语档案索引……</p>
       <p v-else-if="indexError" class="terra-state is-err">{{ indexError }}</p>
       <p v-else-if="loadingBook" class="terra-state">正在翻开这一卷……</p>
@@ -858,8 +1374,16 @@ onUnmounted(() => {
                 </div>
               </div>
 
-              <!-- 悬停句级操作（收藏 / 复制） -->
+              <!-- 悬停句级操作（从此处进剧场 / 收藏 / 复制） -->
               <div class="line-tools" @click.stop>
+                <button
+                  type="button"
+                  class="line-tool-btn"
+                  title="从这一句切入 Galgame 剧场模式"
+                  @click="enterGalgameAt(idx)"
+                >
+                  <Clapperboard :size="12" :stroke-width="2" />
+                </button>
                 <button
                   type="button"
                   class="line-tool-btn"
@@ -2151,6 +2675,456 @@ onUnmounted(() => {
 
   .width-handle {
     display: none;
+  }
+}
+
+/* ── Galgame 剧场模式样式（严格基于 tokens.css 与 --t-* 令牌） ── */
+.seg-btn.is-gal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gal-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--bg);
+  font-family: var(--terra-font, var(--font-body));
+}
+
+.gal-bg-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--reader-night);
+}
+
+.gal-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform 0.6s var(--ease-out);
+}
+
+.gal-bg-img.is-cover-blur {
+  filter: blur(10px) brightness(0.68);
+  transform: scale(1.08);
+}
+
+.gal-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--reader-night) 52%, transparent) 0%,
+    transparent 34%,
+    color-mix(in srgb, var(--reader-night) 35%, transparent) 66%,
+    color-mix(in srgb, var(--reader-night) 86%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+.cg-fade-enter-active,
+.cg-fade-leave-active {
+  transition: opacity 0.45s var(--ease-out);
+}
+
+.cg-fade-enter-from,
+.cg-fade-leave-to {
+  opacity: 0;
+}
+
+.gal-hud-top {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.gal-stage.is-ui-hidden .gal-hud-top,
+.gal-stage.is-ui-hidden .gal-dialog-wrap {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gal-scene-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--t-line) 75%, transparent);
+  background: color-mix(in srgb, var(--t-bg) 78%, transparent);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: var(--t-ink);
+}
+
+.gal-vol {
+  font-weight: 700;
+}
+
+.gal-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-accent);
+  margin-left: 4px;
+}
+
+.gal-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--t-line) 75%, transparent);
+  background: color-mix(in srgb, var(--t-bg) 78%, transparent);
+  backdrop-filter: blur(10px);
+  color: var(--t-ink);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.gal-pill:hover,
+.gal-pill.active {
+  border-color: var(--t-accent);
+  background: var(--t-accent);
+  color: var(--accent-ink);
+}
+
+/* ── 中央 Galgame 选项层 ── */
+.gal-choices-overlay {
+  position: relative;
+  z-index: 8;
+  margin: auto;
+  width: min(560px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.gal-choices-kicker {
+  margin: 0 0 2px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  text-shadow: 0 1px 6px color-mix(in srgb, var(--reader-night) 90%, transparent);
+}
+
+.gal-choice-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 18px;
+  border-radius: var(--r-input);
+  border: 1.5px solid color-mix(in srgb, var(--t-accent) 65%, var(--t-line));
+  background: color-mix(in srgb, var(--t-bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--t-ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-lift);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    background var(--t-fast) var(--ease-out);
+}
+
+.gal-choice-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--t-accent);
+  background: var(--t-bg);
+}
+
+.gal-choice-num {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--t-accent);
+  flex-shrink: 0;
+}
+
+.gal-choice-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gal-choice-texts strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.gal-choice-texts small {
+  font-size: 12.5px;
+  color: var(--t-soft);
+}
+
+/* ── 底部磨砂对话框 ── */
+.gal-dialog-wrap {
+  position: relative;
+  z-index: 6;
+  width: min(920px, calc(100% - 28px));
+  margin: 0 auto 18px;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.gal-dialog-box {
+  position: relative;
+  padding: 22px 24px 14px;
+  min-height: 162px;
+  border-radius: var(--r-card);
+  border: 1.5px solid color-mix(in srgb, var(--t-accent) 42%, var(--t-line));
+  background: color-mix(in srgb, var(--t-bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gal-dialog-box.is-narration {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--t-line) 85%, transparent);
+}
+
+.gal-nameplate {
+  position: absolute;
+  top: -17px;
+  left: 20px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-accent);
+  background: var(--t-accent);
+  color: var(--accent-ink);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.gal-nameplate strong {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+
+.gal-nameplate span {
+  font-size: 11.5px;
+  opacity: 0.88;
+}
+
+.gal-text-area {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.gal-text-area.gal-layout-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.gal-primary-line {
+  margin: 0;
+  font-size: calc(var(--terra-font-size, 15px) + 2px);
+  line-height: 1.65;
+  color: var(--t-ink);
+  font-weight: 500;
+}
+
+.gal-second-line {
+  margin: 0;
+  font-size: var(--terra-font-size, 15px);
+  line-height: 1.6;
+  color: var(--t-soft);
+}
+
+.gal-reveal-hint {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--t-line);
+  font-size: 11.5px;
+  color: var(--t-soft);
+}
+
+.gal-box-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--t-line) 75%, transparent);
+}
+
+.gal-foot-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gal-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  color: var(--t-ink);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.gal-mini-btn:hover:not(:disabled) {
+  border-color: var(--t-accent);
+  color: var(--t-accent);
+}
+
+.gal-mini-btn.is-accent {
+  background: var(--t-accent);
+  border-color: var(--t-accent);
+  color: var(--accent-ink);
+}
+
+.gal-mini-btn.is-accent:hover {
+  color: var(--accent-ink);
+  filter: brightness(1.06);
+}
+
+.gal-mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.gal-next-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-soft);
+}
+
+.gal-caret {
+  font-style: normal;
+  color: var(--t-accent);
+  animation: gal-bob 1.1s ease-in-out infinite;
+}
+
+@keyframes gal-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.gal-restore-tip {
+  position: absolute;
+  bottom: 14px;
+  right: 16px;
+  z-index: 6;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--reader-night) 65%, transparent);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  pointer-events: none;
+}
+
+.log-dialog {
+  width: min(640px, 100%);
+  height: min(560px, 88%);
+  border-radius: var(--r-card);
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.log-row {
+  flex-shrink: 0;
+  width: 100%;
+  border: 1px solid var(--t-line);
+  border-radius: var(--r-input);
+  background: var(--t-surface);
+  padding: 9px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--t-ink);
+}
+
+.log-row:hover,
+.log-row.current {
+  border-color: var(--t-accent);
+}
+
+.log-speaker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--t-accent);
+}
+
+.log-main {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.log-sub {
+  font-size: 12px;
+  color: var(--t-soft);
+}
+
+@media (max-width: 720px) {
+  .gal-text-area.gal-layout-side {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .gal-dialog-box {
+    padding: 20px 15px 12px;
+    min-height: 146px;
   }
 }
 </style>
