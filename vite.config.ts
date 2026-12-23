@@ -70,6 +70,7 @@ function includeAnimeItemRoutes(): string[] {
 function devBmsDataPlugin(): Plugin {
   const bmsRoot = fileURLToPath(new URL('./data-repo/bms', import.meta.url))
   const dataRoot = fileURLToPath(new URL('./data-repo/data', import.meta.url))
+  const terraRoot = fileURLToPath(new URL('./tmp/blog-terra', import.meta.url))
   return {
     name: 'dev-bms-data',
     apply: 'serve',
@@ -100,6 +101,27 @@ function devBmsDataPlugin(): Plugin {
           return
         }
         res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.end(readFileSync(full))
+      })
+      server.middlewares.use('/__dev_terra__', (req, res, next) => {
+        const rel = normalize((req.url || '/').split('?')[0] || '/').replace(/^[/\\]+/, '')
+        if (!rel || rel.includes('..')) {
+          next()
+          return
+        }
+        const full = join(terraRoot, rel)
+        if (!full.startsWith(terraRoot) || !existsSync(full)) {
+          next()
+          return
+        }
+        const ctype = full.endsWith('.webp')
+          ? 'image/webp'
+          : full.endsWith('.jpg') || full.endsWith('.jpeg')
+            ? 'image/jpeg'
+            : full.endsWith('.png')
+              ? 'image/png'
+              : 'application/json; charset=utf-8'
+        res.setHeader('Content-Type', ctype)
         res.end(readFileSync(full))
       })
     },

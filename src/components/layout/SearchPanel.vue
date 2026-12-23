@@ -123,6 +123,14 @@ const commands = computed<PaletteItem[]>(() => [
     run: () => gotoMoyuTab(6),
   },
   {
+    id: 'cmd-arknights',
+    kind: 'cmd',
+    title: '打开明日方舟中日双语剧情文库',
+    sub: '89 卷 1,567 节中上日下 / 左右并排 / 隐藏译文点句展开',
+    badge: '摸鱼',
+    run: () => gotoMoyuTab(7),
+  },
+  {
     id: 'cmd-watchlist',
     kind: 'cmd',
     title: '我的追番单 & Bangumi 同步',

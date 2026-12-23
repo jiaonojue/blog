@@ -68,6 +68,15 @@ export const site = {
   },
 
   /**
+   * 明日方舟中日双语剧情文库独立资源仓（89 卷 · 1,567 节 · 1,348 张去重 WebP 插图，共 ~134 MB）。
+   * 零字节占用主站与 blog-data 仓库。
+   */
+  terra: {
+    enabled: true,
+    url: 'https://jiaonojue.github.io/blog-terra',
+  },
+
+  /**
    * 功能开关。
    * 这是"默认值"，访客还能在设置面板里自己改（主题、动效那些）。
    * 想让某项彻底消失，就把对应组件从页面里删掉。
@@ -244,6 +253,15 @@ export const siteSections: readonly SiteSection[] = [
     hash: 'moyu',
     moyuTab: 6,
     icon: 'music',
+  },
+  {
+    key: 'arknights',
+    label: '明日方舟',
+    group: '附录',
+    path: '/',
+    hash: 'moyu',
+    moyuTab: 7,
+    icon: 'languages',
   },
   { key: 'anime', label: '动漫年表', group: '页面', path: '/anime', icon: 'calendar' },
   { key: 'scores', label: '我的评分表', group: '页面', path: '/tools', icon: 'chart' },

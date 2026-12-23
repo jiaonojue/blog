@@ -29,6 +29,7 @@ export const MOYU_TABS: readonly MoyuTab[] = [
   { key: 'notes', label: '便条', unit: '一块便条板' },
   { key: 'manga', label: '漫画', unit: '一本漫画' },
   { key: 'bms', label: '查谱', unit: '一张 4K 谱面' },
+  { key: 'arknights', label: '明日方舟', unit: '一节明日方舟双语剧情' },
 ] as const
 
 /** 附录是否正占着视口中段。true 时顶部导航换成附录栏目 */

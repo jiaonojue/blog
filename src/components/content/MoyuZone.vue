@@ -46,6 +46,7 @@ const AnimeChronicleCard = defineAsyncComponent(
 const NoteBoard = defineAsyncComponent(() => import('@/components/content/NoteBoard.vue'))
 const MangaReader = defineAsyncComponent(() => import('@/components/content/MangaReader.vue'))
 const BmsViewer = defineAsyncComponent(() => import('@/components/content/BmsViewer.vue'))
+const TerraReader = defineAsyncComponent(() => import('@/components/content/TerraReader.vue'))
 
 const root = ref<HTMLElement | null>(null)
 /** 滚到附近了吗。false 时整区不挂载内容 */
@@ -139,7 +140,8 @@ function onKey(e: KeyboardEvent) {
   if (!moyuActive.value || moyuTab.value === 6) return
   const target = e.target as HTMLElement | null
   // 阅读器、查谱台、输入框自己要用方向键，别抢
-  if (target && target.closest('.reader, .bms-viewer, input, textarea, select')) return
+  if (target && target.closest('.reader, .bms-viewer, .terra-reader, input, textarea, select'))
+    return
   if (e.key === 'ArrowRight') {
     e.preventDefault()
     stepMoyu(1)
@@ -361,6 +363,10 @@ watch(moyuTab, () => {
             </div>
             <div class="stage-page">
               <div v-if="shouldMountTab(6)" class="page-fill"><BmsViewer /></div>
+              <span v-else class="moyu-skeleton short" aria-hidden="true" />
+            </div>
+            <div class="stage-page">
+              <div v-if="shouldMountTab(7)" class="page-fill"><TerraReader /></div>
               <span v-else class="moyu-skeleton short" aria-hidden="true" />
             </div>
           </div>

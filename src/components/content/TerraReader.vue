@@ -1,0 +1,2156 @@
+<script setup lang="ts">
+/**
+ * 摸鱼分区第 8 页「明日方舟」—— 中日双语剧情对照阅读器。
+ *
+ * 参考泰拉文库（arknights.klusure.com）三区阅读器交互，并完全融入
+ * 「回声记录」同人志视觉体系（全部颜色与字体走 tokens.css，零硬编码色）：
+ *   · 双语对照全家桶：中上日下 / 日上中下 / 左右并排 / 仅中文 / 仅日文
+ *   · 隐藏译文 · 点句展开：摸鱼防剧透/学日语，点任意一句按需展开译文
+ *   · 可视化拖拽调宽手柄：拖动右缘调正文总宽、拖动左右栏中线调双栏比例
+ *   · 纯文本摸鱼 / 图文并茂一键切换 + 剧情插画灯箱放大
+ *   · 三套阅读纸感（同人志暖纸 / 深紫霓虹 / 终端档案）+ 字体/字号/行距调节
+ *   · 泰拉文库风目录弹窗（主线 / 活动 / 故事集 + 实时筛选 + 续读卡片）
+ *   · 句级书签收藏夹 + 分支选项点击跳转 + 全屏专注阅读 + 本地进度记忆
+ */
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import {
+  ArrowLeftRight,
+  Bookmark,
+  BookOpen,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Eye,
+  EyeOff,
+  Image as ImageIcon,
+  List,
+  Maximize2,
+  Minimize2,
+  Search,
+  Settings2,
+  Trash2,
+  X,
+} from '@lucide/vue'
+import {
+  loadTerraBook,
+  loadTerraIndex,
+  pendingTerraTarget,
+  terraAssetUrl,
+  type TerraBookMeta,
+  type TerraBookPayload,
+  type TerraCategory,
+  type TerraChapter,
+  type TerraIndexPayload,
+  type TerraLineItem,
+} from '@/composables/useTerraLibrary'
+import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
+
+type LayoutMode = 'zh-ja' | 'ja-zh' | 'side' | 'zh' | 'ja'
+type PaperTheme = 'site' | 'paper' | 'terminal'
+type FontChoice = 'body' | 'serif' | 'mono'
+
+interface TerraPrefs {
+  layout: LayoutMode
+  sidePrimary: 'zh' | 'ja'
+  hideSecond: boolean
+  showImages: boolean
+  paper: PaperTheme
+  font: FontChoice
+  fontSize: number
+  lineHeight: number
+  contentWidth: number
+  splitRatio: number
+}
+
+interface TerraBookmark {
+  key: string
+  bookId: string
+  bookTitle: string
+  chapterId: string
+  chapterTitle: string
+  lineId: string
+  speaker?: string
+  zh: string
+  ja: string
+  savedAt: number
+}
+
+interface TerraProgress {
+  bookId: string
+  chapterId: string
+  chapterTitle: string
+  bookTitle: string
+  updatedAt: number
+}
+
+const PREFS_KEY = 'site:terra:prefs:v1'
+const PROGRESS_KEY = 'site:terra:progress:v1'
+const BOOKMARKS_KEY = 'site:terra:bookmarks:v1'
+
+const LAYOUT_OPTIONS: readonly { key: LayoutMode; label: string; short: string }[] = [
+  { key: 'zh-ja', label: '中上日下', short: '中/日' },
+  { key: 'ja-zh', label: '日上中下', short: '日/中' },
+  { key: 'side', label: '左右并排', short: '并排' },
+  { key: 'zh', label: '仅中文', short: '仅中' },
+  { key: 'ja', label: '仅日文', short: '仅日' },
+]
+
+const CAT_TABS: readonly { key: TerraCategory; label: string }[] = [
+  { key: 'main', label: '主线剧情' },
+  { key: 'event', label: '活动剧情' },
+  { key: 'story', label: '故事集' },
+]
+
+const prefs = reactive<TerraPrefs>({
+  layout: 'zh-ja',
+  sidePrimary: 'zh',
+  hideSecond: false,
+  showImages: true,
+  paper: 'site',
+  font: 'body',
+  fontSize: 15,
+  lineHeight: 1.75,
+  contentWidth: 820,
+  splitRatio: 50,
+})
+
+const rootEl = ref<HTMLElement | null>(null)
+const scrollEl = ref<HTMLElement | null>(null)
+const { isFullscreen, toggleFullscreen } = useReaderFullscreen(rootEl)
+
+const index = ref<TerraIndexPayload | null>(null)
+const loadingIndex = ref(true)
+const indexError = ref('')
+
+const activeBook = ref<TerraBookPayload | null>(null)
+const activeChapterIdx = ref(0)
+const loadingBook = ref(false)
+const bookError = ref('')
+
+const catalogOpen = ref(false)
+const settingsOpen = ref(false)
+const bookmarksOpen = ref(false)
+const lightboxSrc = ref('')
+
+const catalogCat = ref<TerraCategory>('main')
+const catalogQuery = ref('')
+const expandedBooks = ref<Set<string>>(new Set())
+
+/** 「隐藏译文」模式下被用户点开的单句 ID 集合 */
+const revealedLines = ref<Set<string>>(new Set())
+const highlightedLineId = ref('')
+const copiedKey = ref('')
+
+const scrollPct = ref(0)
+const lastProgress = ref<TerraProgress | null>(null)
+const bookmarks = ref<TerraBookmark[]>([])
+
+/* ── 本地持久化读写 ──────────────────────────────────────── */
+
+function loadLocalState(): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    const rawP = localStorage.getItem(PREFS_KEY)
+    if (rawP) {
+      const parsed = JSON.parse(rawP) as Partial<TerraPrefs>
+      Object.assign(prefs, parsed)
+    }
+  } catch {
+    /* ignore */
+  }
+  try {
+    const rawProg = localStorage.getItem(PROGRESS_KEY)
+    if (rawProg) lastProgress.value = JSON.parse(rawProg) as TerraProgress
+  } catch {
+    /* ignore */
+  }
+  try {
+    const rawBm = localStorage.getItem(BOOKMARKS_KEY)
+    if (rawBm) {
+      const list = JSON.parse(rawBm) as TerraBookmark[]
+      if (Array.isArray(list)) bookmarks.value = list
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+function savePrefs(): void {
+  if (typeof localStorage === 'undefined') return
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs))
+  } catch {
+    /* ignore */
+  }
+}
+
+watch(prefs, savePrefs, { deep: true })
+
+function saveProgress(book: TerraBookPayload, chap: TerraChapter): void {
+  const prog: TerraProgress = {
+    bookId: book.id,
+    chapterId: chap.id,
+    chapterTitle: chap.titleZh || chap.titleJa,
+    bookTitle: book.titleZh,
+    updatedAt: Date.now(),
+  }
+  lastProgress.value = prog
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog))
+  } catch {
+    /* ignore */
+  }
+}
+
+function saveBookmarks(): void {
+  try {
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(bookmarks.value.slice(0, 200)))
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ── 章节计算与加载 ──────────────────────────────────────── */
+
+const activeChapter = computed<TerraChapter | null>(
+  () => activeBook.value?.chapters[activeChapterIdx.value] ?? null,
+)
+
+const isBilingual = computed(() => prefs.layout !== 'zh' && prefs.layout !== 'ja')
+
+const catalogBooks = computed<TerraBookMeta[]>(() => {
+  if (!index.value) return []
+  const q = catalogQuery.value.trim().toLowerCase()
+  const base = index.value.books.filter((b) => (q ? true : b.cat === catalogCat.value))
+  if (!q) return base
+  return base.filter((b) => {
+    const bookHit = `${b.code} ${b.titleZh} ${b.titleJa}`.toLowerCase().includes(q)
+    if (bookHit) return true
+    return b.chapters.some((c) =>
+      `${c.tagZh} ${c.tagJa} ${c.titleZh} ${c.titleJa}`.toLowerCase().includes(q),
+    )
+  })
+})
+
+async function openBookChapter(
+  bookId: string,
+  chapterId?: string,
+  scrollToLineId?: string,
+): Promise<void> {
+  loadingBook.value = true
+  bookError.value = ''
+  try {
+    const book = await loadTerraBook(bookId)
+    activeBook.value = book
+    let cIdx = 0
+    if (chapterId) {
+      const found = book.chapters.findIndex((c) => c.id === chapterId)
+      if (found >= 0) cIdx = found
+    }
+    activeChapterIdx.value = cIdx
+    revealedLines.value = new Set()
+    catalogOpen.value = false
+    bookmarksOpen.value = false
+    const chap = book.chapters[cIdx]
+    if (chap) saveProgress(book, chap)
+
+    await nextTick()
+    if (scrollToLineId) {
+      jumpToLine(scrollToLineId)
+    } else if (scrollEl.value) {
+      scrollEl.value.scrollTop = 0
+      scrollPct.value = 0
+    }
+  } catch {
+    bookError.value = '该卷剧情加载失败，请检查网络或稍后重试。'
+  } finally {
+    loadingBook.value = false
+  }
+}
+
+function stepChapter(delta: number): void {
+  const book = activeBook.value
+  if (!book) return
+  const next = activeChapterIdx.value + delta
+  if (next < 0 || next >= book.chapters.length) return
+  activeChapterIdx.value = next
+  revealedLines.value = new Set()
+  const chap = book.chapters[next]
+  if (chap) saveProgress(book, chap)
+  void nextTick(() => {
+    if (scrollEl.value) {
+      scrollEl.value.scrollTop = 0
+      scrollPct.value = 0
+    }
+  })
+}
+
+function toggleBookExpand(bookId: string): void {
+  const next = new Set(expandedBooks.value)
+  if (next.has(bookId)) next.delete(bookId)
+  else next.add(bookId)
+  expandedBooks.value = next
+}
+
+function swapLanguages(): void {
+  if (prefs.layout === 'zh-ja') prefs.layout = 'ja-zh'
+  else if (prefs.layout === 'ja-zh') prefs.layout = 'zh-ja'
+  else if (prefs.layout === 'side') {
+    prefs.sidePrimary = prefs.sidePrimary === 'zh' ? 'ja' : 'zh'
+  } else if (prefs.layout === 'zh') prefs.layout = 'ja'
+  else if (prefs.layout === 'ja') prefs.layout = 'zh'
+}
+
+/* ── 点句展开译文 & 分支跳转 & 句级书签 ─────────────────── */
+
+function lineKey(item: TerraLineItem, idx: number): string {
+  return item.id || `line-${idx}`
+}
+
+function isSecondVisible(key: string): boolean {
+  if (!isBilingual.value) return false
+  if (!prefs.hideSecond) return true
+  return revealedLines.value.has(key)
+}
+
+function onLineClick(item: TerraLineItem, idx: number): void {
+  if (!isBilingual.value || !prefs.hideSecond) return
+  const key = lineKey(item, idx)
+  const next = new Set(revealedLines.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  revealedLines.value = next
+}
+
+function jumpToLine(lineId: string): void {
+  if (!lineId || !scrollEl.value) return
+  const target = scrollEl.value.querySelector<HTMLElement>(`[data-line-id="${lineId}"]`)
+  if (!target) return
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  highlightedLineId.value = lineId
+  window.setTimeout(() => {
+    if (highlightedLineId.value === lineId) highlightedLineId.value = ''
+  }, 1600)
+}
+
+function bookmarkKey(bookId: string, chapterId: string, lineId: string): string {
+  return `${bookId}:${chapterId}:${lineId}`
+}
+
+function isBookmarked(item: TerraLineItem, idx: number): boolean {
+  if (!activeBook.value || !activeChapter.value) return false
+  const k = bookmarkKey(activeBook.value.id, activeChapter.value.id, lineKey(item, idx))
+  return bookmarks.value.some((b) => b.key === k)
+}
+
+function toggleBookmark(item: TerraLineItem, idx: number): void {
+  if (!activeBook.value || !activeChapter.value) return
+  const lid = lineKey(item, idx)
+  const key = bookmarkKey(activeBook.value.id, activeChapter.value.id, lid)
+  const exists = bookmarks.value.findIndex((b) => b.key === key)
+  if (exists >= 0) {
+    bookmarks.value = bookmarks.value.filter((b) => b.key !== key)
+  } else {
+    bookmarks.value = [
+      {
+        key,
+        bookId: activeBook.value.id,
+        bookTitle: activeBook.value.titleZh,
+        chapterId: activeChapter.value.id,
+        chapterTitle: activeChapter.value.titleZh || activeChapter.value.titleJa,
+        lineId: lid,
+        speaker: item.nz || item.nj,
+        zh: item.z || '',
+        ja: item.j || '',
+        savedAt: Date.now(),
+      },
+      ...bookmarks.value,
+    ]
+  }
+  saveBookmarks()
+}
+
+function removeBookmark(key: string): void {
+  bookmarks.value = bookmarks.value.filter((b) => b.key !== key)
+  saveBookmarks()
+}
+
+async function copyBilingual(zh: string, ja: string, key: string): Promise<void> {
+  const txt = [zh, ja].filter(Boolean).join('\n')
+  try {
+    await navigator.clipboard.writeText(txt)
+    copiedKey.value = key
+    window.setTimeout(() => {
+      if (copiedKey.value === key) copiedKey.value = ''
+    }, 1500)
+  } catch {
+    /* ignore */
+  }
+}
+
+/* ── 滚动百分比 ──────────────────────────────────────────── */
+
+function onReaderScroll(): void {
+  const el = scrollEl.value
+  if (!el) return
+  const max = el.scrollHeight - el.clientHeight
+  scrollPct.value =
+    max <= 0 ? 100 : Math.min(100, Math.max(0, Math.round((el.scrollTop / max) * 100)))
+}
+
+/* ── 可视化拖拽手柄：调正文总宽 & 调左右分栏比例 ─────────── */
+
+let dragKind: 'width' | 'split' | null = null
+let dragStartX = 0
+let dragStartVal = 0
+
+function startDragWidth(e: PointerEvent): void {
+  e.preventDefault()
+  dragKind = 'width'
+  dragStartX = e.clientX
+  dragStartVal = prefs.contentWidth
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+}
+
+function startDragSplit(e: PointerEvent): void {
+  e.preventDefault()
+  dragKind = 'split'
+  dragStartX = e.clientX
+  dragStartVal = prefs.splitRatio
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+}
+
+function onDragMove(e: PointerEvent): void {
+  if (!dragKind) return
+  const dx = e.clientX - dragStartX
+  if (dragKind === 'width') {
+    // 居中对称缩放，向右拖 1px 增宽 2px
+    prefs.contentWidth = Math.max(540, Math.min(1140, Math.round(dragStartVal + dx * 2)))
+  } else if (dragKind === 'split') {
+    const deltaPct = (dx / Math.max(360, prefs.contentWidth)) * 100
+    prefs.splitRatio = Math.max(30, Math.min(70, Math.round(dragStartVal + deltaPct)))
+  }
+}
+
+function endDrag(): void {
+  dragKind = null
+}
+
+/* ── 工具辅助：主/对照语言文本映射 ───────────────────────── */
+
+const primaryLang = computed<'zh' | 'ja'>(() => {
+  if (prefs.layout === 'ja-zh' || prefs.layout === 'ja') return 'ja'
+  if (prefs.layout === 'side') return prefs.sidePrimary
+  return 'zh'
+})
+
+function primarySpeaker(item: TerraLineItem): string {
+  return primaryLang.value === 'ja' ? item.nj || item.nz || '' : item.nz || item.nj || ''
+}
+
+function secondSpeaker(item: TerraLineItem): string {
+  return primaryLang.value === 'ja' ? item.nz || '' : item.nj || ''
+}
+
+function primaryWords(item: TerraLineItem): string {
+  return primaryLang.value === 'ja' ? item.j || item.z || '' : item.z || item.j || ''
+}
+
+function secondWords(item: TerraLineItem): string {
+  return primaryLang.value === 'ja' ? item.z || '' : item.j || ''
+}
+
+const contentStyle = computed(() => ({
+  '--terra-max-w': `${prefs.contentWidth}px`,
+  '--terra-font-size': `${prefs.fontSize}px`,
+  '--terra-lh': String(prefs.lineHeight),
+  '--terra-split': `${prefs.splitRatio}%`,
+  '--terra-font':
+    prefs.font === 'serif'
+      ? 'var(--font-quote)'
+      : prefs.font === 'mono'
+        ? 'var(--font-mono)'
+        : 'var(--font-body)',
+}))
+
+function onKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') {
+    if (lightboxSrc.value) lightboxSrc.value = ''
+    else if (catalogOpen.value) catalogOpen.value = false
+    else if (settingsOpen.value) settingsOpen.value = false
+    else if (bookmarksOpen.value) bookmarksOpen.value = false
+  }
+}
+
+watch(pendingTerraTarget, (target) => {
+  if (!target || !index.value) return
+  void openBookChapter(target.bookId, target.chapterId)
+  pendingTerraTarget.value = null
+})
+
+onMounted(async () => {
+  loadLocalState()
+  window.addEventListener('keydown', onKeydown)
+  try {
+    const idx = await loadTerraIndex()
+    index.value = idx
+    if (pendingTerraTarget.value) {
+      const t = pendingTerraTarget.value
+      pendingTerraTarget.value = null
+      await openBookChapter(t.bookId, t.chapterId)
+    } else if (lastProgress.value && idx.books.some((b) => b.id === lastProgress.value?.bookId)) {
+      await openBookChapter(lastProgress.value.bookId, lastProgress.value.chapterId)
+    } else if (idx.books[0]) {
+      expandedBooks.value = new Set([idx.books[0].id])
+      await openBookChapter(idx.books[0].id, idx.books[0].chapters[0]?.id)
+    }
+  } catch {
+    indexError.value = '明日方舟文库索引加载失败，请确认资源仓已就绪或稍后重试。'
+  } finally {
+    loadingIndex.value = false
+  }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
+</script>
+
+<template>
+  <div
+    ref="rootEl"
+    class="terra-reader"
+    :class="[`paper-${prefs.paper}`, { 'is-fullscreen': isFullscreen }]"
+    :style="contentStyle"
+  >
+    <!-- ══ 顶部工具栏（泰拉文库三区骨架） ══ -->
+    <header class="terra-bar">
+      <div class="bar-left">
+        <button
+          type="button"
+          class="t-btn is-accent"
+          aria-label="打开剧情目录"
+          @click="catalogOpen = true"
+        >
+          <List :size="14" :stroke-width="2" aria-hidden="true" />
+          <span>目录</span>
+          <small v-if="index" class="t-count">{{ index.totalBooks }}卷</small>
+        </button>
+
+        <div v-if="activeBook && activeChapter" class="bar-crumb">
+          <span class="crumb-cat">{{ activeBook.catLabel }}</span>
+          <span class="crumb-sep">/</span>
+          <strong class="crumb-book">{{ activeBook.titleZh }}</strong>
+          <span class="crumb-sep">·</span>
+          <span class="crumb-chap">{{ activeChapter.titleZh || activeChapter.titleJa }}</span>
+        </div>
+      </div>
+
+      <div class="bar-right">
+        <!-- 双语布局胶囊 -->
+        <div class="layout-group" role="group" aria-label="双语对照布局">
+          <button
+            v-for="opt in LAYOUT_OPTIONS"
+            :key="opt.key"
+            type="button"
+            class="seg-btn"
+            :class="{ active: prefs.layout === opt.key }"
+            :title="opt.label"
+            @click="prefs.layout = opt.key"
+          >
+            {{ opt.short }}
+          </button>
+        </div>
+
+        <button type="button" class="t-btn" title="互换主读与对照语言" @click="swapLanguages">
+          <ArrowLeftRight :size="13" aria-hidden="true" />
+        </button>
+
+        <button
+          v-if="isBilingual"
+          type="button"
+          class="t-btn"
+          :class="{ active: prefs.hideSecond }"
+          title="隐藏对照译文，点击任意一句再展开"
+          @click="prefs.hideSecond = !prefs.hideSecond"
+        >
+          <EyeOff v-if="prefs.hideSecond" :size="13" aria-hidden="true" />
+          <Eye v-else :size="13" aria-hidden="true" />
+          <span class="hide-sm">{{ prefs.hideSecond ? '点句展开' : '常显译文' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="t-btn"
+          :class="{ active: prefs.showImages }"
+          title="切换纯文本摸鱼模式 / 图文并茂"
+          @click="prefs.showImages = !prefs.showImages"
+        >
+          <ImageIcon :size="13" aria-hidden="true" />
+          <span class="hide-sm">{{ prefs.showImages ? '图文' : '纯文' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="t-btn"
+          :class="{ active: bookmarksOpen }"
+          title="句子收藏夹"
+          @click="bookmarksOpen = !bookmarksOpen"
+        >
+          <Bookmark :size="13" aria-hidden="true" />
+          <small v-if="bookmarks.length" class="t-count">{{ bookmarks.length }}</small>
+        </button>
+
+        <button
+          type="button"
+          class="t-btn"
+          :class="{ active: settingsOpen }"
+          title="阅读排版设置"
+          @click="settingsOpen = !settingsOpen"
+        >
+          <Settings2 :size="13" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          class="t-btn"
+          :title="isFullscreen ? '退出全屏' : '专注全屏阅读'"
+          @click="toggleFullscreen"
+        >
+          <Minimize2 v-if="isFullscreen" :size="13" aria-hidden="true" />
+          <Maximize2 v-else :size="13" aria-hidden="true" />
+        </button>
+      </div>
+    </header>
+
+    <!-- 排版设置浮条 -->
+    <div v-if="settingsOpen" class="settings-strip">
+      <div class="set-group">
+        <span class="set-label">纸感外观</span>
+        <button
+          type="button"
+          class="seg-btn"
+          :class="{ active: prefs.paper === 'site' }"
+          @click="prefs.paper = 'site'"
+        >
+          跟随全站
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          :class="{ active: prefs.paper === 'paper' }"
+          @click="prefs.paper = 'paper'"
+        >
+          书卷暖纸
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          :class="{ active: prefs.paper === 'terminal' }"
+          @click="prefs.paper = 'terminal'"
+        >
+          终端档案
+        </button>
+      </div>
+
+      <div class="set-group">
+        <span class="set-label">字体</span>
+        <button
+          type="button"
+          class="seg-btn"
+          :class="{ active: prefs.font === 'body' }"
+          @click="prefs.font = 'body'"
+        >
+          黑体
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          :class="{ active: prefs.font === 'serif' }"
+          @click="prefs.font = 'serif'"
+        >
+          文楷书卷
+        </button>
+        <button
+          type="button"
+          class="seg-btn"
+          :class="{ active: prefs.font === 'mono' }"
+          @click="prefs.font = 'mono'"
+        >
+          等宽档案
+        </button>
+      </div>
+
+      <label class="set-slider">
+        <span>字号 {{ prefs.fontSize }}px</span>
+        <input v-model.number="prefs.fontSize" type="range" min="13" max="22" step="1" />
+      </label>
+
+      <label class="set-slider">
+        <span>行距 {{ prefs.lineHeight.toFixed(2) }}</span>
+        <input v-model.number="prefs.lineHeight" type="range" min="1.45" max="2.2" step="0.05" />
+      </label>
+
+      <label class="set-slider">
+        <span>宽度 {{ prefs.contentWidth }}px</span>
+        <input v-model.number="prefs.contentWidth" type="range" min="540" max="1140" step="20" />
+      </label>
+    </div>
+
+    <!-- ══ 正文滚动阅读区 ══ -->
+    <div ref="scrollEl" class="terra-body" @scroll.passive="onReaderScroll">
+      <p v-if="loadingIndex" class="terra-state">正在调阅明日方舟双语档案索引……</p>
+      <p v-else-if="indexError" class="terra-state is-err">{{ indexError }}</p>
+      <p v-else-if="loadingBook" class="terra-state">正在翻开这一卷……</p>
+      <p v-else-if="bookError" class="terra-state is-err">{{ bookError }}</p>
+
+      <article v-else-if="activeBook && activeChapter" class="chapter-canvas">
+        <!-- 右缘可视化拖拽调宽手柄 -->
+        <div
+          class="width-handle"
+          title="左右拖动调整正文阅读宽度"
+          @pointerdown="startDragWidth"
+          @pointermove="onDragMove"
+          @pointerup="endDrag"
+          @pointercancel="endDrag"
+        >
+          <span aria-hidden="true">⋮</span>
+        </div>
+
+        <!-- 章节扉页头 -->
+        <header class="chap-head">
+          <p class="chap-tag">
+            <span v-if="prefs.paper === 'terminal'" class="term-code">
+              FILE // {{ activeBook.code }}-{{ String(activeChapterIdx + 1).padStart(2, '0') }} ·
+            </span>
+            <span v-if="primaryLang === 'zh'">
+              {{ activeChapter.tagZh || activeBook.catLabel }}
+            </span>
+            <span v-else>
+              {{ activeChapter.tagJa || activeChapter.tagZh || activeBook.catLabel }}
+            </span>
+            <span
+              v-if="
+                isBilingual && activeChapter.tagJa && activeChapter.tagJa !== activeChapter.tagZh
+              "
+              class="chap-tag-sub"
+            >
+              / {{ primaryLang === 'zh' ? activeChapter.tagJa : activeChapter.tagZh }}
+            </span>
+          </p>
+          <h3 class="chap-title">
+            {{
+              primaryLang === 'zh'
+                ? activeChapter.titleZh
+                : activeChapter.titleJa || activeChapter.titleZh
+            }}
+          </h3>
+          <p
+            v-if="
+              isBilingual &&
+              activeChapter.titleJa &&
+              activeChapter.titleJa !== activeChapter.titleZh
+            "
+            class="chap-title-sub"
+          >
+            {{ primaryLang === 'zh' ? activeChapter.titleJa : activeChapter.titleZh }}
+          </p>
+          <p v-if="isBilingual && prefs.hideSecond" class="hide-hint">
+            已开启「隐藏对照译文」：点击任意句子即可展开/收起对照语。
+          </p>
+        </header>
+
+        <!-- 左右并排模式顶部标尺 + 中线比例拖动手柄 -->
+        <div v-if="prefs.layout === 'side'" class="side-ruler">
+          <span>
+            {{ prefs.sidePrimary === 'zh' ? '简体中文' : '日本語' }} ({{ prefs.splitRatio }}%)
+          </span>
+          <button
+            type="button"
+            class="split-handle"
+            title="左右拖动调整双栏宽度比例"
+            @pointerdown="startDragSplit"
+            @pointermove="onDragMove"
+            @pointerup="endDrag"
+            @pointercancel="endDrag"
+          >
+            ⋮ 拖动调比例
+          </button>
+          <span>
+            {{ prefs.sidePrimary === 'zh' ? '日本語' : '简体中文' }} ({{ 100 - prefs.splitRatio }}%)
+          </span>
+        </div>
+
+        <!-- 剧情正文流 -->
+        <div class="story-stream" :class="[`layout-${prefs.layout}`]">
+          <template v-for="(item, idx) in activeChapter.items" :key="idx">
+            <!-- 分支回应选项 -->
+            <div v-if="item.t === 'o'" class="options-block" role="group" aria-label="剧情回应选项">
+              <p class="options-kicker">博士的回应选项（点击跳转对应回应）</p>
+              <button
+                v-for="(opt, oIdx) in item.opts"
+                :key="oIdx"
+                type="button"
+                class="option-card"
+                @click="opt.to && jumpToLine(opt.to)"
+              >
+                <span class="opt-num">{{ opt.n || `0${oIdx + 1}` }}</span>
+                <span class="opt-texts">
+                  <span class="opt-main">
+                    {{ primaryLang === 'ja' ? opt.j || opt.z : opt.z || opt.j }}
+                  </span>
+                  <span v-if="isBilingual && !prefs.hideSecond" class="opt-sub">
+                    {{ primaryLang === 'ja' ? opt.z : opt.j }}
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            <!-- 普通对白 / 旁白行 -->
+            <div
+              v-else
+              :data-line-id="lineKey(item, idx)"
+              class="story-line"
+              :class="{
+                'is-speech': Boolean(item.s || item.nz || item.nj),
+                'is-repeat': Boolean(item.r),
+                'is-clickable': isBilingual && prefs.hideSecond,
+                'is-revealed':
+                  isBilingual && prefs.hideSecond && isSecondVisible(lineKey(item, idx)),
+                'is-highlight': highlightedLineId === lineKey(item, idx),
+              }"
+              @click="onLineClick(item, idx)"
+            >
+              <!-- 行内插画 -->
+              <figure v-if="prefs.showImages && item.img" class="line-figure" @click.stop>
+                <img
+                  :src="terraAssetUrl(`img/${item.img}`)"
+                  :alt="`${activeChapter.titleZh} 插图`"
+                  loading="lazy"
+                  decoding="async"
+                  @click="lightboxSrc = terraAssetUrl(`img/${item.img}`)"
+                />
+              </figure>
+
+              <!-- 句块网格（上下或左右并排） -->
+              <div class="line-grid">
+                <div class="lang-col is-primary">
+                  <span v-if="primarySpeaker(item)" class="speaker-tag">
+                    {{ primarySpeaker(item) }}
+                  </span>
+                  <p class="words-text">{{ primaryWords(item) }}</p>
+                </div>
+
+                <div
+                  v-if="isBilingual && secondWords(item)"
+                  class="lang-col is-second"
+                  :class="{ 'is-masked': !isSecondVisible(lineKey(item, idx)) }"
+                >
+                  <template v-if="isSecondVisible(lineKey(item, idx))">
+                    <span v-if="secondSpeaker(item)" class="speaker-tag is-sub">
+                      {{ secondSpeaker(item) }}
+                    </span>
+                    <p class="words-text is-sub">{{ secondWords(item) }}</p>
+                  </template>
+                  <span v-else class="mask-pill">点击展开对照译文</span>
+                </div>
+              </div>
+
+              <!-- 悬停句级操作（收藏 / 复制） -->
+              <div class="line-tools" @click.stop>
+                <button
+                  type="button"
+                  class="line-tool-btn"
+                  :class="{ active: isBookmarked(item, idx) }"
+                  :title="isBookmarked(item, idx) ? '取消句级书签' : '收藏这句双语台词'"
+                  @click="toggleBookmark(item, idx)"
+                >
+                  <Bookmark :size="12" :stroke-width="2" />
+                </button>
+                <button
+                  type="button"
+                  class="line-tool-btn"
+                  title="复制双语文本"
+                  @click="copyBilingual(item.z || '', item.j || '', lineKey(item, idx))"
+                >
+                  <Check v-if="copiedKey === lineKey(item, idx)" :size="12" />
+                  <Copy v-else :size="12" />
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- 节末翻页卡 -->
+        <nav class="chap-end-nav" aria-label="章节翻页">
+          <button
+            type="button"
+            class="end-btn"
+            :disabled="activeChapterIdx <= 0"
+            @click="stepChapter(-1)"
+          >
+            <ChevronLeft :size="15" aria-hidden="true" />
+            <span>上一节</span>
+          </button>
+          <button type="button" class="end-btn" @click="catalogOpen = true">
+            <BookOpen :size="14" aria-hidden="true" />
+            <span>选卷 / 目录</span>
+          </button>
+          <button
+            type="button"
+            class="end-btn is-next"
+            :disabled="activeChapterIdx >= activeBook.chapters.length - 1"
+            @click="stepChapter(1)"
+          >
+            <span>下一节</span>
+            <ChevronRight :size="15" aria-hidden="true" />
+          </button>
+        </nav>
+      </article>
+    </div>
+
+    <!-- ══ 底部细条状态栏 ══ -->
+    <footer class="terra-foot">
+      <div class="foot-progress">
+        <span class="pct-num">{{ scrollPct }}%</span>
+        <div class="pct-track">
+          <div class="pct-fill" :style="{ width: `${scrollPct}%` }" />
+        </div>
+      </div>
+
+      <div v-if="activeBook" class="foot-pager">
+        <button
+          type="button"
+          class="pager-btn"
+          :disabled="activeChapterIdx <= 0"
+          aria-label="上一节"
+          @click="stepChapter(-1)"
+        >
+          <ChevronLeft :size="14" />
+        </button>
+        <span class="pager-num">{{ activeChapterIdx + 1 }} / {{ activeBook.chapters.length }}</span>
+        <button
+          type="button"
+          class="pager-btn"
+          :disabled="activeChapterIdx >= activeBook.chapters.length - 1"
+          aria-label="下一节"
+          @click="stepChapter(1)"
+        >
+          <ChevronRight :size="14" />
+        </button>
+      </div>
+    </footer>
+
+    <!-- ══ 泰拉文库风格目录弹窗 ══ -->
+    <div v-if="catalogOpen" class="overlay-mask" @click.self="catalogOpen = false">
+      <section class="catalog-dialog" role="dialog" aria-modal="true" aria-label="明日方舟剧情目录">
+        <header class="dlg-head">
+          <div>
+            <span class="dlg-kicker">ARKNIGHTS BILINGUAL ARCHIVE</span>
+            <h3>明日方舟 · 中日双语剧情目录</h3>
+          </div>
+          <button
+            type="button"
+            class="dlg-close"
+            aria-label="关闭目录"
+            @click="catalogOpen = false"
+          >
+            <X :size="16" />
+          </button>
+        </header>
+
+        <!-- 顶部续读卡片 -->
+        <button
+          v-if="lastProgress"
+          type="button"
+          class="resume-banner"
+          @click="openBookChapter(lastProgress.bookId, lastProgress.chapterId)"
+        >
+          <BookOpen :size="14" aria-hidden="true" />
+          <span>
+            继续当前阅读：
+            <strong>{{ lastProgress.bookTitle }}</strong>
+            ·
+            {{ lastProgress.chapterTitle }}
+          </span>
+        </button>
+
+        <div class="cat-toolbar">
+          <div class="cat-tabs" role="tablist">
+            <button
+              v-for="c in CAT_TABS"
+              :key="c.key"
+              type="button"
+              role="tab"
+              class="cat-tab"
+              :class="{ active: catalogCat === c.key && !catalogQuery.trim() }"
+              @click="
+                () => {
+                  catalogCat = c.key
+                  catalogQuery = ''
+                }
+              "
+            >
+              {{ c.label }}
+              <small v-if="index">
+                {{ index.books.filter((b) => b.cat === c.key).length }}
+              </small>
+            </button>
+          </div>
+
+          <label class="cat-search">
+            <Search :size="13" aria-hidden="true" />
+            <input v-model="catalogQuery" type="search" placeholder="搜卷名 / 日文名 / 章节标题…" />
+          </label>
+        </div>
+
+        <div class="cat-list">
+          <div v-for="book in catalogBooks" :key="book.id" class="book-acc">
+            <button
+              type="button"
+              class="book-row"
+              :class="{ active: activeBook?.id === book.id }"
+              @click="toggleBookExpand(book.id)"
+            >
+              <img
+                v-if="book.cover"
+                :src="terraAssetUrl(book.cover)"
+                :alt="book.titleZh"
+                class="book-thumb"
+                width="36"
+                height="50"
+                loading="lazy"
+              />
+              <div class="book-meta">
+                <strong>
+                  <span class="book-code">{{ book.code }}</span>
+                  {{ book.titleZh }}
+                </strong>
+                <small>{{ book.titleJa }}</small>
+              </div>
+              <span class="book-count">{{ book.chapterCount }} 节</span>
+              <ChevronDown
+                :size="15"
+                class="book-chev"
+                :class="{ open: expandedBooks.has(book.id) || Boolean(catalogQuery.trim()) }"
+              />
+            </button>
+
+            <div
+              v-if="expandedBooks.has(book.id) || Boolean(catalogQuery.trim())"
+              class="chap-sublist"
+            >
+              <button
+                v-for="ch in book.chapters"
+                :key="ch.id"
+                type="button"
+                class="chap-item"
+                :class="{
+                  current: activeBook?.id === book.id && activeChapter?.id === ch.id,
+                }"
+                @click="openBookChapter(book.id, ch.id)"
+              >
+                <span class="chap-item-tag">{{ ch.tagZh || '剧情' }}</span>
+                <span class="chap-item-title">{{ ch.titleZh || ch.titleJa }}</span>
+                <small class="chap-item-stat">{{ ch.lines }}句</small>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer v-if="index" class="dlg-foot">
+          当前文库共收录 {{ index.totalBooks }} 卷 · {{ index.totalChapters }} 节双语剧情 ·
+          {{ index.totalImages }} 张去重插图
+        </footer>
+      </section>
+    </div>
+
+    <!-- ══ 句级书签收藏夹侧栏 ══ -->
+    <div v-if="bookmarksOpen" class="overlay-mask is-right" @click.self="bookmarksOpen = false">
+      <aside class="bm-drawer" role="dialog" aria-modal="true" aria-label="双语句子收藏夹">
+        <header class="dlg-head">
+          <div>
+            <span class="dlg-kicker">SAVED LINES</span>
+            <h3>双语句子收藏夹 ({{ bookmarks.length }})</h3>
+          </div>
+          <button
+            type="button"
+            class="dlg-close"
+            aria-label="关闭收藏夹"
+            @click="bookmarksOpen = false"
+          >
+            <X :size="16" />
+          </button>
+        </header>
+
+        <div class="bm-list">
+          <p v-if="!bookmarks.length" class="bm-empty">
+            悬停阅读区任意一句台词，点右侧书签图标即可把喜欢的双语句子存进这里。
+          </p>
+          <article v-for="bm in bookmarks" :key="bm.key" class="bm-card">
+            <div class="bm-meta">
+              <button
+                type="button"
+                class="bm-jump"
+                @click="openBookChapter(bm.bookId, bm.chapterId, bm.lineId)"
+              >
+                {{ bm.bookTitle }} · {{ bm.chapterTitle }}
+              </button>
+              <button
+                type="button"
+                class="bm-del"
+                aria-label="删除收藏"
+                @click="removeBookmark(bm.key)"
+              >
+                <Trash2 :size="12" />
+              </button>
+            </div>
+            <p v-if="bm.speaker" class="bm-speaker">{{ bm.speaker }}</p>
+            <p class="bm-zh">{{ bm.zh }}</p>
+            <p v-if="bm.ja" class="bm-ja">{{ bm.ja }}</p>
+          </article>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ══ 插画放大灯箱 ══ -->
+    <div v-if="lightboxSrc" class="overlay-mask" @click="lightboxSrc = ''">
+      <img :src="lightboxSrc" alt="剧情插图大图" class="lightbox-img" />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.terra-reader {
+  --t-bg: var(--surface);
+  --t-surface: var(--bg-soft);
+  --t-ink: var(--ink);
+  --t-soft: var(--ink-soft);
+  --t-line: var(--line);
+  --t-accent: var(--accent);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(76vh, 720px);
+  min-height: 520px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-ink);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.terra-reader.paper-paper {
+  --t-bg: var(--reader-paper);
+  --t-surface: var(--reader-paper-hi);
+  --t-ink: var(--reader-ink);
+  --t-soft: var(--reader-ink-soft);
+  --t-line: var(--reader-line);
+  --t-accent: var(--reader-accent);
+}
+
+.terra-reader.paper-terminal {
+  --t-bg: var(--reader-night);
+  --t-surface: var(--reader-night-hi);
+  --t-ink: var(--reader-night-ink);
+  --t-soft: var(--reader-night-soft);
+  --t-line: var(--reader-night-line);
+  --t-accent: var(--local-ink);
+}
+
+.terra-reader.is-fullscreen {
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+}
+
+/* ── 顶部控制条 ── */
+.terra-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--t-line);
+  background: var(--t-surface);
+  flex-wrap: wrap;
+}
+
+.bar-left,
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.bar-crumb {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--t-soft);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.crumb-book {
+  color: var(--t-ink);
+  font-weight: 700;
+}
+
+.crumb-sep {
+  opacity: 0.45;
+}
+
+.t-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-ink);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.t-btn:hover,
+.t-btn.active {
+  border-color: var(--t-accent);
+  color: var(--t-accent);
+}
+
+.t-btn.is-accent {
+  background: var(--t-accent);
+  border-color: var(--t-accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.t-btn.is-accent:hover {
+  color: var(--accent-ink);
+  filter: brightness(1.06);
+}
+
+.t-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+.layout-group {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--t-soft);
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg-btn.active {
+  background: var(--t-accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* ── 排版设置条 ── */
+.settings-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-bottom: 1px dashed var(--t-line);
+  background: var(--t-surface);
+  font-size: 12px;
+}
+
+.set-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.set-label {
+  color: var(--t-soft);
+  font-size: 11.5px;
+}
+
+.set-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--t-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.set-slider input {
+  width: 82px;
+  accent-color: var(--t-accent);
+}
+
+/* ── 正文阅读区 ── */
+.terra-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px 44px;
+  scroll-behavior: smooth;
+}
+
+.terra-state {
+  padding: 64px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--t-soft);
+}
+
+.terra-state.is-err {
+  color: var(--stamp-ink);
+}
+
+.chapter-canvas {
+  position: relative;
+  width: min(100%, var(--terra-max-w, 820px));
+  margin: 0 auto;
+  font-family: var(--terra-font, var(--font-body));
+}
+
+.width-handle {
+  position: absolute;
+  top: 0;
+  right: -18px;
+  bottom: 0;
+  width: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ew-resize;
+  color: var(--t-soft);
+  opacity: 0.28;
+  transition: opacity var(--t-fast) var(--ease-out);
+  user-select: none;
+}
+
+.width-handle:hover {
+  opacity: 1;
+  color: var(--t-accent);
+}
+
+.chap-head {
+  text-align: center;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px dashed var(--t-line);
+}
+
+.chap-tag {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--t-accent);
+  letter-spacing: 0.06em;
+}
+
+.term-code {
+  opacity: 0.8;
+}
+
+.chap-tag-sub {
+  color: var(--t-soft);
+}
+
+.chap-title {
+  margin: 8px 0 4px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.3;
+  color: var(--t-ink);
+}
+
+.chap-title-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--t-soft);
+}
+
+.hide-hint {
+  margin: 10px auto 0;
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--t-surface);
+  border: 1px solid var(--t-line);
+  font-size: 11.5px;
+  color: var(--t-soft);
+}
+
+/* ── 左右分栏拖拽标尺 ── */
+.side-ruler {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--r-input);
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--t-soft);
+}
+
+.split-handle {
+  border: 1px dashed var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-accent);
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+/* ── 剧情句块 ── */
+.story-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story-line {
+  position: relative;
+  padding: 10px 38px 10px 14px;
+  border-radius: var(--r-input);
+  border: 1px solid transparent;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out);
+}
+
+.story-line:hover {
+  background: color-mix(in srgb, var(--t-surface) 72%, transparent);
+  border-color: var(--t-line);
+}
+
+.story-line.is-repeat {
+  margin-top: -4px;
+  padding-top: 6px;
+}
+
+.story-line.is-clickable {
+  cursor: pointer;
+}
+
+.story-line.is-highlight {
+  border-color: var(--t-accent);
+  background: color-mix(in srgb, var(--t-accent) 12%, var(--t-surface));
+}
+
+.line-figure {
+  margin: 0 0 12px;
+  border-radius: var(--r-input);
+  overflow: hidden;
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+}
+
+.line-figure img {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.line-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.story-stream.layout-side .line-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--terra-split, 50%)) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.story-stream.layout-side .lang-col.is-second {
+  padding-left: 16px;
+  border-left: 1px dashed var(--t-line);
+}
+
+.lang-col {
+  min-width: 0;
+}
+
+.speaker-tag {
+  display: inline-block;
+  margin-bottom: 2px;
+  margin-right: 7px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--t-accent) 13%, var(--t-surface));
+  color: var(--t-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.speaker-tag.is-sub {
+  background: var(--t-surface);
+  color: var(--t-soft);
+  font-weight: 600;
+}
+
+.words-text {
+  margin: 0;
+  font-size: var(--terra-font-size, 15px);
+  line-height: var(--terra-lh, 1.75);
+  color: var(--t-ink);
+  word-break: break-word;
+}
+
+.words-text.is-sub {
+  font-size: calc(var(--terra-font-size, 15px) * 0.92);
+  color: var(--t-soft);
+}
+
+.mask-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--t-line);
+  font-size: 11px;
+  color: var(--t-soft);
+  opacity: 0.72;
+}
+
+.line-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.story-line:hover .line-tools,
+.line-tools:focus-within {
+  opacity: 1;
+}
+
+.line-tool-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.line-tool-btn:hover,
+.line-tool-btn.active {
+  border-color: var(--t-accent);
+  color: var(--t-accent);
+}
+
+/* ── 分支回应选项 ── */
+.options-block {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: var(--r-input);
+  border: 1px dashed color-mix(in srgb, var(--t-accent) 45%, var(--t-line));
+  background: color-mix(in srgb, var(--t-accent) 6%, var(--t-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.options-kicker {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-accent);
+}
+
+.option-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out);
+}
+
+.option-card:hover {
+  border-color: var(--t-accent);
+}
+
+.opt-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t-accent);
+  flex-shrink: 0;
+}
+
+.opt-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.opt-main {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.opt-sub {
+  font-size: 12.5px;
+  color: var(--t-soft);
+}
+
+/* ── 节末翻页 ── */
+.chap-end-nav {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--t-line);
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.end-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  color: var(--t-ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.end-btn:hover:not(:disabled) {
+  border-color: var(--t-accent);
+  color: var(--t-accent);
+}
+
+.end-btn.is-next:not(:disabled) {
+  background: var(--t-accent);
+  border-color: var(--t-accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.end-btn.is-next:hover:not(:disabled) {
+  color: var(--accent-ink);
+  filter: brightness(1.06);
+}
+
+.end-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── 底部状态栏 ── */
+.terra-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-surface);
+}
+
+.foot-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pct-num {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--t-soft);
+  min-width: 34px;
+}
+
+.pct-track {
+  flex: 1;
+  max-width: 240px;
+  height: 5px;
+  border-radius: var(--r-pill);
+  background: var(--t-bg);
+  overflow: hidden;
+}
+
+.pct-fill {
+  height: 100%;
+  background: var(--t-accent);
+  transition: width 0.12s linear;
+}
+
+.foot-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pager-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pager-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--t-soft);
+  min-width: 48px;
+  text-align: center;
+}
+
+/* ── 目录 & 收藏夹弹层 ── */
+.overlay-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.overlay-mask.is-right {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.catalog-dialog {
+  width: min(720px, 100%);
+  height: min(620px, 90%);
+  max-height: 92%;
+  border-radius: var(--r-card);
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bm-drawer {
+  width: min(400px, 92%);
+  height: 100%;
+  border-left: 1px solid var(--t-line);
+  background: var(--t-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.dlg-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--t-accent);
+}
+
+.dlg-head h3 {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--t-ink);
+}
+
+.dlg-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  color: var(--t-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.resume-banner {
+  margin: 10px 14px 0;
+  padding: 9px 12px;
+  border-radius: var(--r-input);
+  border: 1px solid color-mix(in srgb, var(--t-accent) 45%, var(--t-line));
+  background: color-mix(in srgb, var(--t-accent) 10%, var(--t-surface));
+  color: var(--t-ink);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cat-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.cat-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.cat-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  color: var(--t-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cat-tab.active {
+  background: var(--t-accent);
+  border-color: var(--t-accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.cat-search {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  color: var(--t-soft);
+}
+
+.cat-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--t-ink);
+  font-size: 12px;
+  outline: none;
+}
+
+.cat-list,
+.bm-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-acc {
+  flex-shrink: 0;
+  border: 1px solid var(--t-line);
+  border-radius: var(--r-input);
+  background: var(--t-surface);
+  overflow: hidden;
+}
+
+.book-row {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 8px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--t-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.book-row.active {
+  background: color-mix(in srgb, var(--t-accent) 9%, var(--t-surface));
+}
+
+.book-thumb {
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--t-line);
+  flex-shrink: 0;
+}
+
+.book-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-meta strong {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-accent);
+  margin-right: 5px;
+}
+
+.book-meta small {
+  font-size: 11px;
+  color: var(--t-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-soft);
+  flex-shrink: 0;
+}
+
+.book-chev {
+  color: var(--t-soft);
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.book-chev.open {
+  transform: rotate(180deg);
+}
+
+.chap-sublist {
+  border-top: 1px dashed var(--t-line);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--t-bg);
+}
+
+.chap-item {
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--t-ink);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chap-item:hover {
+  background: var(--t-surface);
+}
+
+.chap-item.current {
+  background: color-mix(in srgb, var(--t-accent) 14%, var(--t-surface));
+  color: var(--t-accent);
+  font-weight: 700;
+}
+
+.chap-item-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--t-soft);
+  flex-shrink: 0;
+}
+
+.chap-item-title {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chap-item-stat {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--t-soft);
+}
+
+.dlg-foot {
+  padding: 9px 14px;
+  border-top: 1px solid var(--t-line);
+  background: var(--t-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-soft);
+}
+
+.bm-empty {
+  padding: 36px 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--t-soft);
+}
+
+.bm-card {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-input);
+  border: 1px solid var(--t-line);
+  background: var(--t-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bm-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bm-jump {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 11.5px;
+  color: var(--t-accent);
+  cursor: pointer;
+  text-align: left;
+}
+
+.bm-jump:hover {
+  text-decoration: underline;
+}
+
+.bm-del {
+  border: none;
+  background: transparent;
+  color: var(--t-soft);
+  cursor: pointer;
+}
+
+.bm-speaker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--t-soft);
+}
+
+.bm-zh {
+  margin: 0;
+  font-size: 13px;
+  color: var(--t-ink);
+}
+
+.bm-ja {
+  margin: 0;
+  font-size: 12px;
+  color: var(--t-soft);
+}
+
+.lightbox-img {
+  max-width: 92%;
+  max-height: 90%;
+  border-radius: var(--r-input);
+  box-shadow: var(--shadow-lift);
+  cursor: zoom-out;
+}
+
+@media (max-width: 720px) {
+  .hide-sm {
+    display: none;
+  }
+
+  .story-stream.layout-side .line-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .story-stream.layout-side .lang-col.is-second {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .width-handle {
+    display: none;
+  }
+}
+</style>

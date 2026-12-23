@@ -47,6 +47,7 @@ import {
   Award,
   Clock,
   Grid3x3,
+  Languages,
   Music2,
   Scissors,
   Swords,
@@ -244,6 +245,7 @@ const moyuIcons = {
   notes: StickyNote,
   manga: BookImage,
   bms: Music2,
+  arknights: Languages,
 } as const
 
 function scrollToMoyu(): void {
@@ -305,6 +307,7 @@ const NAV_ICONS = {
   note: StickyNote,
   manga: BookImage,
   music: Music2,
+  languages: Languages,
   swords: Swords,
   compass: Compass,
   grid: Grid3x3,
@@ -390,23 +393,22 @@ function leafPos(angleDeg: number, rx: number, ry: number): { tx: string; ty: st
 }
 
 /*
- * 三圈蜂窝星盘布局：
- *   · 第一圈（R1=138px，80°..186°）：6 片常规功能，圆心距 ~51px，互不挤压
- *   · 第二圈（R2=194px，86°..179°）：里模式前 4 片，大间隔展开
- *   · 第三圈（R3=246px，插在第二圈缝隙角）：里模式其余扇叶（3+ 片），
- *     蜂窝错位排布，任意两颗按钮间距 ≥54px，彻底告别拥挤重叠。
+ * 三圈蜂窝星盘布局（全部角度严格 ≤174°，绝不向下探出视口底边）：
+ *   · 第一圈（R1=136px，82°..174°）：6 片常规功能，间距宽松不触底
+ *   · 第二圈（R2=192px，86°..173°）：里模式前 4 片，大间隔展开
+ *   · 第三圈（R3=244px，96°..168°）：里模式其余 4 片，蜂窝错位排布
  */
-const R1 = 138
-const R2 = 194
-const R3 = 246
+const R1 = 136
+const R2 = 192
+const R3 = 244
 
 const COMMON_LEAVES = [
-  { key: 'nav', label: '板块', angle: 186, icon: Compass, run: toggleNav },
-  { key: 'settings', label: '设置', angle: 164.8, icon: Settings, run: openSettings },
-  { key: 'theme', label: '主题', angle: 143.6, icon: Sun, run: toggleTheme },
-  { key: 'motion', label: '动效', angle: 122.4, icon: Sparkles, run: toggleMotion },
-  { key: 'changelog', label: '更新', angle: 101.2, icon: ScrollText, run: goChangelog },
-  { key: 'home', label: '首页', angle: 80, icon: Home, run: goHome },
+  { key: 'nav', label: '板块', angle: 174, icon: Compass, run: toggleNav },
+  { key: 'settings', label: '设置', angle: 155.6, icon: Settings, run: openSettings },
+  { key: 'theme', label: '主题', angle: 137.2, icon: Sun, run: toggleTheme },
+  { key: 'motion', label: '动效', angle: 118.8, icon: Sparkles, run: toggleMotion },
+  { key: 'changelog', label: '更新', angle: 100.4, icon: ScrollText, run: goChangelog },
+  { key: 'home', label: '首页', angle: 82, icon: Home, run: goHome },
 ] as const
 
 const secretLeaves = computed(() => {
@@ -415,23 +417,24 @@ const secretLeaves = computed(() => {
   const ring2Count = Math.ceil(total / 2)
   const ring3Count = total - ring2Count
   return MOYU_TABS.map((tab, i) => {
+    const shortLabel = tab.key === 'arknights' ? '方舟' : tab.label
     if (i < ring2Count) {
-      const span = 93
+      const span = 87
       const angle = ring2Count > 1 ? 86 + (i * span) / (ring2Count - 1) : 132
       return {
         key: tab.key,
-        label: tab.label,
+        label: shortLabel,
         ring: 2 as const,
         tabIndex: i,
         pos: leafPos(angle, R2, R2),
       }
     }
     const j = i - ring2Count
-    const span = 64
-    const angle = ring3Count > 1 ? 100 + (j * span) / (ring3Count - 1) : 132
+    const span = 72
+    const angle = ring3Count > 1 ? 96 + (j * span) / (ring3Count - 1) : 132
     return {
       key: tab.key,
-      label: tab.label,
+      label: shortLabel,
       ring: 3 as const,
       tabIndex: i,
       pos: leafPos(angle, R3, R3),
