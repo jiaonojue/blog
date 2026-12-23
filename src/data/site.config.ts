@@ -68,14 +68,18 @@ export const site = {
   },
 
   /**
-   * 明日方舟中日双语剧情文库独立资源仓（89 卷 · 1,567 节 · 1,348 张去重 WebP 插图，共 ~134 MB）。
-   * 零字节占用主站与 blog-data 仓库。
+   * 明日方舟中日双语剧情文库与 AVG 剧场自有资源仓群（零字节占用主站与 blog-data 仓库）：
+   *   · url      : 89 卷双语结构化 JSON + 本地兜底插画/立绘（jiaonojue-assets/blog-terra）
+   *   · bgUrl    : 900 张官方场景背景 + 1,253 张全屏 CG WebP（jiaonojue-assets/blog-terra-bg）
+   *   · chUrl    : 7,761 张官方角色透明差分立绘 WebP（jiaonojue-assets/blog-terra-ch）
+   *   · audioUrl : 1,931 条官服 BGM 与剧情音效/环境音 MP3（jiaonojue-assets/blog-terra-audio）
    */
   terra: {
     enabled: true,
     url: 'https://jiaonojue-assets.github.io/blog-terra',
-    /** 官方 AVG 场景背景、CG 与 14,175 张表情差分立绘外链根地址（零占主站与资源仓空间） */
-    avgBase: 'https://raw.githubusercontent.com/ArknightsAssets/ArknightsAssets2/cn/assets/dyn/avg',
+    bgUrl: 'https://jiaonojue-assets.github.io/blog-terra-bg',
+    chUrl: 'https://jiaonojue-assets.github.io/blog-terra-ch',
+    audioUrl: 'https://jiaonojue-assets.github.io/blog-terra-audio',
   },
 
   /**

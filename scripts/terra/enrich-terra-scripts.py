@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-将 Kengxxiao/ArknightsGameData 官方国服剧情脚本（1,741 份 .txt）的 AVG 演出指令
-逐句对齐并注入到 tmp/blog-terra/books/*.json（89 卷 · 1,567 节 · 30.6 万条双语台词）：
+将 Kengxxiao/ArknightsGameData 官方国服剧情脚本（5,942 份 .txt）的 AVG 视觉 + 音频演出指令
+逐句对齐并注入到 tmp/blog-terra/books/*.json（89 卷 · 1,567 节 · ~29 万条双语台词）：
 
 每句仅增量写入变化的演出字段（保持体积小巧）：
-  - bg : 官方背景图文件名（位于 ArknightsAssets2/cn/assets/dyn/avg/backgrounds/），"" 表示黑屏
-  - cg : 官方全屏 CG 文件名（位于 ArknightsAssets2/cn/assets/dyn/avg/images/），"" 表示关闭 CG
-  - ch : 当前在场角色槽位列表 [["l"|"m"|"r", "folder/sprite.png", 1|0], ...]，[] 表示退场
+  - bg  : 场景背景 .webp 文件名（位于自有仓 blog-terra-bg/backgrounds/），"" 表示黑屏
+  - cg  : 全屏 CG .webp 文件名（位于自有仓 blog-terra-bg/images/），"" 表示关闭 CG
+  - ch  : 当前在场角色槽位列表 [["l"|"m"|"r", "folder/sprite.webp", 1|0], ...]，[] 表示退场
+  - bgm : BGM 切换，"" 表示停止音乐，或 [introMp3, loopMp3, volume]（位于自有仓 blog-terra-audio/）
+  - bmv : 当前 BGM 音量调节（0.0~1.0，不重播曲目）
+  - se  : 本句触发的音效/环境音列表 [[mp3Path, volume, loop(0|1), channel], ...]
+  - ses : 本句停止的循环音效通道列表 ["bgs", ...]（"*" 表示停止全部循环音效）
 
-所有 bg / cg / ch 路径均对照 tmp/ak-assets-tree.json（17,155 张真实贴图树）
-做存在性校验，保证零 404 破图。
+同时输出精准去重的下载清单 E:/blog-assets/_cache/terra-manifest.json，
+供后续本地化抓取与 WebP 压缩脚本使用，保证零 404 且 100% 托管于自有仓库。
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from collections import defaultdict
@@ -24,8 +29,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 STORY_DIR = ROOT / "tmp" / "ak-gamedata" / "zh_CN" / "gamedata" / "story"
+STORY_VARS_PATH = STORY_DIR / "story_variables.json"
 ASSETS_TREE_PATH = ROOT / "tmp" / "ak-assets-tree.json"
 TERRA_BOOKS_DIR = ROOT / "tmp" / "blog-terra" / "books"
+
+ASSET_CACHE_DIR = Path(r"E:\blog-assets\_cache")
+AUDIO_DATA_PATH = ASSET_CACHE_DIR / "audio_data.json"
+AUDIO_TREE_PATH = ASSET_CACHE_DIR / "ak-audio-tree.json"
+MANIFEST_OUT_PATH = ASSET_CACHE_DIR / "terra-manifest.json"
 
 
 def norm_zh(raw: str) -> str:
@@ -37,10 +48,35 @@ def norm_zh(raw: str) -> str:
     return s.lower()
 
 
-class AssetResolver:
-    """将官方脚本里的 image/name 参数精确解析为 ArknightsAssets2 中真实存在的文件路径。"""
+def to_webp_rel(png_rel: str) -> str:
+    if not png_rel:
+        return ""
+    if png_rel.lower().endswith(".png"):
+        return png_rel[:-4] + ".webp"
+    return png_rel
 
-    def __init__(self, tree_data: dict[str, list[str]]) -> None:
+
+def parse_float(raw: str | None, default: float) -> float:
+    if raw is None or raw == "":
+        return default
+    try:
+        v = float(raw)
+        return max(0.0, min(1.0, round(v, 2)))
+    except ValueError:
+        return default
+
+
+class AssetResolver:
+    """将官方脚本里的 image/name/music/sound 参数精确解析为真实存在的文件路径。"""
+
+    def __init__(
+        self,
+        tree_data: dict[str, list[str]],
+        story_vars: dict[str, str],
+        audio_data: dict[str, Any],
+        audio_tree: dict[str, dict[str, Any]],
+    ) -> None:
+        # --- Visuals ---
         self.bg_map: dict[str, str] = {}
         for f in tree_data.get("backgrounds", []):
             stem = Path(f).stem.lower()
@@ -51,7 +87,6 @@ class AssetResolver:
             stem = Path(f).stem.lower()
             self.cg_map.setdefault(stem, f)
 
-        # stem -> relative path inside characters/ (e.g. "char_148_nearl_4" -> "char_148_nearl_1/char_148_nearl_4.png")
         self.char_stem_map: dict[str, str] = {}
         self.char_folder_first: dict[str, str] = {}
         self.char_folder_files: dict[str, list[str]] = defaultdict(list)
@@ -67,6 +102,23 @@ class AssetResolver:
                 self.char_folder_first.setdefault(folder, rel)
 
         self._char_cache: dict[str, str] = {}
+
+        # --- Audio ---
+        self.sv_low: dict[str, str] = {k.lower(): str(v) for k, v in story_vars.items()}
+        self.audio_tree: dict[str, dict[str, Any]] = audio_tree
+        self.audio_stem_map: dict[str, str] = {}
+        for low_p, info in audio_tree.items():
+            stem = os.path.splitext(os.path.basename(low_p))[0]
+            self.audio_stem_map.setdefault(stem, info["path"])
+
+        self.bank_map: dict[str, str] = {}
+        for b in audio_data.get("soundFXBanks", []):
+            name = (b.get("name") or "").lower()
+            sounds = b.get("sounds") or []
+            if name and sounds and sounds[0].get("asset"):
+                self.bank_map[name] = sounds[0]["asset"]
+
+        self._audio_cache: dict[str, str] = {}
 
     def resolve_bg(self, raw: str) -> str:
         k = Path(raw.strip()).stem.lower()
@@ -89,50 +141,70 @@ class AssetResolver:
         return ans
 
     def _resolve_char_uncached(self, low: str) -> str:
-        # 1. 直接精确匹配（含 #N$M、avg_npc 等）
         if low in self.char_stem_map:
             return self.char_stem_map[low]
 
-        # 2. 常见默认 $1 补全（如 avg_1037_amiya3_1#10 -> avg_1037_amiya3_1#10$1）
         if "#" in low and "$" not in low:
             c = f"{low}$1"
             if c in self.char_stem_map:
                 return self.char_stem_map[c]
 
-        # 3. 经典老格式：char_148_nearl_1#4 -> char_148_nearl_4；char_130_doberm_ex#2 -> char_130_doberm_ex_2
         if "#" in low:
             base, suffix = low.split("#", 1)
             expr_num = suffix.split("$", 1)[0]
-            # 尝试 base + "_" + expr_num
             if f"{base}_{expr_num}" in self.char_stem_map:
                 return self.char_stem_map[f"{base}_{expr_num}"]
-            # 若 base 以 _1 结尾，替换为 _<expr_num>（如 char_148_nearl_1#4 -> char_148_nearl_4）
             if base.endswith("_1"):
                 alt = f"{base[:-2]}_{expr_num}"
                 if alt in self.char_stem_map:
                     return self.char_stem_map[alt]
-            # 若 expr_num == "1"，尝试直接用 base
             if expr_num == "1" and base in self.char_stem_map:
                 return self.char_stem_map[base]
-            # 去掉 $M 再试
             if "$" in low:
                 no_dollar = low.split("$", 1)[0]
                 if no_dollar in self.char_stem_map:
                     return self.char_stem_map[no_dollar]
-            # 退回到同角色目录的 #1$1 / #1 / 第一张立绘
             for fb in (f"{base}#1$1", f"{base}#1", base):
                 if fb in self.char_stem_map:
                     return self.char_stem_map[fb]
             if base in self.char_folder_first:
                 return self.char_folder_first[base]
 
-        # 4. 裸目录名（无 #）：补 #1$1 或 #1 或取目录首图
         for fb in (f"{low}#1$1", f"{low}#1", f"{low}_1"):
             if fb in self.char_stem_map:
                 return self.char_stem_map[fb]
         if low in self.char_folder_first:
             return self.char_folder_first[low]
 
+        return ""
+
+    def resolve_audio(self, raw_key: str) -> str:
+        k = raw_key.strip()
+        if not k:
+            return ""
+        if k in self._audio_cache:
+            return self._audio_cache[k]
+        ans = self._resolve_audio_uncached(k)
+        self._audio_cache[k] = ans
+        return ans
+
+    def _resolve_audio_uncached(self, k: str) -> str:
+        if k.startswith("$"):
+            k = self.sv_low.get(k[1:].lower(), k[1:])
+        kl = k.lower().replace("\\", "/")
+        if kl.startswith("audio/"):
+            kl = kl[6:]
+        c1 = kl if kl.endswith(".mp3") else (kl + ".mp3")
+        if c1 in self.audio_tree:
+            return self.audio_tree[c1]["path"]
+        c2 = "sound_beta_2/" + c1
+        if c2 in self.audio_tree:
+            return self.audio_tree[c2]["path"]
+        stem = os.path.splitext(os.path.basename(kl))[0]
+        if stem in self.audio_stem_map:
+            return self.audio_stem_map[stem]
+        if kl in self.bank_map:
+            return self._resolve_audio_uncached(self.bank_map[kl])
         return ""
 
 
@@ -157,10 +229,7 @@ def norm_slot(raw: str) -> str:
     return "m"
 
 
-def snapshot_slots(
-    slots: dict[str, str], focus: str
-) -> list[list[Any]]:
-    """序列化当前立绘槽位为稳定列表：[['l', path, 1|0], ...]。"""
+def snapshot_slots(slots: dict[str, str], focus: str) -> list[list[Any]]:
     order = ("l", "m", "r")
     active = [(s, slots[s]) for s in order if slots.get(s)]
     if not active:
@@ -178,13 +247,42 @@ def snapshot_slots(
 
 
 def parse_ak_script(txt: str, resolver: AssetResolver) -> list[dict[str, Any]]:
-    """逐行模拟明日方舟 AVG 引擎状态机，输出每条台词/旁白对应的精确舞台快照。"""
+    """逐行模拟明日方舟 AVG 引擎状态机（视觉 + 音频），输出每条台词/旁白对应的精确舞台快照。"""
     cur_bg = ""
     cur_cg = ""
     slots: dict[str, str] = {}
     focus = "all"
 
+    # BGM state: "" or (intro, loop) + current volume
+    cur_bgm_track: tuple[str, str] | None = None
+    cur_bgm_vol: float = 0.6
+
+    # Pending SFX events accumulated since previous line
+    pending_se: list[list[Any]] = []
+    pending_ses: list[str] = []
+
     records: list[dict[str, Any]] = []
+
+    def emit_line(norm_text: str) -> None:
+        nonlocal pending_se, pending_ses
+        bgm_val: Any = "" if cur_bgm_track is None else [cur_bgm_track[0], cur_bgm_track[1], cur_bgm_vol]
+        rec: dict[str, Any] = {
+            "norm": norm_text,
+            "bg": cur_bg,
+            "cg": cur_cg,
+            "ch": snapshot_slots(slots, focus),
+            "bgm": bgm_val,
+            "bgm_track": cur_bgm_track,
+            "bgm_vol": cur_bgm_vol,
+        }
+        if pending_se:
+            # 最多保留最近 4 条同时触发音效，防止单句过度叠加
+            rec["se"] = pending_se[-4:]
+            pending_se = []
+        if pending_ses:
+            rec["ses"] = list(dict.fromkeys(pending_ses))
+            pending_ses = []
+        records.append(rec)
 
     for raw_line in txt.splitlines():
         line = raw_line.strip()
@@ -195,17 +293,9 @@ def parse_ak_script(txt: str, resolver: AssetResolver) -> list[dict[str, Any]]:
         if line.startswith("[name="):
             m = re.match(r'^\[name="([^"]*)"\]\s*(.*)$', line)
             if m:
-                text = m.group(2).strip()
-                n = norm_zh(text)
+                n = norm_zh(m.group(2).strip())
                 if n:
-                    records.append(
-                        {
-                            "norm": n,
-                            "bg": cur_bg,
-                            "cg": cur_cg,
-                            "ch": snapshot_slots(slots, focus),
-                        }
-                    )
+                    emit_line(n)
             continue
 
         # 2. 指令行：[Command(k=v, ...)]
@@ -263,7 +353,6 @@ def parse_ak_script(txt: str, resolver: AssetResolver) -> list[dict[str, Any]]:
                         p = resolver.resolve_char(cname)
                         if p:
                             slots[slot] = p
-                    # 淡出退场指令（afrom=1, ato=0 且无新 name）
                     elif attrs.get("ato") == "0":
                         slots.pop(slot, None)
 
@@ -277,73 +366,76 @@ def parse_ak_script(txt: str, resolver: AssetResolver) -> list[dict[str, Any]]:
                             focus = norm_slot(f_raw)
                     elif cname and len(slots) == 1:
                         focus = slot
+            elif cmd == "playmusic":
+                intro_p = resolver.resolve_audio(attrs.get("intro", ""))
+                loop_p = resolver.resolve_audio(attrs.get("key", ""))
+                if intro_p or loop_p:
+                    cur_bgm_track = (intro_p, loop_p or intro_p)
+                    cur_bgm_vol = parse_float(attrs.get("volume"), 0.6)
+            elif cmd == "stopmusic":
+                cur_bgm_track = None
+            elif cmd == "musicvolume":
+                cur_bgm_vol = parse_float(attrs.get("volume"), cur_bgm_vol)
+            elif cmd == "playsound":
+                p = resolver.resolve_audio(attrs.get("key", ""))
+                if p:
+                    vol = parse_float(attrs.get("volume"), 0.8)
+                    is_loop = 1 if attrs.get("loop", "").lower() == "true" else 0
+                    ch_name = attrs.get("channel", "").strip()
+                    pending_se.append([p, vol, is_loop, ch_name])
+            elif cmd == "stopsound":
+                ch_name = attrs.get("channel", "").strip() or "*"
+                pending_ses.append(ch_name)
             elif cmd in ("subtitle", "sticker"):
-                text = attrs.get("text", "").strip()
-                n = norm_zh(text)
+                n = norm_zh(attrs.get("text", "").strip())
                 if n:
-                    records.append(
-                        {
-                            "norm": n,
-                            "bg": cur_bg,
-                            "cg": cur_cg,
-                            "ch": snapshot_slots(slots, focus),
-                        }
-                    )
+                    emit_line(n)
             elif trailing:
                 n = norm_zh(trailing)
                 if n:
-                    records.append(
-                        {
-                            "norm": n,
-                            "bg": cur_bg,
-                            "cg": cur_cg,
-                            "ch": snapshot_slots(slots, focus),
-                        }
-                    )
+                    emit_line(n)
             continue
 
         # 3. 纯旁白行
         n = norm_zh(line)
         if n:
-            records.append(
-                {
-                    "norm": n,
-                    "bg": cur_bg,
-                    "cg": cur_cg,
-                    "ch": snapshot_slots(slots, focus),
-                }
-            )
+            emit_line(n)
 
     return records
 
 
 def main() -> None:
-    if not STORY_DIR.exists() or not ASSETS_TREE_PATH.exists():
-        print("[enrich] 缺少 tmp/ak-gamedata 或 tmp/ak-assets-tree.json", file=sys.stderr)
+    missing = [
+        p
+        for p in (STORY_DIR, STORY_VARS_PATH, ASSETS_TREE_PATH, AUDIO_DATA_PATH, AUDIO_TREE_PATH)
+        if not p.exists()
+    ]
+    if missing:
+        print(f"[enrich] 缺少必要文件: {missing}", file=sys.stderr)
         sys.exit(1)
 
-    print("[enrich] 加载 ArknightsAssets2 贴图树……")
+    print("[enrich] 加载贴图树、story_variables、audio_data 与音频树……")
     tree_data = json.loads(ASSETS_TREE_PATH.read_text(encoding="utf-8-sig"))
-    resolver = AssetResolver(tree_data)
+    story_vars = json.loads(STORY_VARS_PATH.read_text(encoding="utf-8"))
+    audio_data = json.loads(AUDIO_DATA_PATH.read_text(encoding="utf-8"))
+    audio_tree = json.loads(AUDIO_TREE_PATH.read_text(encoding="utf-8"))
+    resolver = AssetResolver(tree_data, story_vars, audio_data, audio_tree)
 
     txt_files = sorted(STORY_DIR.rglob("*.txt"))
     print(f"[enrich] 解析 {len(txt_files)} 份官方国服剧情脚本并建立倒排索引……")
 
     scripts_records: list[list[dict[str, Any]]] = []
-    # 10字规范片段 -> 脚本下标集合（用于 O(1) 锁定对应官方脚本）
     shingle_index: dict[str, list[int]] = defaultdict(list)
 
     for s_idx, p in enumerate(txt_files):
         txt = p.read_text(encoding="utf-8", errors="replace")
         recs = parse_ak_script(txt, resolver)
         scripts_records.append(recs)
-        # 对脚本的若干条代表性长句建索引
         added = 0
         for r in recs:
             n = r["norm"]
             if len(n) >= 6:
-                key = n[:12]
-                shingle_index[key].append(s_idx)
+                shingle_index[n[:12]].append(s_idx)
                 added += 1
                 if added >= 35:
                     break
@@ -353,12 +445,26 @@ def main() -> None:
     total_chapters = 0
     enriched_lines = 0
     total_lines = 0
+    bgm_cues = 0
+    se_cues = 0
+
+    # Manifest of exact original files referenced across all 89 books
+    used_bg: set[str] = set()
+    used_cg: set[str] = set()
+    used_ch: set[str] = set()
+    used_audio: set[str] = set()
 
     for bf in book_files:
         book = json.loads(bf.read_text(encoding="utf-8"))
         for chap in book.get("chapters", []):
             total_chapters += 1
             items = chap.get("items", [])
+
+            # 清理旧的视觉/音频增量字段，保证每次运行幂等
+            for it in items:
+                for k in ("bg", "cg", "ch", "bgm", "bmv", "se", "ses"):
+                    it.pop(k, None)
+
             line_norms: list[tuple[int, str]] = []
             for idx, it in enumerate(items):
                 if it.get("t") == "l":
@@ -369,7 +475,6 @@ def main() -> None:
             if not line_norms:
                 continue
 
-            # 投票选出最匹配的官方脚本
             votes: dict[int, int] = defaultdict(int)
             probe_count = 0
             for _, n in line_norms:
@@ -390,23 +495,23 @@ def main() -> None:
             recs = scripts_records[best_s_idx]
             matched_chapters += 1
 
-            # 线性双指针逐句对齐并增量写入 bg / cg / ch
             r_ptr = 0
             r_len = len(recs)
             prev_bg: str | None = None
             prev_cg: str | None = None
             prev_ch: list[list[Any]] | None = None
+            prev_bgm_track: tuple[str, str] | None = None
+            prev_bgm_active = False
+            prev_bgm_vol: float = 0.6
 
             for idx, n in line_norms:
                 hit_idx = -1
-                # 先在附近窗口 [r_ptr, r_ptr + 18] 精确/前缀匹配
                 win_end = min(r_len, r_ptr + 18)
                 for k in range(r_ptr, win_end):
                     rn = recs[k]["norm"]
                     if rn == n or (len(n) >= 6 and (rn.startswith(n[:10]) or n.startswith(rn[:10]))):
                         hit_idx = k
                         break
-                # 窗口未命中时，放大到 +60 找一次（应对选项分支跳跃）
                 if hit_idx < 0:
                     far_end = min(r_len, r_ptr + 60)
                     for k in range(win_end, far_end):
@@ -423,24 +528,90 @@ def main() -> None:
                 it = items[idx]
                 enriched_lines += 1
 
+                # Visuals -> store .webp relative paths, record original .png in manifest
                 if rec["bg"] != prev_bg:
-                    it["bg"] = rec["bg"]
+                    if rec["bg"]:
+                        used_bg.add(rec["bg"])
+                    it["bg"] = to_webp_rel(rec["bg"])
                     prev_bg = rec["bg"]
+
                 if rec["cg"] != prev_cg:
-                    it["cg"] = rec["cg"]
+                    if rec["cg"]:
+                        used_cg.add(rec["cg"])
+                    it["cg"] = to_webp_rel(rec["cg"])
                     prev_cg = rec["cg"]
+
                 if rec["ch"] != prev_ch:
-                    it["ch"] = rec["ch"]
+                    webp_ch = []
+                    for slot, png_p, foc in rec["ch"]:
+                        used_ch.add(png_p)
+                        webp_ch.append([slot, to_webp_rel(png_p), foc])
+                    it["ch"] = webp_ch
                     prev_ch = rec["ch"]
 
+                # Audio: BGM state delta
+                trk = rec["bgm_track"]
+                vol = rec["bgm_vol"]
+                if trk is None:
+                    if prev_bgm_active:
+                        it["bgm"] = ""
+                        prev_bgm_track = None
+                        prev_bgm_active = False
+                        bgm_cues += 1
+                else:
+                    if (not prev_bgm_active) or trk != prev_bgm_track:
+                        intro_p, loop_p = trk
+                        if intro_p:
+                            used_audio.add(intro_p)
+                        if loop_p:
+                            used_audio.add(loop_p)
+                        it["bgm"] = [intro_p, loop_p, vol]
+                        prev_bgm_track = trk
+                        prev_bgm_active = True
+                        prev_bgm_vol = vol
+                        bgm_cues += 1
+                    elif abs(vol - prev_bgm_vol) >= 0.05:
+                        it["bmv"] = vol
+                        prev_bgm_vol = vol
+
+                # Audio: SFX & Ambience cues
+                if rec.get("se"):
+                    it["se"] = rec["se"]
+                    se_cues += len(rec["se"])
+                    for se_item in rec["se"]:
+                        used_audio.add(se_item[0])
+                if rec.get("ses"):
+                    it["ses"] = rec["ses"]
+
         bf.write_text(json.dumps(book, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # Write deduplicated asset manifest
+    audio_mb = sum(audio_tree[p.lower()]["size"] for p in used_audio if p.lower() in audio_tree) / (1024**2)
+    manifest = {
+        "backgrounds": sorted(used_bg),
+        "images": sorted(used_cg),
+        "characters": sorted(used_ch),
+        "audio": sorted(used_audio),
+        "stats": {
+            "backgrounds": len(used_bg),
+            "images": len(used_cg),
+            "characters": len(used_ch),
+            "audio": len(used_audio),
+            "audio_raw_mb": round(audio_mb, 2),
+        },
+    }
+    MANIFEST_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST_OUT_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     books_mb = sum(p.stat().st_size for p in book_files) / 1024 / 1024
     print(
         f"[enrich] 完成！\n"
-        f"  匹配章节 : {matched_chapters} / {total_chapters} ({matched_chapters * 100 / max(1, total_chapters):.1f}%)\n"
-        f"  对齐句数 : {enriched_lines} / {total_lines} ({enriched_lines * 100 / max(1, total_lines):.1f}%)\n"
-        f"  更新后 books/*.json 总大小 : {books_mb:.2f} MB"
+        f"  匹配章节   : {matched_chapters} / {total_chapters} ({matched_chapters * 100 / max(1, total_chapters):.1f}%)\n"
+        f"  对齐句数   : {enriched_lines} / {total_lines} ({enriched_lines * 100 / max(1, total_lines):.1f}%)\n"
+        f"  BGM 切换点 : {bgm_cues}，SFX/环境音触发点 : {se_cues}\n"
+        f"  去重素材   : bg={len(used_bg)}, cg={len(used_cg)}, ch={len(used_ch)}, audio={len(used_audio)} ({audio_mb:.1f} MB)\n"
+        f"  更新后 books/*.json 总大小 : {books_mb:.2f} MB\n"
+        f"  清单输出   : {MANIFEST_OUT_PATH}"
     )
 
 

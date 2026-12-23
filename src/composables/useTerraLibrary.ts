@@ -65,8 +65,16 @@ export interface TerraLineItem {
   bg?: string
   /** 官方脚本增量字段：当前句切换的全屏剧情 CG（"" 表示关闭 CG 露出背景） */
   cg?: string
-  /** 官方脚本增量字段：三槽位角色差分立绘 [["l"|"m"|"r", "folder/sprite.png", 1|0], ...] */
+  /** 官方脚本增量字段：三槽位角色差分立绘 [["l"|"m"|"r", "folder/sprite.webp", 1|0], ...] */
   ch?: [string, string, number][]
+  /** 官方脚本增量字段：BGM 切换（"" 停曲，或 [introMp3, loopMp3, volume]） */
+  bgm?: '' | [string, string, number]
+  /** 官方脚本增量字段：当前 BGM 音量调节（0.0~1.0） */
+  bmv?: number
+  /** 官方脚本事件：本句触发的音效/环境音 [[mp3Path, volume, loopFlag, channel], ...] */
+  se?: [string, number, number, string][]
+  /** 官方脚本事件：本句停止的循环音效通道 ["bgs", ...] */
+  ses?: string[]
 }
 
 export interface TerraOptionChoice {
@@ -143,20 +151,35 @@ function encodeRelPath(relPath: string): string {
     .join('/')
 }
 
-function avgBase(): string {
-  return site.terra.avgBase.replace(/\/+$/, '')
+function bgBase(): string {
+  if (import.meta.env.DEV && useDevLocal) return '/__dev_terra_bg__'
+  return site.terra.bgUrl.replace(/\/+$/, '')
+}
+
+function chBase(): string {
+  if (import.meta.env.DEV && useDevLocal) return '/__dev_terra_ch__'
+  return site.terra.chUrl.replace(/\/+$/, '')
+}
+
+function audioBase(): string {
+  if (import.meta.env.DEV && useDevLocal) return '/__dev_terra_audio__'
+  return site.terra.audioUrl.replace(/\/+$/, '')
 }
 
 export function terraAvgBgUrl(file: string): string {
-  return file ? `${avgBase()}/backgrounds/${encodeRelPath(file)}` : ''
+  return file ? `${bgBase()}/backgrounds/${encodeRelPath(file)}` : ''
 }
 
 export function terraAvgCgUrl(file: string): string {
-  return file ? `${avgBase()}/images/${encodeRelPath(file)}` : ''
+  return file ? `${bgBase()}/images/${encodeRelPath(file)}` : ''
 }
 
 export function terraAvgCharUrl(relPath: string): string {
-  return relPath ? `${avgBase()}/characters/${encodeRelPath(relPath)}` : ''
+  return relPath ? `${chBase()}/characters/${encodeRelPath(relPath)}` : ''
+}
+
+export function terraAudioUrl(relPath: string): string {
+  return relPath ? `${audioBase()}/${encodeRelPath(relPath)}` : ''
 }
 
 async function fetchTerraJson<T>(relPath: string): Promise<T> {

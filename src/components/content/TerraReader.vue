@@ -34,7 +34,10 @@ import {
   Play,
   Search,
   Settings2,
+  SlidersHorizontal,
   Trash2,
+  Volume2,
+  VolumeX,
   X,
 } from '@lucide/vue'
 import {
@@ -54,6 +57,7 @@ import {
   type TerraItem,
   type TerraLineItem,
 } from '@/composables/useTerraLibrary'
+import { useTerraAudio } from '@/composables/useTerraAudio'
 import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
 import { motionEnabled } from '@/composables/useSettings'
 
@@ -156,7 +160,9 @@ const galLogOpen = ref(false)
 const galSecondShown = ref(false)
 const galShowSprites = ref(true)
 const galPlateOverrideIdx = ref<number | null>(null)
+const galAudioPanelOpen = ref(false)
 const galTypedLen = ref(9999)
+const terraAudio = useTerraAudio()
 let galTypeTimer = 0
 let galAutoTimer = 0
 
@@ -297,6 +303,7 @@ async function openBookChapter(
     if (prefs.viewMode === 'galgame') {
       startGalTypewriter()
       syncGalProgress()
+      syncGalAudio(false)
     } else if (scrollToLineId) {
       jumpToLine(scrollToLineId)
     } else if (scrollEl.value) {
@@ -328,6 +335,7 @@ function stepChapter(delta: number): void {
     if (prefs.viewMode === 'galgame') {
       startGalTypewriter()
       syncGalProgress()
+      syncGalAudio(false)
     } else if (scrollEl.value) {
       scrollEl.value.scrollTop = 0
       scrollPct.value = 0
@@ -535,7 +543,8 @@ const galCurrentLine = computed<TerraLineItem | null>(() =>
 
 /**
  * 模拟官方明日方舟 AVG 引擎状态机（0 -> galIndex 增量重放，< 0.05ms）：
- * 精确还原每一句的官方背景图（bg）、全屏剧情 CG（cg）与三槽位表情差分（ch）。
+ * 精确还原每一句的官方背景图（bg）、全屏剧情 CG（cg）、三槽位表情差分（ch），
+ * 以及当前活跃 BGM 曲目/音量（bgm/bmv）与持续循环的环境音效通道（se/ses）。
  */
 const galScriptState = computed(() => {
   const items = galItems.value
@@ -546,6 +555,8 @@ const galScriptState = computed(() => {
   let ch: [string, string, number][] = []
   let hasBgField = false
   let hasChField = false
+  let bgm: [string, string, number] | null = null
+  const loops: Record<string, [string, number]> = {}
 
   for (let i = 0; i <= end; i++) {
     const it = items[i]
@@ -564,9 +575,45 @@ const galScriptState = computed(() => {
       hasChField = true
       ch = it.ch
     }
+    if (it.bgm !== undefined) {
+      if (it.bgm === '') {
+        bgm = null
+      } else {
+        bgm = [it.bgm[0], it.bgm[1], it.bgm[2]]
+      }
+    }
+    if (it.bmv !== undefined && bgm) {
+      bgm = [bgm[0], bgm[1], it.bmv]
+    }
+    if (it.ses && it.ses.length) {
+      for (const chName of it.ses) {
+        if (chName === '*') {
+          for (const k of Object.keys(loops)) delete loops[k]
+        } else {
+          delete loops[chName]
+        }
+      }
+    }
+    if (it.se && it.se.length) {
+      for (const [path, vol, loopFlag, chName] of it.se) {
+        if (loopFlag === 1 && path) {
+          loops[chName || path] = [path, vol]
+        }
+      }
+    }
   }
-  return { hasScript, hasBgField, hasChField, bg, cg, ch }
+  return { hasScript, hasBgField, hasChField, bg, cg, ch, bgm, loops }
 })
+
+function syncGalAudio(triggerOneShots: boolean): void {
+  if (prefs.viewMode !== 'galgame') return
+  const st = galScriptState.value
+  const curLine = galCurrentLine.value
+  terraAudio.syncState(
+    { bgm: st.bgm, loops: st.loops },
+    triggerOneShots && curLine?.se ? curLine.se : undefined,
+  )
+}
 
 /**
  * 当前场景背景图（优先官方逐句脚本 CG / 场景背景，无缝兼容本地 WebP 与手动换景）：
@@ -890,6 +937,7 @@ function galGoto(nextIdx: number): void {
   syncGalProgress()
   startGalTypewriter()
   preloadUpcomingGalAssets()
+  syncGalAudio(true)
 }
 
 function galNext(fromAuto = false): void {
@@ -955,6 +1003,7 @@ function enterGalgameAt(idx?: number): void {
   if (typeof idx === 'number') galIndex.value = idx
   syncGalProgress()
   startGalTypewriter()
+  syncGalAudio(false)
 }
 
 function setViewMode(mode: ViewMode): void {
@@ -965,9 +1014,12 @@ function setViewMode(mode: ViewMode): void {
     syncGalProgress()
     startGalTypewriter()
     preloadUpcomingGalAssets()
+    syncGalAudio(false)
   } else {
     stopGalAuto()
     clearGalTimers()
+    galAudioPanelOpen.value = false
+    terraAudio.stopAll(220)
     void nextTick(() => onReaderScroll())
   }
 }
@@ -1019,7 +1071,17 @@ function onKeydown(e: KeyboardEvent): void {
   } else if (e.key === 'l' || e.key === 'L') {
     e.preventDefault()
     galLogOpen.value = !galLogOpen.value
+  } else if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault()
+    toggleGalAudio()
   }
+}
+
+function toggleGalAudio(): void {
+  const st = galScriptState.value
+  terraAudio.syncState({ bgm: st.bgm, loops: st.loops })
+  terraAudio.toggleEnabled()
+  if (!terraAudio.enabled.value) galAudioPanelOpen.value = false
 }
 
 watch(pendingTerraTarget, (target) => {
@@ -1056,6 +1118,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   clearGalTimers()
+  terraAudio.stopAll(0)
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -1330,6 +1393,57 @@ onUnmounted(() => {
           </div>
 
           <div class="gal-hud-actions">
+            <div class="gal-audio-wrap">
+              <button
+                type="button"
+                class="gal-pill"
+                :class="{ active: terraAudio.enabled.value }"
+                title="开启/关闭剧情 BGM 与音效（快捷键 M，默认静音不自动播音）"
+                @click="toggleGalAudio"
+              >
+                <Volume2 v-if="terraAudio.enabled.value" :size="12" aria-hidden="true" />
+                <VolumeX v-else :size="12" aria-hidden="true" />
+                <span>{{ terraAudio.enabled.value ? '声音开' : '静音' }}</span>
+              </button>
+              <button
+                v-if="terraAudio.enabled.value"
+                type="button"
+                class="gal-pill"
+                :class="{ active: galAudioPanelOpen }"
+                title="调节 BGM 与音效音量"
+                @click="galAudioPanelOpen = !galAudioPanelOpen"
+              >
+                <SlidersHorizontal :size="12" aria-hidden="true" />
+              </button>
+
+              <div v-if="galAudioPanelOpen && terraAudio.enabled.value" class="gal-audio-popover">
+                <p class="gal-audio-track">
+                  <span>当前 BGM：</span>
+                  <strong>{{ terraAudio.currentTrackLabel.value || '无配乐' }}</strong>
+                </p>
+                <label class="gal-vol-row">
+                  <span>BGM {{ Math.round(terraAudio.bgmVolume.value * 100) }}%</span>
+                  <input
+                    v-model.number="terraAudio.bgmVolume.value"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                  />
+                </label>
+                <label class="gal-vol-row">
+                  <span>音效 {{ Math.round(terraAudio.sfxVolume.value * 100) }}%</span>
+                  <input
+                    v-model.number="terraAudio.sfxVolume.value"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                  />
+                </label>
+              </div>
+            </div>
+
             <button
               type="button"
               class="gal-pill"
@@ -3145,6 +3259,61 @@ onUnmounted(() => {
 
 .gal-vol {
   font-weight: 700;
+}
+
+.gal-audio-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gal-audio-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 224px;
+  padding: 10px 12px;
+  border-radius: var(--r-input);
+  border: 1px solid color-mix(in srgb, var(--t-line) 82%, transparent);
+  background: color-mix(in srgb, var(--t-bg) 94%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-lift);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 12;
+}
+
+.gal-audio-track {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gal-audio-track strong {
+  color: var(--t-accent);
+  font-weight: 600;
+}
+
+.gal-vol-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--t-ink);
+}
+
+.gal-vol-row input[type='range'] {
+  width: 116px;
+  accent-color: var(--t-accent);
+  cursor: pointer;
 }
 
 .gal-counter {

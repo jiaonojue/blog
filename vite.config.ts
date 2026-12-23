@@ -71,59 +71,68 @@ function devBmsDataPlugin(): Plugin {
   const bmsRoot = fileURLToPath(new URL('./data-repo/bms', import.meta.url))
   const dataRoot = fileURLToPath(new URL('./data-repo/data', import.meta.url))
   const terraRoot = fileURLToPath(new URL('./tmp/blog-terra', import.meta.url))
+  const terraBgRoot = normalize('E:/blog-assets/blog-terra-bg')
+  const terraChRoot = normalize('E:/blog-assets/blog-terra-ch')
+  const terraAudioRoot = normalize('E:/blog-assets/blog-terra-audio')
+
+  const serveStaticDir = (
+    rootDir: string,
+    reqUrl: string | undefined,
+    res: { setHeader: (k: string, v: string) => void; end: (b: Buffer) => void },
+    next: () => void,
+  ) => {
+    let rawPath = (reqUrl || '/').split('?')[0] || '/'
+    try {
+      rawPath = decodeURIComponent(rawPath)
+    } catch {
+      /* keep raw */
+    }
+    const rel = normalize(rawPath).replace(/^[/\\]+/, '')
+    if (!rel || rel.includes('..')) {
+      next()
+      return
+    }
+    const full = join(rootDir, rel)
+    if (!full.startsWith(rootDir) || !existsSync(full)) {
+      next()
+      return
+    }
+    const low = full.toLowerCase()
+    const ctype = low.endsWith('.webp')
+      ? 'image/webp'
+      : low.endsWith('.mp3')
+        ? 'audio/mpeg'
+        : low.endsWith('.jpg') || low.endsWith('.jpeg')
+          ? 'image/jpeg'
+          : low.endsWith('.png')
+            ? 'image/png'
+            : 'application/json; charset=utf-8'
+    res.setHeader('Content-Type', ctype)
+    res.end(readFileSync(full))
+  }
+
   return {
     name: 'dev-bms-data',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__dev_bms__', (req, res, next) => {
-        const rel = normalize((req.url || '/').split('?')[0] || '/').replace(/^[/\\]+/, '')
-        if (!rel || rel.includes('..')) {
-          next()
-          return
-        }
-        const full = join(bmsRoot, rel)
-        if (!full.startsWith(bmsRoot) || !existsSync(full)) {
-          next()
-          return
-        }
-        res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.end(readFileSync(full))
-      })
-      server.middlewares.use('/__dev_data__', (req, res, next) => {
-        const rel = normalize((req.url || '/').split('?')[0] || '/').replace(/^[/\\]+/, '')
-        if (!rel || rel.includes('..')) {
-          next()
-          return
-        }
-        const full = join(dataRoot, rel)
-        if (!full.startsWith(dataRoot) || !existsSync(full)) {
-          next()
-          return
-        }
-        res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.end(readFileSync(full))
-      })
-      server.middlewares.use('/__dev_terra__', (req, res, next) => {
-        const rel = normalize((req.url || '/').split('?')[0] || '/').replace(/^[/\\]+/, '')
-        if (!rel || rel.includes('..')) {
-          next()
-          return
-        }
-        const full = join(terraRoot, rel)
-        if (!full.startsWith(terraRoot) || !existsSync(full)) {
-          next()
-          return
-        }
-        const ctype = full.endsWith('.webp')
-          ? 'image/webp'
-          : full.endsWith('.jpg') || full.endsWith('.jpeg')
-            ? 'image/jpeg'
-            : full.endsWith('.png')
-              ? 'image/png'
-              : 'application/json; charset=utf-8'
-        res.setHeader('Content-Type', ctype)
-        res.end(readFileSync(full))
-      })
+      server.middlewares.use('/__dev_bms__', (req, res, next) =>
+        serveStaticDir(bmsRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_data__', (req, res, next) =>
+        serveStaticDir(dataRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_terra__', (req, res, next) =>
+        serveStaticDir(terraRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_terra_bg__', (req, res, next) =>
+        serveStaticDir(terraBgRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_terra_ch__', (req, res, next) =>
+        serveStaticDir(terraChRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_terra_audio__', (req, res, next) =>
+        serveStaticDir(terraAudioRoot, req.url, res, next),
+      )
     },
   }
 }
