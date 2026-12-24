@@ -21,11 +21,17 @@ import {
   watch,
 } from 'vue'
 import {
+  Bookmark,
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Clapperboard,
+  Eye,
   EyeOff,
+  GraduationCap,
   History,
+  Layers,
   List,
   Maximize2,
   Minimize2,
@@ -58,18 +64,44 @@ import {
 import { useKivotosAudio } from '@/composables/useKivotosAudio'
 import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
 import { motionEnabled } from '@/composables/useSettings'
+import { setMoyuTab } from '@/composables/useMoyuZone'
+import {
+  computePersonalReadability,
+  loadJpDifficultyIndex,
+  loadJpKivotosEpisode,
+} from '@/composables/jp/useJpData'
+import { jpSettings, pendingJpJump, requestJpJump, useJpDb } from '@/composables/jp/useJpDb'
+import { registerJpBgmDucker, useJpSpeech } from '@/composables/jp/useJpSpeech'
+import type {
+  JpDifficultyIndex,
+  JpFuriganaMode,
+  JpJumpRequest,
+  JpLineAnnotation,
+  JpSectionAnnotation,
+  JpSelectedTokenContext,
+} from '@/types/jp'
 
 const KivotosSpineStage = defineAsyncComponent(
   () => import('@/components/content/KivotosSpineStage.vue'),
 )
+const JpInteractiveLine = defineAsyncComponent(
+  () => import('@/components/jp/JpInteractiveLine.vue'),
+)
+const JpWordPopover = defineAsyncComponent(() => import('@/components/jp/JpWordPopover.vue'))
+const JpSpeechBar = defineAsyncComponent(() => import('@/components/jp/JpSpeechBar.vue'))
+const JpStudyHubModal = defineAsyncComponent(() => import('@/components/jp/JpStudyHubModal.vue'))
 
-type LangMode = 'zh-ja' | 'zh' | 'ja'
+type ViewMode = 'galgame' | 'doc'
+type LangMode = 'zh-ja' | 'ja-zh' | 'side' | 'zh' | 'ja'
 
 interface KivotosPrefs {
+  viewMode: ViewMode
   lang: LangMode
+  hideSecond: boolean
   senseiName: string
   boxOpacity: number
   showSprites: boolean
+  jpMode: boolean
 }
 
 interface KivotosProgress {
@@ -94,20 +126,46 @@ const CAT_TABS: readonly { key: KivotosCategory; label: string }[] = [
 
 const LANG_OPTIONS: readonly { key: LangMode; label: string }[] = [
   { key: 'zh-ja', label: '中/日' },
+  { key: 'ja-zh', label: '日/中' },
+  { key: 'side', label: '并排' },
   { key: 'zh', label: '仅中' },
   { key: 'ja', label: '仅日' },
 ]
 
+const FURIGANA_OPTIONS: readonly { key: JpFuriganaMode; label: string }[] = [
+  { key: 'all', label: '全标' },
+  { key: 'n3plus', label: 'N3+' },
+  { key: 'vocab', label: '生词' },
+  { key: 'off', label: '隐藏' },
+]
+
 const prefs = reactive<KivotosPrefs>({
+  viewMode: 'galgame',
   lang: 'zh-ja',
+  hideSecond: false,
   senseiName: '',
   boxOpacity: 86,
   showSprites: true,
+  jpMode: false,
 })
 
 const rootEl = ref<HTMLElement | null>(null)
+const docScrollEl = ref<HTMLElement | null>(null)
 const { isFullscreen, toggleFullscreen } = useReaderFullscreen(rootEl, { portrait: false })
 const audio = useKivotosAudio()
+const jpDb = useJpDb()
+const jpSpeech = useJpSpeech()
+const jpSection = ref<JpSectionAnnotation | null>(null)
+const jpDifficulty = ref<JpDifficultyIndex | null>(null)
+const beginnerOnly = ref(false)
+const jpPopOpen = ref(false)
+const jpPopSyntaxOnly = ref(false)
+const jpPopContext = ref<JpSelectedTokenContext | null>(null)
+const jpHubOpen = ref(false)
+const secondShown = ref(true)
+const revealedSteps = ref<Set<string>>(new Set())
+const highlightedStepKey = ref('')
+let unregisterJpDucker: (() => void) | null = null
 
 const index = ref<KivotosIndexPayload | null>(null)
 const tables = ref<KivotosTablesPayload>({ bgs: {}, chars: {}, bgms: {} })
@@ -202,14 +260,39 @@ const filteredGroups = computed<KivotosGroupMeta[]>(() => {
   if (!index.value) return []
   const q = catalogQuery.value.trim().toLowerCase()
   const base = index.value.groups.filter((g) => (q ? true : g.cat === catalogCat.value))
-  if (!q) return base
-  return base.filter((g) => {
-    const gHit = `${g.volume || ''} ${g.titleZh} ${g.titleJa}`.toLowerCase().includes(q)
-    if (gHit) return true
-    return g.episodes.some((ep) =>
-      `${ep.code} ${ep.titleZh} ${ep.titleJa}`.toLowerCase().includes(q),
-    )
-  })
+  const byQuery = !q
+    ? base
+    : base.filter((g) => {
+        const gHit = `${g.volume || ''} ${g.titleZh} ${g.titleJa}`.toLowerCase().includes(q)
+        if (gHit) return true
+        return g.episodes.some((ep) =>
+          `${ep.code} ${ep.titleZh} ${ep.titleJa}`.toLowerCase().includes(q),
+        )
+      })
+  if (!beginnerOnly.value || !jpDifficulty.value) return byQuery
+  return byQuery.filter((g) =>
+    g.episodes.some((ep) => {
+      const d = jpDifficulty.value?.chapters[`kivotos:${ep.id}`]
+      return d && d[3] <= 2
+    }),
+  )
+})
+
+function episodeDifficultyLabel(epId: number): string {
+  const d = jpDifficulty.value?.chapters[`kivotos:${epId}`]
+  if (!d) return ''
+  const stars = '★'.repeat(d[3]) + '☆'.repeat(Math.max(0, 5 - d[3]))
+  const pct = computePersonalReadability(d, jpDb.masteredVocabIds.value)
+  const vo = d[4] > 0 ? ` · 声${d[4]}` : ''
+  return `${stars} · 懂${pct}%${vo}`
+}
+
+watch(catalogOpen, (open) => {
+  if (open && !jpDifficulty.value) {
+    void loadJpDifficultyIndex().then((d) => {
+      jpDifficulty.value = d
+    })
+  }
 })
 
 function toggleGroupExpand(id: string): void {
@@ -219,7 +302,11 @@ function toggleGroupExpand(id: string): void {
   expandedGroups.value = next
 }
 
-async function openEpisode(groupId: string, episodeId?: number): Promise<void> {
+async function openEpisode(
+  groupId: string,
+  episodeId?: number,
+  targetLineKey?: string,
+): Promise<void> {
   if (!index.value) return
   const group = index.value.groups.find((g) => g.id === groupId) ?? index.value.groups[0]
   if (!group) return
@@ -236,18 +323,39 @@ async function openEpisode(groupId: string, episodeId?: number): Promise<void> {
   catalogOpen.value = false
   logOpen.value = false
   hideUi.value = false
+  revealedSteps.value = new Set()
   stopAuto()
   try {
     const story = await loadKivotosStory(ep.id)
     activeGroup.value = group
     activeEpIdx.value = eIdx
     activeStory.value = story
-    stepIdx.value = 0
+    let targetIdx = 0
+    if (targetLineKey && targetLineKey.startsWith('s-')) {
+      const parsed = Number(targetLineKey.slice(2))
+      if (Number.isFinite(parsed) && parsed >= 0 && parsed < story.steps.length) {
+        targetIdx = parsed
+      }
+    }
+    stepIdx.value = targetIdx
     activeBranchSg.value = 0
     saveProgress(group, ep)
     await nextTick()
-    startTypewriter()
-    syncAudioForCurrentStep(false)
+    if (prefs.viewMode === 'galgame') {
+      startTypewriter()
+      syncAudioForCurrentStep(false)
+    } else if (targetLineKey && docScrollEl.value) {
+      const el = docScrollEl.value.querySelector<HTMLElement>(`[data-step-key="${targetLineKey}"]`)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        highlightedStepKey.value = targetLineKey
+        window.setTimeout(() => {
+          if (highlightedStepKey.value === targetLineKey) highlightedStepKey.value = ''
+        }, 1600)
+      }
+    } else if (docScrollEl.value) {
+      docScrollEl.value.scrollTop = 0
+    }
   } catch {
     storyError.value = '该节剧情脚本加载失败，请稍后重试。'
   } finally {
@@ -319,33 +427,52 @@ function formatText(raw?: string): string {
     .trim()
 }
 
-const currentSpeaker = computed<{ name: string; sub: string; club: string }>(() => {
-  const s = currentStep.value
-  if (!s || s.t !== 'l') return { name: '', sub: '', club: '' }
+const isBilingual = computed(() => prefs.lang !== 'zh' && prefs.lang !== 'ja')
+const primaryLang = computed<'zh' | 'ja'>(() =>
+  prefs.lang === 'ja' || prefs.lang === 'ja-zh' ? 'ja' : 'zh',
+)
+
+function stepSpeakerMeta(s: KivotosStep): { name: string; sub: string; club: string } {
+  if (s.t !== 'l') return { name: '', sub: '', club: '' }
   const meta = s.spk ? tables.value.chars[s.spk] : undefined
   const zh = s.nz || meta?.zh || ''
   const ja = s.nj || meta?.ja || ''
   const club =
-    prefs.lang === 'ja' ? meta?.clubJa || meta?.clubZh || '' : meta?.clubZh || meta?.clubJa || ''
+    primaryLang.value === 'ja'
+      ? meta?.clubJa || meta?.clubZh || ''
+      : meta?.clubZh || meta?.clubJa || ''
   if (prefs.lang === 'ja') return { name: ja || zh, sub: '', club }
   if (prefs.lang === 'zh') return { name: zh || ja, sub: '', club }
+  if (primaryLang.value === 'ja') {
+    return { name: ja || zh, sub: zh && zh !== ja ? zh : '', club }
+  }
   return { name: zh || ja, sub: ja && ja !== zh ? ja : '', club }
-})
+}
 
-const primaryTextFull = computed(() => {
-  const s = currentStep.value
-  if (!s) return ''
-  if (prefs.lang === 'ja') return formatText(s.j || s.z)
+const currentSpeaker = computed(() =>
+  currentStep.value ? stepSpeakerMeta(currentStep.value) : { name: '', sub: '', club: '' },
+)
+
+function primaryTextOf(s: KivotosStep): string {
+  if (primaryLang.value === 'ja') return formatText(s.j || s.z)
   return formatText(s.z || s.j)
-})
+}
 
-const secondTextFull = computed(() => {
-  const s = currentStep.value
-  if (!s || prefs.lang !== 'zh-ja') return ''
+function secondTextOf(s: KivotosStep): string {
+  if (!isBilingual.value) return ''
   const ja = formatText(s.j)
   const zh = formatText(s.z)
-  return ja && ja !== zh ? ja : ''
-})
+  if (!ja || !zh || ja === zh) return ''
+  return primaryLang.value === 'ja' ? zh : ja
+}
+
+const primaryTextFull = computed(() => (currentStep.value ? primaryTextOf(currentStep.value) : ''))
+
+const secondTextFull = computed(() => (currentStep.value ? secondTextOf(currentStep.value) : ''))
+
+const currentVoUrl = computed(() =>
+  currentStep.value?.vo ? kivotosShardUrl(currentStep.value.vo) : '',
+)
 
 const primaryTextShown = computed(() => {
   const full = primaryTextFull.value
@@ -393,8 +520,9 @@ function scheduleAuto(): void {
 
 function startTypewriter(): void {
   clearTimers()
+  secondShown.value = !prefs.hideSecond
   const full = primaryTextFull.value
-  if (!motionEnabled.value || !full || currentStep.value?.t !== 'l') {
+  if (prefs.jpMode || !motionEnabled.value || !full || currentStep.value?.t !== 'l') {
     typedLen.value = 9999
     if (autoPlay.value) scheduleAuto()
     return
@@ -422,6 +550,10 @@ function gotoStep(idx: number): void {
   logOpen.value = false
   startTypewriter()
   syncAudioForCurrentStep(true)
+  const cur = steps.value[stepIdx.value]
+  if (prefs.jpMode && cur && cur.t === 'l' && cur.j) {
+    jpDb.recordLineRead(formatText(cur.j))
+  }
 }
 
 function nextStep(fromAuto = false): void {
@@ -436,6 +568,16 @@ function nextStep(fromAuto = false): void {
     window.clearInterval(typeTimer)
     typeTimer = 0
     if (autoPlay.value) scheduleAuto()
+    return
+  }
+  if (
+    !fromAuto &&
+    isBilingual.value &&
+    prefs.hideSecond &&
+    secondTextFull.value &&
+    !secondShown.value
+  ) {
+    secondShown.value = true
     return
   }
 
@@ -518,19 +660,237 @@ const rootStyle = computed(() => {
   }
 })
 
+function setViewMode(mode: ViewMode): void {
+  if (prefs.viewMode === mode) return
+  prefs.viewMode = mode
+  if (mode === 'galgame') {
+    hideUi.value = false
+    startTypewriter()
+    syncAudioForCurrentStep(false)
+  } else {
+    stopAuto()
+    clearTimers()
+    audioPanelOpen.value = false
+    opacityPanelOpen.value = false
+    audio.stopAll(200)
+  }
+}
+
+function enterTheaterAt(idx: number): void {
+  prefs.viewMode = 'galgame'
+  hideUi.value = false
+  gotoStep(idx)
+}
+
+/* ── 句级收藏（同步至双作统一语料本） & 日语学习模式控制 ── */
+
+function stepKey(idx: number): string {
+  return `s-${idx}`
+}
+
+const jpCurrentTarget = computed(() =>
+  activeGroup.value && activeEpisode.value
+    ? `${activeGroup.value.id}/${activeEpisode.value.id}`
+    : '',
+)
+
+const jpPreviewKey = computed(() =>
+  activeEpisode.value ? `kivotos:${activeEpisode.value.id}` : '',
+)
+
+const jpChapterLabel = computed(() =>
+  activeGroup.value && activeEpisode.value
+    ? `${activeGroup.value.titleZh} · ${activeEpisode.value.titleZh || activeEpisode.value.titleJa}`
+    : '',
+)
+
+function stepCorpusKey(idx: number): string {
+  return `kivotos:${jpCurrentTarget.value}:${stepKey(idx)}`
+}
+
+function isStepBookmarked(idx: number): boolean {
+  if (!jpCurrentTarget.value) return false
+  return jpDb.hasCorpus(stepCorpusKey(idx))
+}
+
+function toggleStepBookmark(s: KivotosStep, idx: number): void {
+  if (!activeGroup.value || !activeEpisode.value) return
+  const meta = stepSpeakerMeta(s)
+  void jpDb.toggleCorpusItem({
+    key: stepCorpusKey(idx),
+    work: 'kivotos',
+    target: jpCurrentTarget.value,
+    workTitle: activeGroup.value.titleZh,
+    chapterTitle: activeEpisode.value.titleZh || activeEpisode.value.titleJa,
+    lineKey: stepKey(idx),
+    speaker: meta.name || undefined,
+    ja: formatText(s.j),
+    zh: formatText(s.z),
+    vo: s.vo,
+  })
+}
+
+function isDocSecondVisible(idx: number): boolean {
+  if (!isBilingual.value) return false
+  const k = stepKey(idx)
+  return prefs.hideSecond ? revealedSteps.value.has(k) : !revealedSteps.value.has(k)
+}
+
+function toggleDocStepSecond(idx: number): void {
+  if (!isBilingual.value) return
+  const k = stepKey(idx)
+  const next = new Set(revealedSteps.value)
+  if (next.has(k)) next.delete(k)
+  else next.add(k)
+  revealedSteps.value = next
+}
+
+function toggleAllSecond(): void {
+  prefs.hideSecond = !prefs.hideSecond
+  revealedSteps.value = new Set()
+  secondShown.value = !prefs.hideSecond
+}
+
+function cycleFuriganaMode(): void {
+  const idx = FURIGANA_OPTIONS.findIndex((o) => o.key === jpSettings.furiganaMode)
+  jpSettings.furiganaMode = FURIGANA_OPTIONS[(idx + 1) % FURIGANA_OPTIONS.length]!.key
+}
+
+const currentFuriganaLabel = computed(
+  () => FURIGANA_OPTIONS.find((o) => o.key === jpSettings.furiganaMode)?.label ?? '全标',
+)
+
+function onDocStepClick(idx: number): void {
+  if (!isBilingual.value) return
+  if (!prefs.hideSecond && !prefs.jpMode) return
+  toggleDocStepSecond(idx)
+}
+
+async function refreshJpAnnotation(): Promise<void> {
+  if (!prefs.jpMode || !activeEpisode.value) {
+    jpSection.value = null
+    return
+  }
+  jpSection.value = await loadJpKivotosEpisode(activeEpisode.value.id)
+}
+
+function getStepAnnotation(idx: number): JpLineAnnotation | null {
+  if (!jpSection.value) return null
+  return jpSection.value.lines[stepKey(idx)] ?? null
+}
+
+function toggleJpMode(): void {
+  prefs.jpMode = !prefs.jpMode
+  if (prefs.jpMode) {
+    // 默认日上中下：中文默认正常显示在日文下方小字区，点一下可遮住，亦可一键全遮
+    if (prefs.lang !== 'ja-zh') {
+      prefs.lang = 'ja-zh'
+    }
+    prefs.hideSecond = false
+    revealedSteps.value = new Set()
+    secondShown.value = true
+    typedLen.value = 9999
+    // 进入学习模式默认先全屏，避免非全屏小窗口拥挤或查词面板截断
+    if (!isFullscreen.value) {
+      void toggleFullscreen()
+    }
+    void refreshJpAnnotation()
+  } else {
+    jpPopOpen.value = false
+    jpSpeech.stop()
+  }
+}
+
+function onSelectJpToken(ctx: JpSelectedTokenContext): void {
+  jpPopSyntaxOnly.value = false
+  jpPopContext.value = ctx
+  jpPopOpen.value = true
+}
+
+function openStepSyntax(s: KivotosStep, idx: number): void {
+  const ja = formatText(s.j)
+  if (!ja) return
+  const meta = stepSpeakerMeta(s)
+  jpPopSyntaxOnly.value = true
+  jpPopContext.value = {
+    token: [ja, '', '', 'oth', '', 0, 0],
+    tokenIndex: 0,
+    lineKey: stepKey(idx),
+    ja,
+    zh: formatText(s.z),
+    speaker: meta.name || undefined,
+    vo: s.vo ? kivotosShardUrl(s.vo) : undefined,
+    annotation: getStepAnnotation(idx),
+    anchorRect: { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+  }
+  jpPopOpen.value = true
+}
+
+function handleJpJump(req: JpJumpRequest): void {
+  if (req.work === 'kivotos') {
+    const [gid, epStr] = req.target.split('/')
+    const epId = epStr ? Number(epStr) : undefined
+    if (gid) void openEpisode(gid, Number.isFinite(epId) ? epId : undefined, req.lineKey)
+  } else {
+    requestJpJump(req)
+    setMoyuTab(7)
+  }
+}
+
+watch(
+  () => prefs.hideSecond,
+  (hidden) => {
+    secondShown.value = !hidden
+  },
+)
+
+watch(
+  () => [prefs.jpMode, activeEpisode.value?.id] as const,
+  () => {
+    jpPopOpen.value = false
+    jpSpeech.stop()
+    void refreshJpAnnotation()
+  },
+)
+
+watch(
+  pendingJpJump,
+  (req) => {
+    if (!req || req.work !== 'kivotos' || !index.value) return
+    pendingJpJump.value = null
+    handleJpJump(req)
+  },
+  { immediate: true },
+)
+
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
-    if (audioPanelOpen.value) audioPanelOpen.value = false
+    if (jpPopOpen.value) jpPopOpen.value = false
+    else if (jpHubOpen.value) jpHubOpen.value = false
+    else if (audioPanelOpen.value) audioPanelOpen.value = false
     else if (opacityPanelOpen.value) opacityPanelOpen.value = false
     else if (logOpen.value) logOpen.value = false
     else if (hideUi.value) hideUi.value = false
     else if (catalogOpen.value) catalogOpen.value = false
     return
   }
-  if (catalogOpen.value || logOpen.value) return
+  if (
+    prefs.viewMode !== 'galgame' ||
+    catalogOpen.value ||
+    logOpen.value ||
+    jpHubOpen.value ||
+    jpPopOpen.value
+  ) {
+    return
+  }
   const tag = (e.target as HTMLElement | null)?.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
   if (e.metaKey || e.ctrlKey || e.altKey) return
+
+  const lowKey = e.key.toLowerCase()
+  const hkToggleZh = (jpSettings.hotkeys.toggleZh || 'e').toLowerCase()
+  const hkSpeak = (jpSettings.hotkeys.speak || 'r').toLowerCase()
+  const hkBookmark = (jpSettings.hotkeys.bookmark || 's').toLowerCase()
 
   if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
     e.preventDefault()
@@ -538,21 +898,31 @@ function onKeydown(e: KeyboardEvent): void {
   } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
     e.preventDefault()
     prevStep()
-  } else if (e.key === 'h' || e.key === 'H') {
+  } else if (lowKey === 'h') {
     e.preventDefault()
     hideUi.value = !hideUi.value
-  } else if (e.key === 'a' || e.key === 'A') {
+  } else if (lowKey === 'a') {
     e.preventDefault()
     toggleAuto()
-  } else if (e.key === 'l' || e.key === 'L') {
+  } else if (lowKey === 'l') {
     e.preventDefault()
     logOpen.value = !logOpen.value
-  } else if (e.key === 'm' || e.key === 'M') {
+  } else if (lowKey === 'm') {
     e.preventDefault()
     toggleAudio()
-  } else if (e.key === 'f' || e.key === 'F') {
+  } else if (lowKey === 'f') {
     e.preventDefault()
     void toggleFullscreen()
+  } else if (lowKey === hkToggleZh && isBilingual.value) {
+    e.preventDefault()
+    if (e.shiftKey) toggleAllSecond()
+    else secondShown.value = !secondShown.value
+  } else if (lowKey === hkSpeak && currentStep.value?.j) {
+    e.preventDefault()
+    void jpSpeech.speakSentence(formatText(currentStep.value.j), currentVoUrl.value || undefined)
+  } else if (lowKey === hkBookmark && currentStep.value) {
+    e.preventDefault()
+    toggleStepBookmark(currentStep.value, stepIdx.value)
   }
 }
 
@@ -564,7 +934,13 @@ let lastFsPointerX = -1
 let lastFsPointerY = -1
 
 const fsHudPinned = computed(
-  () => audioPanelOpen.value || opacityPanelOpen.value || logOpen.value || catalogOpen.value,
+  () =>
+    audioPanelOpen.value ||
+    opacityPanelOpen.value ||
+    logOpen.value ||
+    catalogOpen.value ||
+    jpPopOpen.value ||
+    jpHubOpen.value,
 )
 
 function clearFsHudTimer(): void {
@@ -663,6 +1039,7 @@ onMounted(async () => {
   updateMobileFlag()
   window.addEventListener('resize', updateMobileFlag, { passive: true })
   window.addEventListener('keydown', onKeydown)
+  unregisterJpDucker = registerJpBgmDucker((ducked) => audio.setDucked(ducked))
   try {
     const [idx, tbl] = await Promise.all([
       loadKivotosIndex(),
@@ -671,7 +1048,11 @@ onMounted(async () => {
     ])
     index.value = idx
     tables.value = tbl
-    if (lastProgress.value && idx.groups.some((g) => g.id === lastProgress.value?.groupId)) {
+    if (pendingJpJump.value && pendingJpJump.value.work === 'kivotos') {
+      const j = pendingJpJump.value
+      pendingJpJump.value = null
+      handleJpJump(j)
+    } else if (lastProgress.value && idx.groups.some((g) => g.id === lastProgress.value?.groupId)) {
       await openEpisode(lastProgress.value.groupId, lastProgress.value.episodeId)
     } else if (idx.groups[0]) {
       expandedGroups.value = new Set([idx.groups[0].id])
@@ -688,6 +1069,9 @@ onUnmounted(() => {
   clearTimers()
   clearFsHudTimer()
   audio.stopAll(0)
+  jpSpeech.stop()
+  unregisterJpDucker?.()
+  unregisterJpDucker = null
   window.removeEventListener('resize', updateMobileFlag)
   window.removeEventListener('keydown', onKeydown)
 })
@@ -697,10 +1081,10 @@ onUnmounted(() => {
   <div
     ref="rootEl"
     class="kivotos-reader"
-    :class="{ 'is-fullscreen': isFullscreen }"
+    :class="{ 'is-fullscreen': isFullscreen, 'is-doc': prefs.viewMode === 'doc' }"
     :style="rootStyle"
   >
-    <!-- 顶部控制条（全屏时自动隐藏） -->
+    <!-- 顶部控制条（全屏剧场时自动隐藏） -->
     <header class="kivo-bar">
       <div class="bar-left">
         <button
@@ -724,6 +1108,53 @@ onUnmounted(() => {
       </div>
 
       <div class="bar-right">
+        <!-- 夏莱沉浸日语学习开关 & 共享工作台 -->
+        <button
+          type="button"
+          class="k-btn is-jp-toggle"
+          :class="{ active: prefs.jpMode }"
+          title="开启/关闭沉浸式日语学习模式（智能振假名、即点即查、官配原声/TTS 复读）"
+          @click="toggleJpMode"
+        >
+          <GraduationCap :size="13" aria-hidden="true" />
+          <span>学日语</span>
+        </button>
+
+        <button
+          type="button"
+          class="k-btn is-jp-hub"
+          title="打开共享日语工作台（佛系 FSRS 词卡 / 双作语料本 / 预习词包 & 五十音）"
+          @click="jpHubOpen = true"
+        >
+          <Sparkles :size="13" aria-hidden="true" />
+          <span class="hide-sm">工作台</span>
+          <small v-if="jpDb.chillDueCount.value" class="k-count is-jp-due">
+            {{ jpDb.chillDueCount.value > 10 ? '10+' : jpDb.chillDueCount.value }}
+          </small>
+        </button>
+
+        <!-- 文档流 / Spine 剧场双模式切换 -->
+        <div class="lang-group" role="group" aria-label="文档与剧场模式切换">
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: prefs.viewMode === 'doc' }"
+            title="文档流双语对照阅读"
+            @click="setViewMode('doc')"
+          >
+            文档
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            :class="{ active: prefs.viewMode === 'galgame' }"
+            title="Spine 4.2 动态剧场模式"
+            @click="setViewMode('galgame')"
+          >
+            剧场
+          </button>
+        </div>
+
         <div class="lang-group" role="group" aria-label="语言显示切换">
           <button
             v-for="opt in LANG_OPTIONS"
@@ -736,6 +1167,19 @@ onUnmounted(() => {
             {{ opt.label }}
           </button>
         </div>
+
+        <button
+          v-if="isBilingual"
+          type="button"
+          class="k-btn"
+          :class="{ active: prefs.hideSecond }"
+          title="一键遮住/显示全部对照译文（单句仍可随时点一下切换，快捷键 Shift+E）"
+          @click="toggleAllSecond"
+        >
+          <EyeOff v-if="prefs.hideSecond" :size="13" aria-hidden="true" />
+          <Eye v-else :size="13" aria-hidden="true" />
+          <span class="hide-sm">{{ prefs.hideSecond ? '全显中文' : '全遮中文' }}</span>
+        </button>
 
         <label class="sensei-input-wrap" title="自定义剧情中老师称呼（替换 [USERNAME]）">
           <User :size="12" aria-hidden="true" />
@@ -760,8 +1204,37 @@ onUnmounted(() => {
       </div>
     </header>
 
+    <!-- 夏莱学院清透蓝：沉浸日语学习微控制条 -->
+    <div v-if="prefs.jpMode && !(isFullscreen && prefs.viewMode === 'galgame')" class="jp-subbar">
+      <div class="jp-sub-group">
+        <span class="jp-sub-lbl">振假名</span>
+        <div class="lang-group" role="group" aria-label="振假名显示档位">
+          <button
+            v-for="opt in FURIGANA_OPTIONS"
+            :key="opt.key"
+            type="button"
+            class="seg-btn"
+            :class="{ active: jpSettings.furiganaMode === opt.key }"
+            @click="jpSettings.furiganaMode = opt.key"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+      </div>
+
+      <span class="jp-sub-status" :class="{ 'is-ready': Boolean(jpSection) }">
+        <template v-if="jpSection">
+          全库 3,379 节夏莱精标已就绪 · 点词查义/活用/句法（官配原声优先）
+        </template>
+        <template v-else>正在载入本节离线精标分片……</template>
+      </span>
+
+      <span class="jp-sub-keys hide-sm">点中文遮住 · Shift+E 全遮/全显 · R 原声/读句 · S 收藏</span>
+    </div>
+
     <!-- 剧场主舞台 -->
     <div
+      v-if="prefs.viewMode === 'galgame'"
       class="kivo-stage"
       :class="{ 'is-ui-hidden': hideUi, 'is-fs-hud-hidden': isFullscreen && !fsHudVisible }"
       @click="onKivoStageClick"
@@ -795,7 +1268,7 @@ onUnmounted(() => {
           @click.stop="wakeFsHud"
         />
 
-        <!-- 顶部浮层 HUD（全屏无操作 2 秒后自动隐退） -->
+        <!-- 顶部浮层 HUD（主行 + 全屏学习行 + 地点横幅纵向顺排，数学级杜绝互相重叠） -->
         <div
           class="kivo-hud-top"
           :class="{ 'is-fs-hidden': isFullscreen && !fsHudVisible }"
@@ -804,112 +1277,189 @@ onUnmounted(() => {
           @mouseenter="onFsHudHover(true)"
           @mouseleave="onFsHudHover(false)"
         >
-          <div class="kivo-scene-tag">
-            <Sparkles :size="11" class="kivo-tag-icon" aria-hidden="true" />
-            <span class="kivo-vol">{{ activeGroup.titleZh }}</span>
-            <span>·</span>
-            <span>{{ activeEpisode.titleZh || activeEpisode.titleJa }}</span>
-            <span class="kivo-counter">{{ stepIdx + 1 }} / {{ Math.max(1, steps.length) }}</span>
+          <div class="hud-main-row">
+            <div class="kivo-scene-tag">
+              <Sparkles :size="11" class="kivo-tag-icon" aria-hidden="true" />
+              <span class="kivo-scene-title">
+                <strong class="kivo-vol">{{ activeGroup.titleZh }}</strong>
+                <span class="kivo-sep">·</span>
+                <span>{{ activeEpisode.titleZh || activeEpisode.titleJa }}</span>
+              </span>
+              <span class="kivo-counter">{{ stepIdx + 1 }} / {{ Math.max(1, steps.length) }}</span>
+            </div>
+
+            <div class="kivo-hud-actions">
+              <button
+                type="button"
+                class="kivo-pill"
+                :class="{ active: audio.enabled.value }"
+                title="开启/关闭 BGM、音效与日配语音（快捷键 M，默认静音）"
+                @click="toggleAudio"
+              >
+                <Volume2 v-if="audio.enabled.value" :size="12" aria-hidden="true" />
+                <VolumeX v-else :size="12" aria-hidden="true" />
+                <span>{{ audio.enabled.value ? '声音开' : '静音' }}</span>
+              </button>
+
+              <button
+                v-if="audio.enabled.value"
+                type="button"
+                class="kivo-pill"
+                :class="{ active: audioPanelOpen }"
+                title="调节 BGM、音效与语音音量"
+                @click="toggleAudioPanel"
+              >
+                <SlidersHorizontal :size="12" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                class="kivo-pill"
+                :class="{ active: autoPlay }"
+                title="自动播放（快捷键 A）"
+                @click="toggleAuto"
+              >
+                <Pause v-if="autoPlay" :size="12" aria-hidden="true" />
+                <Play v-else :size="12" aria-hidden="true" />
+                <span>{{ autoPlay ? '暂停' : '自动' }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="kivo-pill"
+                title="对话历史（快捷键 L）"
+                @click="logOpen = true"
+              >
+                <History :size="12" aria-hidden="true" />
+                <span>历史</span>
+              </button>
+
+              <button
+                type="button"
+                class="kivo-pill"
+                :class="{ active: prefs.showSprites }"
+                title="显示/隐藏 Spine 人物立绘"
+                @click="prefs.showSprites = !prefs.showSprites"
+              >
+                <span>{{ prefs.showSprites ? '立绘开' : '立绘关' }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="kivo-pill"
+                :class="{ active: opacityPanelOpen }"
+                title="自定义对话框背景不透明度（0%~100%）"
+                @click="toggleOpacityPanel"
+              >
+                <span>透明 {{ prefs.boxOpacity }}%</span>
+              </button>
+
+              <button
+                v-if="currentStep && currentStep.t === 'l' && !prefs.jpMode"
+                type="button"
+                class="kivo-pill"
+                :class="{ active: isStepBookmarked(stepIdx) }"
+                title="收藏当前双语句子至语料本（快捷键 S）"
+                @click="toggleStepBookmark(currentStep, stepIdx)"
+              >
+                <Bookmark :size="12" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                class="kivo-pill"
+                title="隐藏对话框纯赏画面（快捷键 H）"
+                @click="hideUi = true"
+              >
+                <EyeOff :size="12" aria-hidden="true" />
+                <span>纯赏</span>
+              </button>
+
+              <button
+                v-if="isFullscreen"
+                type="button"
+                class="kivo-pill"
+                title="全屏内打开目录"
+                @click="catalogOpen = true"
+              >
+                <List :size="12" aria-hidden="true" />
+                <span>目录</span>
+              </button>
+
+              <button
+                type="button"
+                class="kivo-pill"
+                :class="{ active: isFullscreen }"
+                :title="isFullscreen ? '退出全屏（F / Esc）' : '沉浸式全屏剧场（F）'"
+                @click="toggleFullscreen"
+              >
+                <Minimize2 v-if="isFullscreen" :size="12" aria-hidden="true" />
+                <Maximize2 v-else :size="12" aria-hidden="true" />
+                <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
+              </button>
+            </div>
           </div>
 
-          <div class="kivo-hud-actions">
+          <!-- 全屏学习模式专属第二行控制条（独立分行，绝不溢出裁切） -->
+          <div v-if="isFullscreen && prefs.jpMode" class="hud-jp-row">
             <button
               type="button"
-              class="kivo-pill"
-              :class="{ active: audio.enabled.value }"
-              title="开启/关闭 BGM、音效与日配语音（快捷键 M，默认静音）"
-              @click="toggleAudio"
+              class="kivo-pill is-jp-pill active"
+              title="退出夏莱沉浸日语学习模式"
+              @click="toggleJpMode"
             >
-              <Volume2 v-if="audio.enabled.value" :size="12" aria-hidden="true" />
-              <VolumeX v-else :size="12" aria-hidden="true" />
-              <span>{{ audio.enabled.value ? '声音开' : '静音' }}</span>
-            </button>
-
-            <button
-              v-if="audio.enabled.value"
-              type="button"
-              class="kivo-pill"
-              :class="{ active: audioPanelOpen }"
-              title="调节 BGM、音效与语音音量"
-              @click="toggleAudioPanel"
-            >
-              <SlidersHorizontal :size="12" aria-hidden="true" />
+              <GraduationCap :size="12" aria-hidden="true" />
+              <span>学习中</span>
             </button>
 
             <button
               type="button"
               class="kivo-pill"
-              :class="{ active: autoPlay }"
-              title="自动播放（快捷键 A）"
-              @click="toggleAuto"
+              title="切换振假名档位（全标 / N3+ / 生词 / 隐藏）"
+              @click="cycleFuriganaMode"
             >
-              <Pause v-if="autoPlay" :size="12" aria-hidden="true" />
-              <Play v-else :size="12" aria-hidden="true" />
-              <span>{{ autoPlay ? '暂停' : '自动' }}</span>
+              <span>振假名:{{ currentFuriganaLabel }}</span>
+            </button>
+
+            <button
+              v-if="isBilingual"
+              type="button"
+              class="kivo-pill"
+              :class="{ active: prefs.hideSecond }"
+              title="一键遮住/显示全部句子的中文译文（快捷键 Shift+E）"
+              @click="toggleAllSecond"
+            >
+              <EyeOff v-if="prefs.hideSecond" :size="12" aria-hidden="true" />
+              <Eye v-else :size="12" aria-hidden="true" />
+              <span>{{ prefs.hideSecond ? '全显中文' : '全遮中文' }}</span>
             </button>
 
             <button
               type="button"
               class="kivo-pill"
-              title="对话历史（快捷键 L）"
-              @click="logOpen = true"
+              title="打开共享日语工作台"
+              @click="jpHubOpen = true"
             >
-              <History :size="12" aria-hidden="true" />
-              <span>历史</span>
+              <Sparkles :size="12" aria-hidden="true" />
+              <span>工作台</span>
             </button>
 
             <button
+              v-if="currentStep && currentStep.t === 'l'"
               type="button"
               class="kivo-pill"
-              :class="{ active: prefs.showSprites }"
-              title="显示/隐藏 Spine 人物立绘"
-              @click="prefs.showSprites = !prefs.showSprites"
+              :class="{ active: isStepBookmarked(stepIdx) }"
+              title="收藏当前双语句子至语料本（快捷键 S）"
+              @click="toggleStepBookmark(currentStep, stepIdx)"
             >
-              <span>{{ prefs.showSprites ? '立绘开' : '立绘关' }}</span>
+              <Bookmark :size="12" aria-hidden="true" />
+              <span>收藏</span>
             </button>
+          </div>
 
-            <button
-              type="button"
-              class="kivo-pill"
-              :class="{ active: opacityPanelOpen }"
-              title="自定义对话框背景不透明度（0%~100%）"
-              @click="toggleOpacityPanel"
-            >
-              <span>透明 {{ prefs.boxOpacity }}%</span>
-            </button>
-
-            <button
-              type="button"
-              class="kivo-pill"
-              title="隐藏对话框纯赏画面（快捷键 H）"
-              @click="hideUi = true"
-            >
-              <EyeOff :size="12" aria-hidden="true" />
-              <span>纯赏</span>
-            </button>
-
-            <button
-              v-if="isFullscreen"
-              type="button"
-              class="kivo-pill"
-              title="全屏内打开目录"
-              @click="catalogOpen = true"
-            >
-              <List :size="12" aria-hidden="true" />
-              <span>目录</span>
-            </button>
-
-            <button
-              type="button"
-              class="kivo-pill"
-              :class="{ active: isFullscreen }"
-              :title="isFullscreen ? '退出全屏（F / Esc）' : '沉浸式全屏剧场（F）'"
-              @click="toggleFullscreen"
-            >
-              <Minimize2 v-if="isFullscreen" :size="12" aria-hidden="true" />
-              <Maximize2 v-else :size="12" aria-hidden="true" />
-              <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
-            </button>
+          <!-- 地点横幅纳入顶部流式排布，永不与 HUD 按钮撞车 -->
+          <div v-if="stageState.placeText && !hideUi" class="kivo-place-banner">
+            {{ stageState.placeText }}
           </div>
 
           <!-- 三轨音量浮层（直接挂 .kivo-hud-top 下，手机横滑不裁切） -->
@@ -977,11 +1527,6 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- 左上角地点横幅（#place） -->
-        <div v-if="stageState.placeText && !hideUi" class="kivo-place-banner">
-          {{ stageState.placeText }}
-        </div>
-
         <!-- 章节标题过场卡（#title） -->
         <div v-if="currentStep && currentStep.t === 'title'" class="kivo-title-card">
           <span class="kivo-title-kicker">{{ activeGroup.titleZh }}</span>
@@ -1029,9 +1574,52 @@ onUnmounted(() => {
               </span>
             </div>
 
-            <div class="kivo-text-area">
-              <p class="kivo-primary-line">{{ primaryTextShown }}</p>
-              <p v-if="secondTextFull" class="kivo-second-line">{{ secondTextFull }}</p>
+            <div class="kivo-text-area" :class="{ 'is-side': prefs.lang === 'side' }">
+              <p class="kivo-primary-line">
+                <JpInteractiveLine
+                  v-if="prefs.jpMode && primaryLang === 'ja' && currentStep.j"
+                  :text="formatText(currentStep.j)"
+                  :zh="formatText(currentStep.z)"
+                  :line-key="stepKey(stepIdx)"
+                  :speaker="currentSpeaker.name"
+                  :vo="currentVoUrl"
+                  :annotation="getStepAnnotation(stepIdx)"
+                  :furigana-mode="jpSettings.furiganaMode"
+                  :weak-vocab-ids="jpDb.weakVocabIds.value"
+                  :saved-vocab-ids="jpDb.savedVocabIds.value"
+                  atmosphere="kivotos"
+                  @select-token="onSelectJpToken"
+                />
+                <template v-else>{{ primaryTextShown }}</template>
+              </p>
+
+              <template v-if="isBilingual && secondTextFull">
+                <p
+                  v-if="secondShown"
+                  class="kivo-second-line is-toggleable-zh"
+                  title="点一下遮住本句中文（快捷键 E）"
+                  @click.stop="secondShown = false"
+                >
+                  <JpInteractiveLine
+                    v-if="prefs.jpMode && primaryLang === 'zh' && currentStep.j"
+                    :text="formatText(currentStep.j)"
+                    :zh="formatText(currentStep.z)"
+                    :line-key="stepKey(stepIdx)"
+                    :speaker="currentSpeaker.name"
+                    :vo="currentVoUrl"
+                    :annotation="getStepAnnotation(stepIdx)"
+                    :furigana-mode="jpSettings.furiganaMode"
+                    :weak-vocab-ids="jpDb.weakVocabIds.value"
+                    :saved-vocab-ids="jpDb.savedVocabIds.value"
+                    atmosphere="kivotos"
+                    @select-token="onSelectJpToken"
+                  />
+                  <template v-else>{{ secondTextFull }}</template>
+                </p>
+                <span v-else class="kivo-reveal-hint" @click.stop="secondShown = true">
+                  中文已遮住 · 点此或按 E 显示
+                </span>
+              </template>
             </div>
 
             <div class="kivo-box-foot">
@@ -1045,6 +1633,15 @@ onUnmounted(() => {
                   <ChevronLeft :size="12" />
                   上一句
                 </button>
+                <JpSpeechBar
+                  v-if="prefs.jpMode && currentStep.j"
+                  :text="formatText(currentStep.j)"
+                  :vo-url="currentVoUrl"
+                  :has-annotation="Boolean(getStepAnnotation(stepIdx))"
+                  atmosphere="kivotos"
+                  compact
+                  @open-syntax="openStepSyntax(currentStep, stepIdx)"
+                />
                 <button
                   v-if="atEnd && activeEpIdx < activeGroup.episodes.length - 1"
                   type="button"
@@ -1101,6 +1698,192 @@ onUnmounted(() => {
           </div>
         </section>
       </div>
+    </div>
+
+    <!-- ══ 文档流双语对照阅读区（补齐 A6 双模式） ══ -->
+    <div v-else ref="docScrollEl" class="kivo-doc-body">
+      <p v-if="loadingIndex" class="kivo-state">正在调阅基沃托斯全剧情档案……</p>
+      <p v-else-if="indexError" class="kivo-state is-err">{{ indexError }}</p>
+      <p v-else-if="loadingStory" class="kivo-state">正在展开双语剧情文档……</p>
+      <p v-else-if="storyError" class="kivo-state is-err">{{ storyError }}</p>
+
+      <article v-else-if="activeGroup && activeEpisode && activeStory" class="kivo-doc-canvas">
+        <header class="kdoc-head">
+          <p class="kdoc-tag">{{ activeGroup.catLabel }} · {{ activeEpisode.code }}</p>
+          <h3 class="kdoc-title">{{ activeEpisode.titleZh || activeEpisode.titleJa }}</h3>
+          <p
+            v-if="activeEpisode.titleJa && activeEpisode.titleJa !== activeEpisode.titleZh"
+            class="kdoc-sub"
+          >
+            {{ activeEpisode.titleJa }}
+          </p>
+          <p v-if="isBilingual && prefs.hideSecond" class="kdoc-hint">
+            已开启「点句展开」：点击任意句子即可展开/收起对照译文。
+          </p>
+        </header>
+
+        <div class="kdoc-stream" :class="[`layout-${prefs.lang}`]">
+          <template v-for="(s, idx) in steps" :key="idx">
+            <div v-if="s.t === 'place'" class="kdoc-place">📍 {{ formatText(s.z || s.j) }}</div>
+
+            <div v-else-if="s.t === 'title'" class="kdoc-section-title">
+              <strong>{{ primaryTextOf(s) }}</strong>
+              <small v-if="secondTextOf(s)">{{ secondTextOf(s) }}</small>
+            </div>
+
+            <div v-else-if="s.t === 'o'" class="kdoc-options">
+              <span class="kdoc-opt-kicker">分支选项（老师回应）</span>
+              <div v-for="(opt, oi) in s.opts" :key="oi" class="kdoc-opt-item">
+                <span class="kdoc-opt-num">0{{ oi + 1 }}</span>
+                <div>
+                  <strong>
+                    {{ formatText(primaryLang === 'ja' ? opt[1] || opt[0] : opt[0] || opt[1]) }}
+                  </strong>
+                  <small v-if="isBilingual && !prefs.hideSecond && opt[1] && opt[1] !== opt[0]">
+                    {{ formatText(primaryLang === 'ja' ? opt[0] : opt[1]) }}
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-else
+              :data-step-key="stepKey(idx)"
+              class="kdoc-line"
+              :class="{
+                'is-branch': Boolean(s.sg),
+                'is-clickable': isBilingual && prefs.hideSecond,
+                'is-highlight': highlightedStepKey === stepKey(idx),
+              }"
+              @click="onDocStepClick(idx)"
+            >
+              <div class="kdoc-grid">
+                <div class="kdoc-col is-primary">
+                  <div v-if="stepSpeakerMeta(s).name || s.sg || s.vo" class="kdoc-meta">
+                    <span v-if="stepSpeakerMeta(s).name" class="kdoc-spk">
+                      {{ stepSpeakerMeta(s).name }}
+                    </span>
+                    <span v-if="stepSpeakerMeta(s).club" class="kdoc-club">
+                      {{ stepSpeakerMeta(s).club }}
+                    </span>
+                    <span v-if="s.sg" class="kdoc-branch-tag">分支 {{ s.sg }}</span>
+                    <span v-if="s.vo" class="kdoc-vo-tag">官配原声</span>
+                  </div>
+                  <p class="kdoc-words">
+                    <JpInteractiveLine
+                      v-if="prefs.jpMode && primaryLang === 'ja' && s.j"
+                      :text="formatText(s.j)"
+                      :zh="formatText(s.z)"
+                      :line-key="stepKey(idx)"
+                      :speaker="stepSpeakerMeta(s).name"
+                      :vo="s.vo ? kivotosShardUrl(s.vo) : ''"
+                      :annotation="getStepAnnotation(idx)"
+                      :furigana-mode="jpSettings.furiganaMode"
+                      :weak-vocab-ids="jpDb.weakVocabIds.value"
+                      :saved-vocab-ids="jpDb.savedVocabIds.value"
+                      atmosphere="kivotos"
+                      @select-token="onSelectJpToken"
+                    />
+                    <template v-else>{{ primaryTextOf(s) }}</template>
+                  </p>
+                </div>
+
+                <div
+                  v-if="isBilingual && secondTextOf(s)"
+                  class="kdoc-col is-second is-toggleable-zh"
+                  :class="{ 'is-masked': !isDocSecondVisible(idx) }"
+                  :title="isDocSecondVisible(idx) ? '点一下遮住本句对照译文' : '点一下显示对照译文'"
+                  @click.stop="toggleDocStepSecond(idx)"
+                >
+                  <template v-if="isDocSecondVisible(idx)">
+                    <p class="kdoc-words is-sub">
+                      <JpInteractiveLine
+                        v-if="prefs.jpMode && primaryLang === 'zh' && s.j"
+                        :text="formatText(s.j)"
+                        :zh="formatText(s.z)"
+                        :line-key="stepKey(idx)"
+                        :speaker="stepSpeakerMeta(s).name"
+                        :vo="s.vo ? kivotosShardUrl(s.vo) : ''"
+                        :annotation="getStepAnnotation(idx)"
+                        :furigana-mode="jpSettings.furiganaMode"
+                        :weak-vocab-ids="jpDb.weakVocabIds.value"
+                        :saved-vocab-ids="jpDb.savedVocabIds.value"
+                        atmosphere="kivotos"
+                        @select-token="onSelectJpToken"
+                      />
+                      <template v-else>{{ secondTextOf(s) }}</template>
+                    </p>
+                  </template>
+                  <span v-else class="kdoc-mask-pill">译文已遮住 · 点此显示</span>
+                </div>
+              </div>
+
+              <div class="kdoc-tools" @click.stop>
+                <button
+                  v-if="s.j || s.vo"
+                  type="button"
+                  class="kdoc-tool-btn"
+                  :title="s.vo ? '播放官方原声' : '朗读本句日文'"
+                  @click="
+                    jpSpeech.speakSentence(
+                      formatText(s.j),
+                      s.vo ? kivotosShardUrl(s.vo) : undefined,
+                    )
+                  "
+                >
+                  <Volume2 :size="12" />
+                </button>
+                <button
+                  v-if="prefs.jpMode && getStepAnnotation(idx)"
+                  type="button"
+                  class="kdoc-tool-btn"
+                  title="展开整句文节与语法拆解"
+                  @click="openStepSyntax(s, idx)"
+                >
+                  <Layers :size="12" />
+                </button>
+                <button
+                  type="button"
+                  class="kdoc-tool-btn"
+                  title="从这一句切入 Spine 剧场模式"
+                  @click="enterTheaterAt(idx)"
+                >
+                  <Clapperboard :size="12" />
+                </button>
+                <button
+                  type="button"
+                  class="kdoc-tool-btn"
+                  :class="{ active: isStepBookmarked(idx) }"
+                  :title="isStepBookmarked(idx) ? '移出语料本' : '收藏到双作语料本'"
+                  @click="toggleStepBookmark(s, idx)"
+                >
+                  <Bookmark :size="12" />
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <nav class="kdoc-end-nav" aria-label="节末导航">
+          <button type="button" class="k-btn" :disabled="activeEpIdx <= 0" @click="stepEpisode(-1)">
+            <ChevronLeft :size="14" />
+            上一节
+          </button>
+          <button type="button" class="k-btn" @click="catalogOpen = true">
+            <BookOpen :size="13" />
+            选篇 / 目录
+          </button>
+          <button
+            type="button"
+            class="k-btn is-accent"
+            :disabled="activeEpIdx >= activeGroup.episodes.length - 1"
+            @click="stepEpisode(1)"
+          >
+            下一节
+            <ChevronRight :size="14" />
+          </button>
+        </nav>
+      </article>
     </div>
 
     <!-- 底部极简章节条（全屏隐藏） -->
@@ -1205,6 +1988,16 @@ onUnmounted(() => {
               aria-label="搜索蔚蓝档案剧情"
             />
           </label>
+
+          <button
+            type="button"
+            class="cat-tab"
+            :class="{ active: beginnerOnly }"
+            title="仅筛选难度 ★1~2 的新手友好剧情"
+            @click="beginnerOnly = !beginnerOnly"
+          >
+            新手推荐 ★1~2
+          </button>
         </div>
 
         <div class="cat-list">
@@ -1249,6 +2042,9 @@ onUnmounted(() => {
               >
                 <span class="chap-item-tag">{{ ep.code }}</span>
                 <span class="chap-item-title">{{ ep.titleZh || ep.titleJa }}</span>
+                <span v-if="episodeDifficultyLabel(ep.id)" class="chap-item-diff">
+                  {{ episodeDifficultyLabel(ep.id) }}
+                </span>
                 <span class="chap-item-stat">{{ ep.lines }}句</span>
               </button>
             </div>
@@ -1261,6 +2057,32 @@ onUnmounted(() => {
         </footer>
       </section>
     </div>
+
+    <!-- ══ 夏莱氛围：日语查词与句法拆解浮层胶囊 ══ -->
+    <JpWordPopover
+      v-if="jpPopOpen"
+      :open="jpPopOpen"
+      :context="jpPopContext"
+      :syntax-only="jpPopSyntaxOnly"
+      :in-theater="prefs.viewMode === 'galgame'"
+      work="kivotos"
+      :target="jpCurrentTarget"
+      :chapter-title="jpChapterLabel"
+      atmosphere="kivotos"
+      @close="jpPopOpen = false"
+      @jump="handleJpJump"
+    />
+
+    <!-- ══ 共享日语学习工作台 ══ -->
+    <JpStudyHubModal
+      v-if="jpHubOpen"
+      :open="jpHubOpen"
+      atmosphere="kivotos"
+      :current-preview-key="jpPreviewKey"
+      :current-chapter-label="jpChapterLabel"
+      @close="jpHubOpen = false"
+      @jump="handleJpJump"
+    />
   </div>
 </template>
 
@@ -1284,6 +2106,21 @@ onUnmounted(() => {
   color: var(--t-ink);
   overflow: hidden;
   box-shadow: var(--shadow);
+}
+
+.kivotos-reader:not(.is-doc),
+.kivotos-reader.is-fullscreen:not(.is-doc) {
+  --bg: var(--reader-night);
+  --bg-soft: var(--reader-night-hi);
+  --surface: var(--reader-night-hi);
+  --ink: var(--accent-ink);
+  --ink-soft: var(--reader-night-ink);
+  --line: var(--reader-night-line);
+  --t-bg: var(--reader-night);
+  --t-surface: var(--reader-night-hi);
+  --t-ink: var(--accent-ink);
+  --t-soft: var(--reader-night-ink);
+  --t-line: var(--reader-night-line);
 }
 
 .kivotos-reader.is-fullscreen {
@@ -1370,7 +2207,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding: 9px 14px;
   border-bottom: 1px solid var(--t-line);
   background: var(--t-surface);
@@ -1381,12 +2219,13 @@ onUnmounted(() => {
 .bar-right {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 7px;
   min-width: 0;
 }
 
 .bar-left {
-  flex: 1;
+  flex: 1 1 240px;
 }
 
 .bar-crumb {
@@ -1529,16 +2368,41 @@ onUnmounted(() => {
 
 .kivo-hud-top {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 14px;
   right: 14px;
   z-index: 8;
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.hud-main-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
-  transition: opacity 0.25s var(--ease-out);
+  flex-wrap: nowrap;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.hud-jp-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+.hud-jp-row::-webkit-scrollbar {
+  display: none;
 }
 
 .kivo-stage.is-ui-hidden .kivo-hud-top,
@@ -1551,6 +2415,9 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  max-width: min(320px, 34%);
+  min-width: 110px;
+  flex-shrink: 1;
   padding: 5px 11px;
   border-radius: var(--r-pill);
   border: 1px solid color-mix(in srgb, var(--t-line) 75%, transparent);
@@ -1558,6 +2425,19 @@ onUnmounted(() => {
   backdrop-filter: blur(10px);
   font-size: 12px;
   color: var(--t-ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.kivo-scene-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kivo-sep {
+  margin-inline: 4px;
+  opacity: 0.55;
 }
 
 .kivo-tag-icon {
@@ -1574,20 +2454,40 @@ onUnmounted(() => {
   font-size: 11px;
   color: var(--t-accent);
   margin-left: 4px;
+  flex-shrink: 0;
 }
 
 .kivo-hud-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 5px;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.kivo-hud-actions > :first-child {
+  margin-left: auto;
+}
+
+.kivo-hud-actions > * {
+  flex-shrink: 0;
+}
+
+.kivo-hud-actions::-webkit-scrollbar {
+  display: none;
 }
 
 .kivo-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 5px 9px;
   border-radius: var(--r-pill);
   border: 1px solid color-mix(in srgb, var(--t-line) 75%, transparent);
   background: color-mix(in srgb, var(--t-bg) 80%, transparent);
@@ -1676,10 +2576,8 @@ onUnmounted(() => {
 }
 
 .kivo-place-banner {
-  position: absolute;
-  top: 54px;
-  left: 16px;
-  z-index: 6;
+  align-self: flex-start;
+  max-width: min(320px, 100%);
   padding: 4px 14px;
   border-left: 3px solid var(--t-accent);
   border-radius: 0 var(--r-pill) var(--r-pill) 0;
@@ -1688,6 +2586,9 @@ onUnmounted(() => {
   font-size: 12px;
   font-weight: 600;
   color: var(--t-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 
@@ -1843,9 +2744,10 @@ onUnmounted(() => {
 .kivo-dialog-box.is-glass-light .kivo-primary-line,
 .kivo-dialog-box.is-glass-light .kivo-second-line,
 .kivo-dialog-box.is-glass-light .kivo-next-tip {
+  color: var(--accent-ink);
   text-shadow:
-    0 1px 4px color-mix(in srgb, var(--reader-night) 92%, transparent),
-    0 0 12px color-mix(in srgb, var(--reader-night) 80%, transparent);
+    0 1px 3px color-mix(in srgb, var(--reader-night) 96%, transparent),
+    0 0 10px color-mix(in srgb, var(--reader-night) 90%, transparent);
 }
 
 .kivo-dialog-box.is-narration {
@@ -1908,7 +2810,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding-top: 7px;
   border-top: 1px dashed color-mix(in srgb, var(--t-line) 75%, transparent);
 }
@@ -1916,6 +2819,7 @@ onUnmounted(() => {
 .kivo-foot-left {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -2351,6 +3255,7 @@ onUnmounted(() => {
   .kivo-bar {
     padding: 7px 10px;
     gap: 8px;
+    flex-wrap: nowrap;
   }
 
   .bar-left {
@@ -2363,9 +3268,15 @@ onUnmounted(() => {
 
   .bar-right {
     flex: 1;
+    min-width: 0;
+    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .bar-right > * {
+    flex-shrink: 0;
   }
 
   .bar-right::-webkit-scrollbar,
@@ -2377,9 +3288,17 @@ onUnmounted(() => {
     top: 8px;
     left: 8px;
     right: 8px;
-    gap: 6px;
+    gap: 5px;
+  }
+
+  .hud-main-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 5px;
+  }
+
+  .hud-jp-row {
+    justify-content: flex-start;
   }
 
   .kivo-scene-tag {
@@ -2400,6 +3319,14 @@ onUnmounted(() => {
     padding-bottom: 2px;
   }
 
+  .kivo-hud-actions > :first-child {
+    margin-left: 0;
+  }
+
+  .jp-sub-status {
+    display: none;
+  }
+
   .kivo-pill {
     flex-shrink: 0;
     white-space: nowrap;
@@ -2414,8 +3341,6 @@ onUnmounted(() => {
   }
 
   .kivo-place-banner {
-    top: 76px;
-    left: 10px;
     font-size: 11px;
     padding: 3px 10px;
   }
@@ -2426,8 +3351,9 @@ onUnmounted(() => {
   }
 
   .kivo-dialog-box {
-    padding: 15px 13px 8px;
+    padding: 14px 12px 10px;
     min-height: 116px;
+    max-height: 232px;
     max-height: 210px;
     gap: 6px;
   }
@@ -2453,5 +3379,366 @@ onUnmounted(() => {
     width: calc(100% - 20px);
     padding: 10px;
   }
+}
+
+/* ── 夏莱学院清透蓝氛围：学习模式 + 文档流双语阅读器样式 ────── */
+.k-btn.is-jp-toggle.active,
+.kivo-pill.is-jp-pill.active {
+  border-color: var(--bms-lane-2, #38bdf8);
+  background: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 22%, var(--t-surface));
+  color: var(--bms-lane-2, #38bdf8);
+  font-weight: 600;
+}
+
+.k-count.is-jp-due {
+  background: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 24%, transparent);
+  color: var(--bms-lane-2, #38bdf8);
+}
+
+.jp-subbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 5px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bms-lane-2, #38bdf8) 38%, var(--t-line));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bms-lane-2, #38bdf8) 14%, var(--t-surface)),
+    var(--t-surface) 65%
+  );
+  font-size: 11.5px;
+}
+
+.jp-sub-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-sub-lbl {
+  color: var(--bms-lane-2, #38bdf8);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.jp-sub-status {
+  color: var(--t-soft);
+  font-size: 11px;
+}
+
+.jp-sub-status.is-ready {
+  color: var(--t-ink);
+}
+
+.jp-sub-keys {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--t-soft);
+}
+
+.kivo-text-area.is-side {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kivo-reveal-hint {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  border: 1px dashed color-mix(in srgb, var(--bms-lane-2, #38bdf8) 55%, transparent);
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 90%, var(--accent-ink));
+  cursor: pointer;
+}
+
+.kivotos-reader.is-fullscreen.is-doc .kivo-bar {
+  display: flex;
+}
+
+/* ── 文档流阅读区（A6） ── */
+.kivo-doc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 16px 32px;
+  background: var(--t-bg);
+}
+
+.kivo-doc-canvas {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.kdoc-head {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--t-line);
+}
+
+.kdoc-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--bms-lane-2, #38bdf8);
+  letter-spacing: 0.08em;
+}
+
+.kdoc-title {
+  margin-top: 4px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.kdoc-sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--t-soft);
+}
+
+.kdoc-hint {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--bms-lane-2, #38bdf8);
+}
+
+.kdoc-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kdoc-place {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 14%, var(--t-surface));
+  color: var(--bms-lane-2, #38bdf8);
+  font-size: 11.5px;
+  margin: 4px 0;
+}
+
+.kdoc-section-title {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--bms-lane-2, #38bdf8) 32%, var(--t-line));
+  background: var(--t-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kdoc-section-title small {
+  color: var(--t-soft);
+  font-size: 12px;
+}
+
+.kdoc-options {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--bms-lane-2, #38bdf8) 45%, var(--t-line));
+  background: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 7%, var(--t-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kdoc-opt-kicker {
+  font-size: 11px;
+  color: var(--bms-lane-2, #38bdf8);
+  font-weight: 600;
+}
+
+.kdoc-opt-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.kdoc-opt-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--bms-lane-2, #38bdf8);
+  padding-top: 2px;
+}
+
+.kdoc-opt-item small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--t-soft);
+}
+
+.kdoc-line {
+  position: relative;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--t-surface) 60%, transparent);
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
+}
+
+.kdoc-line:hover {
+  border-color: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 32%, var(--t-line));
+  background: var(--t-surface);
+}
+
+.kdoc-line.is-branch {
+  margin-left: 16px;
+  border-left: 2px solid color-mix(in srgb, var(--bms-lane-2, #38bdf8) 55%, transparent);
+}
+
+.kdoc-line.is-clickable {
+  cursor: pointer;
+}
+
+.kdoc-line.is-highlight {
+  border-color: var(--bms-lane-2, #38bdf8);
+  background: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 14%, var(--t-surface));
+}
+
+.kdoc-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 76px;
+}
+
+.kdoc-stream.layout-side .kdoc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kdoc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.kdoc-spk {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bms-lane-2, #38bdf8);
+}
+
+.kdoc-club {
+  font-size: 10.5px;
+  color: var(--t-soft);
+}
+
+.kdoc-branch-tag,
+.kdoc-vo-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  border: 1px solid color-mix(in srgb, var(--bms-lane-2, #38bdf8) 45%, transparent);
+  color: var(--bms-lane-2, #38bdf8);
+}
+
+.kdoc-words {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+.kdoc-words.is-sub {
+  font-size: 13px;
+  color: var(--t-soft);
+}
+
+.kdoc-mask-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  border: 1px dashed var(--t-line);
+  font-size: 11.5px;
+  color: var(--t-soft);
+}
+
+.kdoc-tools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0.35;
+  transition: opacity var(--t-fast) var(--ease-out);
+}
+
+.kdoc-line:hover .kdoc-tools,
+.kdoc-line:focus-within .kdoc-tools {
+  opacity: 1;
+}
+
+.kdoc-tool-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid var(--t-line);
+  background: var(--t-bg);
+  color: var(--t-soft);
+}
+
+.kdoc-tool-btn:hover,
+.kdoc-tool-btn.active {
+  border-color: var(--bms-lane-2, #38bdf8);
+  color: var(--bms-lane-2, #38bdf8);
+}
+
+.kdoc-end-nav {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--t-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .hide-sm {
+    display: none;
+  }
+
+  .kdoc-stream.layout-side .kdoc-grid,
+  .kivo-text-area.is-side {
+    grid-template-columns: 1fr;
+  }
+
+  .kdoc-grid {
+    padding-right: 0;
+  }
+
+  .kdoc-tools {
+    position: static;
+    margin-top: 6px;
+    opacity: 1;
+  }
+}
+
+.is-toggleable-zh {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.is-toggleable-zh:hover {
+  background: color-mix(in srgb, var(--bms-lane-2, #38bdf8) 12%, transparent);
+}
+
+.chap-item-diff {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--bms-lane-2, #38bdf8);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 </style>

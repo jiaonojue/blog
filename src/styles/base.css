@@ -9,6 +9,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  overflow-x: clip;
   /*
    * 底色放在 html 上，body 保持透明。
    * 这样固定定位的背景插画层（.page-bg，z-index: 0）能露出来；
@@ -60,6 +61,11 @@ html {
  * 这一条必须写在 html 上，而且要用 !important 之外的普通优先级 ——
  * 上面那条就在同一个选择器里，靠"后写的赢"覆盖。
  */
+/* 进出摸鱼暗场瞬间跳过全站 2500+ 节点的 5 变量 @property 重绘风暴（由袋とじ物理掀页承接转场），手动切主题仍保持平滑插值 */
+html[data-zone-snap] {
+  transition: none;
+}
+
 [data-motion='off'] {
   transition: none;
 }

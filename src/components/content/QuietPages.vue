@@ -60,7 +60,9 @@ const root = ref<HTMLElement | null>(null)
 const active = ref(0)
 
 let sections: HTMLElement[] = []
-let pollTimer = 0
+let quietVisible = false
+let visObserver: IntersectionObserver | null = null
+let canvasRO: ResizeObserver | null = null
 let raf = 0
 
 /**
@@ -69,7 +71,7 @@ let raf = 0
  *   2. 每一张"纸"的翻页进度 --p（0 侧着 → 1 摆正）
  */
 function sync() {
-  if (!sections.length) return
+  if (!sections.length || !quietVisible) return
   const mid = window.innerHeight / 2
   const span = window.innerHeight * 0.55
   let best = 0
@@ -82,7 +84,6 @@ function sync() {
       bestDist = dist
       best = i
     }
-    // 越靠近中心越"摆正"。这是连续的：任何时刻都有一个确定的进度
     const p = Math.max(0, Math.min(1, 1 - dist / span))
     el.style.setProperty('--p', p.toFixed(3))
   })
@@ -90,17 +91,22 @@ function sync() {
 }
 
 function onScroll() {
-  if (!raf)
-    raf = requestAnimationFrame(() => {
-      raf = 0
-      sync()
-    })
+  if (!quietVisible || raf) return
+  raf = requestAnimationFrame(() => {
+    raf = 0
+    sync()
+  })
 }
 
-/* ── 萤火 ───────────────────────────────────────────────── */
+/* ── 萤火（仅在本节可见时运转；零 shadowBlur、零帧内 getComputedStyle） ── */
 const canvas = ref<HTMLCanvasElement | null>(null)
 let ctx: CanvasRenderingContext2D | null = null
 let fireRaf = 0
+let fireW = 0
+let fireH = 0
+let fireLastTime = 0
+let cachedHaloColor = 'rgba(180, 113, 63, 0.24)'
+let cachedCoreColor = 'rgba(240, 163, 63, 1)'
 
 interface Fly {
   x: number
@@ -119,10 +125,23 @@ function makeFly(w: number, h: number, scatter = false): Fly {
     x: Math.random() * w,
     y: scatter ? Math.random() * h : h + 10,
     r: 1.2 + Math.random() * 2.2,
-    vy: 0.18 + Math.random() * 0.3,
+    vy: 14 + Math.random() * 20, // px/s，与屏幕刷新率解耦
     sway: 12 + Math.random() * 26,
     phase: Math.random() * Math.PI * 2,
     alpha: 0.25 + Math.random() * 0.45,
+  }
+}
+
+function refreshFireColors() {
+  const el = canvas.value
+  if (!el) return
+  const color = getComputedStyle(el).getPropertyValue('--mark').trim() || '#b4713f'
+  if (color.startsWith('#') && color.length >= 7) {
+    const cr = parseInt(color.slice(1, 3), 16)
+    const cg = parseInt(color.slice(3, 5), 16)
+    const cb = parseInt(color.slice(5, 7), 16)
+    cachedHaloColor = `rgba(${cr}, ${cg}, ${cb}, 0.22)`
+    cachedCoreColor = `rgba(${Math.min(255, cr + 60)}, ${Math.min(255, cg + 50)}, ${cb}, 1)`
   }
 }
 
@@ -130,106 +149,128 @@ let fireWind = 0
 let fireLastY = 0
 
 function onFireScroll() {
+  if (!quietVisible) return
   const y = window.scrollY
-  fireWind += (y - fireLastY) * 0.01
+  fireWind += (y - fireLastY) * 0.012
   fireWind = Math.max(-1.8, Math.min(1.8, fireWind))
   fireLastY = y
 }
 
 function fireTick(now: number) {
-  const el = canvas.value
-  // 重新取一次 context：TS 认不清「guard 之后不会再变」，这里直接收窄
   const c = ctx
-  if (!c || !el) {
+  if (!c || !quietVisible || !fireW || !fireH) {
     fireRaf = 0
     return
   }
-  const w = el.clientWidth
-  const h = el.clientHeight
-  /*
-   * 挂载那一帧分区可能还没排进布局，画布会被初始化成 0×0。
-   * 每帧对一下实际尺寸，变了就自己重设——不用依赖 resize 事件。
-   */
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
-  if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
-    el.width = Math.round(w * dpr)
-    el.height = Math.round(h * dpr)
-    ctx = el.getContext('2d')
-    ctx?.scale(dpr, dpr)
-  }
+  const dt = Math.min(0.05, fireLastTime ? (now - fireLastTime) / 1000 : 0.016)
+  fireLastTime = now
   const t = now / 1000
-  c.clearRect(0, 0, w, h)
-  fireWind *= 0.96
-
-  // 萤火的颜色取站点的"章"色——白天是金褐，夜里被暗场衬成萤火
-  const color = getComputedStyle(el).getPropertyValue('--mark').trim() || '#b4713f'
-  const [cr, cg, cb] = [
-    parseInt(color.slice(1, 3), 16),
-    parseInt(color.slice(3, 5), 16),
-    parseInt(color.slice(5, 7), 16),
-  ]
+  c.clearRect(0, 0, fireW, fireH)
+  fireWind *= Math.pow(0.08, dt)
 
   for (const f of flies) {
-    f.y -= f.vy
-    f.x += Math.sin(t * 0.6 + f.phase) * 0.18 + fireWind
-    // 出界就从另一头接回来
-    if (f.y < -12) Object.assign(f, makeFly(w, h))
-    if (f.x > w + 12) f.x = -12
-    if (f.x < -12) f.x = w + 12
+    f.y -= f.vy * dt
+    f.x += (Math.sin(t * 0.6 + f.phase) * 11 + fireWind * 60) * dt
+    if (f.y < -12) Object.assign(f, makeFly(fireW, fireH))
+    if (f.x > fireW + 12) f.x = -12
+    if (f.x < -12) f.x = fireW + 12
 
-    // 呼吸：每只萤火按自己的相位一明一灭
     const pulse = 0.55 + 0.45 * Math.sin(t * (1.4 + (f.phase % 1)) + f.phase)
-    c.globalAlpha = f.alpha * pulse
-    c.shadowColor = `rgba(${cr}, ${cg}, ${cb}, 0.9)`
-    c.shadowBlur = f.r * 5
-    c.fillStyle = `rgba(${Math.min(255, cr + 60)}, ${Math.min(255, cg + 50)}, ${cb}, 1)`
+    const cx = f.x + Math.sin(t * 0.6 + f.phase) * f.sway * 0.1
+    const a = f.alpha * pulse
+    // 两层同心圆替代昂贵的 2D shadowBlur 高斯模糊，180Hz 零开销
+    c.globalAlpha = a
+    c.fillStyle = cachedHaloColor
     c.beginPath()
-    c.arc(f.x + Math.sin(t * 0.6 + f.phase) * f.sway * 0.1, f.y, f.r, 0, Math.PI * 2)
+    c.arc(cx, f.y, f.r * 3.1, 0, Math.PI * 2)
+    c.fill()
+
+    c.fillStyle = cachedCoreColor
+    c.beginPath()
+    c.arc(cx, f.y, f.r, 0, Math.PI * 2)
     c.fill()
   }
   c.globalAlpha = 1
-  c.shadowBlur = 0
   fireRaf = requestAnimationFrame(fireTick)
+}
+
+function startFireflies() {
+  if (fireRaf || !quietVisible || !motionEnabled.value) return
+  if (window.innerWidth < 768) return
+  const el = canvas.value
+  if (!el) return
+  if (!ctx) ctx = el.getContext('2d')
+  if (!ctx) return
+  if (!fireW || !fireH) {
+    fireW = el.clientWidth
+    fireH = el.clientHeight
+    el.width = fireW
+    el.height = fireH
+  }
+  if (!flies.length && fireW > 0 && fireH > 0) {
+    flies.push(...Array.from({ length: 18 }, () => makeFly(fireW, fireH, true)))
+  }
+  refreshFireColors()
+  fireLastTime = 0
+  fireRaf = requestAnimationFrame(fireTick)
+}
+
+function stopFireflies() {
+  if (fireRaf) {
+    cancelAnimationFrame(fireRaf)
+    fireRaf = 0
+  }
 }
 
 onMounted(() => {
   sections = [...(root.value?.querySelectorAll<HTMLElement>('.whisper') ?? [])]
-  sync()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll)
-  /*
-   * 轮询兜底：和摸鱼分区同样的理由——程序化滚动、锚点跳转
-   * 不一定派发 scroll 事件，而这一段的全部效果就是"跟着滚动变"，
-   * 状态卡住的话整段会停在第一句。
-   */
-  pollTimer = window.setInterval(sync, 300)
-
-  /*
-   * 萤火只在"开着动效 + 桌面"时点。手机上省电；
-   * 动效关掉时空白页就干干净净只剩字。
-   */
-  if (motionEnabled.value && window.matchMedia('(min-width: 768px)').matches) {
-    const el = canvas.value
-    if (el) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      el.width = el.clientWidth * dpr
-      el.height = el.clientHeight * dpr
-      ctx = el.getContext('2d')
-      ctx?.scale(dpr, dpr)
-      const w = el.clientWidth
-      const h = el.clientHeight
-      flies.push(...Array.from({ length: 22 }, () => makeFly(w, h, true)))
-      fireLastY = window.scrollY
-      window.addEventListener('scroll', onFireScroll, { passive: true })
-      fireRaf = requestAnimationFrame(fireTick)
-    }
+  const node = root.value
+  if (node && typeof IntersectionObserver !== 'undefined') {
+    visObserver = new IntersectionObserver(
+      (entries) => {
+        const on = Boolean(entries[0]?.isIntersecting)
+        quietVisible = on
+        if (on) {
+          sync()
+          startFireflies()
+        } else {
+          stopFireflies()
+        }
+      },
+      { rootMargin: '120px 0px' },
+    )
+    visObserver.observe(node)
+  } else {
+    quietVisible = true
+    sync()
+    startFireflies()
   }
+
+  if (canvas.value && typeof ResizeObserver !== 'undefined') {
+    canvasRO = new ResizeObserver((entries) => {
+      const box = entries[0]?.contentRect
+      if (!box || !canvas.value) return
+      fireW = Math.round(box.width)
+      fireH = Math.round(box.height)
+      canvas.value.width = fireW
+      canvas.value.height = fireH
+    })
+    canvasRO.observe(canvas.value)
+  }
+
+  fireLastY = window.scrollY
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll, { passive: true })
+  window.addEventListener('scroll', onFireScroll, { passive: true })
 })
 
 onUnmounted(() => {
-  window.clearInterval(pollTimer)
+  visObserver?.disconnect()
+  visObserver = null
+  canvasRO?.disconnect()
+  canvasRO = null
   if (raf) cancelAnimationFrame(raf)
-  if (fireRaf) cancelAnimationFrame(fireRaf)
+  stopFireflies()
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onScroll)
   window.removeEventListener('scroll', onFireScroll)

@@ -47,6 +47,7 @@ export function useKivotosAudio() {
 
   let currentBgmPath = ''
   let currentBgmScale = 0.8
+  let duckFactor = 1
   let bgmEl: HTMLAudioElement | null = null
   let voiceEl: HTMLAudioElement | null = null
   let bgmFadeTimer = 0
@@ -151,7 +152,7 @@ export function useKivotosAudio() {
     }
     currentBgmScale = scale
     if (path === currentBgmPath && bgmEl) {
-      rampBgm(clamp01(scale * bgmVolume.value), 260)
+      rampBgm(clamp01(scale * bgmVolume.value * duckFactor), 260)
       return
     }
     stopBgm(360)
@@ -167,7 +168,7 @@ export function useKivotosAudio() {
     void el
       .play()
       .then(() => {
-        if (bgmEl === el) rampBgm(clamp01(scale * bgmVolume.value), 420)
+        if (bgmEl === el) rampBgm(clamp01(scale * bgmVolume.value * duckFactor), 420)
       })
       .catch(() => {
         /* ignore */
@@ -250,9 +251,19 @@ export function useKivotosAudio() {
     }
   }
 
+  function setDucked(ducked: boolean): void {
+    const next = ducked ? 0.25 : 1
+    if (Math.abs(duckFactor - next) < 0.01) return
+    duckFactor = next
+    if (enabled.value && bgmEl) {
+      rampBgm(clamp01(currentBgmScale * bgmVolume.value * duckFactor), ducked ? 160 : 320)
+    }
+  }
+
   watch(bgmVolume, () => {
     persist()
-    if (enabled.value && bgmEl) rampBgm(clamp01(currentBgmScale * bgmVolume.value), 100)
+    if (enabled.value && bgmEl)
+      rampBgm(clamp01(currentBgmScale * bgmVolume.value * duckFactor), 100)
   })
 
   watch(sfxVolume, () => {
@@ -273,5 +284,6 @@ export function useKivotosAudio() {
     toggleEnabled,
     syncStep,
     stopAll,
+    setDucked,
   }
 }

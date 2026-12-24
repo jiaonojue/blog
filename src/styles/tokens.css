@@ -286,6 +286,30 @@
   --rhythm-wall: #ebd9d1;
   --rhythm-wall-hi: #f8ece6;
   --rhythm-grid: rgba(107, 98, 112, 0.15);
+
+  /* ── 摸鱼附录 B-SIDE：封袋暖纸与深夜暗房色板 ───────────
+   * 封袋纸（--moyu-flap-*）故意不写在 [data-zone='moyu'] 里：
+   * 日间访客滑进暗场拆封时，左右掀开的纸页仍保持暖白纸质感，
+   * 才能与底下露出的深夜暗房产生“撕开封底夹层”的物理反差。 */
+  --moyu-flap-bg: #fff8f4;
+  --moyu-flap-hi: #fffcfa;
+  --moyu-flap-ink: #6b6270;
+  --moyu-flap-line: rgba(201, 60, 86, 0.44);
+  --moyu-flap-hole: rgba(14, 11, 24, 0.22);
+  --moyu-seal-bg: #c93c56;
+  --moyu-seal-deep: #9f223b;
+  --moyu-seal-ink: #fff8f4;
+
+  --moyu-atelier-bg: #0c0a14;
+  --moyu-atelier-deep: #090710;
+  --moyu-surface-hi: #211d34;
+  --moyu-line-hi: #413861;
+  --moyu-ink-dim: #736a8f;
+  --moyu-tone-sky: #6cd4ff;
+  --moyu-tone-amber: #ffc46b;
+  --moyu-tone-rose: #ff5c9a;
+  --moyu-tone-mint: #6ee7b0;
+  --moyu-tone-violet: #b894ff;
 }
 
 /* ── Neon：赛博霓虹（第二主题 / 暗色） ──────────────────────── */
@@ -346,6 +370,15 @@
   --rhythm-wall: #2b2345;
   --rhythm-wall-hi: #433769;
   --rhythm-grid: rgba(167, 159, 190, 0.16);
+
+  /* 霓虹主题下的封袋纸：深紫暗纸 + 霓虹裁切虚线 */
+  --moyu-flap-bg: #12101c;
+  --moyu-flap-hi: #1b172c;
+  --moyu-flap-ink: #a79fbe;
+  --moyu-flap-line: rgba(255, 77, 157, 0.48);
+  --moyu-flap-hole: rgba(255, 255, 255, 0.16);
+  --moyu-seal-bg: #ff4d9d;
+  --moyu-seal-deep: #b81d66;
 }
 
 /* ── 摸鱼分区：滑到首页底部时自动进入的暗场 ──────────────────
@@ -416,6 +449,15 @@
   --rhythm-wall: #2b2345;
   --rhythm-wall-hi: #433769;
   --rhythm-grid: rgba(167, 159, 190, 0.16);
+
+  /* 霓虹主题下的封袋纸：深紫暗纸 + 霓虹裁切虚线 */
+  --moyu-flap-bg: #12101c;
+  --moyu-flap-hi: #1b172c;
+  --moyu-flap-ink: #a79fbe;
+  --moyu-flap-line: rgba(255, 77, 157, 0.48);
+  --moyu-flap-hole: rgba(255, 255, 255, 0.16);
+  --moyu-seal-bg: #ff4d9d;
+  --moyu-seal-deep: #b81d66;
 }
 
 /* ── 减少动效：系统设置或站内开关命中时，所有时长归零 ────────── */

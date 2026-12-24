@@ -21,6 +21,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { posts } from '@/composables/useContent'
 import { pageOf, pad2, totalPages } from '@/composables/useBook'
 import { site } from '@/data/site.config'
+import { moyuActive } from '@/composables/useMoyuZone'
 import { Dices } from '@lucide/vue'
 
 const route = useRoute()
@@ -54,7 +55,12 @@ function randomPage() {
 </script>
 
 <template>
-  <aside class="book-spine no-print" aria-label="书脊信息">
+  <aside
+    class="book-spine no-print"
+    :class="{ 'is-hidden-moyu': moyuActive }"
+    :inert="moyuActive"
+    aria-label="书脊信息"
+  >
     <div class="spine-progress" aria-hidden="true">
       <span class="spine-progress-fill" :style="{ transform: `scaleY(${ratio})` }" />
     </div>
@@ -94,6 +100,15 @@ function randomPage() {
   writing-mode: vertical-rl;
   text-orientation: mixed;
   user-select: none;
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+}
+
+.book-spine.is-hidden-moyu {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-22px, -50%);
 }
 
 @media (min-width: 1280px) {

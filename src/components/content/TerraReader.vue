@@ -12,7 +12,16 @@
  *   · 泰拉文库风目录弹窗（主线 / 活动 / 故事集 + 实时筛选 + 续读卡片）
  *   · 句级书签收藏夹 + 分支选项点击跳转 + 全屏专注阅读 + 本地进度记忆
  */
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue'
 import {
   ArrowLeftRight,
   Bookmark,
@@ -25,8 +34,10 @@ import {
   Copy,
   Eye,
   EyeOff,
+  GraduationCap,
   History,
   Image as ImageIcon,
+  Layers,
   List,
   Maximize2,
   Minimize2,
@@ -35,6 +46,7 @@ import {
   Search,
   Settings2,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   Volume2,
   VolumeX,
@@ -60,6 +72,29 @@ import {
 import { useTerraAudio } from '@/composables/useTerraAudio'
 import { useReaderFullscreen } from '@/composables/useReaderFullscreen'
 import { motionEnabled } from '@/composables/useSettings'
+import { setMoyuTab } from '@/composables/useMoyuZone'
+import {
+  computePersonalReadability,
+  loadJpDifficultyIndex,
+  loadJpTerraChapter,
+} from '@/composables/jp/useJpData'
+import { jpSettings, pendingJpJump, requestJpJump, useJpDb } from '@/composables/jp/useJpDb'
+import { registerJpBgmDucker, useJpSpeech } from '@/composables/jp/useJpSpeech'
+import type {
+  JpDifficultyIndex,
+  JpFuriganaMode,
+  JpJumpRequest,
+  JpLineAnnotation,
+  JpSectionAnnotation,
+  JpSelectedTokenContext,
+} from '@/types/jp'
+
+const JpInteractiveLine = defineAsyncComponent(
+  () => import('@/components/jp/JpInteractiveLine.vue'),
+)
+const JpWordPopover = defineAsyncComponent(() => import('@/components/jp/JpWordPopover.vue'))
+const JpSpeechBar = defineAsyncComponent(() => import('@/components/jp/JpSpeechBar.vue'))
+const JpStudyHubModal = defineAsyncComponent(() => import('@/components/jp/JpStudyHubModal.vue'))
 
 type ViewMode = 'doc' | 'galgame'
 type LayoutMode = 'zh-ja' | 'ja-zh' | 'side' | 'zh' | 'ja'
@@ -80,6 +115,8 @@ interface TerraPrefs {
   splitRatio: number
   /** 剧场模式对话框背景不透明度（0~100，默认 86） */
   galBoxOpacity: number
+  /** 沉浸日语学习模式总开关 */
+  jpMode: boolean
 }
 
 interface TerraBookmark {
@@ -121,6 +158,13 @@ const CAT_TABS: readonly { key: TerraCategory; label: string }[] = [
   { key: 'story', label: '故事集' },
 ]
 
+const FURIGANA_OPTIONS: readonly { key: JpFuriganaMode; label: string }[] = [
+  { key: 'all', label: '全标' },
+  { key: 'n3plus', label: 'N3+' },
+  { key: 'vocab', label: '生词' },
+  { key: 'off', label: '隐藏' },
+]
+
 const prefs = reactive<TerraPrefs>({
   viewMode: 'doc',
   layout: 'zh-ja',
@@ -134,6 +178,7 @@ const prefs = reactive<TerraPrefs>({
   contentWidth: 820,
   splitRatio: 50,
   galBoxOpacity: 86,
+  jpMode: false,
 })
 
 const rootEl = ref<HTMLElement | null>(null)
@@ -167,6 +212,16 @@ const galAudioPanelOpen = ref(false)
 const galOpacityPanelOpen = ref(false)
 const galTypedLen = ref(9999)
 const terraAudio = useTerraAudio()
+const jpDb = useJpDb()
+const jpSpeech = useJpSpeech()
+const jpSection = ref<JpSectionAnnotation | null>(null)
+const jpDifficulty = ref<JpDifficultyIndex | null>(null)
+const beginnerOnly = ref(false)
+const jpPopOpen = ref(false)
+const jpPopSyntaxOnly = ref(false)
+const jpPopContext = ref<JpSelectedTokenContext | null>(null)
+const jpHubOpen = ref(false)
+let unregisterJpDucker: (() => void) | null = null
 let galTypeTimer = 0
 let galAutoTimer = 0
 
@@ -174,7 +229,7 @@ const catalogCat = ref<TerraCategory>('main')
 const catalogQuery = ref('')
 const expandedBooks = ref<Set<string>>(new Set())
 
-/** 「隐藏译文」模式下被用户点开的单句 ID 集合 */
+/** 单句译文显隐覆写集合：全显态下记录“单独遮住的句”，全遮态下记录“单独掀开的句” */
 const revealedLines = ref<Set<string>>(new Set())
 const highlightedLineId = ref('')
 const copiedKey = ref('')
@@ -260,14 +315,38 @@ const catalogBooks = computed<TerraBookMeta[]>(() => {
   if (!index.value) return []
   const q = catalogQuery.value.trim().toLowerCase()
   const base = index.value.books.filter((b) => (q ? true : b.cat === catalogCat.value))
-  if (!q) return base
-  return base.filter((b) => {
-    const bookHit = `${b.code} ${b.titleZh} ${b.titleJa}`.toLowerCase().includes(q)
-    if (bookHit) return true
-    return b.chapters.some((c) =>
-      `${c.tagZh} ${c.tagJa} ${c.titleZh} ${c.titleJa}`.toLowerCase().includes(q),
-    )
-  })
+  const byQuery = !q
+    ? base
+    : base.filter((b) => {
+        const bookHit = `${b.code} ${b.titleZh} ${b.titleJa}`.toLowerCase().includes(q)
+        if (bookHit) return true
+        return b.chapters.some((c) =>
+          `${c.tagZh} ${c.tagJa} ${c.titleZh} ${c.titleJa}`.toLowerCase().includes(q),
+        )
+      })
+  if (!beginnerOnly.value || !jpDifficulty.value) return byQuery
+  return byQuery.filter((b) =>
+    b.chapters.some((c) => {
+      const d = jpDifficulty.value?.chapters[`terra:${b.id}:${c.id}`]
+      return d && d[3] <= 2
+    }),
+  )
+})
+
+function chapterDifficultyLabel(bookId: string, chapId: string): string {
+  const d = jpDifficulty.value?.chapters[`terra:${bookId}:${chapId}`]
+  if (!d) return ''
+  const stars = '★'.repeat(d[3]) + '☆'.repeat(Math.max(0, 5 - d[3]))
+  const pct = computePersonalReadability(d, jpDb.masteredVocabIds.value)
+  return `${stars} · 懂${pct}%`
+}
+
+watch(catalogOpen, (open) => {
+  if (open && !jpDifficulty.value) {
+    void loadJpDifficultyIndex().then((d) => {
+      jpDifficulty.value = d
+    })
+  }
 })
 
 async function openBookChapter(
@@ -375,17 +454,36 @@ function lineKey(item: TerraLineItem, idx: number): string {
 
 function isSecondVisible(key: string): boolean {
   if (!isBilingual.value) return false
-  if (!prefs.hideSecond) return true
-  return revealedLines.value.has(key)
+  return prefs.hideSecond ? revealedLines.value.has(key) : !revealedLines.value.has(key)
 }
 
-function onLineClick(item: TerraLineItem, idx: number): void {
-  if (!isBilingual.value || !prefs.hideSecond) return
-  const key = lineKey(item, idx)
+function toggleLineSecond(key: string): void {
+  if (!isBilingual.value) return
   const next = new Set(revealedLines.value)
   if (next.has(key)) next.delete(key)
   else next.add(key)
   revealedLines.value = next
+}
+
+function toggleAllSecond(): void {
+  prefs.hideSecond = !prefs.hideSecond
+  revealedLines.value = new Set()
+  galSecondShown.value = !prefs.hideSecond
+}
+
+function cycleFuriganaMode(): void {
+  const idx = FURIGANA_OPTIONS.findIndex((o) => o.key === jpSettings.furiganaMode)
+  jpSettings.furiganaMode = FURIGANA_OPTIONS[(idx + 1) % FURIGANA_OPTIONS.length]!.key
+}
+
+const currentFuriganaLabel = computed(
+  () => FURIGANA_OPTIONS.find((o) => o.key === jpSettings.furiganaMode)?.label ?? '全标',
+)
+
+function onLineClick(item: TerraLineItem, idx: number): void {
+  if (!isBilingual.value) return
+  if (!prefs.hideSecond && !prefs.jpMode) return
+  toggleLineSecond(lineKey(item, idx))
 }
 
 function jumpToLine(lineId: string): void {
@@ -434,7 +532,127 @@ function toggleBookmark(item: TerraLineItem, idx: number): void {
     ]
   }
   saveBookmarks()
+  // 同步写入双作统一日语语料本
+  const target = `${activeBook.value.id}/${activeChapter.value.id}`
+  void jpDb.toggleCorpusItem({
+    key: `terra:${target}:${lid}`,
+    work: 'terra',
+    target,
+    workTitle: activeBook.value.titleZh,
+    chapterTitle: activeChapter.value.titleZh || activeChapter.value.titleJa,
+    lineKey: lid,
+    speaker: item.nz || item.nj,
+    ja: item.j || '',
+    zh: item.z || '',
+  })
 }
+
+/* ── 日语沉浸学习模式控制 ───────────────────────────────── */
+
+const jpCurrentTarget = computed(() =>
+  activeBook.value && activeChapter.value ? `${activeBook.value.id}/${activeChapter.value.id}` : '',
+)
+
+const jpPreviewKey = computed(() =>
+  activeBook.value && activeChapter.value
+    ? `terra:${activeBook.value.id}:${activeChapter.value.id}`
+    : '',
+)
+
+const jpChapterLabel = computed(() =>
+  activeBook.value && activeChapter.value
+    ? `${activeBook.value.titleZh} · ${activeChapter.value.titleZh || activeChapter.value.titleJa}`
+    : '',
+)
+
+async function refreshJpAnnotation(): Promise<void> {
+  if (!prefs.jpMode || !activeBook.value || !activeChapter.value) {
+    jpSection.value = null
+    return
+  }
+  jpSection.value = await loadJpTerraChapter(activeBook.value.id, activeChapter.value.id)
+}
+
+function getLineAnnotation(item: TerraLineItem, idx: number): JpLineAnnotation | null {
+  if (!jpSection.value) return null
+  return jpSection.value.lines[lineKey(item, idx)] ?? null
+}
+
+function toggleJpMode(): void {
+  prefs.jpMode = !prefs.jpMode
+  if (prefs.jpMode) {
+    // 默认日上中下：中文默认正常显示在日文下方小字区，点一下可遮住，亦可一键全遮
+    if (prefs.layout !== 'ja-zh') {
+      prefs.layout = 'ja-zh'
+    }
+    prefs.hideSecond = false
+    revealedLines.value = new Set()
+    galSecondShown.value = true
+    if (prefs.viewMode === 'galgame') {
+      galTypedLen.value = 9999
+    }
+    // 进入学习模式默认先全屏，避免非全屏小窗口拥挤或查词面板截断
+    if (!isFullscreen.value) {
+      void toggleFullscreen()
+    }
+    void refreshJpAnnotation()
+  } else {
+    jpPopOpen.value = false
+    jpSpeech.stop()
+  }
+}
+
+function onSelectJpToken(ctx: JpSelectedTokenContext): void {
+  jpPopSyntaxOnly.value = false
+  jpPopContext.value = ctx
+  jpPopOpen.value = true
+}
+
+function openLineSyntax(item: TerraLineItem, idx: number): void {
+  const ja = item.j || ''
+  if (!ja) return
+  jpPopSyntaxOnly.value = true
+  jpPopContext.value = {
+    token: [ja, '', '', 'oth', '', 0, 0],
+    tokenIndex: 0,
+    lineKey: lineKey(item, idx),
+    ja,
+    zh: item.z || '',
+    speaker: item.nz || item.nj,
+    annotation: getLineAnnotation(item, idx),
+    anchorRect: { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 },
+  }
+  jpPopOpen.value = true
+}
+
+function handleJpJump(req: JpJumpRequest): void {
+  if (req.work === 'terra') {
+    const [bookId, chapId] = req.target.split('/')
+    if (bookId) void openBookChapter(bookId, chapId, req.lineKey)
+  } else {
+    requestJpJump(req)
+    setMoyuTab(8)
+  }
+}
+
+watch(
+  () => [prefs.jpMode, activeBook.value?.id, activeChapter.value?.id] as const,
+  () => {
+    jpPopOpen.value = false
+    jpSpeech.stop()
+    void refreshJpAnnotation()
+  },
+)
+
+watch(
+  pendingJpJump,
+  (req) => {
+    if (!req || req.work !== 'terra' || !index.value) return
+    pendingJpJump.value = null
+    handleJpJump(req)
+  },
+  { immediate: true },
+)
 
 function removeBookmark(key: string): void {
   bookmarks.value = bookmarks.value.filter((b) => b.key !== key)
@@ -945,7 +1163,7 @@ function startGalTypewriter(): void {
   clearGalTimers()
   galSecondShown.value = !prefs.hideSecond
   const full = galPrimaryFull.value
-  if (!motionEnabled.value || !full || galCurrent.value?.t !== 'l') {
+  if (prefs.jpMode || !motionEnabled.value || !full || galCurrent.value?.t !== 'l') {
     galTypedLen.value = 9999
     if (galAuto.value) scheduleGalAuto()
     return
@@ -975,6 +1193,9 @@ function galGoto(nextIdx: number): void {
   startGalTypewriter()
   preloadUpcomingGalAssets()
   syncGalAudio(true)
+  if (prefs.jpMode && cur && cur.t === 'l' && cur.j) {
+    jpDb.recordLineRead(cur.j)
+  }
 }
 
 function galNext(fromAuto = false): void {
@@ -1071,7 +1292,9 @@ watch(
 
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
-    if (lightboxSrc.value) lightboxSrc.value = ''
+    if (jpPopOpen.value) jpPopOpen.value = false
+    else if (jpHubOpen.value) jpHubOpen.value = false
+    else if (lightboxSrc.value) lightboxSrc.value = ''
     else if (galAudioPanelOpen.value) galAudioPanelOpen.value = false
     else if (galOpacityPanelOpen.value) galOpacityPanelOpen.value = false
     else if (galLogOpen.value) galLogOpen.value = false
@@ -1088,7 +1311,9 @@ function onKeydown(e: KeyboardEvent): void {
     catalogOpen.value ||
     bookmarksOpen.value ||
     galLogOpen.value ||
-    lightboxSrc.value
+    lightboxSrc.value ||
+    jpHubOpen.value ||
+    jpPopOpen.value
   ) {
     return
   }
@@ -1096,27 +1321,42 @@ function onKeydown(e: KeyboardEvent): void {
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
   if (e.metaKey || e.ctrlKey || e.altKey) return
 
+  const lowKey = e.key.toLowerCase()
+  const hkToggleZh = (jpSettings.hotkeys.toggleZh || 'e').toLowerCase()
+  const hkSpeak = (jpSettings.hotkeys.speak || 'r').toLowerCase()
+  const hkBookmark = (jpSettings.hotkeys.bookmark || 's').toLowerCase()
+
   if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
     e.preventDefault()
     galNext()
   } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
     e.preventDefault()
     galPrev()
-  } else if (e.key === 'h' || e.key === 'H') {
+  } else if (lowKey === 'h') {
     e.preventDefault()
     galHideUi.value = !galHideUi.value
-  } else if (e.key === 'a' || e.key === 'A') {
+  } else if (lowKey === 'a') {
     e.preventDefault()
     toggleGalAuto()
-  } else if (e.key === 'l' || e.key === 'L') {
+  } else if (lowKey === 'l') {
     e.preventDefault()
     galLogOpen.value = !galLogOpen.value
-  } else if (e.key === 'm' || e.key === 'M') {
+  } else if (lowKey === 'm') {
     e.preventDefault()
     toggleGalAudio()
-  } else if (e.key === 'f' || e.key === 'F') {
+  } else if (lowKey === 'f') {
     e.preventDefault()
     void toggleFullscreen()
+  } else if (lowKey === hkToggleZh && isBilingual.value) {
+    e.preventDefault()
+    if (e.shiftKey) toggleAllSecond()
+    else galSecondShown.value = !galSecondShown.value
+  } else if (lowKey === hkSpeak && galCurrentLine.value?.j) {
+    e.preventDefault()
+    void jpSpeech.speakSentence(galCurrentLine.value.j)
+  } else if (lowKey === hkBookmark && galCurrentLine.value) {
+    e.preventDefault()
+    toggleBookmark(galCurrentLine.value, galIndex.value)
   }
 }
 
@@ -1152,7 +1392,9 @@ const fsHudPinned = computed(
     galOpacityPanelOpen.value ||
     galLogOpen.value ||
     catalogOpen.value ||
-    bookmarksOpen.value,
+    bookmarksOpen.value ||
+    jpPopOpen.value ||
+    jpHubOpen.value,
 )
 
 function clearFsHudTimer(): void {
@@ -1255,13 +1497,18 @@ watch(pendingTerraTarget, (target) => {
 onMounted(async () => {
   loadLocalState()
   window.addEventListener('keydown', onKeydown)
+  unregisterJpDucker = registerJpBgmDucker((ducked) => terraAudio.setDucked(ducked))
   void loadTerraCast().then((c) => {
     globalCast.value = c
   })
   try {
     const idx = await loadTerraIndex()
     index.value = idx
-    if (pendingTerraTarget.value) {
+    if (pendingJpJump.value && pendingJpJump.value.work === 'terra') {
+      const j = pendingJpJump.value
+      pendingJpJump.value = null
+      handleJpJump(j)
+    } else if (pendingTerraTarget.value) {
       const t = pendingTerraTarget.value
       pendingTerraTarget.value = null
       await openBookChapter(t.bookId, t.chapterId)
@@ -1282,6 +1529,9 @@ onUnmounted(() => {
   clearGalTimers()
   clearFsHudTimer()
   terraAudio.stopAll(0)
+  jpSpeech.stop()
+  unregisterJpDucker?.()
+  unregisterJpDucker = null
   window.removeEventListener('keydown', onKeydown)
 })
 </script>
@@ -1320,6 +1570,31 @@ onUnmounted(() => {
       </div>
 
       <div class="bar-right">
+        <!-- 沉浸日语学习开关 & 共享工作台 -->
+        <button
+          type="button"
+          class="t-btn is-jp-toggle"
+          :class="{ active: prefs.jpMode }"
+          title="开启/关闭沉浸式日语学习模式（智能振假名、即点即查、读句复读）"
+          @click="toggleJpMode"
+        >
+          <GraduationCap :size="13" aria-hidden="true" />
+          <span>学日语</span>
+        </button>
+
+        <button
+          type="button"
+          class="t-btn is-jp-hub"
+          title="打开共享日语工作台（佛系 FSRS 词卡 / 双作语料本 / 预习词包 & 五十音）"
+          @click="jpHubOpen = true"
+        >
+          <Sparkles :size="13" aria-hidden="true" />
+          <span class="hide-sm">工作台</span>
+          <small v-if="jpDb.chillDueCount.value" class="t-count is-jp-due">
+            {{ jpDb.chillDueCount.value > 10 ? '10+' : jpDb.chillDueCount.value }}
+          </small>
+        </button>
+
         <!-- 阅读 / Galgame 剧场模式切换 -->
         <div class="layout-group is-mode" role="group" aria-label="阅读与剧场模式切换">
           <button
@@ -1367,12 +1642,12 @@ onUnmounted(() => {
           type="button"
           class="t-btn"
           :class="{ active: prefs.hideSecond }"
-          title="隐藏对照译文，点击任意一句再展开"
-          @click="prefs.hideSecond = !prefs.hideSecond"
+          title="一键遮住/显示全部对照译文（单句仍可随时点一下切换，快捷键 Shift+E）"
+          @click="toggleAllSecond"
         >
           <EyeOff v-if="prefs.hideSecond" :size="13" aria-hidden="true" />
           <Eye v-else :size="13" aria-hidden="true" />
-          <span class="hide-sm">{{ prefs.hideSecond ? '点句展开' : '常显译文' }}</span>
+          <span class="hide-sm">{{ prefs.hideSecond ? '全显中文' : '全遮中文' }}</span>
         </button>
 
         <button
@@ -1418,6 +1693,34 @@ onUnmounted(() => {
         </button>
       </div>
     </header>
+
+    <!-- 沉浸日语学习微控制条（仅在开启「学日语」时浮现，罗德岛终端琥珀氛围） -->
+    <div v-if="prefs.jpMode && !(isFullscreen && prefs.viewMode === 'galgame')" class="jp-subbar">
+      <div class="jp-sub-group">
+        <span class="jp-sub-lbl">振假名</span>
+        <div class="layout-group" role="group" aria-label="振假名显示档位">
+          <button
+            v-for="opt in FURIGANA_OPTIONS"
+            :key="opt.key"
+            type="button"
+            class="seg-btn"
+            :class="{ active: jpSettings.furiganaMode === opt.key }"
+            @click="jpSettings.furiganaMode = opt.key"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+      </div>
+
+      <span class="jp-sub-status" :class="{ 'is-ready': Boolean(jpSection) }">
+        <template v-if="jpSection">
+          全库 89 卷精标已就绪 · 点词查义/活用/句法（悬停隐藏汉字显读音）
+        </template>
+        <template v-else>正在载入本节离线精标分片……</template>
+      </span>
+
+      <span class="jp-sub-keys hide-sm">点中文遮住 · Shift+E 全遮/全显 · R 读句 · S 收藏</span>
+    </div>
 
     <!-- 排版设置浮条 -->
     <div v-if="settingsOpen" class="settings-strip">
@@ -1565,7 +1868,7 @@ onUnmounted(() => {
           @click.stop="wakeFsHud"
         />
 
-        <!-- 顶部极简浮层信息条（全屏无操作 2 秒后自动隐退） -->
+        <!-- 顶部极简浮层信息条（主行 + 学习模式专属行，绝不挤爆单行或裁切按钮） -->
         <div
           class="gal-hud-top"
           :class="{ 'is-fs-hidden': isFullscreen && !fsHudVisible }"
@@ -1574,128 +1877,182 @@ onUnmounted(() => {
           @mouseenter="onFsHudHover(true)"
           @mouseleave="onFsHudHover(false)"
         >
-          <div class="gal-scene-tag">
-            <span class="gal-vol">{{ activeBook.titleZh }}</span>
-            <span>·</span>
-            <span>{{ activeChapter.titleZh || activeChapter.titleJa }}</span>
-            <span class="gal-counter">{{ galIndex + 1 }} / {{ Math.max(1, galItems.length) }}</span>
+          <div class="hud-main-row">
+            <div class="gal-scene-tag">
+              <span class="gal-scene-title">
+                <strong class="gal-vol">{{ activeBook.titleZh }}</strong>
+                <span class="gal-sep">·</span>
+                <span>{{ activeChapter.titleZh || activeChapter.titleJa }}</span>
+              </span>
+              <span class="gal-counter">
+                {{ galIndex + 1 }} / {{ Math.max(1, galItems.length) }}
+              </span>
+            </div>
+
+            <div class="gal-hud-actions">
+              <div class="gal-audio-wrap">
+                <button
+                  type="button"
+                  class="gal-pill"
+                  :class="{ active: terraAudio.enabled.value }"
+                  title="开启/关闭剧情 BGM 与音效（快捷键 M，默认静音不自动播音）"
+                  @click="toggleGalAudio"
+                >
+                  <Volume2 v-if="terraAudio.enabled.value" :size="12" aria-hidden="true" />
+                  <VolumeX v-else :size="12" aria-hidden="true" />
+                  <span>{{ terraAudio.enabled.value ? '声音开' : '静音' }}</span>
+                </button>
+                <button
+                  v-if="terraAudio.enabled.value"
+                  type="button"
+                  class="gal-pill"
+                  :class="{ active: galAudioPanelOpen }"
+                  title="调节 BGM 与音效音量"
+                  @click="toggleGalAudioPanel"
+                >
+                  <SlidersHorizontal :size="12" aria-hidden="true" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="gal-pill"
+                :class="{ active: galAuto }"
+                title="自动播放（快捷键 A）"
+                @click="toggleGalAuto"
+              >
+                <Pause v-if="galAuto" :size="12" aria-hidden="true" />
+                <Play v-else :size="12" aria-hidden="true" />
+                <span>{{ galAuto ? '暂停自动' : '自动' }}</span>
+              </button>
+              <button
+                type="button"
+                class="gal-pill"
+                title="查看本节对话历史（快捷键 L）"
+                @click="galLogOpen = true"
+              >
+                <History :size="12" aria-hidden="true" />
+                <span>历史</span>
+              </button>
+              <button
+                v-if="activeBook.plates && activeBook.plates.length > 1"
+                type="button"
+                class="gal-pill"
+                title="切换本卷其他场景插画背景"
+                @click="cycleGalPlate"
+              >
+                <ImageIcon :size="12" aria-hidden="true" />
+                <span>换背景</span>
+              </button>
+              <button
+                type="button"
+                class="gal-pill"
+                :class="{ active: galShowSprites }"
+                title="显示 / 隐藏人物立绘"
+                @click="galShowSprites = !galShowSprites"
+              >
+                <span>{{ galShowSprites ? '立绘开' : '立绘关' }}</span>
+              </button>
+              <div class="gal-audio-wrap">
+                <button
+                  type="button"
+                  class="gal-pill"
+                  :class="{ active: galOpacityPanelOpen }"
+                  title="自定义对话框背景不透明度（0%~100%）"
+                  @click="toggleGalOpacityPanel"
+                >
+                  <span>透明 {{ prefs.galBoxOpacity }}%</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="gal-pill"
+                title="隐藏对话框纯赏背景插画（快捷键 H）"
+                @click="galHideUi = true"
+              >
+                <EyeOff :size="12" aria-hidden="true" />
+                <span>纯赏CG</span>
+              </button>
+              <button
+                v-if="isFullscreen"
+                type="button"
+                class="gal-pill"
+                title="全屏内打开剧情目录"
+                @click="catalogOpen = true"
+              >
+                <List :size="12" aria-hidden="true" />
+                <span>目录</span>
+              </button>
+              <button
+                v-if="galCurrentLine && !prefs.jpMode"
+                type="button"
+                class="gal-pill"
+                :class="{ active: isBookmarked(galCurrentLine, galIndex) }"
+                title="收藏当前双语句子（快捷键 S）"
+                @click="toggleBookmark(galCurrentLine, galIndex)"
+              >
+                <Bookmark :size="12" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="gal-pill"
+                :class="{ active: isFullscreen }"
+                :title="isFullscreen ? '退出全屏（快捷键 F / Esc）' : '沉浸式全屏剧场（快捷键 F）'"
+                @click="toggleFullscreen"
+              >
+                <Minimize2 v-if="isFullscreen" :size="12" aria-hidden="true" />
+                <Maximize2 v-else :size="12" aria-hidden="true" />
+                <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
+              </button>
+            </div>
           </div>
 
-          <div class="gal-hud-actions">
-            <div class="gal-audio-wrap">
-              <button
-                type="button"
-                class="gal-pill"
-                :class="{ active: terraAudio.enabled.value }"
-                title="开启/关闭剧情 BGM 与音效（快捷键 M，默认静音不自动播音）"
-                @click="toggleGalAudio"
-              >
-                <Volume2 v-if="terraAudio.enabled.value" :size="12" aria-hidden="true" />
-                <VolumeX v-else :size="12" aria-hidden="true" />
-                <span>{{ terraAudio.enabled.value ? '声音开' : '静音' }}</span>
-              </button>
-              <button
-                v-if="terraAudio.enabled.value"
-                type="button"
-                class="gal-pill"
-                :class="{ active: galAudioPanelOpen }"
-                title="调节 BGM 与音效音量"
-                @click="toggleGalAudioPanel"
-              >
-                <SlidersHorizontal :size="12" aria-hidden="true" />
-              </button>
-            </div>
-
+          <!-- 全屏学习模式专属第二行控制条（独立分行，绝不撑爆主行或把按钮挤出屏幕） -->
+          <div v-if="isFullscreen && prefs.jpMode" class="hud-jp-row">
             <button
               type="button"
-              class="gal-pill"
-              :class="{ active: galAuto }"
-              title="自动播放（快捷键 A）"
-              @click="toggleGalAuto"
+              class="gal-pill is-jp-pill active"
+              title="退出沉浸日语学习模式"
+              @click="toggleJpMode"
             >
-              <Pause v-if="galAuto" :size="12" aria-hidden="true" />
-              <Play v-else :size="12" aria-hidden="true" />
-              <span>{{ galAuto ? '暂停自动' : '自动' }}</span>
+              <GraduationCap :size="12" aria-hidden="true" />
+              <span>学习中</span>
             </button>
             <button
               type="button"
               class="gal-pill"
-              title="查看本节对话历史（快捷键 L）"
-              @click="galLogOpen = true"
+              title="切换振假名档位（全标 / N3+ / 生词 / 隐藏）"
+              @click="cycleFuriganaMode"
             >
-              <History :size="12" aria-hidden="true" />
-              <span>历史</span>
+              <span>振假名:{{ currentFuriganaLabel }}</span>
             </button>
             <button
-              v-if="activeBook.plates && activeBook.plates.length > 1"
+              v-if="isBilingual"
               type="button"
               class="gal-pill"
-              title="切换本卷其他场景插画背景"
-              @click="cycleGalPlate"
+              :class="{ active: prefs.hideSecond }"
+              title="一键遮住/显示全部句子的中文译文（快捷键 Shift+E）"
+              @click="toggleAllSecond"
             >
-              <ImageIcon :size="12" aria-hidden="true" />
-              <span>换背景</span>
+              <EyeOff v-if="prefs.hideSecond" :size="12" aria-hidden="true" />
+              <Eye v-else :size="12" aria-hidden="true" />
+              <span>{{ prefs.hideSecond ? '全显中文' : '全遮中文' }}</span>
             </button>
-            <button
-              type="button"
-              class="gal-pill"
-              :class="{ active: galShowSprites }"
-              title="显示 / 隐藏人物立绘"
-              @click="galShowSprites = !galShowSprites"
-            >
-              <span>{{ galShowSprites ? '立绘开' : '立绘关' }}</span>
-            </button>
-            <div class="gal-audio-wrap">
-              <button
-                type="button"
-                class="gal-pill"
-                :class="{ active: galOpacityPanelOpen }"
-                title="自定义对话框背景不透明度（0%~100%）"
-                @click="toggleGalOpacityPanel"
-              >
-                <span>透明 {{ prefs.galBoxOpacity }}%</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              class="gal-pill"
-              title="隐藏对话框纯赏背景插画（快捷键 H）"
-              @click="galHideUi = true"
-            >
-              <EyeOff :size="12" aria-hidden="true" />
-              <span>纯赏CG</span>
-            </button>
-            <button
-              v-if="isFullscreen"
-              type="button"
-              class="gal-pill"
-              title="全屏内打开剧情目录"
-              @click="catalogOpen = true"
-            >
-              <List :size="12" aria-hidden="true" />
-              <span>目录</span>
+            <button type="button" class="gal-pill" title="打开日语工作台" @click="jpHubOpen = true">
+              <Sparkles :size="12" aria-hidden="true" />
+              <span>工作台</span>
             </button>
             <button
               v-if="galCurrentLine"
               type="button"
               class="gal-pill"
               :class="{ active: isBookmarked(galCurrentLine, galIndex) }"
-              title="收藏当前双语句子"
+              title="收藏当前双语句子（快捷键 S）"
               @click="toggleBookmark(galCurrentLine, galIndex)"
             >
               <Bookmark :size="12" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class="gal-pill"
-              :class="{ active: isFullscreen }"
-              :title="isFullscreen ? '退出全屏（快捷键 F / Esc）' : '沉浸式全屏剧场（快捷键 F）'"
-              @click="toggleFullscreen"
-            >
-              <Minimize2 v-if="isFullscreen" :size="12" aria-hidden="true" />
-              <Maximize2 v-else :size="12" aria-hidden="true" />
-              <span>{{ isFullscreen ? '退出全屏' : '全屏' }}</span>
+              <span>收藏</span>
             </button>
           </div>
 
@@ -1792,11 +2149,48 @@ onUnmounted(() => {
 
             <!-- 双语台词正文 -->
             <div class="gal-text-area" :class="[`gal-layout-${prefs.layout}`]">
-              <p class="gal-primary-line">{{ galPrimaryShown }}</p>
+              <p class="gal-primary-line">
+                <JpInteractiveLine
+                  v-if="prefs.jpMode && primaryLang === 'ja' && galCurrentLine.j"
+                  :text="galCurrentLine.j"
+                  :zh="galCurrentLine.z || ''"
+                  :line-key="lineKey(galCurrentLine, galIndex)"
+                  :speaker="galSpeakers.main"
+                  :annotation="getLineAnnotation(galCurrentLine, galIndex)"
+                  :furigana-mode="jpSettings.furiganaMode"
+                  :weak-vocab-ids="jpDb.weakVocabIds.value"
+                  :saved-vocab-ids="jpDb.savedVocabIds.value"
+                  atmosphere="terra"
+                  @select-token="onSelectJpToken"
+                />
+                <template v-else>{{ galPrimaryShown }}</template>
+              </p>
 
               <template v-if="isBilingual && galSecondFull">
-                <p v-if="galSecondShown" class="gal-second-line">{{ galSecondFull }}</p>
-                <span v-else class="gal-reveal-hint">再点一下展开对照译文</span>
+                <p
+                  v-if="galSecondShown"
+                  class="gal-second-line is-toggleable-zh"
+                  title="点一下遮住本句中文（快捷键 E）"
+                  @click.stop="galSecondShown = false"
+                >
+                  <JpInteractiveLine
+                    v-if="prefs.jpMode && primaryLang === 'zh' && galCurrentLine.j"
+                    :text="galCurrentLine.j"
+                    :zh="galCurrentLine.z || ''"
+                    :line-key="lineKey(galCurrentLine, galIndex)"
+                    :speaker="galSpeakers.main"
+                    :annotation="getLineAnnotation(galCurrentLine, galIndex)"
+                    :furigana-mode="jpSettings.furiganaMode"
+                    :weak-vocab-ids="jpDb.weakVocabIds.value"
+                    :saved-vocab-ids="jpDb.savedVocabIds.value"
+                    atmosphere="terra"
+                    @select-token="onSelectJpToken"
+                  />
+                  <template v-else>{{ galSecondFull }}</template>
+                </p>
+                <span v-else class="gal-reveal-hint" @click.stop="galSecondShown = true">
+                  中文已遮住 · 点此或按 E 显示
+                </span>
               </template>
             </div>
 
@@ -1812,6 +2206,14 @@ onUnmounted(() => {
                   <ChevronLeft :size="12" />
                   上一句
                 </button>
+                <JpSpeechBar
+                  v-if="prefs.jpMode && galCurrentLine.j"
+                  :text="galCurrentLine.j"
+                  :has-annotation="Boolean(getLineAnnotation(galCurrentLine, galIndex))"
+                  atmosphere="terra"
+                  compact
+                  @open-syntax="openLineSyntax(galCurrentLine, galIndex)"
+                />
                 <button
                   v-if="galAtEnd && activeChapterIdx < activeBook.chapters.length - 1"
                   type="button"
@@ -2016,26 +2418,80 @@ onUnmounted(() => {
                   <span v-if="primarySpeaker(item)" class="speaker-tag">
                     {{ primarySpeaker(item) }}
                   </span>
-                  <p class="words-text">{{ primaryWords(item) }}</p>
+                  <p class="words-text">
+                    <JpInteractiveLine
+                      v-if="prefs.jpMode && primaryLang === 'ja' && item.j"
+                      :text="item.j"
+                      :zh="item.z || ''"
+                      :line-key="lineKey(item, idx)"
+                      :speaker="item.nz || item.nj || ''"
+                      :annotation="getLineAnnotation(item, idx)"
+                      :furigana-mode="jpSettings.furiganaMode"
+                      :weak-vocab-ids="jpDb.weakVocabIds.value"
+                      :saved-vocab-ids="jpDb.savedVocabIds.value"
+                      atmosphere="terra"
+                      @select-token="onSelectJpToken"
+                    />
+                    <template v-else>{{ primaryWords(item) }}</template>
+                  </p>
                 </div>
 
                 <div
                   v-if="isBilingual && secondWords(item)"
-                  class="lang-col is-second"
+                  class="lang-col is-second is-toggleable-zh"
                   :class="{ 'is-masked': !isSecondVisible(lineKey(item, idx)) }"
+                  :title="
+                    isSecondVisible(lineKey(item, idx))
+                      ? '点一下遮住本句对照译文'
+                      : '点一下显示对照译文'
+                  "
+                  @click.stop="toggleLineSecond(lineKey(item, idx))"
                 >
                   <template v-if="isSecondVisible(lineKey(item, idx))">
                     <span v-if="secondSpeaker(item)" class="speaker-tag is-sub">
                       {{ secondSpeaker(item) }}
                     </span>
-                    <p class="words-text is-sub">{{ secondWords(item) }}</p>
+                    <p class="words-text is-sub">
+                      <JpInteractiveLine
+                        v-if="prefs.jpMode && primaryLang === 'zh' && item.j"
+                        :text="item.j"
+                        :zh="item.z || ''"
+                        :line-key="lineKey(item, idx)"
+                        :speaker="item.nz || item.nj || ''"
+                        :annotation="getLineAnnotation(item, idx)"
+                        :furigana-mode="jpSettings.furiganaMode"
+                        :weak-vocab-ids="jpDb.weakVocabIds.value"
+                        :saved-vocab-ids="jpDb.savedVocabIds.value"
+                        atmosphere="terra"
+                        @select-token="onSelectJpToken"
+                      />
+                      <template v-else>{{ secondWords(item) }}</template>
+                    </p>
                   </template>
-                  <span v-else class="mask-pill">点击展开对照译文</span>
+                  <span v-else class="mask-pill">译文已遮住 · 点此显示</span>
                 </div>
               </div>
 
-              <!-- 悬停句级操作（从此处进剧场 / 收藏 / 复制） -->
+              <!-- 悬停句级操作（朗读 / 句法 / 从此处进剧场 / 收藏 / 复制） -->
               <div class="line-tools" @click.stop>
+                <button
+                  v-if="prefs.jpMode && item.j"
+                  type="button"
+                  class="line-tool-btn"
+                  title="朗读本句日文"
+                  @click="jpSpeech.speakSentence(item.j)"
+                >
+                  <Volume2 :size="12" :stroke-width="2" />
+                </button>
+                <button
+                  v-if="prefs.jpMode && getLineAnnotation(item, idx)"
+                  type="button"
+                  class="line-tool-btn"
+                  title="展开整句文节与语法拆解"
+                  @click="openLineSyntax(item, idx)"
+                >
+                  <Layers :size="12" :stroke-width="2" />
+                </button>
                 <button
                   type="button"
                   class="line-tool-btn"
@@ -2194,6 +2650,16 @@ onUnmounted(() => {
             <Search :size="13" aria-hidden="true" />
             <input v-model="catalogQuery" type="search" placeholder="搜卷名 / 日文名 / 章节标题…" />
           </label>
+
+          <button
+            type="button"
+            class="cat-tab"
+            :class="{ active: beginnerOnly }"
+            title="仅筛选难度 ★1~2 的入门友好章节"
+            @click="beginnerOnly = !beginnerOnly"
+          >
+            新手推荐 ★1~2
+          </button>
         </div>
 
         <div class="cat-list">
@@ -2244,6 +2710,9 @@ onUnmounted(() => {
               >
                 <span class="chap-item-tag">{{ ch.tagZh || '剧情' }}</span>
                 <span class="chap-item-title">{{ ch.titleZh || ch.titleJa }}</span>
+                <small v-if="chapterDifficultyLabel(book.id, ch.id)" class="chap-item-diff">
+                  {{ chapterDifficultyLabel(book.id, ch.id) }}
+                </small>
                 <small class="chap-item-stat">{{ ch.lines }}句</small>
               </button>
             </div>
@@ -2309,6 +2778,32 @@ onUnmounted(() => {
     <div v-if="lightboxSrc" class="overlay-mask" @click="lightboxSrc = ''">
       <img :src="lightboxSrc" alt="剧情插图大图" class="lightbox-img" />
     </div>
+
+    <!-- ══ 日语查词与句法拆解浮层胶囊 ══ -->
+    <JpWordPopover
+      v-if="jpPopOpen"
+      :open="jpPopOpen"
+      :context="jpPopContext"
+      :syntax-only="jpPopSyntaxOnly"
+      :in-theater="prefs.viewMode === 'galgame'"
+      work="terra"
+      :target="jpCurrentTarget"
+      :chapter-title="jpChapterLabel"
+      atmosphere="terra"
+      @close="jpPopOpen = false"
+      @jump="handleJpJump"
+    />
+
+    <!-- ══ 共享日语学习工作台 ══ -->
+    <JpStudyHubModal
+      v-if="jpHubOpen"
+      :open="jpHubOpen"
+      atmosphere="terra"
+      :current-preview-key="jpPreviewKey"
+      :current-chapter-label="jpChapterLabel"
+      @close="jpHubOpen = false"
+      @jump="handleJpJump"
+    />
   </div>
 </template>
 
@@ -2350,6 +2845,21 @@ onUnmounted(() => {
   --t-soft: var(--reader-night-soft);
   --t-line: var(--reader-night-line);
   --t-accent: var(--local-ink);
+}
+
+.terra-reader.is-galgame,
+.terra-reader.is-fullscreen.is-galgame {
+  --bg: var(--reader-night);
+  --bg-soft: var(--reader-night-hi);
+  --surface: var(--reader-night-hi);
+  --ink: var(--accent-ink);
+  --ink-soft: var(--reader-night-ink);
+  --line: var(--reader-night-line);
+  --t-bg: var(--reader-night);
+  --t-surface: var(--reader-night-hi);
+  --t-ink: var(--accent-ink);
+  --t-soft: var(--reader-night-ink);
+  --t-line: var(--reader-night-line);
 }
 
 .terra-reader.is-fullscreen {
@@ -3580,16 +4090,41 @@ onUnmounted(() => {
 
 .gal-hud-top {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 14px;
   right: 14px;
   z-index: 6;
   display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease-out);
+}
+
+.hud-main-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  transition: opacity 0.25s var(--ease-out);
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.hud-jp-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+.hud-jp-row::-webkit-scrollbar {
+  display: none;
 }
 
 .gal-stage.is-ui-hidden .gal-hud-top,
@@ -3602,13 +4137,29 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  max-width: min(320px, 34%);
+  min-width: 110px;
+  flex-shrink: 1;
+  padding: 5px 11px;
   border-radius: var(--r-pill);
   border: 1px solid color-mix(in srgb, var(--t-line) 75%, transparent);
   background: color-mix(in srgb, var(--t-bg) 78%, transparent);
   backdrop-filter: blur(10px);
   font-size: 12px;
   color: var(--t-ink);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.gal-scene-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gal-sep {
+  margin-inline: 4px;
+  opacity: 0.55;
 }
 
 .gal-vol {
@@ -3620,6 +4171,7 @@ onUnmounted(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .gal-audio-popover {
@@ -3704,20 +4256,40 @@ onUnmounted(() => {
   font-size: 11px;
   color: var(--t-accent);
   margin-left: 4px;
+  flex-shrink: 0;
 }
 
 .gal-hud-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 5px;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.gal-hud-actions > :first-child {
+  margin-left: auto;
+}
+
+.gal-hud-actions > * {
+  flex-shrink: 0;
+}
+
+.gal-hud-actions::-webkit-scrollbar {
+  display: none;
 }
 
 .gal-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 5px 9px;
   border-radius: var(--r-pill);
   border: 1px solid color-mix(in srgb, var(--t-line) 75%, transparent);
   background: color-mix(in srgb, var(--t-bg) 78%, transparent);
@@ -3846,9 +4418,10 @@ onUnmounted(() => {
 .gal-dialog-box.is-glass-light .gal-primary-line,
 .gal-dialog-box.is-glass-light .gal-second-line,
 .gal-dialog-box.is-glass-light .gal-next-indicator {
+  color: var(--accent-ink);
   text-shadow:
-    0 1px 4px color-mix(in srgb, var(--reader-night) 92%, transparent),
-    0 0 12px color-mix(in srgb, var(--reader-night) 80%, transparent);
+    0 1px 3px color-mix(in srgb, var(--reader-night) 96%, transparent),
+    0 0 10px color-mix(in srgb, var(--reader-night) 90%, transparent);
 }
 
 .gal-dialog-box.is-narration {
@@ -3928,7 +4501,8 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   padding-top: 8px;
   border-top: 1px dashed color-mix(in srgb, var(--t-line) 75%, transparent);
 }
@@ -3936,6 +4510,7 @@ onUnmounted(() => {
 .gal-foot-left {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -4083,6 +4658,10 @@ onUnmounted(() => {
     -webkit-overflow-scrolling: touch;
   }
 
+  .bar-right > * {
+    flex-shrink: 0;
+  }
+
   .bar-right::-webkit-scrollbar,
   .gal-hud-actions::-webkit-scrollbar {
     display: none;
@@ -4092,9 +4671,17 @@ onUnmounted(() => {
     top: 8px;
     left: 8px;
     right: 8px;
-    gap: 6px;
+    gap: 5px;
+  }
+
+  .hud-main-row {
     flex-direction: column;
     align-items: stretch;
+    gap: 5px;
+  }
+
+  .hud-jp-row {
+    justify-content: flex-start;
   }
 
   .gal-scene-tag {
@@ -4113,6 +4700,21 @@ onUnmounted(() => {
     -webkit-overflow-scrolling: touch;
     gap: 5px;
     padding-bottom: 2px;
+  }
+
+  .gal-hud-actions > :first-child {
+    margin-left: 0;
+  }
+
+  .jp-sub-status {
+    display: none;
+  }
+
+  .gal-dialog-box {
+    padding: 14px 12px 10px;
+    min-height: 116px;
+    max-height: 232px;
+    gap: 6px;
   }
 
   .gal-pill {
@@ -4187,5 +4789,85 @@ onUnmounted(() => {
     width: calc(100% - 20px);
     padding: 10px;
   }
+}
+
+/* ── 罗德岛终端氛围：沉浸日语学习模式样式 ──────────────────── */
+.t-btn.is-jp-hub {
+  color: var(--t-ink);
+  border-color: color-mix(in srgb, var(--bms-bpm, #f59e0b) 42%, var(--t-line));
+}
+
+.t-btn.is-jp-toggle.active,
+.gal-pill.is-jp-pill.active {
+  border-color: var(--bms-bpm, #f59e0b);
+  background: color-mix(in srgb, var(--bms-bpm, #f59e0b) 22%, var(--t-surface));
+  color: var(--bms-bpm, #f59e0b);
+  font-weight: 600;
+}
+
+.t-count.is-jp-due {
+  background: color-mix(in srgb, var(--bms-bpm, #f59e0b) 24%, transparent);
+  color: var(--bms-bpm, #f59e0b);
+}
+
+.jp-subbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 5px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--bms-bpm, #f59e0b) 35%, var(--t-line));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bms-bpm, #f59e0b) 12%, var(--t-surface)),
+    var(--t-surface) 65%
+  );
+  font-size: 11.5px;
+}
+
+.jp-sub-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-sub-lbl {
+  color: var(--bms-bpm, #f59e0b);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.jp-sub-status {
+  color: var(--t-soft);
+  font-size: 11px;
+}
+
+.jp-sub-status.is-ready {
+  color: var(--t-ink);
+}
+
+.jp-sub-keys {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--t-soft);
+}
+
+.is-toggleable-zh {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.is-toggleable-zh:hover {
+  background: color-mix(in srgb, var(--bms-bpm, #f59e0b) 10%, transparent);
+}
+
+.chap-item-diff {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--bms-bpm, #f59e0b);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 </style>

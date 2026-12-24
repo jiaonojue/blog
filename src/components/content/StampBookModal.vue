@@ -20,7 +20,14 @@ const filter = ref<'全部' | StampCategory>('全部')
 const exporting = ref(false)
 const exportTip = ref('')
 
-const categories: readonly ('全部' | StampCategory)[] = ['全部', '阅读', '动漫', '音游', '探索']
+const categories: readonly ('全部' | StampCategory)[] = [
+  '全部',
+  '阅读',
+  '动漫',
+  '音游',
+  '日语',
+  '探索',
+]
 
 const visibleStamps = computed(() =>
   filter.value === '全部' ? STAMPS : STAMPS.filter((s) => s.category === filter.value),

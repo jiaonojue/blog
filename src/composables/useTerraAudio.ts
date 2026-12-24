@@ -54,6 +54,7 @@ export function useTerraAudio() {
 
   let currentBgmKey = ''
   let currentBgmScriptVol = 0.6
+  let duckFactor = 1
   let activeIntroEl: HTMLAudioElement | null = null
   let activeLoopEl: HTMLAudioElement | null = null
   let bgmFadeTimer = 0
@@ -78,7 +79,16 @@ export function useTerraAudio() {
   }
 
   function effectiveBgmVol(scriptVol = currentBgmScriptVol): number {
-    return clamp01(scriptVol * bgmVolume.value)
+    return clamp01(scriptVol * bgmVolume.value * duckFactor)
+  }
+
+  function setDucked(ducked: boolean): void {
+    const next = ducked ? 0.25 : 1
+    if (Math.abs(duckFactor - next) < 0.01) return
+    duckFactor = next
+    if (enabled.value && currentBgmKey) {
+      rampBgmVolume(effectiveBgmVol(), ducked ? 160 : 320)
+    }
   }
 
   function effectiveSfxVol(scriptVol: number): number {
@@ -355,5 +365,6 @@ export function useTerraAudio() {
     toggleEnabled,
     syncState,
     stopAll,
+    setDucked,
   }
 }

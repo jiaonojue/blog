@@ -158,6 +158,11 @@ const style = computed(() => {
   filter: blur(3px) saturate(1.02) brightness(0.92);
 }
 
+/* 进入摸鱼暗场后视口由不透明暗房全覆盖，暂停底层全屏模糊漂移动画以释放 180Hz GPU 合成带宽 */
+:global([data-zone='moyu'] .page-bg-img) {
+  animation-play-state: paused;
+}
+
 /* 关掉动效时不要那点呼吸位移 */
 :global([data-motion='off'] .page-bg-img) {
   animation: none;

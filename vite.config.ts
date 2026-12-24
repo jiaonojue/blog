@@ -75,6 +75,7 @@ function devBmsDataPlugin(): Plugin {
   const terraChRoot = normalize('E:/blog-assets/blog-terra-ch')
   const terraAudioRoot = normalize('E:/blog-assets/blog-terra-audio')
   const kivotosRoot = normalize('E:/blog-assets/blog-kivotos')
+  const jpRoot = normalize('E:/blog-assets/blog-jp')
   const assetsVaultRoot = normalize('E:/blog-assets')
 
   const serveStaticDir = (
@@ -145,6 +146,9 @@ function devBmsDataPlugin(): Plugin {
       )
       server.middlewares.use('/__dev_kivotos__', (req, res, next) =>
         serveStaticDir(kivotosRoot, req.url, res, next),
+      )
+      server.middlewares.use('/__dev_jp__', (req, res, next) =>
+        serveStaticDir(jpRoot, req.url, res, next),
       )
       server.middlewares.use('/__dev_kivotos_shard__', (req, res, next) => {
         const cleanUrl = (req.url || '/').replace(/^\/+/, '')

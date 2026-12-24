@@ -9,7 +9,7 @@
  */
 import { computed, ref } from 'vue'
 
-export type StampCategory = '阅读' | '动漫' | '音游' | '探索'
+export type StampCategory = '阅读' | '动漫' | '音游' | '日语' | '探索'
 
 export interface StampDef {
   id: string
@@ -152,6 +152,42 @@ export const STAMPS: readonly StampDef[] = [
     desc: '在同人志手账剪贴簿里拼贴并导出了一页专属手账。',
     hint: '前往工具箱「手账剪贴簿」，自由拼贴并导出一次手账 PNG。',
     tilt: 8,
+  },
+  {
+    id: 'jp-starter',
+    seal: '初学',
+    name: '日语启程者',
+    category: '日语',
+    desc: '在明日方舟或蔚蓝档案剧场中开启日语学习模式并收下第一张生词卡。',
+    hint: '在摸鱼区第 8 或第 9 页开启「学日语」，点选任意词条收入生词本。',
+    tilt: -6,
+  },
+  {
+    id: 'jp-100',
+    seal: '百語',
+    name: '百词收藏家',
+    category: '日语',
+    desc: '生词本与双作语料累计达到 100 条，双语阅读渐入佳境。',
+    hint: '在日语学习系统中累计收录 100 条生词或双语台词。',
+    tilt: 5,
+  },
+  {
+    id: 'jp-7days',
+    seal: '七日',
+    name: '细水长流',
+    category: '日语',
+    desc: '佛系学习累计打卡达到 7 天，不赶进度也能走出很远。',
+    hint: '累计有 7 天产生过日语学习记录（收词、复习或推剧情阅读）。',
+    tilt: -7,
+  },
+  {
+    id: 'jp-sea',
+    seal: '語海',
+    name: '五十万句巡航',
+    category: '日语',
+    desc: '累计推进双语台词超过 500 句，或使用 50 万句台词搜索探寻语境。',
+    hint: '在学习模式下累计阅读 500 句剧情，或在工作台使用一次台词搜索引擎。',
+    tilt: 6,
   },
 ] as const
 
