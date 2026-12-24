@@ -1,5 +1,5 @@
 ---
-title: 零成本无限扩容：GitHub Organization 13 仓自动分片架构
+title: 零成本无限扩容：GitHub Organization 14 仓自动分片架构
 date: 2026-12-24
 category: tech
 tags: [教程, 架构, GitHubPages, 分片, 运维]
@@ -11,20 +11,21 @@ tutorialOrder: 1
 
 GitHub 免费账号有两条隐形天花板：单文件不得超过 **100 MB**，单个仓库建议控制在 **1 GB** 以内。如果把所有番剧封面、音游音频、游戏立绘都塞进主站，不仅早就炸仓，每次改一行文字都要等半天构建。
 
-本站的解法是：**建一个免费的 GitHub Organization（`jiaonojue-assets`），把全站 5 GB+ 静态素材按「单仓 ≤ 640 MB」自动装箱成 13 个纯静态 Pages 仓库，主站主页清爽整洁，线上 100% 自托管零外链。**
+本站的解法是：**建一个免费的 GitHub Organization（`jiaonojue-assets`），把全站 6 GB+ 静态素材按「单仓 ≤ 760 MB」自动装箱成 14 个纯静态 Pages 仓库，主站主页清爽整洁，线上 100% 自托管零外链。**
 
 ---
 
 ## 一、架构全景图
 
 ```text
-本机统一资产库 E:\blog-assets\         线上 GitHub Organization (jiaonojue-assets)
+本机统一资产库 <本地资产目录>           线上 GitHub Organization (jiaonojue-assets)
 ├── blog-data        (371 MB)  ──SSH──▶ https://jiaonojue-assets.github.io/blog-data/
 ├── blog-audio-a/b   (981 MB)  ──SSH──▶ .../blog-audio-a/ , .../blog-audio-b/
 ├── blog-terra*      (1.7 GB)  ──SSH──▶ .../blog-terra/ , -bg/ , -ch/ , -audio/
-└── blog-kivotos*    (2.5 GB)  ──SSH──▶ .../blog-kivotos/ , -bg/ , -spine-a/b/c/ , -audio/
+├── blog-kivotos*    (2.5 GB)  ──SSH──▶ .../blog-kivotos/ , -bg/ , -spine-a/b/c/ , -audio/
+└── blog-jp          (759 MB)  ──SSH──▶ .../blog-jp/ （51 万句精标分词 + 256 分片词典/索引）
                                                   ▲
-                                                  │ 动态读 shards.json 精准寻址
+                                                  │ 动态读 shards.json / 哈希分片精准寻址
                           主站 https://jiaonojue.github.io/blog/ (仅几十 MB！)
 ```
 
@@ -58,9 +59,10 @@ GitHub 免费账号有两条隐形天花板：单文件不得超过 **100 MB**�
 我们在 `vite.config.ts` 里写了轻量开发中间件，仅在 `npm run dev` 本地预览时生效：
 
 ```text
-浏览器请求 /__dev_kivotos__/index.json         → Vite 直接读本机 E:\blog-assets\blog-kivotos\index.json
-浏览器请求 /__dev_kivotos_shard__/blog-kivotos-bg/... → Vite 直接读本机 E:\blog-assets\blog-kivotos-bg\...
-浏览器请求 /__dev_terra__/...                  → Vite 直接读本机 E:\blog-assets\blog-terra\...
+浏览器请求 /__dev_kivotos__/index.json                → Vite 直读本地 blog-kivotos/index.json
+浏览器请求 /__dev_kivotos_shard__/blog-kivotos-bg/... → Vite 直读本地 blog-kivotos-bg/...
+浏览器请求 /__dev_terra__/...                         → Vite 直读本地 blog-terra/...
+浏览器请求 /__dev_jp__/...                            → Vite 直读本地 blog-jp/...
 ```
 
 生产构建（`import.meta.env.DEV === false`）自动切换为 `https://jiaonojue-assets.github.io/...`，一套代码本地毫秒热预览、线上零外链自托管。
@@ -69,9 +71,10 @@ GitHub 免费账号有两条隐形天花板：单文件不得超过 **100 MB**�
 
 ## 五、改哪里 · 速查表
 
-| 你想改什么                                        | 文件位置                                 |
-| ------------------------------------------------- | ---------------------------------------- |
-| 各资产仓的线上基址                                | `src/data/site.config.ts`                |
-| 本地开发直读 `E:\blog-assets\` 中间件与 MIME 类型 | `vite.config.ts`                         |
-| 蔚蓝档案自动分片装箱脚本                          | `scripts/kivotos/sync-kivotos-assets.py` |
-| 明日方舟资产同步脚本                              | `scripts/terra/`                         |
+| 你想改什么                          | 文件位置                                 |
+| ----------------------------------- | ---------------------------------------- |
+| 各资产仓的线上基址                  | `src/data/site.config.ts`                |
+| 本地开发直读资产中间件与 MIME 类型  | `vite.config.ts`                         |
+| 蔚蓝档案自动分片装箱脚本            | `scripts/kivotos/sync-kivotos-assets.py` |
+| 明日方舟资产同步脚本                | `scripts/terra/`                         |
+| 离线日语分词与 256 分片词典构建脚本 | `scripts/jp/build-jp-full.py`            |

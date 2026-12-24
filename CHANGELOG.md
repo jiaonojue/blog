@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-24 15:10:00
+updated: 2026-12-24 15:25:00
 ---
 
 # 更新记录
@@ -7,6 +7,18 @@ updated: 2026-12-24 15:10:00
 格式大致遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 版本号是日期式的：`0.x` 阶段一天可能改好几次，所以每条都记到时分秒，
 取的是该版本那次提交的本地时间（`git log --format='%ai'`）。
+
+---
+
+## [0.24.1] — 2026-12-24 15:25:00
+
+同步刷新「建站教程」（`/tutorials`）课表至 **9 大专题 · 26 篇**，确保教程文档与 `v0.24.0` 最新源码完全一致：
+
+- **新增第 26 篇旗舰教程**：[双剧场离线日语学习系统](/posts/2026/jp-learning-system)（完整拆解 SudachiPy 51.2 万句离线编译管道、256 分片词典与倒排索引、IndexedDB + FSRS v4.5 调度、离线快响 TTS + BGM 闪避与原生 `:fullscreen` 踩坑）；
+- **重写与扩充核心教程**：
+  - 重写 [摸鱼分区 2.0：宽幕书脊架、「袋とじ」吸顶拆封与懒加载架构](/posts/2026/moyu-zone-architecture)，同步方案 A 书脊分组映射、`210vh` 吸顶拆封与 100% 全开驻留曲线及新版加页四步法；
+  - 扩充 [顶栏、悬浮球与 180Hz 高刷 GPU 性能调优实战](/posts/2026/motion-nav-fab-perf)，新增 180Hz 高刷屏 6 大隐形掉帧杀手排查表（`QuietPages` 离屏停帧、`data-zone-snap` 掐断 `@property` 重绘风暴、`ResizeObserver` 缓存零重排、`dt` 指数阻尼等）；
+- **同步目录与多仓全景**：更新 `Tutorials.vue` 专题导语、[看懂这个项目的文件夹与多仓全景](/posts/2026/repo-tour) 与 [零成本无限扩容：14 仓自动分片架构](/posts/2026/multi-repo-assets-hosting)，补全 `components/jp/`、`composables/jp/`、`scripts/jp/` 与 `blog-jp` 资产仓说明，并顺手脱敏旧文里的本机盘符路径。
 
 ---
 
